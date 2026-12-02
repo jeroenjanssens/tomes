@@ -1,25 +1,18 @@
-[workspace]
-members = ["dsatcl"]
-
-[workspace.package]
-version = "0.1.0"
-edition = "2021"
-license = "MIT"
-authors = ["Jeroen Janssens"]
-repository = "https://github.com/jeroenjanssens/data-science-at-the-command-line"
-
 [package]
 name = "tomes"
-version.workspace = true
-edition.workspace = true
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
 description = "Read books made with Quarto in the terminal"
-license.workspace = true
-authors.workspace = true
-repository.workspace = true
+license = "MIT"
+authors = ["Jeroen Janssens"]
+repository = "https://github.com/jeroenjanssens/tomes"
+homepage = "https://tomes.jeroenjanssens.com"
+documentation = "https://tomes.jeroenjanssens.com"
 readme = "README.md"
-publish = false
-build = "build.rs"
-exclude = ["tests/fixtures/quarto-book/src"]
+keywords = ["quarto", "books", "terminal", "tui", "reader"]
+categories = ["command-line-utilities", "text-processing"]
+exclude = ["tests/fixtures", "assets", "user_guide", "demos", "great-docs*", ".github", "_freeze"]
 
 [lib]
 name = "tomes"
@@ -28,11 +21,6 @@ path = "src/lib.rs"
 [[bin]]
 name = "tomes"
 path = "src/main.rs"
-
-[features]
-# Build Data Science at the Command Line (book/2.5e/_book) into the binary;
-# the dsatcl crate turns this on
-book = []
 
 [dependencies]
 anyhow = "1"
@@ -50,7 +38,6 @@ ratatui = "0.30"
 ratatui-image = { version = "11", default-features = false, features = ["crossterm", "image-defaults"] }
 regex = "1"
 resvg = { version = "0.50", default-features = false, features = ["text", "system-fonts", "raster-images"] }
-rust-embed = { version = "8", features = ["interpolate-folder-path", "compression"] }
 scraper = "0.29"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -59,16 +46,6 @@ toml = "0.9"
 unicode-segmentation = "1"
 unicode-width = "0.2"
 ureq = "3"
-
-[build-dependencies]
-image = { version = "0.25", default-features = false, features = ["png"] }
-
-# Build scripts run unoptimized by default; shrinking the images needs speed
-[profile.dev.build-override]
-opt-level = 3
-
-[profile.release.build-override]
-opt-level = 3
 
 [profile.release]
 lto = true

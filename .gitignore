@@ -1,0 +1,6 @@
+/target/
+/dist/
+/great-docs/
+.DS_Store
+__pycache__/
+.quarto/

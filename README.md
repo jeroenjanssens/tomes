@@ -8,11 +8,15 @@ $ uvx tomes https://r4ds.hadley.nz/
 your terminal: from the web, or from a directory with Quarto's output. Without
 a book, it opens the one you read last, or a list of free books to pick from
 (R for Data Science, Python for Data Analysis, R Packages, ggplot2, …).
-Install it with `uv tool install tomes` (or `pipx install tomes`).
+Install it with `uv tool install tomes` (or `pipx install tomes`,
+`cargo install tomes`, or a binary from the
+[releases](https://github.com/jeroenjanssens/tomes/releases)).
+
+The website, https://tomes.jeroenjanssens.com, shows it at work.
 
 For readers of *Data Science at the Command Line* there's
-[`dsatcl`](dsatcl/): the same reader with that book built in, so
-`uvx dsatcl` opens it right away, also offline.
+[`dsatcl`](https://pypi.org/project/dsatcl/): the same reader with that book
+built in, so `uvx dsatcl` opens it right away, also offline.
 
 ## What it does
 
@@ -64,12 +68,16 @@ Where you were, your bookmarks, and your choices (colors, light or dark, the
 mouse) are saved in `~/.local/state/tomes/state.json`. (`dsatcl` uses
 `~/.config/dsatcl` and `~/.local/state/dsatcl`.)
 
-## Development
+## Your own book in a program
 
-This directory is a Cargo workspace: the `tomes` crate (the reader, as a
-library and the `tomes` binary) and the `dsatcl` crate in `dsatcl/`, which
-turns on the `book` feature and calls the same code with its own name and
-defaults (`Profile::DSATCL` in `src/cli.rs`).
+`tomes` is also a library: build your book into a program of its own, which
+opens it right away and works offline. Give `tomes::main` a `Profile` with a
+`Companion` (the files of the rendered book, e.g. from `rust-embed`, and
+where the book is on the web). See the documentation of the `tomes` crate, and
+[dsatcl](https://github.com/jeroenjanssens/data-science-at-the-command-line/tree/main/dsatcl)
+for a complete example.
+
+## Development
 
 | File | What |
 |---|---|
@@ -84,26 +92,21 @@ defaults (`Profile::DSATCL` in `src/cli.rs`).
 | `termpane.rs` | The embedded terminal and tmux |
 | `book.rs`, `source.rs` | Where a book comes from: built in, a directory, a URL |
 | `library.rs` | The list of free books |
-| `cli.rs` | The command line, for both `tomes` and `dsatcl` |
+| `cli.rs` | The command line, and `Profile`/`Companion` |
 
 ```console
-$ cargo run --release -p tomes -- https://r4ds.hadley.nz/
-$ cargo run --release -p dsatcl -- -c 5
+$ cargo run --release -- https://r4ds.hadley.nz/
 $ cargo test
-$ uvx maturin build --release                          # the tomes wheel
-$ uvx maturin build --release -m dsatcl/Cargo.toml     # the dsatcl wheel
+$ uvx maturin build --release          # a wheel in target/wheels
 ```
 
-Build the two one at a time (`-p tomes` or `-p dsatcl`, as above): in one
-cargo command, cargo merges their features and `tomes` gets the book too.
+`TOMES_NO_QUERY=1` makes tomes ask the terminal nothing at startup (for
+terminals that don't answer); `TOMES_TIMING=1` prints how long the first frame
+took.
 
-With the `book` feature, `build.rs` builds `../book/2.5e/_book` into the
-binary: the pages (compressed) and the images they show (at most 1200 pixels
-wide). Without the book there, for example when built from an sdist, `dsatcl`
-reads the book from https://dsatcl.jeroenjanssens.com.
-
-Releases: push a tag `reader-vX.Y.Z` and `.github/workflows/reader-release.yml`
-builds both programs for every platform, makes a GitHub release with the
-binaries, and publishes both wheels to PyPI.
+Releases: bump the version in `Cargo.toml`, add it to `CHANGELOG.md`, and push
+a tag `vX.Y.Z`. `.github/workflows/release.yml` builds the wheels for every
+platform, tests them, publishes them to PyPI and crates.io, and makes a GitHub
+release with the binaries.
 
 The code is MIT licensed.

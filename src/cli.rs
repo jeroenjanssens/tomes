@@ -1,6 +1,5 @@
-//! The command line: the reader and the commands (`cat`, `toc`, …), for both
-//! `tomes` (any Quarto book) and `dsatcl` (with Data Science at the Command
-//! Line built in).
+//! The command line: the reader and the commands (`cat`, `toc`, …), for
+//! `tomes` and for programs built on it with a book built in (like dsatcl).
 
 use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
@@ -28,7 +27,6 @@ use crate::config::{Config, State};
 use crate::source::{Source, UrlSource};
 use crate::theme::{ColorMode, Theme};
 
-use crate::SITE_URL;
 use crate::{config, images, keys, layout, model, search, source, ui};
 
 #[derive(Parser)]
@@ -114,15 +112,31 @@ enum Cmd {
     },
 }
 
-/// What makes `tomes` and `dsatcl` different
+/// A book built into the program, and what comes with it
+pub struct Companion {
+    /// What it's called in the saved state and the list of books
+    pub key: &'static str,
+    /// Where the same book is on the web (`--online` reads it there)
+    pub url: &'static str,
+    /// The files of the rendered book (e.g. from `rust-embed`)
+    pub files: fn(&str) -> Option<std::borrow::Cow<'static, [u8]>>,
+    /// A ZIP file with the book's data (`data` downloads it)
+    pub data_url: Option<&'static str>,
+    /// The Docker image with the book's tools (`docker`, and the terminal in
+    /// the reader)
+    pub docker_image: Option<&'static str>,
+    /// Set to `1` inside that image, so commands run right there
+    pub toolbox_env: Option<&'static str>,
+}
+
+/// What a program built on tomes is called, and what it brings
 pub struct Profile {
     pub name: &'static str,
     pub version: &'static str,
     pub about: &'static str,
     pub examples: &'static str,
-    /// Data Science at the Command Line is the default book (and `data`,
-    /// `docker`, `--online` are there)
-    pub dsatcl: bool,
+    /// The book built in, which opens when no book is given
+    pub companion: Option<Companion>,
 }
 
 impl Profile {
@@ -130,17 +144,16 @@ impl Profile {
         name: "tomes",
         version: env!("CARGO_PKG_VERSION"),
         about: "Read books made with Quarto in your terminal",
-        examples: "Examples:\n  tomes                          Read where you left off (or pick a book)\n  tomes https://r4ds.hadley.nz/  Read R for Data Science\n  tomes ./_book                  Read a Quarto book on your computer\n  tomes -b ./_book toc           Print the outline\n  tomes -b ./_book cat 3         Print chapter 3\n  tomes -b ./_book search join   Search the book\n\nIn the reader, press ? for all keys and Space o for other books.",
-        dsatcl: false,
+        examples: "Examples:\n  tomes                          Read where you left off (or pick a book)\n  tomes https://r4ds.hadley.nz/  Read R for Data Science\n  tomes ./_book                  Read a Quarto book on your computer\n  tomes -b ./_book toc           Print the outline\n  tomes -b ./_book cat 3         Print chapter 3\n  tomes -b ./_book search join   Search the book\n\nIn the reader, press ? for all keys and Space o for other books.\nMore at https://tomes.jeroenjanssens.com",
+        companion: None,
     };
+}
 
-    pub const DSATCL: Profile = Profile {
-        name: "dsatcl",
-        version: env!("DSATCL_LONG_VERSION"),
-        about: "Read Data Science at the Command Line in your terminal",
-        examples: "Examples:\n  dsatcl                    Read the book (where you left off)\n  dsatcl -c 5               Open chapter 5\n  dsatcl cat 5 | less -R    Print chapter 5\n  dsatcl commands 5         Print every command of chapter 5\n  dsatcl search jq          Search the book\n  dsatcl tool jq            Look up a tool\n  dsatcl data               Download the data files\n  dsatcl https://r4ds.hadley.nz/   Read another Quarto book\n\nIn the reader, press ? for all keys and Space o for other books.",
-        dsatcl: true,
-    };
+static COMPANION: std::sync::OnceLock<&'static Companion> = std::sync::OnceLock::new();
+
+/// The book built into this program, with its extras
+pub fn companion() -> Option<&'static Companion> {
+    COMPANION.get().copied()
 }
 
 fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Source>> {
@@ -150,21 +163,25 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
     };
     match location {
         Some(l) => source::open_location(l),
-        None if profile.dsatcl && cli.online => Ok(Arc::new(UrlSource::new(SITE_URL))),
-        None if profile.dsatcl => source::open_location(source::EMBEDDED),
-        None => {
-            // The book you read last, or a welcome page with books to pick
-            let last = state
-                .books
-                .values()
-                .filter(|b| b.location.as_deref().is_some_and(|l| l != source::WELCOME))
-                .max_by_key(|b| b.opened)
-                .and_then(|b| b.location.clone());
-            match last.and_then(|l| source::open_location(&l).ok()) {
-                Some(s) => Ok(s),
-                None => Ok(Arc::new(source::WelcomeSource)),
-            }
-        }
+        None => match &profile.companion {
+            Some(c) if cli.online => Ok(Arc::new(UrlSource::new(c.url))),
+            Some(c) => source::open_location(c.key),
+            None => last_or_welcome(state),
+        },
+    }
+}
+
+/// The book you read last, or a welcome page with books to pick
+fn last_or_welcome(state: &State) -> Result<Arc<dyn Source>> {
+    let last = state
+        .books
+        .values()
+        .filter(|b| b.location.as_deref().is_some_and(|l| l != source::WELCOME))
+        .max_by_key(|b| b.opened)
+        .and_then(|b| b.location.clone());
+    match last.and_then(|l| source::open_location(&l).ok()) {
+        Some(s) => Ok(s),
+        None => Ok(Arc::new(source::WelcomeSource)),
     }
 }
 
@@ -190,6 +207,9 @@ fn truecolor() -> bool {
 }
 
 fn detect_dark() -> Option<bool> {
+    if no_query() {
+        return None;
+    }
     let mut opts = terminal_colorsaurus::QueryOptions::default();
     opts.timeout = Duration::from_millis(500);
     match terminal_colorsaurus::theme_mode(opts) {
@@ -232,8 +252,14 @@ fn chapter_of(book: &Book, arg: Option<&str>, state: &State) -> Result<String> {
 }
 
 pub fn main(profile: Profile) {
+    // The profile lives as long as the program
+    let profile: &'static Profile = Box::leak(Box::new(profile));
     config::set_app(profile.name);
-    if let Err(e) = run(&profile) {
+    if let Some(c) = &profile.companion {
+        let _ = COMPANION.set(c);
+        source::set_built_in(source::StaticSource { key: c.key, url: c.url, files: c.files });
+    }
+    if let Err(e) = run(profile) {
         restore_terminal();
         eprintln!("{}: {e:#}", profile.name);
         std::process::exit(1);
@@ -249,21 +275,27 @@ fn run(profile: &Profile) -> Result<()> {
         .bin_name(profile.name)
         .version(profile.version)
         .about(profile.about)
-        .long_about(if profile.dsatcl {
+        .long_about(if profile.companion.is_some() {
             format!("{}, or any other book or website made with Quarto.", profile.about)
         } else {
             format!("{}: a book on the web, or one on your computer.", profile.about)
         })
         .after_help(profile.examples);
-    if !profile.dsatcl {
+    let companion = profile.companion.as_ref();
+    if companion.is_none() {
         for sub in ["data", "docker", "tool"] {
             command = command.mut_subcommand(sub, |c| c.hide(true));
         }
         command = command.mut_arg("online", |a| a.hide(true));
     }
     let cli = Cli::from_arg_matches(&command.get_matches())?;
-    if !profile.dsatcl && (matches!(cli.command, Some(Cmd::Data { .. }) | Some(Cmd::Docker { .. })) || cli.online) {
-        bail!("that's for Data Science at the Command Line: use `dsatcl` (uvx dsatcl)");
+    let data_url = companion.and_then(|c| c.data_url);
+    let docker_image = companion.and_then(|c| c.docker_image);
+    if matches!(cli.command, Some(Cmd::Data { .. })) && data_url.is_none()
+        || matches!(cli.command, Some(Cmd::Docker { .. })) && docker_image.is_none()
+        || cli.online && companion.is_none()
+    {
+        bail!("that's for a book built into the program, like Data Science at the Command Line: try `uvx dsatcl`");
     }
     let (mut config, config_error) = Config::load();
     if let Some(w) = cli.width {
@@ -297,7 +329,8 @@ fn run(profile: &Profile) -> Result<()> {
         }
         Some(Cmd::Docker { run }) => {
             let cwd = std::env::current_dir()?.display().to_string();
-            let args = ["run", "--rm", "-it", "-v", &format!("{cwd}:/data"), &config.docker_image];
+            let image = config.docker_image.clone().or(docker_image.map(String::from)).unwrap_or_default();
+            let args = ["run", "--rm", "-it", "-v", &format!("{cwd}:/data"), &image];
             if *run {
                 let status = std::process::Command::new("docker").args(args).status().context("can't run docker")?;
                 std::process::exit(status.code().unwrap_or(1));
@@ -312,10 +345,10 @@ fn run(profile: &Profile) -> Result<()> {
             return Ok(());
         }
         Some(Cmd::Data { dir }) => {
-            let url = format!("{SITE_URL}data.zip");
+            let url = data_url.unwrap_or_default().to_string();
             let path = dir.join("data.zip");
             eprintln!("Downloading {url} …");
-            let mut resp = ureq::get(&url).header("User-Agent", "dsatcl-reader").call()?;
+            let mut resp = ureq::get(&url).header("User-Agent", concat!("tomes/", env!("CARGO_PKG_VERSION"))).call()?;
             let data = resp.body_mut().with_config().limit(256 * 1024 * 1024).read_to_vec()?;
             std::fs::write(&path, &data)?;
             println!("Saved {} ({} KB). Unpack it with: unzip {}", path.display(), data.len() / 1024, path.display());
@@ -473,7 +506,11 @@ fn run(profile: &Profile) -> Result<()> {
     let picker = match image_setting.as_str() {
         "none" | "off" | "false" => None,
         setting => {
-            let mut p = image_picker();
+            // Ask the terminal only when we have to
+            let mut p = if setting == "auto" && !no_query() { image_picker() } else { picker_without_query() };
+            if setting == "auto" && no_query() {
+                p.set_protocol_type(ProtocolType::Halfblocks);
+            }
             match setting {
                 "kitty" => p.set_protocol_type(ProtocolType::Kitty),
                 "iterm2" | "iterm" => p.set_protocol_type(ProtocolType::Iterm2),
@@ -567,11 +604,29 @@ fn image_picker() -> Picker {
     Picker::from_query_stdio().unwrap_or_else(|_| Picker::halfblocks())
 }
 
+/// `TOMES_NO_QUERY=1`: don't ask the terminal anything (what it supports,
+/// its colors). For terminals that don't answer, like the one quarto-term
+/// uses to make screenshots.
+fn no_query() -> bool {
+    std::env::var("TOMES_NO_QUERY").is_ok_and(|v| v == "1")
+}
+
+/// A picker for a protocol we were told to use: no questions asked
+#[allow(deprecated)]
+fn picker_without_query() -> Picker {
+    match terminal::window_size() {
+        Ok(ws) if ws.width > 0 && ws.columns > 0 && ws.rows > 0 => {
+            Picker::from_fontsize(((ws.width / ws.columns).max(1), (ws.height / ws.rows).max(1)).into())
+        }
+        _ => Picker::from_fontsize((8, 16).into()),
+    }
+}
+
 fn setup_terminal() -> Result<()> {
     terminal::enable_raw_mode()?;
     let mut out = std::io::stdout();
     execute!(out, EnterAlternateScreen, EnableBracketedPaste)?;
-    if terminal::supports_keyboard_enhancement().unwrap_or(false) {
+    if !no_query() && terminal::supports_keyboard_enhancement().unwrap_or(false) {
         let _ = execute!(out, PushKeyboardEnhancementFlags(KeyboardEnhancementFlags::DISAMBIGUATE_ESCAPE_CODES));
     }
     Ok(())
@@ -596,7 +651,7 @@ fn event_loop(app: &mut App, rx: mpsc::Receiver<Msg>) -> Result<()> {
     let mut mouse_on = false;
     let mut last_toast_redraw = Instant::now();
     let mut first_frame = None;
-    let timing = std::env::var_os("DSATCL_TIMING").is_some();
+    let timing = std::env::var_os("TOMES_TIMING").is_some();
     loop {
         if app.mouse != mouse_on {
             mouse_on = app.mouse;

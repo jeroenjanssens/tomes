@@ -1,4 +1,5 @@
-//! Tests against real Quarto output: this book (book/2.5e/_book) and a small
+//! Tests against real Quarto output: Data Science at the Command Line
+//! (tests/fixtures/dsatcl, a copy of its HTML) and a small
 //! fixture book with the things this book doesn't have (tables, tabsets,
 //! collapsed callouts, SVG, math). Re-render the fixture with
 //! `quarto render tests/fixtures/quarto-book/src` and copy the HTML.
@@ -24,7 +25,7 @@ fn open(path: &Path) -> Book {
 }
 
 fn dsatcl() -> Option<Book> {
-    let p = root().join("../book/2.5e/_book");
+    let p = root().join("tests/fixtures/dsatcl");
     p.join("index.html").exists().then(|| open(&p))
 }
 

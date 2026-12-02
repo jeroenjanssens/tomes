@@ -1,6 +1,5 @@
 # The `tomes` binary in a wheel (like ruff and uv): no Python code, so
-# `uvx tomes` and `uv tool install tomes` just run the reader. The `dsatcl`
-# package (dsatcl/pyproject.toml) is the same reader with the book built in.
+# `uvx tomes` and `uv tool install tomes` just run the reader.
 [build-system]
 requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
@@ -14,6 +13,7 @@ license = { text = "MIT" }
 authors = [{ name = "Jeroen Janssens" }]
 keywords = ["books", "quarto", "terminal", "tui", "reader", "data science"]
 classifiers = [
+    "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
@@ -27,8 +27,19 @@ classifiers = [
 dynamic = ["version"]
 
 [project.urls]
-Repository = "https://github.com/jeroenjanssens/data-science-at-the-command-line/tree/main/reader"
+Documentation = "https://tomes.jeroenjanssens.com"
+Repository = "https://github.com/jeroenjanssens/tomes"
+Issues = "https://github.com/jeroenjanssens/tomes/issues"
+Changelog = "https://github.com/jeroenjanssens/tomes/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 bindings = "bin"
 strip = true
+# Keep the sdist to what's needed to build the program
+exclude = [
+    { path = ".github/**/*", format = "sdist" },
+    { path = "tests/fixtures/**/*", format = "sdist" },
+    { path = "assets/**/*", format = "sdist" },
+    { path = "user_guide/**/*", format = "sdist" },
+    { path = "demos/**/*", format = "sdist" },
+]

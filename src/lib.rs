@@ -1,6 +1,30 @@
-//! tomes: read books made with Quarto in the terminal. The `tomes` binary
-//! reads any book; the `dsatcl` crate (in `dsatcl/`) builds the same reader
-//! with Data Science at the Command Line built in.
+//! tomes: read books made with Quarto in the terminal.
+//!
+//! The `tomes` binary reads any book. A program can also build a book in and
+//! run the same reader with its own name: that's what
+//! [dsatcl](https://pypi.org/project/dsatcl/) does for Data Science at the
+//! Command Line.
+//!
+//! ```no_run
+//! fn files(path: &str) -> Option<std::borrow::Cow<'static, [u8]>> {
+//!     None // e.g. rust-embed's `Book::get(path).map(|f| f.data)`
+//! }
+//!
+//! tomes::main(tomes::Profile {
+//!     name: "mybook",
+//!     version: "1.0.0",
+//!     about: "Read My Book in your terminal",
+//!     examples: "",
+//!     companion: Some(tomes::Companion {
+//!         key: "mybook",
+//!         url: "https://mybook.example.com/",
+//!         files,
+//!         data_url: None,
+//!         docker_image: None,
+//!         toolbox_env: None,
+//!     }),
+//! });
+//! ```
 
 mod app;
 mod book;
@@ -22,7 +46,4 @@ mod ui;
 #[cfg(test)]
 mod tests;
 
-pub use cli::{main, Profile};
-
-/// Data Science at the Command Line on the web
-pub const SITE_URL: &str = "https://dsatcl.jeroenjanssens.com/";
+pub use cli::{main, Companion, Profile};

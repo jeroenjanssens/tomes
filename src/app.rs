@@ -52,7 +52,7 @@ pub enum PickAction {
     SendTo(SendTo),
     Pane(String),
     RunIn(RunIn),
-    /// Open another book (a URL, a path, or `dsatcl`)
+    /// Open another book (a URL, a path, or the key of the built-in book)
     OpenBook(String),
 }
 
@@ -267,8 +267,9 @@ pub fn hint_labels(n: usize) -> Vec<String> {
     out
 }
 
+/// Inside the Docker image of the built-in book (its tools are right here)
 pub fn in_toolbox() -> bool {
-    std::env::var("DSATCL_TOOLBOX").is_ok_and(|v| v == "1")
+    crate::cli::companion().and_then(|c| c.toolbox_env).is_some_and(|var| std::env::var(var).is_ok_and(|v| v == "1"))
 }
 
 impl App {
@@ -1090,8 +1091,19 @@ impl App {
         }
     }
 
-    fn is_dsatcl(&self) -> bool {
-        self.book.info.title.contains("Data Science at the Command Line")
+    /// The Docker image with the tools for the book you're reading
+    fn toolbox_image(&self) -> Option<String> {
+        if let Some(i) = &self.config.docker_image {
+            return Some(i.clone());
+        }
+        let c = crate::cli::companion()?;
+        let key = self.book.source.key();
+        let ours = key == c.key || key == c.url || self.book.info.site_url.as_deref() == Some(c.url);
+        if ours {
+            c.docker_image.map(String::from)
+        } else {
+            None
+        }
     }
 
     fn docker_available() -> bool {
@@ -1104,11 +1116,9 @@ impl App {
     }
 
     pub fn start_terminal(&mut self) {
-        let run_in = if in_toolbox() || !self.is_dsatcl() {
-            Some(RunIn::Local)
-        } else {
-            self.config.run_in.or(self.state.run_in)
-        };
+        let image = self.toolbox_image();
+        let run_in =
+            if in_toolbox() || image.is_none() { Some(RunIn::Local) } else { self.config.run_in.or(self.state.run_in) };
         let run_in = match run_in {
             Some(r) => r,
             None => {
@@ -1121,7 +1131,7 @@ impl App {
                         ],
                         options: vec![
                             (
-                                format!("In the Data Science Toolbox (Docker: {})", self.config.docker_image),
+                                format!("In the book's Docker image ({})", image.clone().unwrap_or_default()),
                                 PickAction::RunIn(RunIn::Docker),
                             ),
                             ("On this machine".into(), PickAction::RunIn(RunIn::Local)),
@@ -1150,9 +1160,9 @@ impl App {
                         "-it".into(),
                         "-v".into(),
                         format!("{cwd}:/data"),
-                        self.config.docker_image.clone(),
+                        self.toolbox_image().unwrap_or_default(),
                     ],
-                    format!("Docker: {}", self.config.docker_image),
+                    format!("Docker: {}", self.toolbox_image().unwrap_or_default()),
                 )
             }
             RunIn::Local => (vec![shell.clone()], shell),
@@ -1603,7 +1613,7 @@ impl App {
             detail: String::new(),
             action: PickAction::SendTo(SendTo::Terminal),
         });
-        if self.is_dsatcl() && !in_toolbox() {
+        if self.toolbox_image().is_some() && !in_toolbox() {
             items.push(PickItem {
                 icon: " ".into(),
                 text: "  … running the Data Science Toolbox (Docker)".into(),
@@ -1806,17 +1816,24 @@ impl App {
             items.push(PickItem {
                 icon: "↺".into(),
                 text: b.title.clone().unwrap_or_else(|| location.clone()),
-                detail: if location == crate::source::EMBEDDED { "in this program".into() } else { location.clone() },
+                detail: if crate::source::built_in().is_some_and(|b| b.key == location) {
+                    "in this program".into()
+                } else {
+                    location.clone()
+                },
                 action: PickAction::OpenBook(location),
             });
         }
         for e in crate::library::BOOKS {
-            let embedded = e.url == crate::SITE_URL && crate::source::has_embedded();
-            let key = if embedded { crate::source::EMBEDDED.to_string() } else { e.url.to_string() };
+            let built_in = crate::source::built_in().filter(|b| b.url == e.url);
+            let key = match &built_in {
+                Some(b) => b.key.to_string(),
+                None => e.url.to_string(),
+            };
             if seen.contains(&key) {
                 continue;
             }
-            let location = if embedded { crate::source::EMBEDDED.to_string() } else { e.url.to_string() };
+            let location = key.clone();
             let by = if e.publisher.is_empty() {
                 e.authors.to_string()
             } else {

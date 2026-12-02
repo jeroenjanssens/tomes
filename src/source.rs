@@ -22,24 +22,25 @@ pub trait Source: Send + Sync {
     }
 }
 
-#[cfg(embed_book)]
-#[derive(rust_embed::RustEmbed)]
-#[folder = "$DSATCL_BOOK_DIR"]
-struct Embedded;
+/// A book built into the program (dsatcl builds in Data Science at the
+/// Command Line): files from a function, e.g. what `rust-embed` provides
+pub struct StaticSource {
+    /// What it's called in the saved state and the list of books
+    pub key: &'static str,
+    /// Where the same book is on the web
+    pub url: &'static str,
+    pub files: fn(&str) -> Option<std::borrow::Cow<'static, [u8]>>,
+}
 
-#[cfg(embed_book)]
-pub struct EmbeddedSource;
-
-#[cfg(embed_book)]
-impl Source for EmbeddedSource {
+impl Source for StaticSource {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
-        Embedded::get(path).map(|f| f.data.into_owned())
+        (self.files)(path).map(|d| d.into_owned())
     }
     fn key(&self) -> String {
-        "dsatcl".to_string()
+        self.key.to_string()
     }
     fn web_url(&self, path: &str) -> Option<String> {
-        Some(format!("{}{}", crate::SITE_URL, path))
+        Some(format!("{}{}", self.url, path))
     }
     fn local_path(&self, path: &str) -> Option<PathBuf> {
         // Write the file to the cache, so another program can open it
@@ -180,22 +181,24 @@ impl Source for UrlSource {
     }
 }
 
-/// The key of the book in this program
-pub const EMBEDDED: &str = "dsatcl";
+static BUILT_IN: std::sync::OnceLock<std::sync::Arc<StaticSource>> = std::sync::OnceLock::new();
 
-pub fn has_embedded() -> bool {
-    cfg!(embed_book)
+/// The book built into this program, if any
+pub fn set_built_in(source: StaticSource) {
+    let _ = BUILT_IN.set(std::sync::Arc::new(source));
 }
 
-/// A book from a location: a URL, a directory or HTML file, or the book in
-/// this program (`dsatcl`)
+pub fn built_in() -> Option<std::sync::Arc<StaticSource>> {
+    BUILT_IN.get().cloned()
+}
+
+/// A book from a location: a URL, a directory or HTML file, or the key of
+/// the book built into the program
 pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source>> {
-    #[cfg(embed_book)]
-    if location == EMBEDDED || location == crate::SITE_URL {
-        return Ok(std::sync::Arc::new(EmbeddedSource));
-    }
-    if location == EMBEDDED {
-        return Ok(std::sync::Arc::new(UrlSource::new(crate::SITE_URL)));
+    if let Some(b) = built_in() {
+        if location == b.key || location == b.url {
+            return Ok(b);
+        }
     }
     if location.starts_with("http://") || location.starts_with("https://") {
         return Ok(std::sync::Arc::new(UrlSource::new(location)));

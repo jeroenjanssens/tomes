@@ -3,7 +3,8 @@
 //!
 //! Both live in `$XDG_CONFIG_HOME/<app>` and `$XDG_STATE_HOME/<app>`
 //! (`~/.config` and `~/.local/state` by default), where the app is `tomes`
-//! or `dsatcl`. `TOMES_HOME` or `DSATCL_HOME` puts both in one directory.
+//! or a program built on it (like `dsatcl`). `TOMES_HOME` (or `DSATCL_HOME`)
+//! puts both in one directory.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -57,7 +58,9 @@ pub struct Config {
     pub terminal_position: String,
     /// Run the follow-along terminal in Docker or locally (overrides the saved choice)
     pub run_in: Option<RunIn>,
-    pub docker_image: String,
+    /// The Docker image for the terminal in the reader (default: the one
+    /// that comes with the built-in book)
+    pub docker_image: Option<String>,
     pub shell: Option<String>,
     /// Lines to keep above and below the cursor
     pub scrolloff: usize,
@@ -86,7 +89,7 @@ impl Default for Config {
             send: SendTo::Auto,
             terminal_position: "auto".into(),
             run_in: None,
-            docker_image: "datasciencetoolbox/dsatcl2e".into(),
+            docker_image: None,
             shell: None,
             scrolloff: 4,
             smooth_scroll: false,
@@ -98,7 +101,7 @@ impl Default for Config {
 
 static APP: std::sync::OnceLock<&'static str> = std::sync::OnceLock::new();
 
-/// `tomes` or `dsatcl`: each has its own configuration and state
+/// `tomes`, or a program built on it: each has its own configuration and state
 pub fn set_app(name: &'static str) {
     let _ = APP.set(name);
 }
@@ -227,7 +230,7 @@ pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are
 # send = "auto"              # where `s` sends commands: tmux, terminal, or clipboard
 # terminal_position = "auto" # bottom or right
 # run_in = "docker"          # or "local"
-# docker_image = "datasciencetoolbox/dsatcl2e"
+# docker_image = "datasciencetoolbox/dsatcl2e"  # for :run docker
 # shell = "/bin/zsh"
 # scrolloff = 4
 # smooth_scroll = false
