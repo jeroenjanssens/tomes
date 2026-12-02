@@ -197,6 +197,10 @@ pub fn built_in() -> Option<std::sync::Arc<StaticSource>> {
 pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source>> {
     if let Some(b) = built_in() {
         if location == b.key || location == b.url {
+            // Built without the book's files: read it from the web
+            if (b.files)("index.html").is_none() {
+                return Ok(std::sync::Arc::new(UrlSource::new(b.url)));
+            }
             return Ok(b);
         }
     }
