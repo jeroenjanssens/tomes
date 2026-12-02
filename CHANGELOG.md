@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-02)
 
 - **More formats.** tomes reads books made with bookdown (GitBook and
   `bs4_book`), Jupyter Book 1, and mdBook, besides Quarto. It finds out the
