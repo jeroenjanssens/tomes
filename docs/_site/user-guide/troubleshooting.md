@@ -22,7 +22,7 @@ Over SSH and in containers, tomes copies with OSC 52. Your terminal must allow i
 
 ## A book doesn't open
 
-tomes reads books made with Quarto. Books made with bookdown or other tools aren't supported yet. For a book on your computer, point tomes at the rendered output (`_book`, `_site`, `docs`), not at the `.qmd` files.
+tomes reads books made with Quarto, bookdown, Jupyter Book (version 1), and mdBook; anything else is read as a single page. `:info` shows which format tomes found. For a book on your computer, point tomes at the rendered output (`_book`, `_site`, `docs`, `_build/html`, `book`), not at the source files.
 
 ## Something else
 

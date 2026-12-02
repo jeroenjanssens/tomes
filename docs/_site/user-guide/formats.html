@@ -8,9 +8,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="How to make a Quarto book read well in tomes">
+<meta name="description" content="Quarto, bookdown, Jupyter Book, and mdBook, and how to make a book read well">
 
-<title>For authors | tomes</title>
+<title>Supported formats | tomes</title>
 <meta property="og:type" content="website">
 <style>
 /* Default styles provided by pandoc.
@@ -132,16 +132,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="gd-navbar-style" data-preset="mint">
 <meta name="gd-content-style" data-preset="mint" data-pages="homepage">
 <style>:root{--gd-nav-prefix-api:"API";--gd-nav-prefix-cli:"CLI";--gd-nav-prefix-mcp:"MCP";}</style>
-<link rel="canonical" href="https://tomes.jeroenjanssens.com/user-guide/for-authors.html">
-<meta property="og:url" content="https://tomes.jeroenjanssens.com/user-guide/for-authors.html">
-<link rel="alternate" type="text/markdown" href="for-authors.md">
+<link rel="canonical" href="https://tomes.jeroenjanssens.com/user-guide/formats.html">
+<meta property="og:url" content="https://tomes.jeroenjanssens.com/user-guide/formats.html">
+<link rel="alternate" type="text/markdown" href="formats.md">
 
 
-<meta property="og:title" content="For authors | tomes">
-<meta property="og:description" content="How to make a Quarto book read well in tomes">
+<meta property="og:title" content="Supported formats | tomes">
+<meta property="og:description" content="Quarto, bookdown, Jupyter Book, and mdBook, and how to make a book read well">
 <meta property="og:site_name" content="tomes">
-<meta name="twitter:title" content="For authors | tomes">
-<meta name="twitter:description" content="How to make a Quarto book read well in tomes">
+<meta name="twitter:title" content="Supported formats | tomes">
+<meta name="twitter:description" content="Quarto, bookdown, Jupyter Book, and mdBook, and how to make a book read well">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -195,7 +195,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <h1 class="quarto-secondary-nav-title no-breadcrumbs">For authors</h1>
+        <h1 class="quarto-secondary-nav-title no-breadcrumbs">Supported formats</h1>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -317,8 +317,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/for-authors.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">For authors</span></a>
+  <a href="../user-guide/formats.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Supported formats</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -340,7 +340,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul class="collapse">
   <li><a href="#what-tomes-understands" id="toc-what-tomes-understands" class="nav-link active" data-scroll-target="#what-tomes-understands">What tomes understands</a></li>
-  <li><a href="#tips" id="toc-tips" class="nav-link" data-scroll-target="#tips">Tips</a></li>
+  <li><a href="#tips-for-authors" id="toc-tips-for-authors" class="nav-link" data-scroll-target="#tips-for-authors">Tips for authors</a></li>
   <li><a href="#your-book-in-a-program-of-its-own" id="toc-your-book-in-a-program-of-its-own" class="nav-link" data-scroll-target="#your-book-in-a-program-of-its-own">Your book in a program of its own</a></li>
   </ul>
 </nav>
@@ -350,12 +350,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title d-none d-lg-block">For authors</h1>
+<h1 class="title d-none d-lg-block">Supported formats</h1>
 </div>
 
 <div>
   <div class="description">
-    How to make a Quarto book read well in tomes
+    Quarto, bookdown, Jupyter Book, and mdBook, and how to make a book read well
   </div>
 </div>
 
@@ -372,23 +372,101 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>tomes reads the HTML that Quarto makes for books and websites, so most books work as they are. A few things make them work better.</p>
+<p>tomes reads the HTML that these tools make for books, so books work as they are, on the web and on your computer:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>Quarto</th>
+<th>bookdown</th>
+<th>Jupyter Book</th>
+<th>mdBook</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Themes</td>
+<td>books and websites</td>
+<td>GitBook and <code>bs4_book</code></td>
+<td>version 1 (Sphinx Book Theme)</td>
+<td>all</td>
+</tr>
+<tr class="even">
+<td>Outline and parts</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓, nested chapters too</td>
+</tr>
+<tr class="odd">
+<td>Section numbers</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓ (when numbered)</td>
+<td>in the outline</td>
+</tr>
+<tr class="even">
+<td>Code colors</td>
+<td>Pandoc’s</td>
+<td>Pandoc’s</td>
+<td>Pygments’</td>
+<td>tomes colors it</td>
+</tr>
+<tr class="odd">
+<td>Notebook output</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓, with ANSI colors</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Callouts</td>
+<td>✓</td>
+<td><code>rmdnote</code>, <code>callout-*</code>, …</td>
+<td>admonitions</td>
+<td>alerts, mdbook-admonish</td>
+</tr>
+<tr class="odd">
+<td>Footnotes</td>
+<td>✓</td>
+<td>✓, also <code>bs4_book</code>’s popovers</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr class="even">
+<td>Hidden lines</td>
+<td></td>
+<td></td>
+<td></td>
+<td>✓ (<code>za</code> shows them, <code>yc</code> copies them)</td>
+</tr>
+<tr class="odd">
+<td>Terminal sessions</td>
+<td>quarto-term</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>tomes finds out the format by itself; <code>:info</code> shows which one it found. A page made with something else is read as a single page.</p>
+<p>In a project directory, tomes looks for the output in <code>_book</code> (Quarto, bookdown), <code>_site</code>, <code>docs</code>, <code>_build/html</code> (Jupyter Book), and <code>book</code> (mdBook).</p>
+<p>Jupyter Book 2 builds its pages in the browser, so it isn’t supported yet.</p>
 <section id="what-tomes-understands" class="level1">
 <h1>What tomes understands</h1>
 <ul>
-<li>Books and websites, with the outline from Quarto’s sidebar (parts too)</li>
 <li>Headings with their numbers, callouts (also collapsed ones), block quotes, lists, definition lists, figures with captions, tables, tabsets</li>
 <li>Cross-references, footnotes, citations (as footnotes), links</li>
-<li>Code with Pandoc’s syntax highlighting, mapped to the 16 terminal colors</li>
+<li>Code with syntax highlighting, mapped to the 16 terminal colors</li>
 <li>Terminal sessions made with <a href="https://quarto-term.jeroenjanssens.com">quarto-term</a>, with their colors, prompts, and callouts, and its palettes</li>
 <li>Images: PNG, JPEG, GIF, WebP, and SVG</li>
 </ul>
 <p>Math is shown as its TeX source. Interactive widgets, videos, and Mermaid diagrams that are drawn in the browser are replaced by a note.</p>
 </section>
-<section id="tips" class="level1">
-<h1>Tips</h1>
+<section id="tips-for-authors" class="level1">
+<h1>Tips for authors</h1>
 <ul>
-<li><strong>Set <code>site-url</code></strong> in <code>_quarto.yml</code>: <code>gx</code> then opens the section on your website.</li>
+<li><strong>Set the site’s URL</strong> (<code>site-url</code> in Quarto, <code>url</code> in bookdown): <code>gx</code> then opens the section on your website.</li>
 <li><strong>Give figures alt text and captions</strong>: tomes shows the caption under the image, and the alt text when it can’t show the image.</li>
 <li><strong>Keep code within 80 columns</strong>: wider code scrolls sideways.</li>
 <li><strong>Use quarto-term for terminal sessions</strong>: they keep their colors, and <code>yc</code> copies just the commands.</li>

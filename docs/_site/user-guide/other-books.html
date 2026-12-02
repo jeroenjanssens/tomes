@@ -318,8 +318,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/for-authors.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">For authors</span></a>
+  <a href="../user-guide/formats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Supported formats</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -340,7 +340,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#the-list" id="toc-the-list" class="nav-link active" data-scroll-target="#the-list">The list</a></li>
+  <li><a href="#books-made-with-other-tools" id="toc-books-made-with-other-tools" class="nav-link active" data-scroll-target="#books-made-with-other-tools">Books made with other tools</a></li>
+  <li><a href="#the-list" id="toc-the-list" class="nav-link" data-scroll-target="#the-list">The list</a></li>
   <li><a href="#books-on-the-web" id="toc-books-on-the-web" class="nav-link" data-scroll-target="#books-on-the-web">Books on the web</a></li>
   </ul>
 </nav>
@@ -372,12 +373,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>tomes reads any book or website made with Quarto:</p>
+<p>tomes reads books made with Quarto, bookdown, Jupyter Book, and mdBook (see <a href="../user-guide/formats.html">Supported formats</a>):</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://r4ds.hadley.nz/     <span class="co"># on the web</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> ~/projects/mybook/_book     <span class="co"># Quarto's output on your computer</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> ~/projects/mybook           <span class="co"># the project: tomes finds _book or _site</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> ~/projects/mybook/_book     <span class="co"># the output on your computer</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> ~/projects/mybook           <span class="co"># the project: tomes finds _book, _site, …</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> page.html                   <span class="co"># a single page</span></span></code></pre></div>
-<p><code>Space o</code> opens another book while you read: the books you’ve read come first, then a list of free books made with Quarto. Type to filter the list, or type a URL or a path and press <code>Enter</code>.</p>
+<p><code>Space o</code> opens another book while you read: the books you’ve read come first, then a list of free books. Type to filter the list, or type a URL or a path and press <code>Enter</code>.</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes https://r4ds.hadley.nz/</code></pre>
@@ -421,60 +422,191 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-screen" style="font-size:0.6em"><code> <span style="font-weight:bold">R for Data Science (2e)</span>         <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>  <span style="color:var(--term-4)">┃</span>
 <span style="color:var(--term-4);font-weight:bold">▸W</span><span style="color:var(--term-4)">╭</span><span style="color:var(--term-4);font-weight:bold"> Open a book (or type a URL or a path) </span><span style="color:var(--term-4)">─────────────────────────────────────────────────────────────────╮</span> <span style="color:var(--term-4)">┃</span>
- P<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4);font-weight:bold">› </span><span style="color:var(--term-4)">▏</span>                                                                                                 <span style="opacity:0.5">18 </span><span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
+ P<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4);font-weight:bold">› </span><span style="color:var(--term-4)">▏</span>                                                                                                 <span style="opacity:0.5">38 </span><span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
  I<span style="color:var(--term-4)">│</span><span style="opacity:0.5">────────────────────────────────────────────────────────────────────────────────────────────────────────</span><span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
  W<span style="color:var(--term-4)">│</span><span style="background:#444444;font-weight:bold"> </span><span style="color:var(--term-4);background:#444444;font-weight:bold">◇</span><span style="background:#444444;font-weight:bold"> Data Science at the Command Line (2e)                                                                </span><span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
- 1<span style="color:var(--term-4)">│</span><span style="background:#444444;font-weight:bold">   </span><span style="background:#444444;opacity:0.5">Jeroen Janssens · O'Reilly</span><span style="background:#444444;font-weight:bold">                                                                           </span><span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
+ 1<span style="color:var(--term-4)">│</span><span style="background:#444444;font-weight:bold">   </span><span style="background:#444444;opacity:0.5">Jeroen Janssens · O'Reilly · Quarto</span><span style="background:#444444;font-weight:bold">                                                                  </span><span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
  2<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Python for Data Analysis (3e)                                                                        <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
- 3<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Wes McKinney · O'Reilly</span>                                                                              <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
+ 3<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Wes McKinney · O'Reilly · Quarto</span>                                                                     <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
  4<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> R Packages (2e)                                                                                      <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
- 5<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Hadley Wickham and Jennifer Bryan · O'Reilly</span>                                                         <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
+ 5<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Hadley Wickham and Jennifer Bryan · O'Reilly · Quarto</span>                                                <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
  6<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> ggplot2: Elegant Graphics for Data Analysis (3e)                                                     <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 7<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Hadley Wickham, Danielle Navarro, and Thomas Lin Pedersen · Springer</span>                                 <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
+ 7<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Hadley Wickham, Danielle Navarro, and Thomas Lin Pedersen · Springer · Quarto</span>                        <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
  8<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Forecasting: Principles and Practice (3e)                                                            <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- V<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Rob J Hyndman and George Athanasopoulos · OTexts</span>                                                     <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
+ V<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Rob J Hyndman and George Athanasopoulos · OTexts · Quarto</span>                                            <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
  9<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Feature Engineering and Selection                                                                    <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Max Kuhn and Kjell Johnson · CRC Press</span>                                                               <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
+ 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Max Kuhn and Kjell Johnson · CRC Press · Quarto</span>                                                      <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
  1<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Dive into Deep Learning                                                                              <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- T<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Aston Zhang, Zachary C. Lipton, Mu Li, and Alexander J. Smola · Cambridge University Press</span>           <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
+ T<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Aston Zhang, Zachary C. Lipton, Mu Li, and Alexander J. Smola · Cambridge University Press · Quarto</span>  <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
  1<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Telling Stories with Data                                                                            <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Rohan Alexander · CRC Press</span>                                                                          <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
+ 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Rohan Alexander · CRC Press · Quarto</span>                                                                 <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
  1<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Introduction to Data Science                                                                         <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Rafael A. Irizarry · CRC Press</span>                                                                       <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
+ 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Rafael A. Irizarry · CRC Press · Quarto</span>                                                              <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
  1<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Introduction to Modern Statistics (2e)                                                               <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Mine Çetinkaya-Rundel and Johanna Hardin · OpenIntro</span>                                                 <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
+ 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Mine Çetinkaya-Rundel and Johanna Hardin · OpenIntro · Quarto</span>                                        <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
  1<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Causal Inference in R                                                                                <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Malcolm Barrett, Lucy D'Agostino McGowan, and Travis Gerke</span>                                           <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
+ 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Malcolm Barrett, Lucy D'Agostino McGowan, and Travis Gerke · Quarto</span>                                  <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
  I<span style="color:var(--term-4)">╰──────────────────────────────────────────────────────────────────────</span><span style="opacity:0.5"> ↑↓ choose · Enter go · Esc close </span><span style="color:var(--term-4)">╯</span> <span style="opacity:0.5">│</span>
  20  Spreadsheets                <span style="opacity:0.5">│</span>                <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff">     </span><span style="color:#ffffff;background:#f7f7f4">▀</span><span style="color:#cfceb9;background:#9b9a74">▀</span><span style="color:#7f7d44;background:#76723d">▀</span><span style="color:#6f6c3a;background:#6b6840">▀</span><span style="color:#c3c2b4;background:#737150">▄</span><span style="color:#fafaf9;background:#d8d7d1">▄</span><span style="color:#ffffff;background:#dddcdc">▀</span><span style="color:#f6f5f4;background:#9e9b93">▀</span><span style="color:#dcdbd6;background:#6b665b">▀</span><span style="color:#c4c1b8;background:#5e584e">▀</span><span style="color:#948c72;background:#544d43">▀</span><span style="color:#a5a194;background:#585348">▀</span><span style="color:#b7b5ac;background:#58534a">▀</span><span style="color:#9a958b;background:#5d574a">▀</span><span style="color:#736956;background:#504940">▀</span><span style="color:#7f7562;background:#3c3733">▀</span><span style="color:#8d887b;background:#413b36">▀</span><span style="color:#948e80;background:#4c453e">▀</span><span style="color:#7c776b;background:#554e46">▀</span><span style="color:#a29f9b;background:#5b554c">▀</span><span style="color:#b9b8b5;background:#5d564d">▀</span><span style="color:#a6a39f;background:#5a5048">▀</span><span style="color:#7a756e;background:#594f46">▀</span><span style="color:#60574e;background:#4e453d">▀</span><span style="color:#615a55;background:#504b46">▀</span><span style="color:#cfcecc;background:#c2c0bf">▄</span><span style="color:#ffffff;background:#ffffff">        </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
  21  Databases                   <span style="opacity:0.5">│</span>                <span style="color:#fcfcfc;background:#f3f3f3">▀</span><span style="color:#ffffff;background:#cccbca">▀</span><span style="color:#fbfbfb;background:#8f8d8b">▀</span><span style="color:#ececec;background:#6d6a65">▀</span><span style="color:#d0d0cf;background:#5c5853">▀</span><span style="color:#a7a6a5;background:#4a4642">▀</span><span style="color:#89887e;background:#4a4734">▀</span><span style="color:#69683f;background:#5b5832">▀</span><span style="color:#625f37;background:#4a4634">▀</span><span style="color:#94927e;background:#524d4a">▀</span><span style="color:#d5d4d3;background:#56514e">▀</span><span style="color:#8f8d8c;background:#443d3a">▀</span><span style="color:#4f4c4a;background:#4a433e">▀</span><span style="color:#4f4843;background:#3f3a38">▄</span><span style="color:#504741;background:#413b39">▄</span><span style="color:#4c433d;background:#47413d">▄</span><span style="color:#433b37;background:#39342e">▀</span><span style="color:#3f3832;background:#3e3732">▄</span><span style="color:#423b32;background:#3c3530">▄</span><span style="color:#423b31;background:#3e3732">▄</span><span style="color:#4c443d;background:#403930">▀</span><span style="color:#5a5149;background:#413a33">▀</span><span style="color:#595049;background:#3d3730">▀</span><span style="color:#5a5148;background:#3d372f">▀</span><span style="color:#5b5249;background:#3f3730">▀</span><span style="color:#544b42;background:#3e3731">▀</span><span style="color:#4f463d;background:#45403a">▀</span><span style="color:#56534f;background:#4a4038">▄</span><span style="color:#8c8a88;background:#453e37">▄</span><span style="color:#d3d2d1;background:#4c4844">▄</span><span style="color:#fcfcfc;background:#b3b2b0">▄</span><span style="color:#ffffff;background:#fcfcfb">▄</span><span style="color:#ffffff;background:#ffffff">        </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
 <span style="background:#3a3a3a"> Welcome                                                                          </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  1/38  Top </span></code></pre>
 </div>
 
+
+
 <p>Every book remembers where you were. tomes without arguments opens the book you read last.</p>
+<section id="books-made-with-other-tools" class="level1">
+<h1>Books made with other tools</h1>
+<p>A book made with bookdown, like <em>Mastering Shiny</em>:</p>
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes https://mastering-shiny.org/ -c 1</code></pre>
+</div>
+
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-screen" style="font-size:0.6em"><code> <span style="font-weight:bold">Mastering Shiny</span>                 <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>  <span style="color:var(--term-4)">┃</span>
+ Welcome                         <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">1  Your first Shiny app</span>                                                   <span style="opacity:0.5">│</span>
+ Preface                         <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="opacity:0.5">│</span>
+<span style="font-weight:bold"> Getting started</span>                 <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+ Introduction                    <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">1.1 Introduction</span>                                                          <span style="opacity:0.5">│</span>
+<span style="color:var(--term-4);font-weight:bold">▸1  Your first Shiny app</span>         <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">────────────────</span>                                                          <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.1 Introduction</span>              <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.2 Create app directory an…</span>  <span style="opacity:0.5">│</span> In this chapter, we’ll create a simple Shiny app. I’ll start by showing   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.3 Running and stopping</span>      <span style="opacity:0.5">│</span> you the minimum boilerplate needed for a Shiny app, and then you’ll       <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.4 Adding UI controls</span>        <span style="opacity:0.5">│</span> learn how to start and stop it. Next you’ll learn the two key components  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.5 Adding behaviour</span>          <span style="opacity:0.5">│</span> of every Shiny app: the <span style="font-weight:bold">UI</span> (short for user interface) which defines how   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.6 Reducing duplication wi…</span>  <span style="opacity:0.5">│</span> your app <span style="font-style:italic">looks</span>, and the <span style="font-weight:bold">server function</span> which defines how your app        <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.7 Summary</span>                   <span style="opacity:0.5">│</span> <span style="font-style:italic">works</span>. Shiny uses <span style="font-weight:bold">reactive programming</span> to automatically update outputs    <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.8 Exercises</span>                 <span style="opacity:0.5">│</span> when inputs change so we’ll finish off the chapter by learning the third  <span style="opacity:0.5">│</span>
+ 2  Basic UI                     <span style="opacity:0.5">│</span> important component of Shiny apps: reactive expressions.                  <span style="opacity:0.5">│</span>
+ 3  Basic reactivity             <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+ 4  Case study: ER injuries      <span style="opacity:0.5">│</span> If you haven’t already installed Shiny, install it now with:              <span style="opacity:0.5">│</span>
+<span style="font-weight:bold"> Shiny in action</span>                 <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+ Introduction                    <span style="opacity:0.5">│</span> <span style="background:#262626;opacity:0.5"> r</span><span style="background:#262626">                                                             </span><span style="background:#262626;opacity:0.5"> ⧉ copy </span><span style="background:#262626"> </span>  <span style="opacity:0.5">│</span>
+ 5  Workflow                     <span style="opacity:0.5">│</span> <span style="background:#262626"> </span><span style="color:var(--term-12);background:#262626;text-decoration:underline">install.packages</span><span style="background:#262626">(</span><span style="color:var(--term-2);background:#262626">"shiny"</span><span style="background:#262626">)                                              </span>  <span style="opacity:0.5">│</span>
+ 6  Layout, themes, HTML         <span style="opacity:0.5">│</span> <span style="background:#262626">                                                                        </span>  <span style="opacity:0.5">│</span>
+ 7  Graphics                     <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+ 8  User feedback                <span style="opacity:0.5">│</span> If you’ve already installed Shiny, use <span style="color:var(--term-6)">packageVersion("shiny")</span> to check   <span style="opacity:0.5">│</span>
+ 9  Uploads and downloads        <span style="opacity:0.5">│</span> that you have version 1.6.0 or greater.                                   <span style="opacity:0.5">│</span>
+ 10  Dynamic UI                  <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+ 11  Bookmarking                 <span style="opacity:0.5">│</span> Then load in your current R session:                                      <span style="opacity:0.5">│</span>
+ 12  Tidy evaluation             <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="font-weight:bold"> Mastering reactivity</span>            <span style="opacity:0.5">│</span> <span style="background:#262626;opacity:0.5"> r</span><span style="background:#262626">                                                             </span><span style="background:#262626;opacity:0.5"> ⧉ copy </span><span style="background:#262626"> </span>  <span style="opacity:0.5">│</span>
+ Introduction                    <span style="opacity:0.5">│</span> <span style="background:#262626"> </span><span style="color:var(--term-12);background:#262626;font-weight:bold;text-decoration:underline">library</span><span style="background:#262626">(</span><span style="color:var(--term-12);background:#262626;text-decoration:underline">shiny</span><span style="background:#262626">)                                                         </span>  <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search         </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  4/29  Top </span></code></pre>
+</div>
+
+
+<p>A notebook in Jupyter Book, like <em>Think Python</em>: every cell is followed by its output.</p>
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes https://allendowney.github.io/ThinkPython/ -c 1</code></pre>
+</div>
+
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-screen" style="font-size:0.6em"><code> <span style="font-weight:bold">Think Python</span>                    <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>  <span style="color:var(--term-4)">┃</span>
+ Think Python, 3rd edition       <span style="opacity:0.5">│</span> You can order print and ebook versions of <span style="font-style:italic">Think Python 3e</span> from            <span style="opacity:0.5">│</span>
+<span style="font-weight:bold"> Front Matter</span>                    <span style="opacity:0.5">│</span> <span style="color:var(--term-12);text-decoration:underline">Bookshop.org</span> and <span style="color:var(--term-12);text-decoration:underline">Amazon</span> (affiliate links).                                <span style="opacity:0.5">│</span>
+ Preface                         <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="font-weight:bold"> Chapters</span>                        <span style="opacity:0.5">│</span> If you find this book useful, please consider <span style="color:var(--term-12);text-decoration:underline">supporting free, open</span>       <span style="opacity:0.5">│</span>
+<span style="color:var(--term-4);font-weight:bold">▸1  Programming as a way of th…</span>  <span style="opacity:0.5">│</span> <span style="color:var(--term-12);text-decoration:underline">educational materials</span> from Green Tea Press.                               <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.1 Arithmetic operators</span>      <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.2 Expressions</span>               <span style="opacity:0.5">│</span> And you might like this new book-in-progress by Allen Downey, <span style="color:var(--term-12);font-style:italic;text-decoration:underline">You Would</span>   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.3 Arithmetic functions</span>      <span style="opacity:0.5">│</span> <span style="color:var(--term-12);font-style:italic;text-decoration:underline">Choose Now: Measuring America’s Progress Toward Fairness and Tolerance</span>.   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.4 Strings</span>                   <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.5 Values and types</span>          <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">1  Programming as a way of thinking</span>                                       <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.6 Formal and natural lang…</span>  <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.7 Debugging</span>                 <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.8 Glossary</span>                  <span style="opacity:0.5">│</span> <span style="color:var(--term-12);text-decoration:underline">Run this notebook on Colab</span>                                                <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.9 Exercises</span>                 <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">     1.9.1 Ask a virtual assis…</span>  <span style="opacity:0.5">│</span> The first goal of this book is to teach you how to program in Python.     <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">     1.9.2 Exercise</span>              <span style="opacity:0.5">│</span> But learning to program means learning a new way to think, so the second  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">     1.9.3 Exercise</span>              <span style="opacity:0.5">│</span> goal of this book is to help you think like a computer scientist. This    <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">     1.9.4 Exercise</span>              <span style="opacity:0.5">│</span> way of thinking combines some of the best features of mathematics,        <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">     1.9.5 Exercise</span>              <span style="opacity:0.5">│</span> engineering, and natural science. Like mathematicians, computer           <span style="opacity:0.5">│</span>
+ 2  Variables and Statements     <span style="opacity:0.5">│</span> scientists use formal languages to denote ideas – specifically            <span style="opacity:0.5">│</span>
+ 3  Functions                    <span style="opacity:0.5">│</span> computations. Like engineers, they design things, assembling components   <span style="opacity:0.5">│</span>
+ 4  Functions and Interfaces     <span style="opacity:0.5">│</span> into systems and evaluating trade-offs among alternatives. Like           <span style="opacity:0.5">│</span>
+ 5  Conditionals and Recursion   <span style="opacity:0.5">│</span> scientists, they observe the behavior of complex systems, form            <span style="opacity:0.5">│</span>
+ 6  Return Values                <span style="opacity:0.5">│</span> hypotheses, and test predictions.                                         <span style="opacity:0.5">│</span>
+ 7  Iteration and Search         <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+ 8  Strings and Regular Expres…  <span style="opacity:0.5">│</span> We will start with the most basic elements of programming and work our    <span style="opacity:0.5">│</span>
+ 9  Lists                        <span style="opacity:0.5">│</span> way up. In this chapter, we’ll see how Python represents numbers,         <span style="opacity:0.5">│</span>
+ 10  Dictionaries                <span style="opacity:0.5">│</span> letters, and words. And you’ll learn to perform arithmetic operations.    <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> 1  Programming as a way of thinking                                              </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  3/23  Top </span></code></pre>
+</div>
+
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-screen" style="font-size:0.6em"><code> <span style="font-weight:bold">Think Python</span>                    <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">┃</span>
+ Think Python, 3rd edition       <span style="opacity:0.5">│</span> And you might like this new book-in-progress by Allen Downey, <span style="color:var(--term-12);font-style:italic;text-decoration:underline">You Would</span>   <span style="opacity:0.5">│</span>
+<span style="font-weight:bold"> Front Matter</span>                    <span style="opacity:0.5">│</span> <span style="color:var(--term-12);font-style:italic;text-decoration:underline">Choose Now: Measuring America’s Progress Toward Fairness and Tolerance</span>.   <span style="opacity:0.5">│</span>
+ Preface                         <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="font-weight:bold"> Chapters</span>                        <span style="opacity:0.5">│</span> <span style="color:var(--term-4);background:#303030;font-weight:bold">1  Programming as a way of thinking</span><span style="background:#303030">                                     </span>  <span style="opacity:0.5">│</span>
+<span style="color:var(--term-4);font-weight:bold">▸1  Programming as a way of th…</span>  <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.1 Arithmetic operators</span>      <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.2 Expressions</span>               <span style="opacity:0.5">│</span> <span style="color:var(--term-12);text-decoration:underline">Run this notebook on Colab</span>                                                <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.3 Arithmetic functions</span>      <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.4 Strings</span>                   <span style="opacity:0.5">│</span> The first goal of this book is to teach you how to program in Python.     <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.5 Values and types</span>          <span style="opacity:0.5">│</span> But learning to program means learning a new way to think, so the second  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.6 Formal and natural lang…</span>  <span style="opacity:0.5">│</span> goal of this book is to help you think like a computer scientist. This    <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.7 Debugging</span>                 <span style="opacity:0.5">│</span> way of thinking combines some of the best features of mathematics,        <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.8 Glossary</span>                  <span style="opacity:0.5">│</span> engineering, and natural science. Like mathematicians, computer           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">   1.9 Exercises</span>                 <span style="opacity:0.5">│</span> scientists use formal languages to denote ideas – specifically            <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">     1.9.1 Ask a virtual assis…</span>  <span style="opacity:0.5">│</span> computations. Like engineers, they design things, assembling components   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">     1.9.2 Exercise</span>              <span style="opacity:0.5">│</span> into systems and evaluating trade-offs among alternatives. Like           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">     1.9.3 Exercise</span>              <span style="opacity:0.5">│</span> scientists, they observe the behavior of complex systems, form            <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">     1.9.4 Exercise</span>              <span style="opacity:0.5">│</span> hypotheses, and test predictions.                                         <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">     1.9.5 Exercise</span>              <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+ 2  Variables and Statements     <span style="opacity:0.5">│</span> We will start with the most basic elements of programming and work our    <span style="opacity:0.5">│</span>
+ 3  Functions                    <span style="opacity:0.5">│</span> way up. In this chapter, we’ll see how Python represents numbers,         <span style="opacity:0.5">│</span>
+ 4  Functions and Interfaces     <span style="opacity:0.5">│</span> letters, and words. And you’ll learn to perform arithmetic operations.    <span style="opacity:0.5">│</span>
+ 5  Conditionals and Recursion   <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+ 6  Return Values                <span style="opacity:0.5">│</span> You will also start to learn the vocabulary of programming, including     <span style="opacity:0.5">│</span>
+ 7  Iteration and Search         <span style="opacity:0.5">│</span> terms like operator, expression, value, and type. This vocabulary is      <span style="opacity:0.5">│</span>
+ 8  Strings and Regular Expres…  <span style="opacity:0.5">│</span> important – you will need it to understand the rest of the book, to       <span style="opacity:0.5">│</span>
+ 9  Lists                        <span style="opacity:0.5">│</span> communicate with other programmers, and to use and understand virtual     <span style="opacity:0.5">│</span>
+ 10  Dictionaries                <span style="opacity:0.5">│</span> assistants.                                                               <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> 1  Programming as a way of thinking                                               </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  3/23  4% </span></code></pre>
+</div>
+
+
+</section>
 <section id="the-list" class="level1">
 <h1>The list</h1>
-<p>The list has free books that are made with Quarto (books made with bookdown, like <em>Mastering Shiny</em>, aren’t supported yet):</p>
+<p>Free books, with the publishers of their printed editions:</p>
+<p><strong>Quarto</strong></p>
 <ul>
-<li><em>Data Science at the Command Line</em> (O’Reilly)</li>
-<li><em>R for Data Science</em> (O’Reilly)</li>
-<li><em>Python for Data Analysis</em> (O’Reilly)</li>
-<li><em>R Packages</em> (O’Reilly)</li>
+<li><em>Data Science at the Command Line</em>, <em>R for Data Science</em>, <em>Python for Data Analysis</em>, <em>R Packages</em> (O’Reilly)</li>
 <li><em>ggplot2: Elegant Graphics for Data Analysis</em> (Springer)</li>
 <li><em>Forecasting: Principles and Practice</em> (OTexts)</li>
 <li><em>Dive into Deep Learning</em> (Cambridge University Press)</li>
-<li><em>Feature Engineering and Selection</em> (CRC Press)</li>
-<li><em>Telling Stories with Data</em>, <em>Introduction to Data Science</em>, <em>Applied Machine Learning Using mlr3 in R</em>, <em>Deep Learning and Scientific Computing with R torch</em>, <em>Geocomputation with Python</em> (CRC Press)</li>
+<li><em>Feature Engineering and Selection</em>, <em>Telling Stories with Data</em>, <em>Introduction to Data Science</em>, <em>Applied Machine Learning Using mlr3 in R</em>, <em>Deep Learning and Scientific Computing with R torch</em>, <em>Geocomputation with Python</em> (CRC Press)</li>
 <li><em>Introduction to Modern Statistics</em> (OpenIntro)</li>
 <li><em>Data Visualization: A Practical Introduction</em> (Princeton University Press)</li>
 <li><em>Causal Inference in R</em>, <em>Feature Engineering A-Z</em>, <em>What They Forgot to Teach You About R</em>, <em>Tidy Design Principles</em></li>
+</ul>
+<p><strong>bookdown</strong></p>
+<ul>
+<li><em>Mastering Shiny</em>, <em>Tidy Modeling with R</em>, <em>Text Mining with R</em>, <em>R Graphics Cookbook</em>, <em>Fundamentals of Data Visualization</em>, <em>Efficient R Programming</em>, <em>Hands-On Programming with R</em> (O’Reilly)</li>
+<li><em>Advanced R</em>, <em>R Markdown: The Definitive Guide</em>, <em>Geocomputation with R</em>, <em>Supervised Machine Learning for Text Analysis in R</em>, <em>Bayes Rules!</em>, <em>ModernDive</em>, <em>Data Science: A First Introduction</em> (CRC Press)</li>
+<li><em>Happy Git and GitHub for the useR</em></li>
+</ul>
+<p><strong>Jupyter Book</strong></p>
+<ul>
+<li><em>Think Python</em>, <em>Think Stats</em>, <em>Think Bayes</em> (O’Reilly)</li>
+</ul>
+<p><strong>mdBook</strong></p>
+<ul>
+<li><em>The Rust Programming Language</em> (No Starch Press), <em>Rust by Example</em></li>
 </ul>
 <p>Know a good one? <a href="https://github.com/jeroenjanssens/tomes/issues">Open an issue</a>.</p>
 </section>
 <section id="books-on-the-web" class="level1">
 <h1>Books on the web</h1>
 <p>tomes downloads a page when you open it, and the rest of the book in the background (for searching). Everything it downloads is kept in your cache folder, so a book you’ve read opens without the internet too.</p>
-
 
 
 </section>

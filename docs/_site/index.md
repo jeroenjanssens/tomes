@@ -2,9 +2,9 @@
 
 tomes
 
-Read books made with Quarto in your terminal
+Read books made with Quarto, bookdown, Jupyter Book, or mdBook in your terminal
 
-**tomes reads books made with [Quarto](https://quarto.org) in your terminal.** Code and terminal output keep their colors. Search the whole book, follow links and footnotes, copy code, and run it in a terminal next to the book.
+**tomes reads books made with [Quarto](https://quarto.org), [bookdown](https://bookdown.org), [Jupyter Book](https://jupyterbook.org), and [mdBook](https://rust-lang.github.io/mdBook/) in your terminal.** Code and terminal output keep their colors. Search the whole book, follow links and footnotes, copy code, and run it in a terminal next to the book.
 
 ``` bash
 uvx tomes https://r4ds.hadley.nz/
@@ -23,7 +23,7 @@ When a book is about code, the terminal is where the code runs. With tomes the b
 - **Search.** `/` on the page, `Ctrl-p` in the whole book, straight to the line.
 - **Links, cross-references, and footnotes** work, and `K` shows them in a popup.
 - **Images** with the Kitty, iTerm2, or Sixel protocol, and colored blocks everywhere else. **Tables** fit the width or scroll sideways.
-- **Books on the web or on your computer.** `Space o` lists free books made with Quarto, like *R for Data Science* and *Python for Data Analysis*.
+- **Books on the web or on your computer.** `Space o` lists free books, like *R for Data Science*, *Mastering Shiny*, *Think Python*, and *The Rust Programming Language*.
 - **On the command line**, too: `cat`, `toc`, `search`, and `commands`.
 
 ### Install

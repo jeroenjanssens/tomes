@@ -1,6 +1,6 @@
 # tomes
 
-Read books made with Quarto in your terminal: a book on the web, or one on your computer.
+Read books made with Quarto, bookdown, Jupyter Book, or mdBook in your terminal: a book on the web, or one on your computer.
 
 ``` bash
 tomes [OPTIONS] [LOCATION] COMMAND [ARGS]...
@@ -8,12 +8,12 @@ tomes [OPTIONS] [LOCATION] COMMAND [ARGS]...
 
 Full `--help` output
 
-    Read books made with Quarto in your terminal: a book on the web, or one on your computer.
+    Read books made with Quarto, bookdown, Jupyter Book, or mdBook in your terminal: a book on the web, or one on your computer.
 
     Usage: tomes [OPTIONS] [LOCATION] [COMMAND]
 
     Commands:
-      open      Read another Quarto book or website: a directory, an HTML file, or a URL
+      open      Read another book or website: a directory, an HTML file, or a URL
       cat       Print a chapter (with colors when the output is a terminal)
       toc       Print the outline
       search    Search the book and print the matches
@@ -53,7 +53,7 @@ Full `--help` output
               Maximum width of the text
 
       -b, --book <LOCATION>
-              Another Quarto book or website (a directory, an HTML file, or a URL) for any command, e.g. `--book ./_book toc`
+              Another book or website (a directory, an HTML file, or a URL) for any command, e.g. `--book ./_book toc`
 
       -h, --help
               Print help (see a summary with '-h')
@@ -64,7 +64,7 @@ Full `--help` output
     Examples:
       tomes                          Read where you left off (or pick a book)
       tomes https://r4ds.hadley.nz/  Read R for Data Science
-      tomes ./_book                  Read a Quarto book on your computer
+      tomes ./_book                  Read a book on your computer
       tomes -b ./_book toc           Print the outline
       tomes -b ./_book cat 3         Print chapter 3
       tomes -b ./_book search join   Search the book
@@ -115,7 +115,7 @@ Optional.
 ## Commands
 
 `open`  
-[Read another Quarto book or website: a directory, an HTML file, or a URL](open.md)
+[Read another book or website: a directory, an HTML file, or a URL](open.md)
 
 `cat`  
 [Print a chapter (with colors when the output is a terminal)](cat.md)

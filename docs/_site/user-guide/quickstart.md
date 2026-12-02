@@ -1,6 +1,6 @@
 # Quick start
 
-Give `tomes` the address of a book made with Quarto. Here it's *R for Data Science*:
+Give `tomes` the address of a book made with Quarto, bookdown, Jupyter Book, or mdBook. Here it's *R for Data Science*:
 
 tomes
 

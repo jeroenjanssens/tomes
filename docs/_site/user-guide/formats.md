@@ -1,21 +1,38 @@
-# For authors
+# Supported formats
 
-tomes reads the HTML that Quarto makes for books and websites, so most books work as they are. A few things make them work better.
+tomes reads the HTML that these tools make for books, so books work as they are, on the web and on your computer:
+
+|  | Quarto | bookdown | Jupyter Book | mdBook |
+|----|----|----|----|----|
+| Themes | books and websites | GitBook and `bs4_book` | version 1 (Sphinx Book Theme) | all |
+| Outline and parts | ✓ | ✓ | ✓ | ✓, nested chapters too |
+| Section numbers | ✓ | ✓ | ✓ (when numbered) | in the outline |
+| Code colors | Pandoc's | Pandoc's | Pygments' | tomes colors it |
+| Notebook output | ✓ | ✓ | ✓, with ANSI colors |  |
+| Callouts | ✓ | `rmdnote`, `callout-*`, … | admonitions | alerts, mdbook-admonish |
+| Footnotes | ✓ | ✓, also `bs4_book`'s popovers | ✓ | ✓ |
+| Hidden lines |  |  |  | ✓ (`za` shows them, `yc` copies them) |
+| Terminal sessions | quarto-term |  |  |  |
+
+tomes finds out the format by itself; `:info` shows which one it found. A page made with something else is read as a single page.
+
+In a project directory, tomes looks for the output in `_book` (Quarto, bookdown), `_site`, `docs`, `_build/html` (Jupyter Book), and `book` (mdBook).
+
+Jupyter Book 2 builds its pages in the browser, so it isn't supported yet.
 
 ## What tomes understands
 
-- Books and websites, with the outline from Quarto's sidebar (parts too)
 - Headings with their numbers, callouts (also collapsed ones), block quotes, lists, definition lists, figures with captions, tables, tabsets
 - Cross-references, footnotes, citations (as footnotes), links
-- Code with Pandoc's syntax highlighting, mapped to the 16 terminal colors
+- Code with syntax highlighting, mapped to the 16 terminal colors
 - Terminal sessions made with [quarto-term](https://quarto-term.jeroenjanssens.com), with their colors, prompts, and callouts, and its palettes
 - Images: PNG, JPEG, GIF, WebP, and SVG
 
 Math is shown as its TeX source. Interactive widgets, videos, and Mermaid diagrams that are drawn in the browser are replaced by a note.
 
-## Tips
+## Tips for authors
 
-- **Set `site-url`** in `_quarto.yml`: `gx` then opens the section on your website.
+- **Set the site's URL** (`site-url` in Quarto, `url` in bookdown): `gx` then opens the section on your website.
 - **Give figures alt text and captions**: tomes shows the caption under the image, and the alt text when it can't show the image.
 - **Keep code within 80 columns**: wider code scrolls sideways.
 - **Use quarto-term for terminal sessions**: they keep their colors, and `yc` copies just the commands.

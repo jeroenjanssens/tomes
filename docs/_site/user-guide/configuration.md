@@ -43,6 +43,7 @@ keys_preset = "vim"         # or "less"
 | `:width 100`, `:set fold=20`, `:set mouse=off` | Settings for now |
 | `:target tmux` | Where commands go |
 | `:images` | Which image protocol tomes found |
+| `:info` | The book: its title, format, address, and how many pages are loaded |
 | `:fold`, `:unfold`, `:bookmarks`, `:web`, `:q` | And more |
 
 ## What tomes remembers

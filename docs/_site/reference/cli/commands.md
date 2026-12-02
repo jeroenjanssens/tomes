@@ -23,7 +23,7 @@ Full `--help` output
           --no-images        Don't show images
           --no-mouse         Don't use the mouse (the terminal selects text as usual)
           --width <WIDTH>    Maximum width of the text
-      -b, --book <LOCATION>  Another Quarto book or website (a directory, an HTML file, or a URL) for any command, e.g. `--book ./_book toc`
+      -b, --book <LOCATION>  Another book or website (a directory, an HTML file, or a URL) for any command, e.g. `--book ./_book toc`
       -h, --help             Print help
 
 ## Arguments
@@ -55,7 +55,7 @@ Don't use the mouse (the terminal selects text as usual)
 Maximum width of the text
 
 `-b, --book <LOCATION>: location`  
-Another Quarto book or website (a directory, an HTML file, or a URL) for any command, e.g. `-`-b`ook ./_book toc`
+Another book or website (a directory, an HTML file, or a URL) for any command, e.g. `-`-b`ook ./_book toc`
 
 `-h, --help`  
 Print help
