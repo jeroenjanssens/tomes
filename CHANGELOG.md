@@ -2,6 +2,11 @@
 
 ## 0.2.0 (2026-12-02)
 
+- **A cache first.** A book from the web is downloaded once and then read
+  from the cache for a week (`cache_days`), so it opens at once, also
+  offline. `:refresh` and `--refresh` download it again, and `tomes cache`
+  lists (or `--clear`s) the cached books. Downloads give up after 5 seconds
+  without a connection instead of hanging. `TOMES_HOME` holds the cache too.
 - **More formats.** tomes reads books made with bookdown (GitBook and
   `bs4_book`), Jupyter Book 1, and mdBook, besides Quarto. It finds out the
   format by itself, and `:info` shows which one it found.

@@ -1754,12 +1754,36 @@ impl App {
             return;
         }
         self.toast(format!("Opening {location} …"));
+        self.load_book(source, location);
+    }
+
+    /// Open a book on a thread; `Msg::BookOpened` switches to it
+    fn load_book(&mut self, source: std::sync::Arc<dyn crate::source::Source>, location: String) {
         self.opening = Some(location.clone());
         let tx = self.tx.clone();
         std::thread::spawn(move || {
             let result = Book::open(source).map_err(|e| format!("{e:#}"));
             let _ = tx.send(Msg::BookOpened(location, result));
         });
+    }
+
+    /// Download the book from the web again (`:refresh`)
+    fn refresh_book(&mut self) {
+        let key = self.book.source.key();
+        if !key.starts_with("http://") && !key.starts_with("https://") {
+            self.toast("This book isn't from the web, so it's always up to date");
+            return;
+        }
+        self.save_state();
+        let location = self.state.books.get(&key).and_then(|b| b.location.clone()).unwrap_or(key);
+        crate::source::refresh_next();
+        match crate::source::open_location(&location) {
+            Ok(source) => {
+                self.toast(format!("Downloading {location} again …"));
+                self.load_book(source, location);
+            }
+            Err(e) => self.toast(format!("{e}")),
+        }
     }
 
     fn switch_book(&mut self, book: Book, location: &str) {
@@ -2955,6 +2979,7 @@ impl App {
         match cmd {
             "q" | "quit" | "q!" | "wq" | "x" => self.quit = true,
             "toc" | "chapters" => self.open_chapters(),
+            "refresh" | "reload" => self.refresh_book(),
             "info" => {
                 let b = &self.book;
                 let pages = b.order.len();
@@ -3467,6 +3492,7 @@ const COMMANDS: &[&str] = &[
     "mouse",
     "images",
     "info",
+    "refresh",
     "target",
     "run",
     "terminal",

@@ -61,10 +61,22 @@ names in the help screen (`?`), like `next-chapter`, `find`, `send`,
 `~/.local/state/tomes/state.json` keeps, for every book, where you were,
 your marks and bookmarks, and the chapters you've read; and your choices
 (colors, light or dark, the mouse, the outline). `tomes config` shows where
-both files are. `TOMES_HOME` puts them both in another directory.
+both files are. `TOMES_HOME` puts them, and the cache, in another directory.
 
-Books from the web are cached in your cache folder (`~/Library/Caches/tomes`
-on macOS, `~/.cache/tomes` on Linux).
+## The cache
+
+A book from the web is downloaded once and kept in your cache folder
+(`~/Library/Caches/tomes` on macOS, `~/.cache/tomes` on Linux). For a week
+after that, tomes reads it from there: it opens at once, and also without
+the internet. After a week, tomes checks the web again, and uses the cache
+when it can't reach it.
+
+- `cache_days = 30` in the configuration changes the week; `cache_days = 0`
+  always checks the web.
+- `:refresh` in the reader, or `--refresh` on the command line, downloads the
+  book again now.
+- `tomes cache` lists the cached books with their size and when they were
+  downloaded; `tomes cache --clear` removes them.
 
 ## Environment variables
 

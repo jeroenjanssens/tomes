@@ -74,6 +74,9 @@ struct Cli {
     /// Read the current website instead of the copy in this program
     #[arg(long, global = true)]
     online: bool,
+    /// Download a book from the web again instead of reading it from the cache
+    #[arg(long, global = true)]
+    refresh: bool,
     /// Another book or website (a directory, an HTML file, or a URL)
     /// for any command, e.g. `--book ./_book toc`
     #[arg(short, long, global = true, value_name = "LOCATION")]
@@ -114,6 +117,12 @@ enum Cmd {
         /// Run it
         #[arg(long)]
         run: bool,
+    },
+    /// List the books from the web in the cache, or clear it
+    Cache {
+        /// Remove every cached book
+        #[arg(long)]
+        clear: bool,
     },
     /// Show where the configuration lives, or create it
     Config {
@@ -318,8 +327,39 @@ fn run(profile: &Profile) -> Result<()> {
         config.width = w.max(30);
     }
     let state = State::load();
+    source::set_cache_days(config.cache_days);
+    if cli.refresh {
+        source::refresh_next();
+    }
 
     match &cli.command {
+        Some(Cmd::Cache { clear }) => {
+            let dir = source::online_cache_dir().context("no cache directory")?;
+            if *clear {
+                if dir.exists() {
+                    std::fs::remove_dir_all(&dir)?;
+                }
+                say!("Cleared {}", dir.display());
+                return Ok(());
+            }
+            say!("Books from the web are cached in {}", dir.display());
+            let mut entries: Vec<_> = std::fs::read_dir(&dir).map(|r| r.flatten().collect()).unwrap_or_default();
+            entries.sort_by_key(|e| e.file_name());
+            for e in entries {
+                let path = e.path();
+                if !path.is_dir() {
+                    continue;
+                }
+                let size: u64 = walk_size(&path);
+                let age = match source::fetched_at(&path).and_then(|t| t.elapsed().ok()) {
+                    Some(a) if a.as_secs() < 86400 => "today".to_string(),
+                    Some(a) => format!("{} days ago", a.as_secs() / 86400),
+                    None => "-".to_string(),
+                };
+                say!("{:>8.1} MB  {:<14} {}", size as f64 / 1e6, age, e.file_name().to_string_lossy());
+            }
+            return Ok(());
+        }
         Some(Cmd::Config { init }) => {
             let path = config::config_path().context("no home directory")?;
             if *init && !path.exists() {
@@ -364,8 +404,7 @@ fn run(profile: &Profile) -> Result<()> {
             let url = data_url.unwrap_or_default().to_string();
             let path = dir.join("data.zip");
             eprintln!("Downloading {url} …");
-            let mut resp = ureq::get(&url).header("User-Agent", concat!("tomes/", env!("CARGO_PKG_VERSION"))).call()?;
-            let data = resp.body_mut().with_config().limit(256 * 1024 * 1024).read_to_vec()?;
+            let data = source::http_get(&url)?;
             std::fs::write(&path, &data)?;
             say!("Saved {} ({} KB). Unpack it with: unzip {}", path.display(), data.len() / 1024, path.display());
             return Ok(());
@@ -769,4 +808,19 @@ fn event_loop(app: &mut App, rx: mpsc::Receiver<Msg>) -> Result<()> {
             Err(mpsc::RecvTimeoutError::Disconnected) => return Ok(()),
         }
     }
+}
+
+/// The size of the files in a directory, recursively
+fn walk_size(dir: &std::path::Path) -> u64 {
+    std::fs::read_dir(dir)
+        .map(|r| {
+            r.flatten()
+                .map(|e| match e.metadata() {
+                    Ok(m) if m.is_dir() => walk_size(&e.path()),
+                    Ok(m) => m.len(),
+                    Err(_) => 0,
+                })
+                .sum()
+        })
+        .unwrap_or(0)
 }

@@ -70,6 +70,9 @@ pub struct Config {
     pub keys_preset: String,
     /// Extra bindings: key sequence = action, e.g. `"ctrl-n" = "next-chapter"`
     pub keys: HashMap<String, String>,
+    /// Read a book from the web from the cache for this many days after
+    /// downloading it, then check the web again (0: always check)
+    pub cache_days: u64,
 }
 
 impl Default for Config {
@@ -95,6 +98,7 @@ impl Default for Config {
             smooth_scroll: false,
             keys_preset: "vim".into(),
             keys: HashMap::new(),
+            cache_days: 7,
         }
     }
 }
@@ -110,7 +114,7 @@ pub fn app_name() -> &'static str {
     APP.get().copied().unwrap_or("tomes")
 }
 
-/// `TOMES_HOME` or `DSATCL_HOME` puts the configuration and state in one directory
+/// `TOMES_HOME` or `DSATCL_HOME` puts the configuration, state, and cache in one directory
 fn home_override() -> Option<PathBuf> {
     std::env::var_os(format!("{}_HOME", app_name().to_uppercase())).map(PathBuf::from)
 }
@@ -122,6 +126,12 @@ fn xdg(var: &str, default: &str) -> Option<PathBuf> {
         }
     }
     dirs::home_dir().map(|h| h.join(default))
+}
+
+/// Where downloaded and unpacked books go: `TOMES_HOME/cache`, or the
+/// system's cache folder
+pub fn cache_dir() -> Option<PathBuf> {
+    home_override().map(|h| h.join("cache")).or_else(|| dirs::cache_dir().map(|d| d.join(app_name())))
 }
 
 pub fn config_path() -> Option<PathBuf> {
@@ -226,6 +236,7 @@ pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are
 # hyperlinks = true          # clickable links (OSC 8)
 # sidebar = true
 # fold_output_after = 30     # fold long output (0: never)
+# cache_days = 7             # read books from the web from the cache for 7 days (0: always check the web)
 # clipboard = "auto"         # system, tmux, or osc52
 # send = "auto"              # where `s` sends commands: tmux, terminal, or clipboard
 # terminal_position = "auto" # bottom or right

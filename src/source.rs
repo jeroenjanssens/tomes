@@ -1,7 +1,47 @@
 //! Where a book comes from: embedded in the binary, a directory with
-//! Quarto's output, or a website (cached for offline use).
+//! a book's output, or a website (cached, for speed and for offline use).
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::time::{Duration, SystemTime};
+
+/// How many days a book from the web is read from the cache before tomes
+/// checks the web again (0: always check). From the configuration.
+static CACHE_DAYS: AtomicU64 = AtomicU64::new(7);
+
+pub fn set_cache_days(days: u64) {
+    CACHE_DAYS.store(days, Ordering::Relaxed);
+}
+
+/// Download the next book from the web again, instead of reading the cache
+static REFRESH: AtomicBool = AtomicBool::new(false);
+
+pub fn refresh_next() {
+    REFRESH.store(true, Ordering::Relaxed);
+}
+
+/// The stamp in a book's cache directory: when the book was last downloaded
+const FETCHED: &str = ".fetched";
+
+/// Where books from the web are cached
+pub fn online_cache_dir() -> Option<PathBuf> {
+    crate::config::cache_dir().map(|d| d.join("online"))
+}
+
+/// A web request that gives up instead of hanging when there's no internet
+pub fn http_get(url: &str) -> anyhow::Result<Vec<u8>> {
+    static AGENT: std::sync::OnceLock<ureq::Agent> = std::sync::OnceLock::new();
+    let agent = AGENT.get_or_init(|| {
+        ureq::Agent::config_builder()
+            .timeout_connect(Some(Duration::from_secs(5)))
+            .timeout_global(Some(Duration::from_secs(120)))
+            .user_agent(concat!("tomes/", env!("CARGO_PKG_VERSION")))
+            .build()
+            .into()
+    });
+    let mut resp = agent.get(url).call()?;
+    Ok(resp.body_mut().with_config().limit(256 * 1024 * 1024).read_to_vec()?)
+}
 
 pub trait Source: Send + Sync {
     /// Read a file, relative to the book root
@@ -45,7 +85,7 @@ impl Source for StaticSource {
     fn local_path(&self, path: &str) -> Option<PathBuf> {
         // Write the file to the cache, so another program can open it
         let data = self.read(path)?;
-        let dir = dirs::cache_dir()?.join(crate::config::app_name()).join("embedded");
+        let dir = crate::config::cache_dir()?.join("embedded");
         let file = dir.join(path);
         if let Some(parent) = file.parent() {
             std::fs::create_dir_all(parent).ok()?;
@@ -114,53 +154,88 @@ impl Source for DirSource {
     }
 }
 
-/// A book on the web. Every file is cached, so it also works offline later.
+/// A book on the web. Every file is cached. For `cache_days` after a book
+/// was downloaded, it's read from the cache (only missing files are
+/// downloaded); after that, from the web, with the cache for when that fails.
 pub struct UrlSource {
     base: String,
     start: String,
     cache: Option<PathBuf>,
+    /// Read from the cache first
+    fresh: bool,
 }
 
 impl UrlSource {
     pub fn new(url: &str) -> Self {
-        let (base, start) = if url.ends_with('/') {
-            (url.to_string(), "index.html".to_string())
-        } else if let Some((b, f)) = url.rsplit_once('/') {
-            if f.contains('.') {
-                (format!("{b}/"), f.to_string())
-            } else {
-                (format!("{url}/"), "index.html".to_string())
-            }
+        let (base, start) = split_url(url);
+        let cache = online_cache_dir().map(|d| d.join(cache_name(&base)));
+        let days = CACHE_DAYS.load(Ordering::Relaxed);
+        let refresh = REFRESH.swap(false, Ordering::Relaxed);
+        let fresh = !refresh
+            && days > 0
+            && cache.as_ref().is_some_and(|c| {
+                fetched_at(c).and_then(|t| t.elapsed().ok()).is_some_and(|age| age < Duration::from_secs(days * 86400))
+            });
+        UrlSource { base, start, cache, fresh }
+    }
+}
+
+/// The base URL (ending in `/`) and the start page
+fn split_url(url: &str) -> (String, String) {
+    // Just the host: `https://r4ds.hadley.nz`
+    let after_scheme = url.split_once("://").map(|(_, r)| r).unwrap_or(url);
+    if url.ends_with('/') || !after_scheme.contains('/') {
+        let base = if url.ends_with('/') { url.to_string() } else { format!("{url}/") };
+        return (base, "index.html".to_string());
+    }
+    if url.ends_with('/') {
+        (url.to_string(), "index.html".to_string())
+    } else if let Some((b, f)) = url.rsplit_once('/') {
+        if f.contains('.') {
+            (format!("{b}/"), f.to_string())
         } else {
             (format!("{url}/"), "index.html".to_string())
-        };
-        let host_path: String = base
-            .split("://")
-            .nth(1)
-            .unwrap_or(&base)
-            .chars()
-            .map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' })
-            .collect();
-        let cache = dirs::cache_dir().map(|d| d.join(crate::config::app_name()).join("online").join(host_path));
-        UrlSource { base, start, cache }
+        }
+    } else {
+        (format!("{url}/"), "index.html".to_string())
     }
+}
+
+/// The directory name for a book's cache: `r4ds.hadley.nz_`
+fn cache_name(base: &str) -> String {
+    base.split("://")
+        .nth(1)
+        .unwrap_or(base)
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' })
+        .collect()
+}
+
+/// When the book in this cache directory was last downloaded
+pub fn fetched_at(dir: &Path) -> Option<SystemTime> {
+    std::fs::metadata(dir.join(FETCHED)).and_then(|m| m.modified()).ok()
 }
 
 impl Source for UrlSource {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
         let cached = self.cache.as_ref().map(|c| c.join(path));
-        let url = format!("{}{}", self.base, path);
-        let fetched = (|| -> anyhow::Result<Vec<u8>> {
-            let mut resp = ureq::get(&url).header("User-Agent", concat!("tomes/", env!("CARGO_PKG_VERSION"))).call()?;
-            Ok(resp.body_mut().with_config().limit(64 * 1024 * 1024).read_to_vec()?)
-        })();
-        match fetched {
+        if self.fresh {
+            if let Some(data) = cached.as_ref().and_then(|c| std::fs::read(c).ok()) {
+                return Some(data);
+            }
+        }
+        match http_get(&format!("{}{}", self.base, path)) {
             Ok(data) => {
                 if let Some(c) = &cached {
                     if let Some(parent) = c.parent() {
                         let _ = std::fs::create_dir_all(parent);
                     }
                     let _ = std::fs::write(c, &data);
+                    if path == self.start {
+                        if let Some(dir) = &self.cache {
+                            let _ = std::fs::write(dir.join(FETCHED), "");
+                        }
+                    }
                 }
                 Some(data)
             }
@@ -260,5 +335,18 @@ impl Source for WelcomeSource {
     }
     fn key(&self) -> String {
         WELCOME.to_string()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn urls_and_cache_names() {
+        assert_eq!(split_url("https://r4ds.hadley.nz/"), ("https://r4ds.hadley.nz/".into(), "index.html".into()));
+        assert_eq!(split_url("https://r4ds.hadley.nz"), ("https://r4ds.hadley.nz/".into(), "index.html".into()));
+        assert_eq!(split_url("https://x.org/book/intro.html"), ("https://x.org/book/".into(), "intro.html".into()));
+        assert_eq!(cache_name("https://otexts.com/fpp3/"), "otexts.com_fpp3_");
     }
 }
