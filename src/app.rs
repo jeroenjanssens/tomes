@@ -2955,6 +2955,17 @@ impl App {
         match cmd {
             "q" | "quit" | "q!" | "wq" | "x" => self.quit = true,
             "toc" | "chapters" => self.open_chapters(),
+            "info" => {
+                let b = &self.book;
+                let pages = b.order.len();
+                let loaded = b.order.iter().filter(|h| b.parsed.contains_key(*h)).count();
+                self.toast(format!(
+                    "{} · {} · {} · {loaded}/{pages} pages loaded",
+                    b.info.title,
+                    b.format.name(),
+                    b.source.key()
+                ));
+            }
             "open" | "o" | "e" | "book" | "library" if !arg.is_empty() || cmd != "e" => self.open_book(arg),
             "ch" | "chapter" | "c" => match self.book.find(arg) {
                 Some(h) => self.goto(&h, None, true),
@@ -3455,6 +3466,7 @@ const COMMANDS: &[&str] = &[
     "set",
     "mouse",
     "images",
+    "info",
     "target",
     "run",
     "terminal",
