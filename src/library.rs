@@ -42,6 +42,24 @@ pub const BOOKS: &[Entry] = &[
         url: "https://ggplot2-book.org/",
     },
     Entry {
+        title: "Forecasting: Principles and Practice (3e)",
+        authors: "Rob J Hyndman and George Athanasopoulos",
+        publisher: "OTexts",
+        url: "https://otexts.com/fpp3/",
+    },
+    Entry {
+        title: "Feature Engineering and Selection",
+        authors: "Max Kuhn and Kjell Johnson",
+        publisher: "CRC Press",
+        url: "https://bookdown.org/max/FES/",
+    },
+    Entry {
+        title: "Dive into Deep Learning",
+        authors: "Aston Zhang, Zachary C. Lipton, Mu Li, and Alexander J. Smola",
+        publisher: "Cambridge University Press",
+        url: "https://d2l.ai/",
+    },
+    Entry {
         title: "Telling Stories with Data",
         authors: "Rohan Alexander",
         publisher: "CRC Press",

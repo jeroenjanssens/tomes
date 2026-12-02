@@ -71,6 +71,9 @@ bookdown, like *Mastering Shiny*, aren't supported yet):
 - *Python for Data Analysis* (O'Reilly)
 - *R Packages* (O'Reilly)
 - *ggplot2: Elegant Graphics for Data Analysis* (Springer)
+- *Forecasting: Principles and Practice* (OTexts)
+- *Dive into Deep Learning* (Cambridge University Press)
+- *Feature Engineering and Selection* (CRC Press)
 - *Telling Stories with Data*, *Introduction to Data Science*,
   *Applied Machine Learning Using mlr3 in R*, *Deep Learning and Scientific
   Computing with R torch*, *Geocomputation with Python* (CRC Press)

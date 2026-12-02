@@ -852,15 +852,16 @@ impl Conv {
         if has_class(el, "term-output") || has_class(el, "term-screen") || has_class(el, "term-source") {
             return Block::Term(self.term(node));
         }
-        let mut lang = el
-            .classes()
-            .find(|c| *c != "sourceCode" && *c != "code-with-copy" && !c.starts_with("number"))
-            .map(String::from);
+        let mut lang = code_language(el.classes());
         let mut runs = Vec::new();
         for c in node.children() {
             if let Node::Element(ce) = c.value() {
                 if ce.name() == "code" && lang.is_none() {
-                    lang = ce.classes().find_map(|c| c.strip_prefix("language-")).map(String::from);
+                    lang = ce
+                        .classes()
+                        .find_map(|c| c.strip_prefix("language-"))
+                        .map(String::from)
+                        .or_else(|| code_language(ce.classes()));
                 }
             }
             self.inline(c, Style::default(), None, true, &mut runs);
@@ -1058,6 +1059,31 @@ impl Conv {
             _ => {}
         }
     }
+}
+
+/// The language of a code block from its classes, e.g. `r` in
+/// `downlit sourceCode r code-with-copy`: the classes that aren't about the
+/// language (downlit links functions to their documentation) don't count
+fn code_language<'a>(classes: impl Iterator<Item = &'a str>) -> Option<String> {
+    const NOT_A_LANGUAGE: &[&str] = &[
+        "sourceCode",
+        "code-with-copy",
+        "downlit",
+        "cell-code",
+        "code-annotation-code",
+        "hljs",
+        "highlight",
+        "numberSource",
+        "numberLines",
+        "number-lines",
+        "code-overflow-wrap",
+        "code-overflow-scroll",
+    ];
+    classes
+        .filter(|c| !NOT_A_LANGUAGE.contains(c) && !c.starts_with("number") && !c.starts_with("code-"))
+        .map(|c| c.strip_prefix("language-").unwrap_or(c))
+        .find(|c| !c.is_empty())
+        .map(String::from)
 }
 
 fn align_of(css: &str) -> Align {
@@ -1374,6 +1400,16 @@ mod tests {
         assert_eq!(resolve_path("a/b.html", "d.html"), "a/d.html");
         assert_eq!(resolve_path("index.html", "./"), "index.html");
         assert_eq!(resolve_path("x.html", "#sec"), "x.html#sec");
+    }
+
+    #[test]
+    fn code_languages() {
+        let lang = |c: &str| code_language(c.split_whitespace());
+        assert_eq!(lang("downlit sourceCode r code-with-copy").as_deref(), Some("r"));
+        assert_eq!(lang("sourceCode python code-with-copy").as_deref(), Some("python"));
+        assert_eq!(lang("sourceCode numberSource bash number-lines").as_deref(), Some("bash"));
+        assert_eq!(lang("language-sql").as_deref(), Some("sql"));
+        assert_eq!(lang("downlit sourceCode code-with-copy"), None);
     }
 
     #[test]

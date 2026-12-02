@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Code blocks no longer show `downlit` (from R books) as their language.
+- Three more free books in the list: *Forecasting: Principles and Practice*,
+  *Feature Engineering and Selection*, and *Dive into Deep Learning*.
+
 ## 0.1.0 (2026-12-02)
 
 First release.
