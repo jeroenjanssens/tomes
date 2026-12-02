@@ -1,13 +1,13 @@
 name: Docs
 
-# Publishes the website (site/, built and committed with scripts/build-docs.sh)
+# Publishes the website (docs/_site, built and committed with docs/build.sh)
 # to GitHub Pages at https://tomes.jeroenjanssens.com. Building it needs tomes
 # and quarto-term to make the terminal captures, so CI doesn't build it.
 on:
   push:
     branches: [main]
     paths:
-      - "site/**"
+      - "docs/_site/**"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
@@ -31,6 +31,6 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: docs/_site
       - id: deployment
         uses: actions/deploy-pages@v4

@@ -1,0 +1,93 @@
+---
+title: "Colors"
+description: "Your terminal's palette or the book's, light or dark"
+engine: markdown
+filters:
+  - ../_extensions/jeroenjanssens/term/term.lua
+extensions:
+  term:
+    shell: bash
+    timeout: 30
+    # Run again when the version (or a dependency) changes
+    cache-depends:
+      - ../../../../Cargo.toml
+    env:
+      TOMES_NO_QUERY: "1"
+      COLORTERM: truecolor
+    init:
+      # Inline code, so Pandoc doesn't read the dollar signs as math.
+      # TOMES_DOCS_BIN: where docs/build.sh built tomes
+      - '`export PATH="$TOMES_DOCS_BIN:$PATH" HOME="$(mktemp -d)" TOMES_HOME="$(mktemp -d)" SHELL="$(command -v bash)"`'
+      - '`unset TMUX TMUX_PANE`'
+      # Copies go to the (emulated) terminal, not to your clipboard
+      - '`echo clipboard = \"osc52\" > "$TOMES_HOME/config.toml"`'
+      - clear
+    style:
+      cols: 110
+      rows: 30
+      # 110 columns fit the text column
+      font-size: 0.6em
+      chrome: tomes
+---
+
+tomes reads the HTML that Quarto made, so code keeps its syntax colors, and
+the output of terminal sessions made with
+[quarto-term](https://quarto-term.jeroenjanssens.com) keeps the colors it
+had in the terminal.
+
+## Your terminal's colors or the book's
+
+By default, tomes uses your terminal's own palette and background: the
+book looks like everything else in your terminal. `Space c` switches to the
+book's palette (from quarto-term, or a default one), which also paints the
+background. `Space l` switches between the book's light and dark colors:
+
+```{term}
+tomes https://dsatcl.jeroenjanssens.com/ -c 5 #! enter: false
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 4
+```
+
+```{term}
+#| fullscreen: true
+ctrl-d #! literal: false
+ctrl-d #! literal: false, hold: 1
+```
+
+With the book's light colors:
+
+```{term}
+#| fullscreen: true
+space #! literal: false
+l #! enter: false, hold: 1
+```
+
+tomes remembers your choice. You can also start with `--colors book`,
+`--colors terminal`, `--light`, or `--dark`, or set `colors` and `dark` in
+the [configuration](configuration.qmd).
+
+## Code blocks
+
+Code blocks have a background. `Space k` adds a rounded border around them,
+just outside the text, so 80 columns of code still fit:
+
+```{term}
+#| fullscreen: true
+space #! literal: false
+k #! enter: false, hold: 1
+```
+
+## The width of the text
+
+The text is at most 82 columns wide, so the 80 columns of a terminal
+session plus the padding of its block fit. `Space +` and `Space -` change
+it, or set `width` in the configuration. Code and tables that are wider
+scroll sideways with `zh` and `zl` (or `←` and `→`).
+
+```{term}
+#| include: false
+q #! enter: false
+```

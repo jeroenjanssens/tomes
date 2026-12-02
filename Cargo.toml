@@ -11,7 +11,7 @@ documentation = "https://tomes.jeroenjanssens.com"
 readme = "README.md"
 keywords = ["quarto", "books", "terminal", "tui", "reader"]
 categories = ["command-line-utilities", "text-processing"]
-exclude = ["tests/fixtures", "assets", "user_guide", "demos", "great-docs*", ".github", "_extensions", "site", "scripts", "index.qmd"]
+exclude = ["tests/fixtures", "docs", ".github"]
 
 [lib]
 name = "tomes"

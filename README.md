@@ -100,6 +100,11 @@ $ cargo test
 $ uvx maturin build --release          # a wheel in target/wheels
 ```
 
+The website is in `docs/` (Great Docs, with quarto-term for the terminal
+captures): `docs/build.sh` builds it into `docs/_site`, which is committed and
+published by `.github/workflows/docs.yml`, and `docs/record-demos.sh` records
+the demo on its homepage.
+
 `TOMES_NO_QUERY=1` makes tomes ask the terminal nothing at startup (for
 terminals that don't answer); `TOMES_TIMING=1` prints how long the first frame
 took.

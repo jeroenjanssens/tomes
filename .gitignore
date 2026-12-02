@@ -1,9 +1,11 @@
 /target/
 /dist/
-/great-docs/
+/docs/_quarto/
+/docs/.cache/
+/docs/.quarto/
 .DS_Store
 __pycache__/
 .quarto/
 
 # quarto-term downloads its binary when it needs one
-/_extensions/**/bin/
+/docs/_extensions/**/bin/
