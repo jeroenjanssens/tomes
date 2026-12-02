@@ -68,10 +68,11 @@ impl DirSource {
             let start = path.file_name().unwrap().to_string_lossy().to_string();
             return Ok(DirSource { root, start });
         }
-        // A Quarto project: look for its output directory
+        // A project: look for its output directory (Quarto, bookdown,
+        // Jupyter Book, mdBook)
         let mut root = path.clone();
         if !root.join("index.html").exists() {
-            for out in ["_book", "_site", "docs", "_output"] {
+            for out in ["_book", "_site", "docs", "_output", "_build/html", "book"] {
                 if root.join(out).join("index.html").exists() {
                     root = root.join(out);
                     break;

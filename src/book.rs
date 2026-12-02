@@ -14,6 +14,7 @@ use crate::source::Source;
 
 pub struct Book {
     pub source: Arc<dyn Source>,
+    start: String,
     /// How the book is made (Quarto, bookdown, …)
     pub format: &'static dyn Format,
     pub info: BookInfo,
@@ -24,12 +25,22 @@ pub struct Book {
 
 impl Book {
     pub fn open(source: Arc<dyn Source>) -> Result<Book> {
-        let start = source.start();
+        let mut start = source.start();
         let Some(html) = source.read(&start) else {
             bail!("can't read {start} from {}", source.key());
         };
-        let html = String::from_utf8_lossy(&html).to_string();
-        let doc = Html::parse_document(&html);
+        let mut html = String::from_utf8_lossy(&html).to_string();
+        let mut doc = Html::parse_document(&html);
+        // A start page that only redirects (Jupyter Book's index.html)
+        if let Some(to) = formats::html::redirect(&doc) {
+            let to = formats::html::resolve_path(&start, &to);
+            let to = to.split('#').next().unwrap_or("").to_string();
+            if let Some(h) = source.read(&to) {
+                start = to;
+                html = String::from_utf8_lossy(&h).to_string();
+                doc = Html::parse_document(&html);
+            }
+        }
         let format = formats::detect(&doc);
         let mut info = format.book_info(&doc, &start, source.as_ref());
         drop(doc);
@@ -38,15 +49,16 @@ impl Book {
                 vec![Chapter { href: start.clone(), number: None, title: info.title.clone(), is_part: false }];
         }
         let order: Vec<String> = info.chapters.iter().filter(|c| !c.is_part).map(|c| c.href.clone()).collect();
-        let mut book = Book { source, format, info, order, parsed: HashMap::new() };
         let page = formats::parse_page(&start, &html, format);
+        let mut book = Book { source, start: start.clone(), format, info, order, parsed: HashMap::new() };
         book.add_palettes(&page);
         book.parsed.insert(start, Arc::new(page));
         Ok(book)
     }
 
+    /// The first page (after a redirect)
     pub fn start(&self) -> String {
-        self.source.start()
+        self.start.clone()
     }
 
     pub fn page(&mut self, href: &str) -> Option<Arc<Page>> {

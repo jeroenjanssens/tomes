@@ -7,6 +7,7 @@ pub mod css;
 mod generic;
 pub mod highlight;
 pub mod html;
+mod jupyterbook;
 mod quarto;
 
 use ego_tree::NodeRef;
@@ -97,7 +98,7 @@ pub trait Format: Sync {
 
 /// Every format, most specific first
 pub fn all() -> &'static [&'static dyn Format] {
-    &[&quarto::Quarto, &bookdown::GitBook, &bookdown::Bs4Book, &generic::Generic]
+    &[&quarto::Quarto, &bookdown::GitBook, &bookdown::Bs4Book, &jupyterbook::JupyterBook, &generic::Generic]
 }
 
 /// The format of a page

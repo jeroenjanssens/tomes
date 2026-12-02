@@ -559,14 +559,27 @@ impl<'a> Builder<'a> {
                         }
                     }
                     _ => {
+                        let name = src.rsplit('/').next().unwrap_or(src);
+                        // Notebook outputs are named by their hash
+                        let stem = name.split('.').next().unwrap_or(name);
+                        let hashed = stem.len() >= 32 && stem.chars().all(|c| c.is_ascii_hexdigit());
                         let label = if !alt.is_empty() {
                             alt.clone()
+                        } else if hashed {
+                            String::new()
                         } else {
-                            src.rsplit('/').next().unwrap_or(src).to_string()
+                            name.to_string()
                         };
                         self.emit(
                             ctx,
-                            vec![Seg::new(format!("▣ Image: {label}  (Enter to view)"), Role::Placeholder)],
+                            vec![Seg::new(
+                                if label.is_empty() {
+                                    "▣ Image  (Enter to view)".to_string()
+                                } else {
+                                    format!("▣ Image: {label}  (Enter to view)")
+                                },
+                                Role::Placeholder,
+                            )],
                             LineOpts::default(),
                         );
                     }

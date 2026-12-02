@@ -34,3 +34,14 @@ HTML("<table><thead><tr><th>Tool</th><th>Version</th></tr></thead><tbody><tr><td
 ```
 
 See {ref}`numbers`.
+
+## Colors and images
+
+```{code-cell} python
+print("\x1b[31mred\x1b[0m and \x1b[1;32mbold green\x1b[0m")
+```
+
+```{code-cell} python
+from IPython.display import SVG
+SVG(filename="circle.svg")
+```

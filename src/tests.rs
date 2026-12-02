@@ -325,10 +325,10 @@ fn check_fixture(book: &Book, format: &str) {
         .collect();
     assert_eq!(kinds, ["note", "warning"]);
     assert!(notes.iter().any(|b| matches!(b, Block::Figure { src, caption, .. }
-        if src == "circle.svg" && crate::model::runs_text(caption).contains("A circle"))));
+        if src.ends_with("circle.svg") && crate::model::runs_text(caption).contains("A circle"))));
     assert!(notes.iter().any(|b| matches!(b, Block::Math(m) if m.contains("\\sum"))));
     assert_eq!(book.parsed["notes.html"].footnotes.len(), 1);
-    assert_eq!(book.parsed["index.html"].footnotes.len(), 1);
+    assert_eq!(book.parsed[&book.order[0]].footnotes.len(), 1, "the preface's footnote");
 
     let code = blocks_of(book, "code.html");
     assert!(code.iter().any(|b| matches!(b, Block::Heading { number: Some(n), .. } if n == "1.1")));
@@ -366,6 +366,37 @@ fn bookdown_bs4_book() {
     // The footnotes are popovers: their text comes from `data-content`
     let f = &book.parsed["notes.html"].footnotes[0];
     assert_eq!(crate::layout::plain_text(&f.blocks), "The second footnote.");
+}
+
+#[test]
+fn jupyter_book() {
+    let book = open(&root().join("tests/fixtures/jupyterbook/html"));
+    // index.html only redirects to the first page
+    assert_eq!(book.start(), "intro.html");
+    assert_eq!(book.order, ["intro.html", "code.html", "notes.html"]);
+    check_fixture(&book, "Jupyter Book");
+    assert_eq!(book.info.title, "Fixture Book (Jupyter Book)");
+    assert_eq!(book.parsed["code.html"].title, "1. Code");
+
+    let code = blocks_of(&book, "code.html");
+    let langs: Vec<_> = code
+        .iter()
+        .filter_map(|b| if let Block::Code { lang, .. } = b { Some(lang.as_deref()) } else { None })
+        .collect();
+    assert_eq!(langs[..2], [Some("python"), None], "a cell's input, then its output");
+    // ANSI colors in output
+    let red = code.iter().any(|b| {
+        matches!(b, Block::Code { lines, .. }
+        if lines.iter().flatten().any(|r| r.text == "red" && r.style.fg == Some(crate::model::Color::Ansi(1))))
+    });
+    assert!(red, "ANSI colors");
+    let bold_green = code.iter().any(|b| matches!(b, Block::Code { lines, .. }
+        if lines.iter().flatten().any(|r| r.text == "bold green" && r.style.bold && r.style.fg == Some(crate::model::Color::Ansi(2)))));
+    assert!(bold_green, "bold and colored");
+    // An image as output
+    assert!(code
+        .iter()
+        .any(|b| matches!(b, Block::Figure { src, .. } if src.starts_with("_images/") && src.ends_with(".svg"))));
 }
 
 #[test]

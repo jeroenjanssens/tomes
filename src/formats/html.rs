@@ -94,6 +94,19 @@ pub fn og_site_url(doc: &Html) -> Option<String> {
     })
 }
 
+/// Where a page sends you with `<meta http-equiv="refresh" content="0; url=…">`
+pub fn redirect(doc: &Html) -> Option<String> {
+    let m = doc
+        .select(&sel("meta[http-equiv]"))
+        .find(|m| m.value().attr("http-equiv").is_some_and(|h| h.eq_ignore_ascii_case("refresh")))?;
+    let content = m.value().attr("content")?;
+    let (_, url) = content.split_once(';')?;
+    let url = url.trim();
+    let url = url.strip_prefix("url=").or_else(|| url.strip_prefix("URL=")).unwrap_or(url);
+    let url = url.trim_matches(|c| c == '\'' || c == '"');
+    (!url.is_empty() && !url.contains("://")).then(|| url.to_string())
+}
+
 /// The `<meta name="generator">` of a page, in lower case
 pub fn generator(doc: &Html) -> String {
     doc.select(&sel("meta[name=\"generator\"]"))
@@ -290,7 +303,9 @@ impl<'f> Conv<'f> {
             })
             .or_else(|| el.attr("width").and_then(|w| w.strip_suffix('%')).and_then(|w| w.trim().parse().ok()))
             .map(|w: f32| w / 100.0);
-        Block::Figure { src, alt: el.attr("alt").unwrap_or("").to_string(), caption, width }
+        // Sphinx makes the file name the alt text, which says nothing
+        let alt = el.attr("alt").filter(|a| Some(*a) != el.attr("src")).unwrap_or("").to_string();
+        Block::Figure { src, alt, caption, width }
     }
 
     pub fn block(&mut self, node: NodeRef<Node>, el: &Element, out: &mut Vec<Block>) {
@@ -389,6 +404,11 @@ impl<'f> Conv<'f> {
             if let Node::Element(ce) = c.value() {
                 if ce.name() == "span" && (has_class(ce, "header-section-number") || has_class(ce, "chapter-number")) {
                     number = Some(squash(&text_of(c)));
+                    continue;
+                }
+                // Sphinx: "1.1. "
+                if ce.name() == "span" && has_class(ce, "section-number") {
+                    number = Some(squash(&text_of(c)).trim_end_matches('.').to_string());
                     continue;
                 }
                 if ce.name() == "span" && has_class(ce, "quarto-section-identifier") {
