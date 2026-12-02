@@ -1,0 +1,10 @@
+---
+title: "Fixture Book (bookdown)"
+author: "Test Author"
+site: bookdown::bookdown_site
+---
+
+# Preface {-}
+
+This is a fixture with a footnote^[The footnote text, with `code`.] and a link to Chapter \@ref(code).
+

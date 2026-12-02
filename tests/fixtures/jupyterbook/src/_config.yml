@@ -1,0 +1,8 @@
+title: Fixture Book (Jupyter Book)
+author: Test Author
+execute:
+  execute_notebooks: force
+only_build_toc_files: true
+sphinx:
+  config:
+    html_show_copyright: false

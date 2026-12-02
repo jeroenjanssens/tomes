@@ -1,0 +1,6 @@
+[book]
+title = "Fixture Book (mdBook)"
+authors = ["Test Author"]
+language = "en"
+
+[output.html]

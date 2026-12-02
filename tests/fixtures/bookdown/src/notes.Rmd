@@ -1,0 +1,25 @@
+# Notes {#notes}
+
+::: {.rmdnote}
+A note, with **bold** text.
+:::
+
+::: {.callout-warning}
+A warning.
+:::
+
+```{r circle, echo=FALSE, fig.cap="A circle", out.width="50%"}
+knitr::include_graphics("circle.svg")
+```
+
+See Figure \@ref(fig:circle).
+
+Math: $e^{i\pi} + 1 = 0$, and display:
+
+$$
+\sum_{i=1}^n x_i
+$$
+
+A second footnote[^two].
+
+[^two]: The second footnote.

@@ -1,0 +1,28 @@
+# (PART) Part One {-}
+
+# Code {#code}
+
+## Numbers {#numbers}
+
+R adds numbers:
+
+```{r}
+30 + 12
+```
+
+It prints, too:
+
+```{r}
+# Say hello
+for (i in 1:3) print(paste("hello", i))
+```
+
+## A table
+
+| Tool | Version |
+|------|---------|
+| jq   | 1.8.1   |
+
+Table: (\#tab:tools) Tools.
+
+See Section \@ref(numbers) and Table \@ref(tab:tools).

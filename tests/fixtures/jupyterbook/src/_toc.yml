@@ -1,0 +1,7 @@
+format: jb-book
+root: intro
+parts:
+  - caption: Part One
+    chapters:
+      - file: code
+      - file: notes
