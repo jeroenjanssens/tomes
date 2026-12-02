@@ -1,0 +1,68 @@
+---
+title: "On the command line"
+description: "Print chapters, outlines, search results, and commands"
+engine: markdown
+filters:
+  - ../_extensions/jeroenjanssens/term/term.lua
+extensions:
+  term:
+    shell: bash
+    timeout: 30
+    # Run again when the version (or a dependency) changes
+    cache-depends:
+      - ../../Cargo.toml
+    env:
+      TOMES_NO_QUERY: "1"
+      COLORTERM: truecolor
+    init:
+      # Inline code, so Pandoc doesn't read the dollar signs as math.
+      # TOMES_DOCS_BIN: where scripts/build-docs.sh built tomes
+      - '`export PATH="$TOMES_DOCS_BIN:$PATH" HOME="$(mktemp -d)" TOMES_HOME="$(mktemp -d)" SHELL="$(command -v bash)"`'
+      - '`unset TMUX TMUX_PANE`'
+      # Copies go to the (emulated) terminal, not to your clipboard
+      - '`echo clipboard = \"osc52\" > "$TOMES_HOME/config.toml"`'
+      - clear
+    style:
+      cols: 110
+      rows: 30
+      # 110 columns fit the text column
+      font-size: 0.6em
+      chrome: tomes
+---
+
+Besides the reader, tomes has commands that print. `-b` (`--book`) says
+which book; without it, tomes uses the book you read last.
+
+## The outline
+
+```{term}
+tomes -b https://r4ds.hadley.nz/ toc | head -20
+```
+
+## A chapter
+
+`cat` prints a chapter with colors when the output is a terminal (or with
+`--color always`), so `less -R` shows it as in the reader:
+
+```{term}
+tomes -b https://r4ds.hadley.nz/ cat "data transformation" --color never --width 80 | head -24
+```
+
+Chapters are found by number, by file name, or by part of their title.
+
+## Searching
+
+```{term}
+tomes -b https://r4ds.hadley.nz/ search "left join" -n 3
+```
+
+## Every command of a chapter
+
+`commands` prints the code of a chapter, grouped by section, as a script
+you can read along with:
+
+```{term}
+tomes -b https://dsatcl.jeroenjanssens.com/ commands 5 | head -15
+```
+
+See the [reference](../reference/cli/index.qmd) for every option.

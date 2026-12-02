@@ -129,8 +129,9 @@ impl TermPane {
         if self.vt.bracketed_paste_mode() {
             self.write(format!("\x1b[200~{text}\x1b[201~").as_bytes());
         } else {
-            // Without bracketed paste a newline would run the line
-            self.write(text.replace('\n', "\r").as_bytes());
+            // Without bracketed paste every newline would run a line, so
+            // type it all as one line
+            self.write(one_line(&text).as_bytes());
         }
         if run {
             self.write(b"\r");
@@ -305,6 +306,24 @@ impl TermPane {
     }
 }
 
+/// Commands on several lines as one line: a line that ends with `|`, `\\`,
+/// `&&`, or `||` continues on the next; other lines become separate commands
+pub fn one_line(text: &str) -> String {
+    let mut out = String::new();
+    for line in text.lines().map(str::trim_end).filter(|l| !l.trim().is_empty()) {
+        if !out.is_empty() {
+            let cont = out.ends_with('|') || out.ends_with("&&") || out.ends_with('\\');
+            if out.ends_with('\\') {
+                out.pop();
+                out.truncate(out.trim_end().len());
+            }
+            out.push_str(if cont { " " } else { "; " });
+        }
+        out.push_str(line.trim_start_matches(' ').trim_start());
+    }
+    out
+}
+
 fn conv(c: avt::Color, theme: &Theme) -> TColor {
     match c {
         avt::Color::Indexed(i) => {
@@ -315,6 +334,16 @@ fn conv(c: avt::Color, theme: &Theme) -> TColor {
                 .unwrap_or(TColor::Reset)
         }
         avt::Color::RGB(rgb) => TColor::Rgb(rgb.r, rgb.g, rgb.b),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn one_line() {
+        assert_eq!(super::one_line("cd /data\nls"), "cd /data; ls");
+        assert_eq!(super::one_line("seq 10 |\nhead -3 \\\n  -n 2"), "seq 10 | head -3 -n 2");
+        assert_eq!(super::one_line("make &&\nmake install\n"), "make && make install");
     }
 }
 

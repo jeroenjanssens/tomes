@@ -42,4 +42,6 @@ exclude = [
     { path = "assets/**/*", format = "sdist" },
     { path = "user_guide/**/*", format = "sdist" },
     { path = "demos/**/*", format = "sdist" },
+    { path = "site/**/*", format = "sdist" },
+    { path = "_extensions/**/*", format = "sdist" },
 ]

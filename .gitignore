@@ -4,3 +4,6 @@
 .DS_Store
 __pycache__/
 .quarto/
+
+# quarto-term downloads its binary when it needs one
+/_extensions/**/bin/

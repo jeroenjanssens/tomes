@@ -1,0 +1,56 @@
+---
+title: "tomes: the demo on the homepage"
+# Render with scripts/record-demos.sh: it writes hero.cast, which the
+# website plays (the HTML this makes isn't used)
+engine: markdown
+filters:
+  - term
+extensions:
+  term:
+    shell: bash
+    cache: false
+    record:
+      - hero.cast
+    typing:
+      speed: 500
+    env:
+      TOMES_NO_QUERY: "1"
+      COLORTERM: truecolor
+    init:
+      - '`export PATH="$TOMES_DOCS_BIN:$PATH" HOME="$(mktemp -d)" TOMES_HOME="$(mktemp -d)" PS1="$ "`'
+      - '`unset TMUX TMUX_PANE`'
+      # Copies go to the (emulated) terminal, not to your clipboard
+      - '`echo clipboard = \"osc52\" > "$TOMES_HOME/config.toml"`'
+      - clear
+    style:
+      cols: 110
+      rows: 30
+      # 110 columns fit the text column
+      font-size: 0.6em
+---
+
+```{term}
+#| typing: true
+tomes https://r4ds.hadley.nz/ #! enter: false, hold: 0.6
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 3
+ctrl-d #! literal: false, hold: 0.8
+ctrl-d #! literal: false, hold: 0.8
+ctrl-p #! literal: false, hold: 0.5
+left join #! enter: false, typing: true, hold: 1.5
+enter #! literal: false, hold: 1.5
+n #! enter: false, hold: 1
+space #! literal: false
+c #! enter: false, hold: 1.5
+space #! literal: false
+l #! enter: false, hold: 1.5
+space #! literal: false
+o #! enter: false, hold: 1
+python #! enter: false, typing: true, hold: 0.8
+enter #! literal: false, hold: 3
+ctrl-d #! literal: false, hold: 1.2
+q #! enter: false, hold: 0.5
+```

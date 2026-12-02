@@ -1,0 +1,11 @@
+{
+  "skills": [
+    {
+      "name": "tomes",
+      "description": "Read books made with Quarto in your terminal.",
+      "files": [
+        "SKILL.md"
+      ]
+    }
+  ]
+}

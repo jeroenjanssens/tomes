@@ -1,0 +1,94 @@
+---
+title: "Other books"
+description: "Books on the web, on your computer, and a list of free ones"
+engine: markdown
+filters:
+  - ../_extensions/jeroenjanssens/term/term.lua
+extensions:
+  term:
+    shell: bash
+    timeout: 30
+    # Run again when the version (or a dependency) changes
+    cache-depends:
+      - ../../Cargo.toml
+    env:
+      TOMES_NO_QUERY: "1"
+      COLORTERM: truecolor
+    init:
+      # Inline code, so Pandoc doesn't read the dollar signs as math.
+      # TOMES_DOCS_BIN: where scripts/build-docs.sh built tomes
+      - '`export PATH="$TOMES_DOCS_BIN:$PATH" HOME="$(mktemp -d)" TOMES_HOME="$(mktemp -d)" SHELL="$(command -v bash)"`'
+      - '`unset TMUX TMUX_PANE`'
+      # Copies go to the (emulated) terminal, not to your clipboard
+      - '`echo clipboard = \"osc52\" > "$TOMES_HOME/config.toml"`'
+      - clear
+    style:
+      cols: 110
+      rows: 30
+      # 110 columns fit the text column
+      font-size: 0.6em
+      chrome: tomes
+---
+
+tomes reads any book or website made with Quarto:
+
+```bash
+tomes https://r4ds.hadley.nz/     # on the web
+tomes ~/projects/mybook/_book     # Quarto's output on your computer
+tomes ~/projects/mybook           # the project: tomes finds _book or _site
+tomes page.html                   # a single page
+```
+
+`Space o` opens another book while you read: the books you've read come
+first, then a list of free books made with Quarto. Type to filter the list,
+or type a URL or a path and press `Enter`.
+
+```{term}
+tomes https://r4ds.hadley.nz/ #! enter: false
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 4
+```
+
+```{term}
+#| fullscreen: true
+space #! literal: false
+o #! enter: false, hold: 1
+```
+
+Every book remembers where you were. tomes without arguments opens the book
+you read last.
+
+## The list
+
+The list has free books that are made with Quarto (books made with
+bookdown, like *Mastering Shiny*, aren't supported yet):
+
+- *Data Science at the Command Line* (O'Reilly)
+- *R for Data Science* (O'Reilly)
+- *Python for Data Analysis* (O'Reilly)
+- *R Packages* (O'Reilly)
+- *ggplot2: Elegant Graphics for Data Analysis* (Springer)
+- *Telling Stories with Data*, *Introduction to Data Science*,
+  *Applied Machine Learning Using mlr3 in R*, *Deep Learning and Scientific
+  Computing with R torch*, *Geocomputation with Python* (CRC Press)
+- *Introduction to Modern Statistics* (OpenIntro)
+- *Data Visualization: A Practical Introduction* (Princeton University
+  Press)
+- *Causal Inference in R*, *Feature Engineering A-Z*, *What They Forgot to
+  Teach You About R*, *Tidy Design Principles*
+
+Know a good one? [Open an issue](https://github.com/jeroenjanssens/tomes/issues).
+
+## Books on the web
+
+tomes downloads a page when you open it, and the rest of the book in the
+background (for searching). Everything it downloads is kept in your cache
+folder, so a book you've read opens without the internet too.
+
+```{term}
+#| include: false
+q #! enter: false
+```

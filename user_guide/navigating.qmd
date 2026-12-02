@@ -1,0 +1,113 @@
+---
+title: "Navigating"
+description: "Scroll, jump, fold, and find your way back"
+engine: markdown
+filters:
+  - ../_extensions/jeroenjanssens/term/term.lua
+extensions:
+  term:
+    shell: bash
+    timeout: 30
+    # Run again when the version (or a dependency) changes
+    cache-depends:
+      - ../../Cargo.toml
+    env:
+      TOMES_NO_QUERY: "1"
+      COLORTERM: truecolor
+    init:
+      # Inline code, so Pandoc doesn't read the dollar signs as math.
+      # TOMES_DOCS_BIN: where scripts/build-docs.sh built tomes
+      - '`export PATH="$TOMES_DOCS_BIN:$PATH" HOME="$(mktemp -d)" TOMES_HOME="$(mktemp -d)" SHELL="$(command -v bash)"`'
+      - '`unset TMUX TMUX_PANE`'
+      # Copies go to the (emulated) terminal, not to your clipboard
+      - '`echo clipboard = \"osc52\" > "$TOMES_HOME/config.toml"`'
+      - clear
+    style:
+      cols: 110
+      rows: 30
+      # 110 columns fit the text column
+      font-size: 0.6em
+      chrome: tomes
+---
+
+tomes uses Vim's keys, and counts work too (`5j`, `50%`).
+
+## Scrolling
+
+| Key | What |
+|---|---|
+| `j` `k` | Down, up a line (the cursor line moves; the page follows) |
+| `Ctrl-e` `Ctrl-y` | Scroll the page a line |
+| `Ctrl-d` `Ctrl-u` | Half a screen |
+| `Ctrl-f` `Ctrl-b` | A screen |
+| `gg` `G` | Top, bottom |
+| `H` `M` `L` | Cursor to the top, middle, bottom of the screen |
+| `zz` `zt` `zb` | Scroll so the cursor line is in the middle, top, bottom |
+| `{` `}` | Previous, next paragraph |
+| `[[` `]]` | Previous, next section |
+| `[c` `]c` | Previous, next code block |
+| `[f` `]f` | Previous, next figure or table |
+| `<` `>` | Previous, next chapter |
+
+## The outline
+
+The outline lists the chapters, and the sections of the chapter you're
+reading; the one you're in is marked with `▸`. Chapters you've read get a
+`✓`. `Space e` shows or hides it, and `Ctrl-w h` moves into it: then `j`,
+`k`, and `Enter` pick a section, and `Esc` goes back to the text. In a
+narrow terminal the outline opens on top of the text.
+
+```{term}
+tomes https://r4ds.hadley.nz/ -c 'Data transformation' #! enter: false
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 4
+```
+
+```{term}
+#| fullscreen: true
+ctrl-w #! literal: false
+h #! enter: false
+j #! enter: false
+j #! enter: false
+j #! enter: false, hold: 1
+```
+
+## Folding
+
+`za` folds the section the cursor is in (or a callout, or long output),
+`zM` folds every section, and `zR` unfolds everything:
+
+```{term}
+#| fullscreen: true
+escape #! literal: false
+z #! enter: false
+M #! enter: false, hold: 1
+```
+
+Long output of terminal sessions is folded from the start, with a line that
+says how much is hidden; `za` on it (or a click) shows it.
+
+## Going back
+
+Following a link, searching, and jumping to a section remember where you
+were. `Ctrl-o` (or `Backspace`) goes back, `Ctrl-i` forward again.
+
+Marks work as in Vim: `ma` sets mark *a*, `'a` goes back to it, and `''`
+to where you were before. `B` bookmarks the place (with the section and the
+line), and `Space b` lists your bookmarks, in every chapter.
+
+## The mouse
+
+Everything works with the keyboard, but the mouse works too: scroll with the
+wheel, click links, sections in the outline, headings (to fold), figures,
+and the `⧉ copy` and `▶ send` buttons. Drag to select lines and copy them.
+`Space m` turns the mouse off, so your terminal selects text as usual (with
+the mouse on, hold Shift).
+
+```{term}
+#| include: false
+q #! enter: false
+```

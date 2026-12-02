@@ -1,0 +1,101 @@
+# Great Docs configuration for tomes.
+# Reference: https://posit-dev.github.io/great-docs/user-guide/configuration.html
+#
+# Build locally with scripts/build-docs.sh (it builds tomes first, for the
+# terminal captures). CI builds from the committed captures in demos/.
+
+display_name: tomes
+
+repo: https://github.com/jeroenjanssens/tomes
+github_style: widget
+pypi: https://pypi.org/project/tomes/
+site_url: https://tomes.jeroenjanssens.com
+
+navbar_style: mint
+content_style:
+  preset: mint
+  pages: homepage
+dark_mode_toggle: true
+
+logo:
+  light: assets/logo.svg
+  dark: assets/logo-dark.svg
+  show_title: true
+favicon: assets/favicon.svg
+
+hero:
+  enabled: true
+  tagline: false  # the homepage's first line says it
+
+authors:
+  - name: Jeroen Janssens
+    role: Author, maintainer
+    github: jeroenjanssens
+    homepage: https://jeroenjanssens.com
+
+seo:
+  canonical:
+    base_url: https://tomes.jeroenjanssens.com/
+  default_description: >-
+    tomes reads books made with Quarto in your terminal: code and terminal
+    output keep their colors, and you can search, follow links, copy code,
+    and run it next to the book.
+
+# Copies quarto-term into the build and keeps its cache in demos/term-cache
+pre_render: scripts/gd_prerender.py
+
+user_guide:
+  - section: Get started
+    contents:
+      - installation.qmd
+      - quickstart.qmd
+  - section: Reading
+    contents:
+      - navigating.qmd
+      - searching.qmd
+      - links-and-footnotes.qmd
+      - colors.qmd
+      - images.qmd
+      - tables.qmd
+  - section: Code
+    contents:
+      - copying.qmd
+      - following-along.qmd
+  - section: More
+    contents:
+      - other-books.qmd
+      - command-line.qmd
+      - configuration.qmd
+      - for-authors.qmd
+      - troubleshooting.qmd
+
+# The CLI reference, from `tomes --help`
+rust_cli:
+  enabled: true
+
+changelog:
+  enabled: true
+
+skill:
+  enabled: true
+  gotchas:
+    - "tomes reads books made with Quarto. Books made with bookdown aren't supported yet."
+    - "Inside tmux, real images need `set -g allow-passthrough on`; otherwise tomes draws them with half blocks."
+    - "Press `?` in the reader for all keys; `:images` shows which image protocol was detected."
+    - "Set `TOMES_NO_QUERY=1` when the terminal doesn't answer questions (scripts, recordings)."
+  best_practices:
+    - "Use `tomes -b BOOK cat N`, `toc`, `search`, and `commands` to read a book without the interactive reader."
+    - "Point tomes at a Quarto book's output directory (`_book` or `_site`), or at the website itself."
+  decision_table:
+    - need: "Read a book on the web"
+      use: "tomes https://r4ds.hadley.nz/"
+    - need: "Read a book on your computer"
+      use: "tomes path/to/_book"
+    - need: "Print a chapter"
+      use: "tomes -b BOOK cat 3 | less -R"
+    - need: "Every command of a chapter"
+      use: "tomes -b BOOK commands 3"
+    - need: "Search a book"
+      use: "tomes -b BOOK search 'left join'"
+    - need: "Pick a free book"
+      use: "tomes, then Space o"
