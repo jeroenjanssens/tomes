@@ -20,5 +20,8 @@ Search the book and print the matches
 [tomes commands](commands.md)  
 Print every command of a chapter (as a script you can follow)
 
+[tomes cache](cache.md)  
+List the books from the web in the cache, or clear it
+
 [tomes config](config.md)  
 Show where the configuration lives, or create it

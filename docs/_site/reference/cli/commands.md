@@ -23,6 +23,7 @@ Full `--help` output
           --no-images        Don't show images
           --no-mouse         Don't use the mouse (the terminal selects text as usual)
           --width <WIDTH>    Maximum width of the text
+          --refresh          Download a book from the web again instead of reading it from the cache
       -b, --book <LOCATION>  Another book or website (a directory, an HTML file, or a URL) for any command, e.g. `--book ./_book toc`
       -h, --help             Print help
 
@@ -53,6 +54,9 @@ Don't use the mouse (the terminal selects text as usual)
 
 `--width <WIDTH>: width`  
 Maximum width of the text
+
+`--refresh`  
+Download a book from the web again instead of reading it from the cache
 
 `-b, --book <LOCATION>: location`  
 Another book or website (a directory, an HTML file, or a URL) for any command, e.g. `-`-b`ook ./_book toc`

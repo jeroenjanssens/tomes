@@ -181,7 +181,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
     <a class="nav-link" href="https://github.com/jeroenjanssens/tomes"> 
-<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/jeroenjanssens/tomes" data-issues-url="https://github.com/jeroenjanssens/tomes/issues" data-requests-url="https://github.com/jeroenjanssens/tomes/pulls" data-releases-url="https://github.com/jeroenjanssens/tomes/releases" data-fork-url="https://github.com/jeroenjanssens/tomes/fork" data-public-api="https://api.github.com/repos/jeroenjanssens/tomes" data-stars="2" data-forks="0"></span></span></a>
+<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/jeroenjanssens/tomes" data-issues-url="https://github.com/jeroenjanssens/tomes/issues" data-requests-url="https://github.com/jeroenjanssens/tomes/pulls" data-releases-url="https://github.com/jeroenjanssens/tomes/releases" data-fork-url="https://github.com/jeroenjanssens/tomes/fork" data-public-api="https://api.github.com/repos/jeroenjanssens/tomes" data-stars="3" data-forks="0"></span></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -342,6 +342,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#keys" id="toc-keys" class="nav-link active" data-scroll-target="#keys">Keys</a></li>
   <li><a href="#the-command-line-inside-the-reader" id="toc-the-command-line-inside-the-reader" class="nav-link" data-scroll-target="#the-command-line-inside-the-reader">The command line inside the reader</a></li>
   <li><a href="#what-tomes-remembers" id="toc-what-tomes-remembers" class="nav-link" data-scroll-target="#what-tomes-remembers">What tomes remembers</a></li>
+  <li><a href="#the-cache" id="toc-the-cache" class="nav-link" data-scroll-target="#the-cache">The cache</a></li>
   <li><a href="#environment-variables" id="toc-environment-variables" class="nav-link" data-scroll-target="#environment-variables">Environment variables</a></li>
   </ul>
 </nav>
@@ -451,8 +452,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="what-tomes-remembers" class="level1">
 <h1>What tomes remembers</h1>
-<p><code>~/.local/state/tomes/state.json</code> keeps, for every book, where you were, your marks and bookmarks, and the chapters you’ve read; and your choices (colors, light or dark, the mouse, the outline). <code>tomes config</code> shows where both files are. <code>TOMES_HOME</code> puts them both in another directory.</p>
-<p>Books from the web are cached in your cache folder (<code>~/Library/Caches/tomes</code> on macOS, <code>~/.cache/tomes</code> on Linux).</p>
+<p><code>~/.local/state/tomes/state.json</code> keeps, for every book, where you were, your marks and bookmarks, and the chapters you’ve read; and your choices (colors, light or dark, the mouse, the outline). <code>tomes config</code> shows where both files are. <code>TOMES_HOME</code> puts them, and the cache, in another directory.</p>
+</section>
+<section id="the-cache" class="level1">
+<h1>The cache</h1>
+<p>A book from the web is downloaded once and kept in your cache folder (<code>~/Library/Caches/tomes</code> on macOS, <code>~/.cache/tomes</code> on Linux). For a week after that, tomes reads it from there: it opens at once, and also without the internet. After a week, tomes checks the web again, and uses the cache when it can’t reach it.</p>
+<ul>
+<li><code>cache_days = 30</code> in the configuration changes the week; <code>cache_days = 0</code> always checks the web.</li>
+<li><code>:refresh</code> in the reader, or <code>--refresh</code> on the command line, downloads the book again now.</li>
+<li><code>tomes cache</code> lists the cached books with their size and when they were downloaded; <code>tomes cache --clear</code> removes them.</li>
+</ul>
 </section>
 <section id="environment-variables" class="level1">
 <h1>Environment variables</h1>

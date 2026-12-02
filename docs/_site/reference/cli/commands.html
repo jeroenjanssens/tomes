@@ -180,7 +180,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
     <a class="nav-link" href="https://github.com/jeroenjanssens/tomes"> 
-<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/jeroenjanssens/tomes" data-issues-url="https://github.com/jeroenjanssens/tomes/issues" data-requests-url="https://github.com/jeroenjanssens/tomes/pulls" data-releases-url="https://github.com/jeroenjanssens/tomes/releases" data-fork-url="https://github.com/jeroenjanssens/tomes/fork" data-public-api="https://api.github.com/repos/jeroenjanssens/tomes" data-stars="2" data-forks="0"></span></span></a>
+<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/jeroenjanssens/tomes" data-issues-url="https://github.com/jeroenjanssens/tomes/issues" data-requests-url="https://github.com/jeroenjanssens/tomes/pulls" data-releases-url="https://github.com/jeroenjanssens/tomes/releases" data-fork-url="https://github.com/jeroenjanssens/tomes/fork" data-public-api="https://api.github.com/repos/jeroenjanssens/tomes" data-stars="3" data-forks="0"></span></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -246,6 +246,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="../../reference/cli/commands.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes commands</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/cache.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes cache</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -316,6 +322,7 @@ Options:
       --no-images        Don't show images
       --no-mouse         Don't use the mouse (the terminal selects text as usual)
       --width &lt;WIDTH&gt;    Maximum width of the text
+      --refresh          Download a book from the web again instead of reading it from the cache
   -b, --book &lt;LOCATION&gt;  Another book or website (a directory, an HTML file, or a URL) for any command, e.g. `--book ./_book toc`
   -h, --help             Print help</code></pre>
 </div>
@@ -363,6 +370,10 @@ Don’t use the mouse (the terminal selects text as usual)
 <dt><code><span class="doc-parameter-name">--width &lt;WIDTH&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">width</span></code></dt>
 <dd>
 Maximum width of the text
+</dd>
+<dt><code><span class="doc-parameter-name">--refresh</span></code></dt>
+<dd>
+Download a book from the web again instead of reading it from the cache
 </dd>
 <dt><code><span class="doc-parameter-name">-b, --book &lt;LOCATION&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">location</span></code></dt>
 <dd>

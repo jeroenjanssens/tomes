@@ -18,6 +18,7 @@ Full `--help` output
       toc       Print the outline
       search    Search the book and print the matches
       commands  Print every command of a chapter (as a script you can follow)
+      cache     List the books from the web in the cache, or clear it
       config    Show where the configuration lives, or create it
       help      Print this message or the help of the given subcommand(s)
 
@@ -51,6 +52,9 @@ Full `--help` output
 
           --width <WIDTH>
               Maximum width of the text
+
+          --refresh
+              Download a book from the web again instead of reading it from the cache
 
       -b, --book <LOCATION>
               Another book or website (a directory, an HTML file, or a URL) for any command, e.g. `--book ./_book toc`
@@ -103,6 +107,9 @@ Optional.
 `--width <WIDTH>: width`  
  
 
+`--refresh`  
+ 
+
 `-b, --book <LOCATION>: location`  
  
 
@@ -128,6 +135,9 @@ Optional.
 
 `commands`  
 [Print every command of a chapter (as a script you can follow)](commands.md)
+
+`cache`  
+[List the books from the web in the cache, or clear it](cache.md)
 
 `config`  
 [Show where the configuration lives, or create it](config.md)
