@@ -102,7 +102,7 @@ jobs:
           uv pip install --no-index --find-links dist tomes
           tomes --version
           tomes -b tests/fixtures/quarto-book/_book toc
-          tomes -b tests/fixtures/dsatcl cat 5 --color never | head -5
+          tomes -b tests/fixtures/dsatcl cat 5 --color never > out.txt && head -n 5 out.txt
           tomes -b tests/fixtures/dsatcl search csvsql -n 1
 
   publish-pypi:

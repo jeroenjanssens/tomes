@@ -1,6 +1,17 @@
 //! The command line: the reader and the commands (`cat`, `toc`, …), for
 //! `tomes` and for programs built on it with a book built in (like dsatcl).
 
+/// `println!`, but stop quietly when the other end of the pipe is gone
+/// (`tomes toc | head`), also on Windows
+macro_rules! say {
+    ($($arg:tt)*) => {{
+        use std::io::Write as _;
+        if writeln!(std::io::stdout(), $($arg)*).is_err() {
+            std::process::exit(0);
+        }
+    }};
+}
+
 use std::io::{IsTerminal, Write};
 use std::path::PathBuf;
 use std::sync::mpsc;
@@ -316,18 +327,18 @@ fn run(profile: &Profile) -> Result<()> {
                     std::fs::create_dir_all(d)?;
                 }
                 std::fs::write(&path, config::EXAMPLE)?;
-                println!("Wrote {}", path.display());
+                say!("Wrote {}", path.display());
             } else {
-                println!(
+                say!(
                     "Configuration: {}{}",
                     path.display(),
                     if path.exists() { "" } else { " (doesn't exist; --init creates it)" }
                 );
                 if let Some(s) = config::state_path() {
-                    println!("State:         {}", s.display());
+                    say!("State:         {}", s.display());
                 }
                 if let Some(e) = config_error {
-                    println!("Error: {e}");
+                    say!("Error: {e}");
                 }
             }
             return Ok(());
@@ -340,7 +351,7 @@ fn run(profile: &Profile) -> Result<()> {
                 let status = std::process::Command::new("docker").args(args).status().context("can't run docker")?;
                 std::process::exit(status.code().unwrap_or(1));
             }
-            println!(
+            say!(
                 "docker {}",
                 args.iter()
                     .map(|a| if a.contains(' ') { format!("\"{a}\"") } else { a.to_string() })
@@ -356,7 +367,7 @@ fn run(profile: &Profile) -> Result<()> {
             let mut resp = ureq::get(&url).header("User-Agent", concat!("tomes/", env!("CARGO_PKG_VERSION"))).call()?;
             let data = resp.body_mut().with_config().limit(256 * 1024 * 1024).read_to_vec()?;
             std::fs::write(&path, &data)?;
-            println!("Saved {} ({} KB). Unpack it with: unzip {}", path.display(), data.len() / 1024, path.display());
+            say!("Saved {} ({} KB). Unpack it with: unzip {}", path.display(), data.len() / 1024, path.display());
             return Ok(());
         }
         _ => {}
@@ -370,19 +381,19 @@ fn run(profile: &Profile) -> Result<()> {
             book.load_all_now();
             for c in book.info.chapters.clone() {
                 if c.is_part {
-                    println!("\n{}", c.title);
+                    say!("\n{}", c.title);
                     continue;
                 }
                 match &c.number {
-                    Some(n) => println!("{n:>3}  {}", c.title),
-                    None => println!("     {}", c.title),
+                    Some(n) => say!("{n:>3}  {}", c.title),
+                    None => say!("     {}", c.title),
                 }
                 if let Some(p) = book.page(&c.href) {
                     let lay = search::flat_layout(&p);
                     for h in lay.headings.iter().filter(|h| h.level == 2) {
                         match &h.number {
-                            Some(n) => println!("       {n} {}", h.title),
-                            None => println!("       {}", h.title),
+                            Some(n) => say!("       {n} {}", h.title),
+                            None => say!("       {}", h.title),
                         }
                     }
                 }
@@ -407,9 +418,9 @@ fn run(profile: &Profile) -> Result<()> {
             for h in hits {
                 let e = index.entry(&h);
                 if tty {
-                    println!("\x1b[2m{}\x1b[0m\n  {} {}", e.section, e.kind.icon(), search::snippet(&e.text, &q, 100));
+                    say!("\x1b[2m{}\x1b[0m\n  {} {}", e.section, e.kind.icon(), search::snippet(&e.text, &q, 100));
                 } else {
-                    println!("{}\t{}\t{}", e.page, e.section, e.text);
+                    say!("{}\t{}\t{}", e.page, e.section, e.text);
                 }
             }
             return Ok(());
@@ -418,7 +429,7 @@ fn run(profile: &Profile) -> Result<()> {
             let href = chapter_of(&book, chapter.as_deref().or(cli.chapter.as_deref()), &state)?;
             let page = book.page(&href).context("can't read the chapter")?;
             let lay = search::flat_layout(&page);
-            println!("# {}", book.label(&href));
+            say!("# {}", book.label(&href));
             let mut last_heading = None;
             for t in &lay.targets {
                 if let layout::TargetKind::Term { commands, .. } = &t.kind {
@@ -430,7 +441,7 @@ fn run(profile: &Profile) -> Result<()> {
                         if let Some(h) = h {
                             let h = &lay.headings[h];
                             if h.level > 1 {
-                                println!(
+                                say!(
                                     "\n# {}{}",
                                     h.number.as_ref().map(|n| format!("{n} ")).unwrap_or_default(),
                                     h.title
@@ -439,7 +450,7 @@ fn run(profile: &Profile) -> Result<()> {
                         }
                         last_heading = h;
                     }
-                    println!("{commands}");
+                    say!("{commands}");
                 }
             }
             return Ok(());

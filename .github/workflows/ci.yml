@@ -31,5 +31,5 @@ jobs:
         run: |
           cargo run --quiet --locked -- --version
           cargo run --quiet --locked -- -b tests/fixtures/quarto-book/_book toc
-          cargo run --quiet --locked -- -b tests/fixtures/dsatcl cat 5 --color never | head -5
+          cargo run --quiet --locked -- -b tests/fixtures/dsatcl cat 5 --color never > out.txt && head -n 5 out.txt
           cargo run --quiet --locked -- -b tests/fixtures/dsatcl search csvsql -n 1
