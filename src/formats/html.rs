@@ -6,7 +6,7 @@ use std::collections::HashMap;
 
 use ego_tree::NodeRef;
 use regex::Regex;
-use scraper::{node::Element, CaseSensitivity, Node, Selector};
+use scraper::{node::Element, CaseSensitivity, Html, Node, Selector};
 
 use super::css::{align_of, apply_css};
 use super::highlight;
@@ -73,6 +73,34 @@ pub fn resolve_path(page: &str, href: &str) -> String {
         Some(a) => format!("{out}#{a}"),
         None => out,
     }
+}
+
+/// A callout's title when the book doesn't give one: "Note" for `note`
+pub fn callout_title(kind: &str) -> Vec<Run> {
+    let mut k = kind.to_string();
+    if let Some(f) = k.get_mut(0..1) {
+        f.make_ascii_uppercase();
+    }
+    vec![Run::plain(k)]
+}
+
+/// The site's address from `<meta property="og:url">` (the directory of the
+/// page it names)
+pub fn og_site_url(doc: &Html) -> Option<String> {
+    let m = doc.select(&sel("meta[property=\"og:url\"]")).next()?;
+    m.value().attr("content").map(|u| {
+        let u = u.rsplit_once('/').map(|(a, _)| a).unwrap_or(u);
+        format!("{u}/")
+    })
+}
+
+/// The `<meta name="generator">` of a page, in lower case
+pub fn generator(doc: &Html) -> String {
+    doc.select(&sel("meta[name=\"generator\"]"))
+        .next()
+        .and_then(|m| m.value().attr("content"))
+        .unwrap_or("")
+        .to_lowercase()
 }
 
 /// Drop empty paragraphs, merge nothing else
@@ -254,10 +282,14 @@ impl<'f> Conv<'f> {
     pub fn image_figure(&mut self, el: &Element, caption: Vec<Run>) -> Block {
         let src = el.attr("src").unwrap_or("").to_string();
         let src = if src.contains("://") || src.starts_with("data:") { src } else { resolve_path(&self.page, &src) };
-        let width = el.attr("style").and_then(|s| {
-            let re = Regex::new(r"width:\s*([0-9.]+)%").unwrap();
-            re.captures(s).and_then(|c| c[1].parse::<f32>().ok()).map(|w| w / 100.0)
-        });
+        let width = el
+            .attr("style")
+            .and_then(|s| {
+                let re = Regex::new(r"width:\s*([0-9.]+)%").unwrap();
+                re.captures(s).and_then(|c| c[1].parse::<f32>().ok())
+            })
+            .or_else(|| el.attr("width").and_then(|w| w.strip_suffix('%')).and_then(|w| w.trim().parse().ok()))
+            .map(|w: f32| w / 100.0);
         Block::Figure { src, alt: el.attr("alt").unwrap_or("").to_string(), caption, width }
     }
 
@@ -272,12 +304,22 @@ impl<'f> Conv<'f> {
                 out.push(Block::Anchor(id.to_string()));
             }
         }
+        // Labels inside figures and tables (bookdown's `<span id="fig:x">`)
+        if matches!(name, "figure" | "table") || (name == "div" && has_class(el, "figure")) {
+            for d in node.descendants().skip(1) {
+                if let Node::Element(de) = d.value() {
+                    if let (Some(id), "span") = (de.id(), de.name()) {
+                        out.push(Block::Anchor(id.to_string()));
+                    }
+                }
+            }
+        }
         if fmt.block(self, node, el, out) {
             return;
         }
         match name {
             "script" | "style" | "nav" | "button" | "noscript" | "template" | "form" | "canvas" => {}
-            "section" | "aside" if has_class(el, "footnotes") || el.id() == Some("footnotes") => {
+            "section" | "aside" | "div" if has_class(el, "footnotes") || el.id() == Some("footnotes") => {
                 self.footnote_section(node);
             }
             "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
@@ -288,6 +330,8 @@ impl<'f> Conv<'f> {
             | "fieldset" | "summary" | "figcaption" | "li" | "dt" | "dd" => {
                 out.extend(self.blocks(node));
             }
+            // bookdown, Sphinx: `div.figure` with a `p.caption`
+            "div" if has_class(el, "figure") => self.figure(node, out),
             "div" => self.div(node, el, out),
             "pre" => out.push(self.pre(node, el)),
             "ul" | "ol" => out.push(self.list(node, el, None)),
@@ -389,6 +433,7 @@ impl<'f> Conv<'f> {
             if let Node::Element(de) = d.value() {
                 match de.name() {
                     "figcaption" if caption.is_empty() => caption = self.inline_runs(d),
+                    "p" if caption.is_empty() && has_class(de, "caption") => caption = self.inline_runs(d),
                     "img" => imgs.push(d),
                     "table" if table.is_none() => table = Some(d),
                     _ => {}
@@ -407,7 +452,7 @@ impl<'f> Conv<'f> {
         }
         for c in node.children() {
             if let Node::Element(ce) = c.value() {
-                if ce.name() == "figcaption" {
+                if ce.name() == "figcaption" || (ce.name() == "p" && has_class(ce, "caption")) {
                     continue;
                 }
                 if is_block(ce) {
@@ -599,7 +644,8 @@ impl<'f> Conv<'f> {
                         if has_class(el, "footnote-back") {
                             return;
                         }
-                        if pre && el.attr("aria-hidden") == Some("true") {
+                        // Line anchors in code (Quarto hides them, Pandoc's are empty)
+                        if pre && (el.attr("aria-hidden") == Some("true") || text_of(node).is_empty()) {
                             return;
                         }
                         if let Some(href) = el.attr("href") {

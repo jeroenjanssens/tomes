@@ -1,7 +1,8 @@
-//! Book formats: Quarto, and any other HTML. Each format knows where a book's
+//! Book formats: Quarto, bookdown, and any other HTML. Each format knows where a book's
 //! outline and text are, and what is special about its HTML; the conversion
 //! that all formats share is in `html.rs`.
 
+mod bookdown;
 pub mod css;
 mod generic;
 pub mod highlight;
@@ -96,7 +97,7 @@ pub trait Format: Sync {
 
 /// Every format, most specific first
 pub fn all() -> &'static [&'static dyn Format] {
-    &[&quarto::Quarto, &generic::Generic]
+    &[&quarto::Quarto, &bookdown::GitBook, &bookdown::Bs4Book, &generic::Generic]
 }
 
 /// The format of a page

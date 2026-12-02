@@ -87,9 +87,8 @@ fn dsatcl_outline_and_pages() {
     assert!(figures >= 37, "{figures} figures");
 }
 
-#[test]
-fn dsatcl_links_resolve() {
-    let Some(book) = dsatcl() else { return };
+/// Internal links and footnote references that go nowhere
+fn unresolved(book: &Book) -> Vec<String> {
     let mut missing = Vec::new();
     for href in &book.order {
         let p = &book.parsed[href];
@@ -118,6 +117,28 @@ fn dsatcl_links_resolve() {
             }
         }
     }
+    missing
+}
+
+/// Every page of a book as plain text
+fn book_text(book: &Book) -> String {
+    book.order
+        .iter()
+        .map(|h| lay(&book.parsed[h], 80).lines.iter().map(|l| l.text()).collect::<Vec<_>>().join("\n"))
+        .collect()
+}
+
+/// Every block of a page, nested ones too
+fn blocks_of(book: &Book, href: &str) -> Vec<Block> {
+    let mut all = Vec::new();
+    walk(&book.parsed[href].blocks, &mut all);
+    all.into_iter().cloned().collect()
+}
+
+#[test]
+fn dsatcl_links_resolve() {
+    let Some(book) = dsatcl() else { return };
+    let missing = unresolved(&book);
     assert!(missing.is_empty(), "unresolved: {missing:#?}");
 }
 
@@ -279,4 +300,77 @@ fn long_output_folds() {
         }
     }
     assert!(seen, "no long output anywhere");
+}
+
+/// What every fixture book other than Quarto's has: the outline with a part
+/// and numbers, callouts, a figure with a caption, footnotes, code with
+/// colors, a table, and links that resolve
+fn check_fixture(book: &Book, format: &str) {
+    assert_eq!(book.format.name(), format);
+    let outline: Vec<_> = book
+        .info
+        .chapters
+        .iter()
+        .map(|c| format!("{}{} {}", if c.is_part { "# " } else { "" }, c.number.as_deref().unwrap_or("-"), c.title))
+        .collect();
+    assert_eq!(outline[2..], ["1 Code", "2 Notes"], "{outline:?}");
+    assert!(outline[1].starts_with("# ") && outline[1].ends_with("Part One"), "{outline:?}");
+    assert!(outline[0].ends_with("Preface"), "{outline:?}");
+    assert_eq!(book.order.len(), 3);
+
+    let notes = blocks_of(book, "notes.html");
+    let kinds: Vec<_> = notes
+        .iter()
+        .filter_map(|b| if let Block::Callout { kind, .. } = b { Some(kind.as_str()) } else { None })
+        .collect();
+    assert_eq!(kinds, ["note", "warning"]);
+    assert!(notes.iter().any(|b| matches!(b, Block::Figure { src, caption, .. }
+        if src == "circle.svg" && crate::model::runs_text(caption).contains("A circle"))));
+    assert!(notes.iter().any(|b| matches!(b, Block::Math(m) if m.contains("\\sum"))));
+    assert_eq!(book.parsed["notes.html"].footnotes.len(), 1);
+    assert_eq!(book.parsed["index.html"].footnotes.len(), 1);
+
+    let code = blocks_of(book, "code.html");
+    assert!(code.iter().any(|b| matches!(b, Block::Heading { number: Some(n), .. } if n == "1.1")));
+    assert!(code.iter().any(|b| matches!(b, Block::Table(_))));
+    assert!(code.iter().any(|b| matches!(b, Block::Code { lines, .. }
+        if lines.iter().flatten().any(|r| r.text == "30" && r.style.fg.is_some()))));
+
+    let missing = unresolved(book);
+    assert!(missing.is_empty(), "unresolved: {missing:#?}");
+    // No `#` or `¶` links after headings
+    for href in &book.order {
+        for b in blocks_of(book, href) {
+            if let Block::Heading { runs, .. } = b {
+                let t = crate::model::runs_text(&runs);
+                assert!(!t.contains('¶') && !t.contains('#') && t.trim() == t, "{href}: heading {t:?}");
+            }
+        }
+    }
+    assert!(!book_text(book).contains('¶'));
+}
+
+#[test]
+fn bookdown_gitbook() {
+    let book = open(&root().join("tests/fixtures/bookdown/_book-gitbook"));
+    check_fixture(&book, "bookdown (GitBook)");
+    assert_eq!(book.info.title, "Fixture Book (bookdown)");
+    assert_eq!(book.parsed["code.html"].title, "1 Code");
+}
+
+#[test]
+fn bookdown_bs4_book() {
+    let book = open(&root().join("tests/fixtures/bookdown/_book-bs4_book"));
+    check_fixture(&book, "bookdown (bs4_book)");
+    assert_eq!(book.info.title, "Fixture Book (bookdown)");
+    // The footnotes are popovers: their text comes from `data-content`
+    let f = &book.parsed["notes.html"].footnotes[0];
+    assert_eq!(crate::layout::plain_text(&f.blocks), "The second footnote.");
+}
+
+#[test]
+fn formats_are_detected() {
+    assert_eq!(fixture().format.name(), "Quarto");
+    let doc = scraper::Html::parse_document("<html><body><main><h1>Hi</h1></main></body></html>");
+    assert_eq!(crate::formats::detect(&doc).name(), "HTML");
 }

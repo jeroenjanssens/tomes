@@ -126,15 +126,6 @@ impl Format for Quarto {
     }
 }
 
-/// The `<meta name="generator">` of a page
-pub fn generator(doc: &Html) -> String {
-    doc.select(&sel("meta[name=\"generator\"]"))
-        .next()
-        .and_then(|m| m.value().attr("content"))
-        .unwrap_or("")
-        .to_lowercase()
-}
-
 /// "Author / Jeroen Janssens" as one line each
 fn title_meta(node: NodeRef<Node>) -> Vec<Block> {
     let mut lines = Vec::new();
@@ -203,11 +194,7 @@ fn callout(conv: &mut Conv, node: NodeRef<Node>, el: &Element) -> Block {
         }
     }
     if title.is_empty() {
-        let mut k = kind.clone();
-        if let Some(f) = k.get_mut(0..1) {
-            f.make_ascii_uppercase();
-        }
-        title = vec![Run::plain(k)];
+        title = callout_title(&kind);
     }
     Block::Callout { kind, title, body: clean_blocks(body), collapsed }
 }
@@ -365,12 +352,7 @@ fn quarto_book_info(doc: &Html, page_href: &str) -> BookInfo {
         let css = text_of(*style);
         info.palettes.extend(parse_palettes(&css));
     }
-    if let Some(m) = doc.select(&sel("meta[property=\"og:url\"]")).next() {
-        info.site_url = m.value().attr("content").map(|u| {
-            let u = u.rsplit_once('/').map(|(a, _)| a).unwrap_or(u);
-            format!("{u}/")
-        });
-    }
+    info.site_url = og_site_url(doc);
     info
 }
 
