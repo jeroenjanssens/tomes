@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+        if: runner.os == 'Linux'
+      - run: cargo clippy --all-targets --locked
+      - run: cargo test --locked
+      - name: Smoke test
+        shell: bash
+        run: |
+          cargo run --quiet --locked -- --version
+          cargo run --quiet --locked -- -b tests/fixtures/quarto-book/_book toc
+          cargo run --quiet --locked -- -b tests/fixtures/dsatcl cat 5 --color never | head -5
+          cargo run --quiet --locked -- -b tests/fixtures/dsatcl search csvsql -n 1
