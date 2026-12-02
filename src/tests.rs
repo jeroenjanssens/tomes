@@ -466,3 +466,10 @@ fn formats_are_detected() {
     let doc = scraper::Html::parse_document("<html><body><main><h1>Hi</h1></main></body></html>");
     assert_eq!(crate::formats::detect(&doc).name(), "HTML");
 }
+
+#[test]
+fn library_formats_exist() {
+    for e in crate::library::BOOKS {
+        assert!(crate::formats::all().iter().any(|f| f.name() == e.format), "{}: {}", e.title, e.format);
+    }
+}

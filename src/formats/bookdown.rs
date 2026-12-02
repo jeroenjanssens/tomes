@@ -56,7 +56,13 @@ impl Format for GitBook {
             }
             let number = a.select(&sel("b")).next().map(|b| squash(&text_of(*b))).filter(|n| !n.is_empty());
             let title = squash(&text_without(*a, "b"));
-            info.chapters.push(Chapter { href: page, number, title, is_part: false, depth: 0 });
+            // Books split by section have pages inside chapters
+            let depth = li
+                .ancestors()
+                .filter(|n| n.value().as_element().is_some_and(|e| e.name() == "ul"))
+                .count()
+                .saturating_sub(1) as u8;
+            info.chapters.push(Chapter { href: page, number, title, is_part: false, depth });
         }
         info.site_url = og_site_url(doc);
         info

@@ -1840,9 +1840,9 @@ impl App {
             }
             let location = key.clone();
             let by = if e.publisher.is_empty() {
-                e.authors.to_string()
+                format!("{} · {}", e.authors, e.format)
             } else {
-                format!("{} · {}", e.authors, e.publisher)
+                format!("{} · {} · {}", e.authors, e.publisher, e.format)
             };
             items.push(PickItem {
                 icon: "◇".into(),
