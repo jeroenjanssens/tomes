@@ -5,8 +5,8 @@
 use ratatui::style::{Color as TColor, Modifier, Style as TStyle};
 use serde::{Deserialize, Serialize};
 
+use crate::formats::css::xterm_rgb;
 use crate::model::{Color, Palette, Style};
-use crate::quarto::xterm_rgb;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

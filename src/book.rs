@@ -7,11 +7,15 @@ use std::sync::Arc;
 use anyhow::{bail, Result};
 
 use crate::model::{Chapter, Page};
-use crate::quarto::{self, BookInfo};
+use scraper::Html;
+
+use crate::formats::{self, BookInfo, Format};
 use crate::source::Source;
 
 pub struct Book {
     pub source: Arc<dyn Source>,
+    /// How the book is made (Quarto, bookdown, …)
+    pub format: &'static dyn Format,
     pub info: BookInfo,
     /// Pages in reading order (the outline without part headings)
     pub order: Vec<String>,
@@ -25,14 +29,17 @@ impl Book {
             bail!("can't read {start} from {}", source.key());
         };
         let html = String::from_utf8_lossy(&html).to_string();
-        let mut info = quarto::book_info(&html, &start);
+        let doc = Html::parse_document(&html);
+        let format = formats::detect(&doc);
+        let mut info = format.book_info(&doc, &start, source.as_ref());
+        drop(doc);
         if info.chapters.iter().all(|c| c.is_part) {
             info.chapters =
                 vec![Chapter { href: start.clone(), number: None, title: info.title.clone(), is_part: false }];
         }
         let order: Vec<String> = info.chapters.iter().filter(|c| !c.is_part).map(|c| c.href.clone()).collect();
-        let mut book = Book { source, info, order, parsed: HashMap::new() };
-        let page = quarto::parse_page(&start, &html);
+        let mut book = Book { source, format, info, order, parsed: HashMap::new() };
+        let page = formats::parse_page(&start, &html, format);
         book.add_palettes(&page);
         book.parsed.insert(start, Arc::new(page));
         Ok(book)
@@ -47,7 +54,7 @@ impl Book {
             return Some(p.clone());
         }
         let html = self.source.read(href)?;
-        let page = Arc::new(quarto::parse_page(href, &String::from_utf8_lossy(&html)));
+        let page = Arc::new(formats::parse_page(href, &String::from_utf8_lossy(&html), self.format));
         self.add_palettes(&page);
         self.parsed.insert(href.to_string(), page.clone());
         Some(page)
@@ -67,10 +74,11 @@ impl Book {
     pub fn load_all<T: Send + 'static>(&self, tx: Sender<T>, wrap: impl Fn(Arc<Page>) -> T + Send + 'static) {
         let todo: Vec<String> = self.order.iter().filter(|h| !self.parsed.contains_key(*h)).cloned().collect();
         let source = self.source.clone();
+        let format = self.format;
         std::thread::spawn(move || {
             for href in todo {
                 if let Some(html) = source.read(&href) {
-                    let page = Arc::new(quarto::parse_page(&href, &String::from_utf8_lossy(&html)));
+                    let page = Arc::new(formats::parse_page(&href, &String::from_utf8_lossy(&html), format));
                     if tx.send(wrap(page)).is_err() {
                         break;
                     }
