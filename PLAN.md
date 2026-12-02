@@ -1,6 +1,21 @@
 # Plan: more book formats (bookdown, Jupyter Book, mdBook)
 
-Status: **planned** (2026-12-02), not started.
+Status: **done** (2026-12-02), except the release (step 9). What turned out
+differently from the plan:
+
+- **No `Block::Cell`.** A notebook cell is its input as a code block followed
+  by its outputs (code blocks, tables, figures), as Quarto and bookdown cells
+  already were. `yc`, `s`, and search work on them as they are, so a new
+  block type wasn't worth it.
+- **syntect costs 0.7 MB** (8.7 → 9.3 MB), not 2 MB, so mdBook code has
+  colors.
+- **Nested chapters.** mdBook's sub-chapters, and GitBook books split by
+  section (*R Graphics Cookbook*), are pages inside chapters:
+  `Chapter.depth`, indented in the outline.
+- **Start pages that redirect** (Jupyter Book's `index.html`) and copies of
+  the first chapter (mdBook's) start at the first chapter.
+- `formats::all()` has the formats in one list; QuantEcon's own Sphinx theme
+  isn't Jupyter Book's, so it's read as plain HTML.
 
 Goal: tomes reads books made with **bookdown** (both HTML themes: GitBook and
 bs4_book), **Jupyter Book** (version 1, which is built on Sphinx), and
