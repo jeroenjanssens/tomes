@@ -65,10 +65,24 @@ impl Line {
 
 #[derive(Clone, Debug)]
 pub enum TargetKind {
-    Term { commands: String, output: String, transcript: String, foldable: bool },
-    Code { text: String },
-    Figure { src: String, caption: String },
-    Table { tsv: String },
+    Term {
+        commands: String,
+        output: String,
+        transcript: String,
+        foldable: bool,
+    },
+    /// `foldable`: it has hidden lines
+    Code {
+        text: String,
+        foldable: bool,
+    },
+    Figure {
+        src: String,
+        caption: String,
+    },
+    Table {
+        tsv: String,
+    },
     Callout,
     Heading,
 }
@@ -511,19 +525,33 @@ impl<'a> Builder<'a> {
                 }
             }
             Block::Term(tb) => self.term(tb, ctx, unit),
-            Block::Code { lang, lines } => {
+            Block::Code { lang, lines, hidden } => {
                 let text = lines.iter().map(|l| runs_text(l)).collect::<Vec<_>>().join("\n");
+                let n_hidden = hidden.iter().filter(|h| **h).count();
+                let shown = n_hidden == 0 || self.opts.toggled.contains(&unit);
                 let start = self.out.lines.len();
-                let t = self.add_target(TargetKind::Code { text }, start);
+                let t = self.add_target(TargetKind::Code { text, foldable: n_hidden > 0 }, start);
                 self.cur_target = Some(t);
                 let fill = LineOpts { fill: Some(Role::CodeBg), nowrap: true, ..Default::default() };
                 let top = self.emit(ctx, Vec::new(), LineOpts { edge: Some(Edge::Top), ..fill });
-                self.add_buttons(top, t, ctx, lang.as_deref(), false);
-                for l in lines {
+                let label = match (lang, n_hidden, shown) {
+                    (_, 0, _) => lang.clone(),
+                    (Some(l), n, false) => {
+                        Some(format!("{l} · {n} hidden {} (za)", if n == 1 { "line" } else { "lines" }))
+                    }
+                    (None, n, false) => Some(format!("{n} hidden {} (za)", if n == 1 { "line" } else { "lines" })),
+                    (l, _, true) => l.clone(),
+                };
+                self.add_buttons(top, t, ctx, label.as_deref(), false);
+                for (i, l) in lines.iter().enumerate() {
+                    let is_hidden = hidden.get(i).copied().unwrap_or(false);
+                    if is_hidden && !shown {
+                        continue;
+                    }
                     let mut segs = vec![Seg::new(" ", Role::Text)];
                     segs.extend(l.iter().map(|r| Seg {
                         text: r.text.replace('\t', "    "),
-                        style: r.style,
+                        style: if is_hidden { Style { dim: true, ..r.style } } else { r.style },
                         role: Role::Text,
                         link: r.link,
                     }));

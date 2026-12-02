@@ -1,8 +1,8 @@
-//! Tests against real Quarto output: Data Science at the Command Line
-//! (tests/fixtures/dsatcl, a copy of its HTML) and a small
-//! fixture book with the things this book doesn't have (tables, tabsets,
-//! collapsed callouts, SVG, math). Re-render the fixture with
-//! `quarto render tests/fixtures/quarto-book/src` and copy the HTML.
+//! Tests against real output: Data Science at the Command Line
+//! (tests/fixtures/dsatcl, a copy of its HTML), a small Quarto book with the
+//! things DSatCL doesn't have (tables, tabsets, collapsed callouts, SVG,
+//! math), and the same small book in the other formats. Re-render the
+//! fixtures with `tests/fixtures/render.sh`.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -397,6 +397,67 @@ fn jupyter_book() {
     assert!(code
         .iter()
         .any(|b| matches!(b, Block::Figure { src, .. } if src.starts_with("_images/") && src.ends_with(".svg"))));
+}
+
+#[test]
+fn mdbook() {
+    let book = open(&root().join("tests/fixtures/mdbook/book"));
+    assert_eq!(book.format.name(), "mdBook");
+    assert_eq!(book.info.title, "Fixture Book (mdBook)");
+    // index.html is a copy of the first chapter
+    assert_eq!(book.start(), "intro.html");
+    let outline: Vec<_> = book
+        .info
+        .chapters
+        .iter()
+        .map(|c| format!("{}{} {}", if c.is_part { "# " } else { "" }, c.number.as_deref().unwrap_or("-"), c.title))
+        .collect();
+    // Nested chapters are pages too; drafts (no link) aren't
+    assert_eq!(outline, ["- Preface", "# - Part One", "1 Code", "1.1 Numbers", "2 Notes"]);
+    assert_eq!(book.parsed["code.html"].title, "Code");
+
+    let code = blocks_of(&book, "code.html");
+    let Some(Block::Code { lang, lines, hidden }) = code.iter().find(|b| matches!(b, Block::Code { .. })) else {
+        panic!("no code")
+    };
+    assert_eq!(lang.as_deref(), Some("rust"));
+    assert_eq!(hidden, &[true, false, false, true], "the `# ` lines");
+    assert!(lines[1].iter().any(|r| r.text == "let" && r.style.bold), "highlighted");
+    // Hidden lines are left out, but copied
+    let l = lay(&book.parsed["code.html"], 80);
+    let text: Vec<_> = l.lines.iter().map(|l| l.text()).collect();
+    assert!(!text.iter().any(|t| t.contains("fn main")));
+    assert!(text.iter().any(|t| t.contains("2 hidden lines")));
+    let copied = l.targets.iter().find_map(|t| match &t.kind {
+        TargetKind::Code { text, foldable: true } => Some(text.clone()),
+        _ => None,
+    });
+    assert_eq!(copied.as_deref(), Some("fn main() {\nlet answer = 30 + 12; // the answer\nprintln!(\"{answer}\");\n}"));
+    assert!(code.iter().any(|b| matches!(b, Block::Table(_))));
+    let langs: Vec<_> = blocks_of(&book, "numbers.html")
+        .iter()
+        .filter_map(|b| if let Block::Code { lang, .. } = b { lang.clone() } else { None })
+        .collect();
+    assert_eq!(langs, ["rust"], "`ignore` isn't the language");
+
+    let notes = blocks_of(&book, "notes.html");
+    assert!(notes.iter().any(|b| matches!(b, Block::Callout { kind, title, .. }
+        if kind == "note" && crate::model::runs_text(title).trim() == "Note")));
+    assert!(notes
+        .iter()
+        .any(|b| matches!(b, Block::Figure { src, alt, .. } if src == "circle.svg" && alt == "A circle")));
+    assert!(!notes.iter().any(|b| matches!(b, Block::Rule)), "no line above the footnotes");
+    assert_eq!(book.parsed["notes.html"].footnotes.len(), 1);
+    assert_eq!(book.parsed["intro.html"].footnotes.len(), 1);
+    let missing = unresolved(&book);
+    assert!(missing.is_empty(), "unresolved: {missing:#?}");
+    for href in &book.order {
+        for b in blocks_of(&book, href) {
+            if let Block::Heading { runs, .. } = b {
+                assert!(runs.iter().all(|r| r.link.is_none()), "{href}: a heading is a link");
+            }
+        }
+    }
 }
 
 #[test]

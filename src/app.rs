@@ -788,7 +788,9 @@ impl App {
             let tg = &self.layout.targets[t];
             let unit = tg.unit;
             match &tg.kind {
-                TargetKind::Term { foldable: true, .. } | TargetKind::Callout => {
+                TargetKind::Term { foldable: true, .. }
+                | TargetKind::Code { foldable: true, .. }
+                | TargetKind::Callout => {
                     self.toggle_unit(unit);
                     self.ensure_layout();
                     if let Some(l) = self.layout.units.get(&unit) {
@@ -958,7 +960,7 @@ impl App {
                 'b' => (transcript.clone(), "block"),
                 _ => (commands.clone(), "commands"),
             },
-            TargetKind::Code { text } => (text.clone(), "code"),
+            TargetKind::Code { text, .. } => (text.clone(), "code"),
             TargetKind::Table { tsv } => (tsv.clone(), "table"),
             TargetKind::Figure { src, caption } => {
                 if which == 'b' {
@@ -1017,7 +1019,7 @@ impl App {
     fn command_text(&self, t: usize) -> Option<String> {
         match &self.layout.targets[t].kind {
             TargetKind::Term { commands, .. } if !commands.is_empty() => Some(commands.clone()),
-            TargetKind::Code { text } => Some(text.clone()),
+            TargetKind::Code { text, .. } => Some(text.clone()),
             _ => None,
         }
     }
@@ -1424,7 +1426,10 @@ impl App {
                     self.show_table(t);
                     return;
                 }
-                TargetKind::Callout | TargetKind::Heading | TargetKind::Term { foldable: true, .. } => {
+                TargetKind::Callout
+                | TargetKind::Heading
+                | TargetKind::Term { foldable: true, .. }
+                | TargetKind::Code { foldable: true, .. } => {
                     let links = self.links_on_line(self.cursor);
                     if links.is_empty() {
                         self.fold_at_cursor(None);
@@ -1873,9 +1878,10 @@ impl App {
                 continue;
             }
             let current = c.href == self.page.href;
+            let indent = "  ".repeat(c.depth as usize);
             let label = match &c.number {
-                Some(n) => format!("{n}  {}", c.title),
-                None => c.title.clone(),
+                Some(n) => format!("{indent}{n}  {}", c.title),
+                None => format!("{indent}{}", c.title),
             };
             items.push(SidebarItem {
                 depth: 0,
@@ -1886,8 +1892,8 @@ impl App {
                 current,
             });
             if current {
-                for h in &self.layout.headings {
-                    if h.level < 2 || h.level > 3 {
+                for (i, h) in self.layout.headings.iter().enumerate() {
+                    if h.level < 2 || h.level > 3 || (i <= 1 && h.title == c.title) {
                         continue;
                     }
                     let label = match &h.number {
@@ -1895,7 +1901,7 @@ impl App {
                         None => h.title.clone(),
                     };
                     items.push(SidebarItem {
-                        depth: h.level - 1,
+                        depth: h.level - 1 + c.depth,
                         label: if h.folded { format!("{label} ▸") } else { label },
                         href: Some(c.href.clone()),
                         heading_line: Some(h.line),

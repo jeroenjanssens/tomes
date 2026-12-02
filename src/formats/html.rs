@@ -637,7 +637,7 @@ impl<'f> Conv<'f> {
             }
             self.inline(c, Style::default(), None, true, &mut runs);
         }
-        Block::Code { lang, lines: split_lines(runs) }
+        Block::Code { lang, lines: split_lines(runs), hidden: Vec::new() }
     }
 
     pub fn inline(&mut self, node: NodeRef<Node>, style: Style, link: Option<usize>, pre: bool, out: &mut Vec<Run>) {

@@ -210,6 +210,9 @@ pub enum Block {
     Code {
         lang: Option<String>,
         lines: Vec<Vec<Run>>,
+        /// Lines that are hidden until the block is unfolded, but copied
+        /// (mdBook's `# ` lines in Rust); empty when none are
+        hidden: Vec<bool>,
     },
     Figure {
         src: String,
@@ -265,12 +268,14 @@ pub fn luminance((r, g, b): (u8, u8, u8)) -> f32 {
     (0.2126 * r as f32 + 0.7152 * g as f32 + 0.0722 * b as f32) / 255.0
 }
 
-/// An entry of the book's outline (from Quarto's sidebar)
-#[derive(Clone, Debug)]
+/// An entry of the book's outline
+#[derive(Clone, Debug, Default)]
 pub struct Chapter {
     pub href: String,
     pub number: Option<String>,
     pub title: String,
     /// Part headings (`Part I`) are entries without a page
     pub is_part: bool,
+    /// How deep in other chapters (mdBook's are pages too)
+    pub depth: u8,
 }

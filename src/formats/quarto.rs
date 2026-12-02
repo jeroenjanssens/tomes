@@ -312,7 +312,7 @@ fn quarto_book_info(doc: &Html, page_href: &str) -> BookInfo {
         let toggles = el.attr("data-bs-toggle").is_some();
         if toggles || href.is_empty() || href.starts_with('#') {
             if !title.is_empty() {
-                info.chapters.push(Chapter { href: String::new(), number: None, title, is_part: true });
+                info.chapters.push(Chapter { href: String::new(), number: None, title, is_part: true, depth: 0 });
             }
             continue;
         }
@@ -324,7 +324,7 @@ fn quarto_book_info(doc: &Html, page_href: &str) -> BookInfo {
         let resolved =
             if resolved.is_empty() || resolved.ends_with('/') { format!("{resolved}index.html") } else { resolved };
         if seen.insert(resolved.clone()) {
-            info.chapters.push(Chapter { href: resolved, number, title, is_part: false });
+            info.chapters.push(Chapter { href: resolved, number, title, is_part: false, depth: 0 });
         }
     }
 
@@ -343,6 +343,7 @@ fn quarto_book_info(doc: &Html, page_href: &str) -> BookInfo {
                     number: None,
                     title: squash(&text_of(*a)),
                     is_part: false,
+                    depth: 0,
                 });
             }
         }

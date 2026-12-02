@@ -384,16 +384,24 @@ fn run(profile: &Profile) -> Result<()> {
                     say!("\n{}", c.title);
                     continue;
                 }
+                let indent = "  ".repeat(c.depth as usize);
                 match &c.number {
+                    Some(n) if c.depth > 0 => say!("     {indent}{n} {}", c.title),
                     Some(n) => say!("{n:>3}  {}", c.title),
-                    None => say!("     {}", c.title),
+                    None => say!("     {indent}{}", c.title),
                 }
                 if let Some(p) = book.page(&c.href) {
                     let lay = search::flat_layout(&p);
-                    for h in lay.headings.iter().filter(|h| h.level == 2) {
+                    // A page's first heading can be its title again
+                    let sections = lay
+                        .headings
+                        .iter()
+                        .enumerate()
+                        .filter(|(i, h)| h.level == 2 && !(*i <= 1 && h.title == c.title));
+                    for (_, h) in sections {
                         match &h.number {
-                            Some(n) => say!("       {n} {}", h.title),
-                            None => say!("       {}", h.title),
+                            Some(n) => say!("       {indent}{n} {}", h.title),
+                            None => say!("       {indent}{}", h.title),
                         }
                     }
                 }

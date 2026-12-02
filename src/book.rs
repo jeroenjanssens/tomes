@@ -44,9 +44,20 @@ impl Book {
         let format = formats::detect(&doc);
         let mut info = format.book_info(&doc, &start, source.as_ref());
         drop(doc);
+        if let Some(to) = info.start.take().filter(|to| *to != start) {
+            if let Some(h) = source.read(&to) {
+                start = to;
+                html = String::from_utf8_lossy(&h).to_string();
+            }
+        }
         if info.chapters.iter().all(|c| c.is_part) {
-            info.chapters =
-                vec![Chapter { href: start.clone(), number: None, title: info.title.clone(), is_part: false }];
+            info.chapters = vec![Chapter {
+                href: start.clone(),
+                number: None,
+                title: info.title.clone(),
+                is_part: false,
+                depth: 0,
+            }];
         }
         let order: Vec<String> = info.chapters.iter().filter(|c| !c.is_part).map(|c| c.href.clone()).collect();
         let page = formats::parse_page(&start, &html, format);

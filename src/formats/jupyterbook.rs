@@ -35,7 +35,7 @@ impl Format for JupyterBook {
             if el.name() == "p" && has_class(el, "caption") {
                 let title = squash(&text_of(d));
                 if !title.is_empty() {
-                    info.chapters.push(Chapter { href: String::new(), number: None, title, is_part: true });
+                    info.chapters.push(Chapter { href: String::new(), number: None, title, is_part: true, depth: 0 });
                 }
                 continue;
             }
@@ -63,7 +63,7 @@ impl Format for JupyterBook {
                 }
                 _ => (None, text),
             };
-            info.chapters.push(Chapter { href: page, number, title, is_part: false });
+            info.chapters.push(Chapter { href: page, number, title, is_part: false, depth: 0 });
         }
         info.site_url = og_site_url(doc);
         info
@@ -113,7 +113,7 @@ impl Format for JupyterBook {
                     return false;
                 };
                 let lang = el.classes().find_map(|c| c.strip_prefix("highlight-")).and_then(language);
-                out.push(Block::Code { lang, lines: trim_lines(lines) });
+                out.push(Block::Code { lang, lines: trim_lines(lines), hidden: Vec::new() });
                 true
             }
             "div" if has_class(el, "math") => {

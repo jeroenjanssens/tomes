@@ -1,4 +1,4 @@
-//! Book formats: Quarto, bookdown, and any other HTML. Each format knows where a book's
+//! Book formats: Quarto, bookdown, Jupyter Book, mdBook, and any other HTML. Each format knows where a book's
 //! outline and text are, and what is special about its HTML; the conversion
 //! that all formats share is in `html.rs`.
 
@@ -8,6 +8,7 @@ mod generic;
 pub mod highlight;
 pub mod html;
 mod jupyterbook;
+mod mdbook;
 mod quarto;
 
 use ego_tree::NodeRef;
@@ -28,6 +29,9 @@ pub struct BookInfo {
     /// The palette for dark terminal blocks and the one for light ones
     pub palettes: Vec<Palette>,
     pub site_url: Option<String>,
+    /// Where to start when it isn't the first page (mdBook's index.html is
+    /// a copy of the first chapter)
+    pub start: Option<String>,
 }
 
 /// A way books are made (Quarto, bookdown, …)
@@ -98,7 +102,14 @@ pub trait Format: Sync {
 
 /// Every format, most specific first
 pub fn all() -> &'static [&'static dyn Format] {
-    &[&quarto::Quarto, &bookdown::GitBook, &bookdown::Bs4Book, &jupyterbook::JupyterBook, &generic::Generic]
+    &[
+        &quarto::Quarto,
+        &bookdown::GitBook,
+        &bookdown::Bs4Book,
+        &jupyterbook::JupyterBook,
+        &mdbook::MdBook,
+        &generic::Generic,
+    ]
 }
 
 /// The format of a page
