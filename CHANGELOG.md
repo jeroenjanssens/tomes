@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **More formats.** tomes reads books made with bookdown (GitBook and
+  `bs4_book`), Jupyter Book 1, and mdBook, besides Quarto. It finds out the
+  format by itself, and `:info` shows which one it found.
+  - bookdown: the outline with parts, `rmdnote`-style callouts, and
+    `bs4_book`'s footnotes (popovers on the web).
+  - Jupyter Book: Pygments' colors, notebook output (also with ANSI colors,
+    HTML tables, and images), admonitions, and footnotes.
+  - mdBook: code colored by tomes, hidden lines (`za` shows them, `yc`
+    copies them), nested chapters, alerts, and both kinds of footnotes.
+- Twenty more free books in the list, such as *Mastering Shiny*, *Tidy
+  Modeling with R*, *Advanced R*, *Think Python*, and *The Rust Programming
+  Language*. `Space o` shows how each is made.
+- In a project directory, tomes also finds `_build/html` and `book`.
 - Code blocks no longer show `downlit` (from R books) as their language.
 - Three more free books in the list: *Forecasting: Principles and Practice*,
   *Feature Engineering and Selection*, and *Dive into Deep Learning*.

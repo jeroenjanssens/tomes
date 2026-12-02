@@ -30,17 +30,18 @@ extensions:
       chrome: tomes
 ---
 
-tomes reads any book or website made with Quarto:
+tomes reads books made with Quarto, bookdown, Jupyter Book, and mdBook
+(see [Supported formats](formats.qmd)):
 
 ```bash
 tomes https://r4ds.hadley.nz/     # on the web
-tomes ~/projects/mybook/_book     # Quarto's output on your computer
-tomes ~/projects/mybook           # the project: tomes finds _book or _site
+tomes ~/projects/mybook/_book     # the output on your computer
+tomes ~/projects/mybook           # the project: tomes finds _book, _site, …
 tomes page.html                   # a single page
 ```
 
 `Space o` opens another book while you read: the books you've read come
-first, then a list of free books made with Quarto. Type to filter the list,
+first, then a list of free books. Type to filter the list,
 or type a URL or a path and press `Enter`.
 
 ```{term}
@@ -58,30 +59,98 @@ space #! literal: false
 o #! enter: false, hold: 1
 ```
 
+```{term}
+#| include: false
+escape #! literal: false
+```
+
+```{term}
+#| include: false
+q #! enter: false
+```
+
 Every book remembers where you were. tomes without arguments opens the book
 you read last.
 
+## Books made with other tools
+
+A book made with bookdown, like *Mastering Shiny*:
+
+```{term}
+tomes https://mastering-shiny.org/ -c 1 #! enter: false
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 4
+```
+
+```{term}
+#| include: false
+q #! enter: false
+```
+
+A notebook in Jupyter Book, like *Think Python*: every cell is followed by its
+output.
+
+```{term}
+tomes https://allendowney.github.io/ThinkPython/ -c 1 #! enter: false
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 4
+```
+
+```{term}
+#| fullscreen: true
+] #! enter: false
+] #! enter: false, hold: 1
+```
+
+```{term}
+#| include: false
+q #! enter: false
+```
+
 ## The list
 
-The list has free books that are made with Quarto (books made with
-bookdown, like *Mastering Shiny*, aren't supported yet):
+Free books, with the publishers of their printed editions:
 
-- *Data Science at the Command Line* (O'Reilly)
-- *R for Data Science* (O'Reilly)
-- *Python for Data Analysis* (O'Reilly)
-- *R Packages* (O'Reilly)
+**Quarto**
+
+- *Data Science at the Command Line*, *R for Data Science*, *Python for Data
+  Analysis*, *R Packages* (O'Reilly)
 - *ggplot2: Elegant Graphics for Data Analysis* (Springer)
 - *Forecasting: Principles and Practice* (OTexts)
 - *Dive into Deep Learning* (Cambridge University Press)
-- *Feature Engineering and Selection* (CRC Press)
-- *Telling Stories with Data*, *Introduction to Data Science*,
-  *Applied Machine Learning Using mlr3 in R*, *Deep Learning and Scientific
-  Computing with R torch*, *Geocomputation with Python* (CRC Press)
+- *Feature Engineering and Selection*, *Telling Stories with Data*,
+  *Introduction to Data Science*, *Applied Machine Learning Using mlr3 in R*,
+  *Deep Learning and Scientific Computing with R torch*, *Geocomputation with
+  Python* (CRC Press)
 - *Introduction to Modern Statistics* (OpenIntro)
 - *Data Visualization: A Practical Introduction* (Princeton University
   Press)
 - *Causal Inference in R*, *Feature Engineering A-Z*, *What They Forgot to
   Teach You About R*, *Tidy Design Principles*
+
+**bookdown**
+
+- *Mastering Shiny*, *Tidy Modeling with R*, *Text Mining with R*, *R
+  Graphics Cookbook*, *Fundamentals of Data Visualization*, *Efficient R
+  Programming*, *Hands-On Programming with R* (O'Reilly)
+- *Advanced R*, *R Markdown: The Definitive Guide*, *Geocomputation with R*,
+  *Supervised Machine Learning for Text Analysis in R*, *Bayes Rules!*,
+  *ModernDive*, *Data Science: A First Introduction* (CRC Press)
+- *Happy Git and GitHub for the useR*
+
+**Jupyter Book**
+
+- *Think Python*, *Think Stats*, *Think Bayes* (O'Reilly)
+
+**mdBook**
+
+- *The Rust Programming Language* (No Starch Press), *Rust by Example*
 
 Know a good one? [Open an issue](https://github.com/jeroenjanssens/tomes/issues).
 
@@ -90,8 +159,3 @@ Know a good one? [Open an issue](https://github.com/jeroenjanssens/tomes/issues)
 tomes downloads a page when you open it, and the rest of the book in the
 background (for searching). Everything it downloads is kept in your cache
 folder, so a book you've read opens without the internet too.
-
-```{term}
-#| include: false
-q #! enter: false
-```

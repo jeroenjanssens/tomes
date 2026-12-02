@@ -74,7 +74,7 @@ struct Cli {
     /// Read the current website instead of the copy in this program
     #[arg(long, global = true)]
     online: bool,
-    /// Another Quarto book or website (a directory, an HTML file, or a URL)
+    /// Another book or website (a directory, an HTML file, or a URL)
     /// for any command, e.g. `--book ./_book toc`
     #[arg(short, long, global = true, value_name = "LOCATION")]
     book: Option<String>,
@@ -82,7 +82,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Read another Quarto book or website: a directory, an HTML file, or a URL
+    /// Read another book or website: a directory, an HTML file, or a URL
     Open { location: String },
     /// Print a chapter (with colors when the output is a terminal)
     Cat {
@@ -154,8 +154,8 @@ impl Profile {
     pub const TOMES: Profile = Profile {
         name: "tomes",
         version: env!("CARGO_PKG_VERSION"),
-        about: "Read books made with Quarto in your terminal",
-        examples: "Examples:\n  tomes                          Read where you left off (or pick a book)\n  tomes https://r4ds.hadley.nz/  Read R for Data Science\n  tomes ./_book                  Read a Quarto book on your computer\n  tomes -b ./_book toc           Print the outline\n  tomes -b ./_book cat 3         Print chapter 3\n  tomes -b ./_book search join   Search the book\n\nIn the reader, press ? for all keys and Space o for other books.\nMore at https://tomes.jeroenjanssens.com",
+        about: "Read books made with Quarto, bookdown, Jupyter Book, or mdBook in your terminal",
+        examples: "Examples:\n  tomes                          Read where you left off (or pick a book)\n  tomes https://r4ds.hadley.nz/  Read R for Data Science\n  tomes ./_book                  Read a book on your computer\n  tomes -b ./_book toc           Print the outline\n  tomes -b ./_book cat 3         Print chapter 3\n  tomes -b ./_book search join   Search the book\n\nIn the reader, press ? for all keys and Space o for other books.\nMore at https://tomes.jeroenjanssens.com",
         companion: None,
     };
 }
@@ -292,7 +292,7 @@ fn run(profile: &Profile) -> Result<()> {
         .version(profile.version)
         .about(profile.about)
         .long_about(if profile.companion.is_some() {
-            format!("{}, or any other book or website made with Quarto.", profile.about)
+            format!("{}, or another book made with Quarto, bookdown, Jupyter Book, or mdBook.", profile.about)
         } else {
             format!("{}: a book on the web, or one on your computer.", profile.about)
         })

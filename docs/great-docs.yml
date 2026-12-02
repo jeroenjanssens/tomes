@@ -38,9 +38,9 @@ seo:
   canonical:
     base_url: https://tomes.jeroenjanssens.com/
   default_description: >-
-    tomes reads books made with Quarto in your terminal: code and terminal
-    output keep their colors, and you can search, follow links, copy code,
-    and run it next to the book.
+    tomes reads books made with Quarto, bookdown, Jupyter Book, and mdBook in
+    your terminal: code and terminal output keep their colors, and you can
+    search, follow links, copy code, and run it next to the book.
 
 # Copies quarto-term into the build and keeps its cache in demos/term-cache
 pre_render: gd_prerender.py
@@ -67,7 +67,7 @@ user_guide:
       - other-books.qmd
       - command-line.qmd
       - configuration.qmd
-      - for-authors.qmd
+      - formats.qmd
       - troubleshooting.qmd
 
 # The CLI reference, from `tomes --help`
@@ -80,13 +80,13 @@ changelog:
 skill:
   enabled: true
   gotchas:
-    - "tomes reads books made with Quarto. Books made with bookdown aren't supported yet."
+    - "tomes reads books made with Quarto, bookdown (GitBook and bs4_book), Jupyter Book 1, and mdBook; other HTML is read as a single page."
     - "Inside tmux, real images need `set -g allow-passthrough on`; otherwise tomes draws them with half blocks."
     - "Press `?` in the reader for all keys; `:images` shows which image protocol was detected."
     - "Set `TOMES_NO_QUERY=1` when the terminal doesn't answer questions (scripts, recordings)."
   best_practices:
     - "Use `tomes -b BOOK cat N`, `toc`, `search`, and `commands` to read a book without the interactive reader."
-    - "Point tomes at a Quarto book's output directory (`_book` or `_site`), or at the website itself."
+    - "Point tomes at a book's output directory (`_book`, `_site`, `_build/html`, `book`), or at the website itself."
   decision_table:
     - need: "Read a book on the web"
       use: "tomes https://r4ds.hadley.nz/"

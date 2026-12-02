@@ -1,13 +1,16 @@
-# tomes: read books made with Quarto in your terminal
+# tomes: read online books in your terminal
 
 ```console
 $ uvx tomes https://r4ds.hadley.nz/
 ```
 
-`tomes` reads books and websites made with [Quarto](https://quarto.org) in
-your terminal: from the web, or from a directory with Quarto's output. Without
-a book, it opens the one you read last, or a list of free books to pick from
-(R for Data Science, Python for Data Analysis, R Packages, ggplot2, …).
+`tomes` reads books made with [Quarto](https://quarto.org),
+[bookdown](https://bookdown.org), [Jupyter Book](https://jupyterbook.org),
+and [mdBook](https://rust-lang.github.io/mdBook/) in your terminal: from the
+web, or from a directory with their output. Without a book, it opens the one
+you read last, or a list of free books to pick from (R for Data Science,
+Python for Data Analysis, Mastering Shiny, Think Python, The Rust Programming
+Language, …).
 Install it with `uv tool install tomes` (or `pipx install tomes`,
 `cargo install tomes`, or a binary from the
 [releases](https://github.com/jeroenjanssens/tomes/releases)).
@@ -28,6 +31,8 @@ built in, so `uvx dsatcl` opens it right away, also offline.
 - **Other books.** `Space o` lists the free books and the ones you've read;
   type a URL or a path to open any other one. Every book remembers where you
   were.
+- **Hidden lines.** mdBook's hidden lines stay hidden until `za`, and `yc`
+  copies them too, so the code runs.
 - **Copy code.** `yc` copies the commands of the block at the cursor (without
   prompts and ➊ markers), `Y` shows labels for every block on screen. Click
   `⧉ copy` with the mouse.
@@ -51,7 +56,7 @@ built in, so `uvx dsatcl` opens it right away, also offline.
 ## On the command line
 
 ```console
-$ tomes ./_book                     # read a Quarto book on your computer
+$ tomes ./_book                     # read a book on your computer
 $ tomes https://r4ds.hadley.nz/     # read one on the web
 $ tomes -b ./_book toc              # the outline
 $ tomes -b ./_book cat 3 | less -R  # print chapter 3
@@ -59,7 +64,9 @@ $ tomes -b ./_book commands 3       # every command of chapter 3
 $ tomes -b ./_book search join      # search the book
 ```
 
-Books made with bookdown (instead of Quarto) aren't supported yet.
+tomes finds out how a book is made: Quarto, bookdown (GitBook and
+`bs4_book`), Jupyter Book 1, or mdBook. Any other page is read as a single
+page.
 
 ## Configuration
 
