@@ -30,7 +30,7 @@ use crate::theme::{ColorMode, Theme};
 use crate::{config, images, keys, layout, model, search, source, ui};
 
 #[derive(Parser)]
-#[command(args_conflicts_with_subcommands = true)]
+#[command(subcommand_precedence_over_arg = true)]
 struct Cli {
     #[command(subcommand)]
     command: Option<Cmd>,
@@ -252,6 +252,11 @@ fn chapter_of(book: &Book, arg: Option<&str>, state: &State) -> Result<String> {
 }
 
 pub fn main(profile: Profile) {
+    // `tomes toc | head`: stop quietly when the other end of the pipe is gone
+    #[cfg(unix)]
+    unsafe {
+        libc::signal(libc::SIGPIPE, libc::SIG_DFL);
+    }
     // The profile lives as long as the program
     let profile: &'static Profile = Box::leak(Box::new(profile));
     config::set_app(profile.name);
@@ -623,6 +628,7 @@ fn picker_without_query() -> Picker {
 }
 
 fn setup_terminal() -> Result<()> {
+    TERMINAL_SET_UP.store(true, std::sync::atomic::Ordering::SeqCst);
     terminal::enable_raw_mode()?;
     let mut out = std::io::stdout();
     execute!(out, EnterAlternateScreen, EnableBracketedPaste)?;
@@ -632,7 +638,13 @@ fn setup_terminal() -> Result<()> {
     Ok(())
 }
 
+static TERMINAL_SET_UP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 fn restore_terminal() {
+    // Only when the reader changed the terminal (not after `cat` or an error)
+    if !TERMINAL_SET_UP.swap(false, std::sync::atomic::Ordering::SeqCst) {
+        return;
+    }
     let mut out = std::io::stdout();
     let _ = execute!(
         out,

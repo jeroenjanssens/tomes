@@ -3272,6 +3272,7 @@ dependencies = [
  "dirs",
  "ego-tree",
  "image",
+ "libc",
  "nucleo-matcher",
  "open",
  "portable-pty",

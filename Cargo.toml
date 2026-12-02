@@ -7,7 +7,6 @@ description = "Read books made with Quarto in the terminal"
 license = "MIT"
 authors = ["Jeroen Janssens"]
 repository = "https://github.com/jeroenjanssens/tomes"
-homepage = "https://tomes.jeroenjanssens.com"
 documentation = "https://tomes.jeroenjanssens.com"
 readme = "README.md"
 keywords = ["quarto", "books", "terminal", "tui", "reader"]
@@ -46,6 +45,9 @@ toml = "0.9"
 unicode-segmentation = "1"
 unicode-width = "0.2"
 ureq = "3"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 [profile.release]
 lto = true
