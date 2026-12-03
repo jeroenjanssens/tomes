@@ -483,3 +483,16 @@ fn covers_are_found_on_the_start_page() {
     let doc = scraper::Html::parse_document("<html><body><p>No cover</p></body></html>");
     assert_eq!(crate::formats::cover_image(&doc), None);
 }
+
+#[test]
+fn a_scheme_gives_its_colors() {
+    let book = fixture();
+    let page = book.parsed.get(&book.start()).cloned().unwrap();
+    let l = lay(&page, 80);
+    let nord = crate::schemes::get("nord").unwrap();
+    let mut theme = crate::theme::Theme::new(crate::theme::ColorMode::Scheme, true, true, &[]);
+    theme.set_scheme(&nord.name, nord.palette);
+    let out = crate::ui::ansi(&l, &theme, true);
+    // Headings are color 4: Nord's #81a1c1
+    assert!(out.contains("38;2;129;161;193"), "{out}");
+}

@@ -89,8 +89,9 @@ actions! {
     FocusSidebar => "focus-sidebar", "Move to the outline";
     ToggleTerminal => "toggle-terminal", "Show or hide the terminal";
     FocusTerminal => "focus-terminal", "Move to the terminal";
-    ToggleColors => "toggle-colors", "Terminal or book colors";
+    ToggleColors => "toggle-colors", "Colors: the terminal's, the book's, or a scheme";
     ToggleDark => "toggle-dark", "Light or dark";
+    PickScheme => "pick-scheme", "Pick a color scheme (previewed as you move)";
     ToggleMouse => "toggle-mouse", "Mouse on or off";
     ToggleImages => "toggle-images", "Images on or off";
     ToggleCodeStyle => "toggle-code-style", "Code blocks with a background or a border";
@@ -238,6 +239,7 @@ const VIM: &[(&str, Action)] = &[
     ("ctrl-w right", Action::FocusTerminal),
     ("<leader> c", Action::ToggleColors),
     ("<leader> l", Action::ToggleDark),
+    ("<leader> C", Action::PickScheme),
     ("<leader> m", Action::ToggleMouse),
     ("<leader> i", Action::ToggleImages),
     ("<leader> k", Action::ToggleCodeStyle),

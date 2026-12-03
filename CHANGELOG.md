@@ -12,6 +12,13 @@
   (`t`), format (`F`), and language (`L`). `v` switches to a grid of
   covers (`cover_width`), fetched in the background and cached; books
   without a cover get a generated one. `tomes library` opens it.
+- **Color schemes**: the 29 of quarto-term (22 dark, 7 light), and your
+  own in `schemes/` (CSS or TOML). `Space c` goes from the terminal's colors
+  to the book's (if it has its own) to a scheme; `Space C` picks a scheme,
+  previewed on the page as you move; `:scheme NAME`, `--scheme NAME`, and
+  `dark_scheme` / `light_scheme` in the configuration. `tomes schemes`
+  lists them. A book without its own palette now goes straight from the
+  terminal's colors to a scheme.
 - **Your own list**: a `books.toml` next to `config.toml` adds private
   books and books on your computer to `Space o`.
 - `tomes config --check` reports problems in the configuration, the keys,

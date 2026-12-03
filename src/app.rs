@@ -50,6 +50,7 @@ pub enum PickAction {
     SendTo(SendTo),
     Pane(String),
     RunIn(RunIn),
+    Scheme(String),
 }
 
 #[derive(Clone, Debug)]
@@ -66,6 +67,7 @@ pub enum PickerKind {
     Chapters,
     Bookmarks,
     Targets,
+    Schemes,
 }
 
 pub struct Picker {
@@ -183,6 +185,10 @@ pub struct App {
     pub keymap: Keymap,
     pub images: Images,
     pub covers: crate::images::Covers,
+    /// The colors before the scheme picker previewed others
+    pub before_preview: Option<Theme>,
+    /// The schemes in the picker
+    pub schemes: Vec<crate::schemes::Scheme>,
     pub index: Index,
     pub tx: Sender<Msg>,
 
@@ -297,6 +303,8 @@ impl App {
             keymap,
             images,
             covers: Default::default(),
+            before_preview: None,
+            schemes: Vec::new(),
             index: Index::default(),
             tx,
             page,
@@ -1538,6 +1546,120 @@ impl App {
         p.scroll = 0;
     }
 
+    // ---------------------------------------------------------------- colors
+
+    /// What `Space c` switches to: terminal → book → scheme (the book's
+    /// colors only when it has its own)
+    fn next_colors(&self) -> ColorMode {
+        match self.theme.mode {
+            ColorMode::Terminal if self.theme_needs_palettes() => ColorMode::Book,
+            ColorMode::Terminal | ColorMode::Book => ColorMode::Scheme,
+            ColorMode::Scheme => ColorMode::Terminal,
+        }
+    }
+
+    pub fn set_colors(&mut self, mode: ColorMode) {
+        self.theme.mode = mode;
+        self.state.colors = Some(mode);
+        self.needs_clear = true;
+    }
+
+    /// Light or dark. With the terminal's colors the terminal decides the
+    /// background, so this switches to the book's colors (or a scheme)
+    fn set_dark(&mut self, dark: bool) {
+        if self.theme.mode == ColorMode::Terminal {
+            let mode = if self.theme_needs_palettes() { ColorMode::Book } else { ColorMode::Scheme };
+            self.set_colors(mode);
+        }
+        self.theme.dark = dark;
+        self.state.dark = Some(dark);
+        self.needs_clear = true;
+    }
+
+    fn colors_message(&self) -> String {
+        let shade = if self.theme.dark { "dark" } else { "light" };
+        match self.theme.mode {
+            ColorMode::Terminal => "Colors: your terminal's palette (Space c: the next colors)".into(),
+            ColorMode::Book => format!("Colors: the book's {shade} palette (Space c: the next colors)"),
+            ColorMode::Scheme => {
+                format!(
+                    "Colors: the scheme {} (Space C: another scheme, Space l: light or dark)",
+                    self.theme.scheme_name()
+                )
+            }
+        }
+    }
+
+    /// Use a scheme: for dark or light, whichever it is, and switch to it
+    fn use_scheme(&mut self, s: &crate::schemes::Scheme) {
+        self.theme.set_scheme(&s.name, s.palette);
+        if s.dark() {
+            self.state.dark_scheme = Some(s.name.clone());
+        } else {
+            self.state.light_scheme = Some(s.name.clone());
+        }
+        self.set_colors(ColorMode::Scheme);
+        self.theme.dark = s.dark();
+        self.state.dark = Some(s.dark());
+        self.state.save();
+    }
+
+    /// `Space C`: every scheme, previewed on the page as you move
+    fn open_schemes(&mut self) {
+        let schemes = crate::schemes::all();
+        let current = (self.theme.mode == ColorMode::Scheme).then(|| self.theme.scheme_name().to_string());
+        let mut items = Vec::new();
+        // Dark ones first, then light ones
+        for dark in [true, false] {
+            for s in schemes.iter().filter(|s| s.dark() == dark) {
+                items.push(PickItem {
+                    icon: if current.as_deref() == Some(&s.name) { "▸".into() } else { " ".into() },
+                    text: s.name.clone(),
+                    detail: format!("{}{}", if dark { "dark" } else { "light" }, if s.yours { " · yours" } else { "" }),
+                    action: PickAction::Scheme(s.name.clone()),
+                });
+            }
+        }
+        let selected = items.iter().position(|i| i.icon == "▸").unwrap_or(0);
+        self.before_preview = Some(self.theme.clone());
+        self.schemes = schemes;
+        self.mode = Mode::Picker(Picker {
+            kind: PickerKind::Schemes,
+            title: " Color schemes (previewed as you move) ".into(),
+            input: String::new(),
+            items,
+            selected,
+            scroll: 0,
+        });
+        self.preview_scheme();
+    }
+
+    /// Show the scheme that's selected in the picker
+    fn preview_scheme(&mut self) {
+        let Mode::Picker(p) = &self.mode else { return };
+        if p.kind != PickerKind::Schemes {
+            return;
+        }
+        let vis = Self::filtered_items(p);
+        let Some(PickAction::Scheme(name)) = vis.get(p.selected).map(|i| p.items[*i].action.clone()) else { return };
+        if let Some(s) = self.schemes.iter().find(|s| s.name == name) {
+            self.theme.set_scheme(&s.name, s.palette);
+            self.theme.mode = ColorMode::Scheme;
+            self.theme.dark = s.dark();
+            self.needs_clear = true;
+        }
+    }
+
+    /// Put the colors back when the scheme picker closes without a choice
+    fn end_preview(&mut self) {
+        if self.before_preview.is_some() && !matches!(&self.mode, Mode::Picker(p) if p.kind == PickerKind::Schemes) {
+            if let Some(t) = self.before_preview.take() {
+                self.theme = t;
+                self.needs_clear = true;
+            }
+        }
+    }
+
     fn open_chapters(&mut self) {
         let items = self
             .book
@@ -1701,6 +1823,13 @@ impl App {
                 self.send_to = Some(SendTo::Tmux);
                 self.tmux_pane = Some(id.clone());
                 self.toast(format!("Commands go to tmux pane {id}"));
+            }
+            PickAction::Scheme(name) => {
+                if let Some(s) = self.schemes.iter().find(|s| s.name == name).cloned() {
+                    self.before_preview = None;
+                    self.use_scheme(&s);
+                    self.toast(self.colors_message());
+                }
             }
             PickAction::RunIn(r) => {
                 self.state.run_in = Some(r);
@@ -1986,8 +2115,14 @@ impl App {
 
     pub fn on_msg(&mut self, msg: Msg) {
         match msg {
-            Msg::Key(k) => self.on_key(k),
-            Msg::Mouse(m) => self.on_mouse(m),
+            Msg::Key(k) => {
+                self.on_key(k);
+                self.end_preview();
+            }
+            Msg::Mouse(m) => {
+                self.on_mouse(m);
+                self.end_preview();
+            }
             Msg::Paste(s) => {
                 if let Some(rest) = s.strip_prefix("\u{0}send:") {
                     let run = rest.starts_with('1');
@@ -2635,33 +2770,16 @@ impl App {
                 }
             }
             Action::ToggleColors => {
-                self.theme.mode = match self.theme.mode {
-                    ColorMode::Terminal => ColorMode::Book,
-                    ColorMode::Book => ColorMode::Terminal,
-                };
-                self.state.colors = Some(self.theme.mode);
-                self.needs_clear = true;
-                self.toast(match self.theme.mode {
-                    ColorMode::Terminal => "Colors: your terminal's palette",
-                    ColorMode::Book => "Colors: the book's palette",
-                });
+                let next = self.next_colors();
+                self.set_colors(next);
+                self.toast(self.colors_message());
             }
             Action::ToggleDark => {
-                // In terminal colors the terminal decides the background, so
-                // light and dark switch to the book's colors
-                if self.theme.mode == ColorMode::Terminal {
-                    self.theme.mode = ColorMode::Book;
-                    self.state.colors = Some(ColorMode::Book);
-                }
-                self.theme.dark = !self.theme.dark;
-                self.state.dark = Some(self.theme.dark);
-                self.needs_clear = true;
-                self.toast(if self.theme.dark {
-                    "The book's dark colors (Space c: your terminal's colors)"
-                } else {
-                    "The book's light colors (Space c: your terminal's colors)"
-                });
+                let dark = !self.theme.dark;
+                self.set_dark(dark);
+                self.toast(self.colors_message());
             }
+            Action::PickScheme => self.open_schemes(),
             Action::ToggleMouse => {
                 self.mouse = !self.mouse;
                 self.mouse_changed = true;
@@ -2916,6 +3034,9 @@ impl App {
         {
             self.update_find();
         }
+        if kind == PickerKind::Schemes {
+            self.preview_scheme();
+        }
     }
 
     fn popup_key(&mut self, k: KeyEvent, p: &mut Popup) {
@@ -3014,36 +3135,30 @@ impl App {
                 self.update_find();
             }
             "colors" | "colours" => {
-                self.theme.mode = match arg {
+                let mode = match arg {
                     "book" => ColorMode::Book,
                     "terminal" => ColorMode::Terminal,
-                    _ => match self.theme.mode {
-                        ColorMode::Terminal => ColorMode::Book,
-                        ColorMode::Book => ColorMode::Terminal,
-                    },
+                    "scheme" => ColorMode::Scheme,
+                    _ => self.next_colors(),
                 };
-                self.state.colors = Some(self.theme.mode);
-                self.needs_clear = true;
+                self.set_colors(mode);
+                self.toast(self.colors_message());
             }
+            "scheme" if arg.is_empty() => self.open_schemes(),
+            "scheme" => match crate::schemes::get(arg) {
+                Some(s) => {
+                    self.use_scheme(&s);
+                    self.toast(self.colors_message());
+                }
+                None => self.toast(format!("No scheme {arg:?} (Space C lists them)")),
+            },
             "code" => match arg {
                 "border" => self.set_code_border(true),
                 "fill" | "background" => self.set_code_border(false),
                 _ => self.set_code_border(!self.theme.code_border),
             },
-            "light" => {
-                self.theme.mode = ColorMode::Book;
-                self.state.colors = Some(ColorMode::Book);
-                self.theme.dark = false;
-                self.state.dark = Some(false);
-                self.needs_clear = true;
-            }
-            "dark" => {
-                self.theme.mode = ColorMode::Book;
-                self.state.colors = Some(ColorMode::Book);
-                self.theme.dark = true;
-                self.state.dark = Some(true);
-                self.needs_clear = true;
-            }
+            "light" => self.set_dark(false),
+            "dark" => self.set_dark(true),
             "width" => match arg.parse::<usize>() {
                 Ok(w) if w >= 30 => {
                     self.config.width = w;
@@ -3498,6 +3613,7 @@ const COMMANDS: &[&str] = &[
     "tool",
     "find",
     "colors",
+    "scheme",
     "light",
     "dark",
     "width",
@@ -3522,6 +3638,22 @@ const COMMANDS: &[&str] = &[
 ];
 
 fn complete_command(input: &str) -> Option<String> {
+    if let Some(prefix) = input.strip_prefix("scheme ") {
+        let names: Vec<String> =
+            crate::schemes::all().into_iter().map(|s| s.name).filter(|n| n.starts_with(prefix.trim())).collect();
+        return match names.as_slice() {
+            [one] => Some(format!("scheme {one}")),
+            [] => None,
+            many => {
+                // As far as they agree
+                let first = &many[0];
+                let n = (0..first.len())
+                    .take_while(|i| many.iter().all(|m| m.as_bytes().get(*i) == first.as_bytes().get(*i)))
+                    .count();
+                Some(format!("scheme {}", &first[..n]))
+            }
+        };
+    }
     if input.contains(' ') {
         return None;
     }

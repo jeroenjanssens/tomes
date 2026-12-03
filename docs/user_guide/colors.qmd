@@ -1,6 +1,6 @@
 ---
 title: "Colors"
-description: "Your terminal's palette or the book's, light or dark"
+description: "Your terminal's palette, the book's, or a color scheme, light or dark"
 engine: markdown
 filters:
   - ../_extensions/jeroenjanssens/term/term.lua
@@ -39,8 +39,9 @@ had in the terminal.
 
 By default, tomes uses your terminal's own palette and background: the
 book looks like everything else in your terminal. `Space c` switches to the
-book's palette (from quarto-term, or a default one), which also paints the
-background. `Space l` switches between the book's light and dark colors:
+book's palette (when it has one, like books made with quarto-term), then to
+a color scheme, and back. The book's palette and a scheme also paint the
+background. `Space l` switches between light and dark:
 
 ```{term}
 tomes https://dsatcl.jeroenjanssens.com/ -c 5 #! enter: false
@@ -66,8 +67,48 @@ l #! enter: false, hold: 1
 ```
 
 tomes remembers your choice. You can also start with `--colors book`,
-`--colors terminal`, `--light`, or `--dark`, or set `colors` and `dark` in
-the [configuration](configuration.qmd).
+`--colors terminal`, `--colors scheme`, `--light`, or `--dark`, or set
+`colors` and `dark` in the [configuration](configuration.qmd).
+
+## Color schemes
+
+tomes comes with the 29 color schemes of quarto-term, so a book can look the
+same as a quarto-term page in that scheme, in any terminal. 22 are dark
+(like `nord`, `dracula`, `gruvbox-dark`, and `tokyo-night`) and 7 light
+(like `github-light` and `solarized-light`); `tomes schemes` lists them, each
+in its own colors.
+
+- `Space C` lists the schemes and shows each one on the page as you move;
+  `Enter` keeps it, `Esc` goes back to the colors you had.
+- `:scheme nord` (`Tab` completes the name) uses a scheme right away.
+- `Space l` switches between your dark scheme and your light one.
+- `--scheme nord` uses one from the command line, also for `cat`:
+  `tomes -b URL cat 3 --scheme nord`.
+
+In the configuration:
+
+```toml
+colors = "scheme"
+dark_scheme = "nord"            # default: github-dark
+light_scheme = "solarized-light" # default: github-light
+```
+
+### Your own schemes
+
+Put a scheme in `schemes/` next to your `config.toml`, as CSS like
+quarto-term's, or as TOML:
+
+```toml
+# ~/.config/tomes/schemes/mine.toml
+fg = "#d8dee9"
+bg = "#2e3440"
+colors = ["#3b4252", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#88c0d0", "#e5e9f0",
+          "#4c566a", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#8fbcbb", "#eceff4"]
+```
+
+The file name is the scheme's name (`:scheme mine`); a scheme with the name
+of a built-in one replaces it. Whether it's dark or light comes from its
+background. `tomes config --check` says what's wrong with it, if anything.
 
 ## Code blocks
 

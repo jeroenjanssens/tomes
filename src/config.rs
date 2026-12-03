@@ -33,8 +33,11 @@ pub enum RunIn {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
-    /// `terminal` or `book` (overrides the saved choice)
+    /// `terminal`, `book`, or `scheme` (overrides the saved choice)
     pub colors: Option<ColorMode>,
+    /// The schemes for `colors = "scheme"`, dark and light (override the saved choice)
+    pub dark_scheme: Option<String>,
+    pub light_scheme: Option<String>,
     /// Light or dark (overrides detection and the saved choice)
     pub dark: Option<bool>,
     /// Maximum width of the text
@@ -84,6 +87,8 @@ impl Default for Config {
     fn default() -> Self {
         Config {
             colors: None,
+            dark_scheme: None,
+            light_scheme: None,
             dark: None,
             width: 82,
             code_blocks: None,
@@ -213,6 +218,9 @@ pub struct State {
     pub code_blocks: Option<String>,
     /// The library: `list` or `grid`
     pub library_view: Option<String>,
+    /// The color schemes chosen with `:scheme` or `Space C`
+    pub dark_scheme: Option<String>,
+    pub light_scheme: Option<String>,
 }
 
 impl State {
@@ -240,7 +248,9 @@ impl State {
 
 pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are optional)
 
-# colors = "terminal"        # or "book": the book's own palette
+# colors = "terminal"        # "book": the book's own palette; "scheme": a color scheme
+# dark_scheme = "github-dark"   # the schemes for dark and light (tomes schemes lists them)
+# light_scheme = "github-light"
 # dark = true                # light or dark (default: follow the terminal)
 # code_blocks = "fill"       # or "border": a rounded border instead of a background
 # width = 82                 # maximum width of the text (82 fits 80-column code)

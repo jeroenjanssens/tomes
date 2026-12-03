@@ -453,7 +453,7 @@ impl App {
             }
             if focus && i == self.sidebar_sel {
                 st = st.patch(theme.selection());
-                if theme.mode == ColorMode::Book {
+                if theme.mode != ColorMode::Terminal {
                     st = st.bg(theme.tint(0.2));
                 }
             }
@@ -583,6 +583,7 @@ impl App {
                     "book·light".into()
                 }
             }
+            ColorMode::Scheme => self.theme.scheme_name().to_string(),
         });
         if let Some(i) = self.book.index_of(&self.page.href) {
             right.push(format!("{}/{}", i + 1, self.book.order.len()));
@@ -636,7 +637,7 @@ impl App {
         Clear.render(area, buf);
         let base = self.theme.base().bg(match self.theme.mode {
             ColorMode::Terminal => ratatui::style::Color::Reset,
-            ColorMode::Book => self.theme.tint(0.04),
+            ColorMode::Book | ColorMode::Scheme => self.theme.tint(0.04),
         });
         let block = Block::default()
             .borders(Borders::ALL)
@@ -704,6 +705,7 @@ impl App {
         let theme = self.theme.clone();
         let loaded = self.book.parsed.len();
         let total = self.book.order.len();
+        let schemes = &self.schemes;
         let Mode::Picker(p) = &mut self.mode else { return };
         let area = picker_rect(&geo);
         let footer = " ↑↓ choose · Enter go · Esc close ";
@@ -808,6 +810,29 @@ impl App {
                     st
                 };
                 cx = put(buf, cx, y, (inner.x + inner.width).saturating_sub(cx), g, gst);
+            }
+            if let (PickerKind::Schemes, Some(s)) = (p.kind, schemes.iter().find(|s| s.name == it.text)) {
+                // In its own colors, with its 16 colors
+                let c = |c: (u8, u8, u8)| {
+                    if theme.truecolor {
+                        ratatui::style::Color::Rgb(c.0, c.1, c.2)
+                    } else {
+                        ratatui::style::Color::Indexed(crate::theme::nearest_256(c))
+                    }
+                };
+                let own = TStyle::default().fg(c(s.palette.fg)).bg(c(s.palette.bg));
+                let own = if sel { own.add_modifier(Modifier::BOLD) } else { own };
+                let x = put(buf, inner.x + 1, y, 2, if sel { "▶" } else { " " }, base.fg(theme.accent()));
+                let label = format!(" {:<24}", it.text);
+                let x = put(buf, x + 1, y, (inner.x + inner.width).saturating_sub(x + 1), &label, own);
+                let mut x = x;
+                for col in &s.palette.colors {
+                    x = put(buf, x, y, (inner.x + inner.width).saturating_sub(x), "██", own.fg(c(*col)));
+                }
+                put(buf, x, y, (inner.x + inner.width).saturating_sub(x), " ", own);
+                let dw = it.detail.width() as u16;
+                put(buf, inner.x + inner.width.saturating_sub(dw + 1), y, dw, &it.detail, base.patch(theme.dim()));
+                continue;
             }
             if per == 2 {
                 put(
@@ -916,6 +941,7 @@ impl App {
                     Action::FocusSidebar,
                     Action::ToggleColors,
                     Action::ToggleDark,
+                    Action::PickScheme,
                     Action::ToggleImages,
                     Action::ToggleCodeStyle,
                     Action::ToggleMouse,

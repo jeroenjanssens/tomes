@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–4. How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–5. How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -812,3 +812,12 @@ Each step ends with tests passing and a commit; a release after each group.
   threads and scaled to at most 900 pixels high; the size limit is 8 MB
   instead of 2 MB, because real covers in the list are up to 4.3 MB
   (`library::COVER_LIMIT`, also used by the weekly check).
+- **Step 5** (color schemes): `--scheme NAME` (and `:scheme NAME`) sets
+  the scheme for dark or light, whichever it is, and switches to it (a
+  light scheme switches to light). The configuration's `dark_scheme` and
+  `light_scheme` override the saved choice, as `colors` does. Before, `Space
+  c` on a book without a palette went to a default palette (Catppuccin);
+  now it goes to the scheme, so book mode only exists for books with their
+  own palette. `tomes schemes --json` is there now for the website (J).
+  The list of built-in schemes is in `src/schemes.rs`; a test checks that
+  it matches `assets/schemes/`.

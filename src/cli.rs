@@ -38,7 +38,7 @@ use crate::config::{Config, State};
 use crate::source::{Source, UrlSource};
 use crate::theme::{ColorMode, Theme};
 
-use crate::{config, images, keys, layout, library, model, search, source, ui};
+use crate::{config, images, keys, layout, library, model, schemes, search, source, ui};
 
 #[derive(Parser)]
 #[command(subcommand_precedence_over_arg = true)]
@@ -50,9 +50,12 @@ struct Cli {
     /// Open this chapter (a number, a file name, or part of the title)
     #[arg(short, long, global = true)]
     chapter: Option<String>,
-    /// Colors: `terminal` (your palette) or `book` (the book's palette)
-    #[arg(long, global = true, value_parser = ["terminal", "book"])]
+    /// Colors: `terminal` (your palette), `book` (the book's palette), or `scheme`
+    #[arg(long, global = true, value_parser = ["terminal", "book", "scheme"])]
     colors: Option<String>,
+    /// Use a color scheme, e.g. `nord` (`schemes` lists them)
+    #[arg(long, global = true, value_name = "NAME")]
+    scheme: Option<String>,
     /// Use the book's light colors
     #[arg(long, global = true, conflicts_with = "dark")]
     light: bool,
@@ -96,6 +99,12 @@ enum Cmd {
     },
     /// Open the library: your books, and free books to read
     Library,
+    /// List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)
+    Schemes {
+        /// As JSON, with every color
+        #[arg(long)]
+        json: bool,
+    },
     /// Print the outline
     Toc,
     /// Search the book and print the matches
@@ -256,9 +265,12 @@ fn detect_dark() -> Option<bool> {
 fn make_theme(cli: &Cli, config: &Config, state: &State, book: &Book, detect: bool) -> Theme {
     // --light and --dark are about the book's colors (in terminal colors,
     // your terminal decides the background)
+    let scheme = cli.scheme.as_deref().and_then(schemes::get);
     let mode = match cli.colors.as_deref() {
         Some("book") => ColorMode::Book,
         Some("terminal") => ColorMode::Terminal,
+        Some("scheme") => ColorMode::Scheme,
+        _ if scheme.is_some() => ColorMode::Scheme,
         _ if cli.light || cli.dark => ColorMode::Book,
         _ => config.colors.or(state.colors).unwrap_or(ColorMode::Terminal),
     };
@@ -266,10 +278,19 @@ fn make_theme(cli: &Cli, config: &Config, state: &State, book: &Book, detect: bo
         true
     } else if cli.light {
         false
+    } else if let Some(s) = &scheme {
+        s.dark()
     } else {
         config.dark.or(state.dark).or_else(|| if detect { detect_dark() } else { None }).unwrap_or(true)
     };
     let mut theme = Theme::new(mode, dark, truecolor(), &book.info.palettes);
+    theme.dark_scheme =
+        schemes::palette_or_default(config.dark_scheme.as_deref().or(state.dark_scheme.as_deref()), true);
+    theme.light_scheme =
+        schemes::palette_or_default(config.light_scheme.as_deref().or(state.light_scheme.as_deref()), false);
+    if let Some(s) = &scheme {
+        theme.set_scheme(&s.name, s.palette);
+    }
     theme.code_border = config.code_blocks.as_deref().or(state.code_blocks.as_deref()) == Some("border");
     theme
 }
@@ -337,6 +358,11 @@ fn run(profile: &Profile) -> Result<()> {
         bail!("that's for a book built into the program, like Data Science at the Command Line: try `uvx dsatcl`");
     }
     let (mut config, config_error) = Config::load();
+    if let Some(name) = &cli.scheme {
+        if schemes::get(name).is_none() {
+            bail!("no scheme {name:?} (`{} schemes` lists them)", profile.name);
+        }
+    }
     if let Some(w) = cli.width {
         config.width = w.max(30);
     }
@@ -371,6 +397,53 @@ fn run(profile: &Profile) -> Result<()> {
                     None => "-".to_string(),
                 };
                 say!("{:>8.1} MB  {:<14} {}", size as f64 / 1e6, age, e.file_name().to_string_lossy());
+            }
+            return Ok(());
+        }
+        Some(Cmd::Schemes { json }) => {
+            let all = schemes::all();
+            let hex = |c: (u8, u8, u8)| format!("#{:02x}{:02x}{:02x}", c.0, c.1, c.2);
+            if *json {
+                let list: Vec<serde_json::Value> = all
+                    .iter()
+                    .map(|s| {
+                        serde_json::json!({
+                            "name": s.name,
+                            "dark": s.dark(),
+                            "yours": s.yours,
+                            "fg": hex(s.palette.fg),
+                            "bg": hex(s.palette.bg),
+                            "colors": s.palette.colors.iter().map(|c| hex(*c)).collect::<Vec<_>>(),
+                        })
+                    })
+                    .collect();
+                say!("{}", serde_json::to_string_pretty(&list)?);
+                return Ok(());
+            }
+            let color = std::io::stdout().is_terminal() && std::env::var_os("NO_COLOR").is_none();
+            let width = all.iter().map(|s| s.name.len()).max().unwrap_or(10);
+            for dark in [true, false] {
+                say!("{}", if dark { "Dark" } else { "Light" });
+                for s in all.iter().filter(|s| s.dark() == dark) {
+                    let yours = if s.yours { "  (yours)" } else { "" };
+                    if !color {
+                        say!("  {}{yours}", s.name);
+                        continue;
+                    }
+                    let (fg, bg) = (s.palette.fg, s.palette.bg);
+                    let mut line = format!(
+                        "  \x1b[38;2;{};{};{};48;2;{};{};{}m {:<width$} ",
+                        fg.0, fg.1, fg.2, bg.0, bg.1, bg.2, s.name
+                    );
+                    for c in &s.palette.colors {
+                        line.push_str(&format!("\x1b[38;2;{};{};{}m█", c.0, c.1, c.2));
+                    }
+                    line.push_str(&format!(" \x1b[0m{yours}"));
+                    say!("{line}");
+                }
+                if dark {
+                    say!("");
+                }
             }
             return Ok(());
         }
@@ -431,6 +504,12 @@ fn run(profile: &Profile) -> Result<()> {
             problems.extend(config_error.clone());
             problems.extend(keys::Keymap::new(&config.keys_preset, &config.keys).1);
             problems.extend(library::books().1);
+            problems.extend(schemes::warnings());
+            for name in [&config.dark_scheme, &config.light_scheme].into_iter().flatten() {
+                if schemes::get(name).is_none() {
+                    problems.push(format!("No scheme {name:?} (`{} schemes` lists them)", profile.name));
+                }
+            }
             for p in &problems {
                 say!("{p}");
             }

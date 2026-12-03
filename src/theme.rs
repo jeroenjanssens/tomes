@@ -1,5 +1,5 @@
-//! Color modes: the terminal's own palette (default), or the book's palette
-//! in light or dark mode. Layout stores semantic roles; the theme turns them
+//! Color modes: the terminal's own palette (default), the book's palette, or
+//! a color scheme, in light or dark mode. Layout stores semantic roles; the theme turns them
 //! into terminal styles at draw time, so switching modes is instant.
 
 use ratatui::style::{Color as TColor, Modifier, Style as TStyle};
@@ -13,6 +13,7 @@ use crate::model::{Color, Palette, Style};
 pub enum ColorMode {
     Terminal,
     Book,
+    Scheme,
 }
 
 /// What a piece of text is, for picking its color
@@ -105,6 +106,9 @@ pub struct Theme {
     pub truecolor: bool,
     pub light_palette: Palette,
     pub dark_palette: Palette,
+    /// The schemes for `ColorMode::Scheme`: (name, palette), dark and light
+    pub dark_scheme: (String, Palette),
+    pub light_scheme: (String, Palette),
     /// Code blocks with a rounded border instead of a background
     pub code_border: bool,
 }
@@ -135,7 +139,16 @@ impl Theme {
     pub fn new(mode: ColorMode, dark: bool, truecolor: bool, palettes: &[Palette]) -> Self {
         let light_palette = palettes.iter().find(|p| !p.is_dark()).copied().unwrap_or(LATTE);
         let dark_palette = palettes.iter().find(|p| p.is_dark()).copied().unwrap_or(FRAPPE);
-        Theme { mode, dark, truecolor, light_palette, dark_palette, code_border: false }
+        Theme {
+            mode,
+            dark,
+            truecolor,
+            light_palette,
+            dark_palette,
+            dark_scheme: ("frappe".into(), FRAPPE),
+            light_scheme: ("latte".into(), LATTE),
+            code_border: false,
+        }
     }
 
     /// The book's own palettes (or the defaults)
@@ -145,10 +158,29 @@ impl Theme {
     }
 
     pub fn palette(&self) -> &Palette {
+        match (self.mode, self.dark) {
+            (ColorMode::Scheme, true) => &self.dark_scheme.1,
+            (ColorMode::Scheme, false) => &self.light_scheme.1,
+            (_, true) => &self.dark_palette,
+            (_, false) => &self.light_palette,
+        }
+    }
+
+    /// The scheme in use (dark or light)
+    pub fn scheme_name(&self) -> &str {
         if self.dark {
-            &self.dark_palette
+            &self.dark_scheme.0
         } else {
-            &self.light_palette
+            &self.light_scheme.0
+        }
+    }
+
+    /// Use a scheme for dark or light (whichever it is)
+    pub fn set_scheme(&mut self, name: &str, palette: Palette) {
+        if palette.is_dark() {
+            self.dark_scheme = (name.to_string(), palette);
+        } else {
+            self.light_scheme = (name.to_string(), palette);
         }
     }
 
@@ -164,7 +196,7 @@ impl Theme {
     pub fn ansi(&self, n: u8) -> TColor {
         match self.mode {
             ColorMode::Terminal => TColor::Indexed(n),
-            ColorMode::Book => self.rgb(self.palette().colors[n as usize % 16]),
+            ColorMode::Book | ColorMode::Scheme => self.rgb(self.palette().colors[n as usize % 16]),
         }
     }
 
@@ -174,7 +206,7 @@ impl Theme {
             Color::Indexed(i) if i < 16 => self.ansi(i),
             Color::Indexed(i) => match self.mode {
                 ColorMode::Terminal => TColor::Indexed(i),
-                ColorMode::Book => self.rgb(xterm_rgb(i)),
+                ColorMode::Book | ColorMode::Scheme => self.rgb(xterm_rgb(i)),
             },
             Color::Rgb(r, g, b) => self.rgb((r, g, b)),
             Color::TermFg => self.fg(),
@@ -185,14 +217,14 @@ impl Theme {
     pub fn fg(&self) -> TColor {
         match self.mode {
             ColorMode::Terminal => TColor::Reset,
-            ColorMode::Book => self.rgb(self.palette().fg),
+            ColorMode::Book | ColorMode::Scheme => self.rgb(self.palette().fg),
         }
     }
 
     pub fn bg(&self) -> TColor {
         match self.mode {
             ColorMode::Terminal => TColor::Reset,
-            ColorMode::Book => self.rgb(self.palette().bg),
+            ColorMode::Book | ColorMode::Scheme => self.rgb(self.palette().bg),
         }
     }
 
@@ -213,7 +245,7 @@ impl Theme {
                     TColor::Indexed(255u8.saturating_sub(1 + steps).max(232))
                 }
             }
-            ColorMode::Book => {
+            ColorMode::Book | ColorMode::Scheme => {
                 let p = self.palette();
                 self.rgb(blend(p.bg, p.fg, amount))
             }
@@ -227,7 +259,7 @@ impl Theme {
     pub fn link_color(&self) -> TColor {
         match self.mode {
             ColorMode::Terminal => TColor::Indexed(if self.dark { 12 } else { 4 }),
-            ColorMode::Book => self.ansi(4),
+            ColorMode::Book | ColorMode::Scheme => self.ansi(4),
         }
     }
 
@@ -245,7 +277,9 @@ impl Theme {
     pub fn dim(&self) -> TStyle {
         match self.mode {
             ColorMode::Terminal => TStyle::default().add_modifier(Modifier::DIM),
-            ColorMode::Book => TStyle::default().fg(self.rgb(blend(self.palette().fg, self.palette().bg, 0.45))),
+            ColorMode::Book | ColorMode::Scheme => {
+                TStyle::default().fg(self.rgb(blend(self.palette().fg, self.palette().bg, 0.45)))
+            }
         }
     }
 
@@ -260,7 +294,7 @@ impl Theme {
     pub fn selection(&self) -> TStyle {
         match self.mode {
             ColorMode::Terminal => TStyle::default().add_modifier(Modifier::REVERSED),
-            ColorMode::Book => {
+            ColorMode::Book | ColorMode::Scheme => {
                 let p = self.palette();
                 TStyle::default().bg(self.rgb(blend(p.bg, p.colors[4], 0.35)))
             }
@@ -270,7 +304,7 @@ impl Theme {
     pub fn search_hit(&self) -> TStyle {
         TStyle::default().bg(self.ansi(3)).fg(match self.mode {
             ColorMode::Terminal => TColor::Black,
-            ColorMode::Book => self.rgb(self.palette().bg),
+            ColorMode::Book | ColorMode::Scheme => self.rgb(self.palette().bg),
         })
     }
 
@@ -280,6 +314,7 @@ impl Theme {
             .fg(match self.mode {
                 ColorMode::Terminal => TColor::Black,
                 ColorMode::Book => self.rgb(self.dark_palette.bg),
+                ColorMode::Scheme => self.rgb(self.dark_scheme.1.bg),
             })
             .add_modifier(Modifier::BOLD)
     }

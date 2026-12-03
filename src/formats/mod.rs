@@ -9,7 +9,7 @@ pub mod highlight;
 pub mod html;
 mod jupyterbook;
 mod mdbook;
-mod quarto;
+pub mod quarto;
 
 use ego_tree::NodeRef;
 use scraper::{node::Element, Html, Node};
