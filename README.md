@@ -28,9 +28,10 @@ built in, so `uvx dsatcl` opens it right away, also offline.
   uses your terminal's palette; `Space c` switches to the book's palette, and
   `Space l` switches between its light and dark colors. Code blocks have a
   background, or also a rounded border (`Space k`).
-- **Other books.** `Space o` lists the free books and the ones you've read;
-  type a URL or a path to open any other one. Every book remembers where you
-  were.
+- **A library.** `Space o` shows your books (with how far you are) and a
+  list of free books, which you can filter by topic, format, and language;
+  `/` and a URL or a path opens any other book. Every book remembers where
+  you were.
 - **Hidden lines.** mdBook's hidden lines stay hidden until `za`, and `yc`
   copies them too, so the code runs.
 - **Copy code.** `yc` copies the commands of the block at the cursor (without

@@ -219,6 +219,14 @@ impl App {
         }
         let buf = f.buffer_mut();
         fill(buf, area, self.theme.base());
+        if let Mode::Library(lib) = &mut self.mode {
+            let toast = match &self.toast {
+                Some((t, at)) if at.elapsed() < Duration::from_millis(3500) => Some(t.as_str()),
+                _ => None,
+            };
+            lib.draw(buf, area, &self.theme, toast);
+            return;
+        }
         self.draw_text(buf);
         self.draw_scrollbar(buf);
         if self.geo.sidebar.is_some() {
@@ -723,7 +731,7 @@ impl App {
         );
         put(buf, inner.x, inner.y + 1, inner.width, &"─".repeat(inner.width as usize), base.patch(theme.border()));
         let rows = inner.height.saturating_sub(2) as usize;
-        let per = if matches!(p.kind, PickerKind::Find | PickerKind::Library) { 2 } else { 1 };
+        let per = if p.kind == PickerKind::Find { 2 } else { 1 };
         let fits = (rows / per).max(1);
         if p.selected < p.scroll {
             p.scroll = p.selected;

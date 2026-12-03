@@ -56,7 +56,7 @@ actions! {
     SearchWord => "search-word", "Search the word under the cursor";
     Find => "find", "Search the whole book";
     Chapters => "chapters", "Pick a chapter";
-    OpenBook => "open-book", "Open another book (a list, a URL, or a path)";
+    OpenBook => "open-book", "The library: your books, free books, or a URL or a path";
     LinkHints => "link-hints", "Open a link (with labels)";
     CopyUrlHints => "copy-url-hints", "Copy a link's URL (with labels)";
     CopyHints => "copy-hints", "Copy a block's commands (with labels)";

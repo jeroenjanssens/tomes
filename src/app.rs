@@ -42,18 +42,12 @@ pub enum Focus {
 
 #[derive(Clone, Debug)]
 pub enum PickAction {
-    Goto {
-        page: String,
-        unit: u32,
-        query: Option<String>,
-    },
+    Goto { page: String, unit: u32, query: Option<String> },
     Page(String),
     Location(Location),
     SendTo(SendTo),
     Pane(String),
     RunIn(RunIn),
-    /// Open another book (a URL, a path, or the key of the built-in book)
-    OpenBook(String),
 }
 
 #[derive(Clone, Debug)]
@@ -70,7 +64,6 @@ pub enum PickerKind {
     Chapters,
     Bookmarks,
     Targets,
-    Library,
 }
 
 pub struct Picker {
@@ -140,6 +133,7 @@ pub enum Mode {
     Dialog(Dialog),
     Image { src: String },
     Mark { set: bool },
+    Library(Box<crate::libpage::Library>),
 }
 
 #[derive(Clone, Debug, Default)]
@@ -605,7 +599,7 @@ impl App {
     fn mark_visited(&mut self) {
         let key = self.book.source.key();
         let title = self.book.info.title.clone();
-        if key == crate::source::WELCOME {
+        if key == crate::source::NO_BOOK {
             return;
         }
         let st = self.state.books.entry(key.clone()).or_default();
@@ -615,6 +609,12 @@ impl App {
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
         if !st.visited.contains(&self.page.href) {
             st.visited.push(self.page.href.clone());
+        }
+        let chapters = self.book.order.len();
+        if let Some(i) = self.book.order.iter().position(|h| *h == self.page.href) {
+            st.chapter = i + 1;
+            st.chapters = chapters;
+            st.finished |= chapters > 1 && i + 1 == chapters;
         }
     }
 
@@ -704,11 +704,6 @@ impl App {
 
     pub fn follow(&mut self, link: &Link) {
         match &link.target {
-            // Links on the welcome page open a book
-            Target::External(url) if url.starts_with("tomes:open:") => {
-                let location = url.trim_start_matches("tomes:open:").to_string();
-                self.open_book(&location);
-            }
             Target::External(url) => match open::that_detached(url) {
                 Ok(_) => self.toast(format!("Opened {url}")),
                 Err(e) => self.toast(format!("Can't open {url}: {e}")),
@@ -1657,7 +1652,6 @@ impl App {
             .filter(|i| {
                 let it = &p.items[*i];
                 it.text.to_lowercase().contains(&q)
-                    || p.kind == PickerKind::Library && it.detail.to_lowercase().contains(&q)
             })
             .collect()
     }
@@ -1704,7 +1698,6 @@ impl App {
                 self.tmux_pane = Some(id.clone());
                 self.toast(format!("Commands go to tmux pane {id}"));
             }
-            PickAction::OpenBook(location) => self.open_book(&location),
             PickAction::RunIn(r) => {
                 self.state.run_in = Some(r);
                 self.state.save();
@@ -1787,8 +1780,13 @@ impl App {
     }
 
     fn switch_book(&mut self, book: Book, location: &str) {
+        if matches!(self.mode, Mode::Library(_)) {
+            self.mode = Mode::Normal;
+        }
         // Remember where we were in this book
-        self.save_state();
+        if self.book.source.key() != crate::source::NO_BOOK {
+            self.save_state();
+        }
         self.book_gen += 1;
         let gen = self.book_gen;
         let key = book.source.key();
@@ -1827,71 +1825,55 @@ impl App {
         self.mark_visited();
         self.build_sidebar();
         self.state.save();
-        self.toast(format!("{} · Space o opens another book", self.book.info.title));
+        self.toast(format!("{} · Space o opens the library", self.book.info.title));
     }
 
+    /// The library page: your books and the list of free books
     pub fn open_library(&mut self) {
-        let here = self.book.source.key();
-        let mut items = Vec::new();
-        let mut seen = HashSet::new();
-        seen.insert(here.clone());
-        // Books you've read, most recent first
-        let mut recent: Vec<(&String, &crate::config::BookState)> =
-            self.state.books.iter().filter(|(k, b)| !seen.contains(*k) && b.location.is_some()).collect();
-        recent.sort_by(|a, b| b.1.opened.cmp(&a.1.opened));
-        for (key, b) in recent {
-            seen.insert(key.clone());
-            let location = b.location.clone().unwrap_or_default();
-            items.push(PickItem {
-                icon: "↺".into(),
-                text: b.title.clone().unwrap_or_else(|| location.clone()),
-                detail: if crate::source::built_in().is_some_and(|b| b.key == location) {
-                    "in this program".into()
-                } else {
-                    location.clone()
-                },
-                action: PickAction::OpenBook(location),
-            });
-        }
-        let (mut books, _) = crate::library::books();
-        // The book built into this program comes first
-        if let Some(b) = crate::source::built_in() {
-            if let Some(i) = books.iter().position(|e| e.url == b.url) {
-                let e = books.remove(i);
-                books.insert(0, e);
+        let key = self.book.source.key();
+        let lib = crate::libpage::Library::new(&self.state, &key, key == crate::source::NO_BOOK);
+        self.mode = Mode::Library(Box::new(lib));
+        self.needs_clear = true;
+    }
+
+    fn library_outcome(&mut self, lib: Box<crate::libpage::Library>, out: crate::libpage::Outcome) {
+        use crate::libpage::Outcome;
+        match out {
+            Outcome::Stay => self.mode = Mode::Library(lib),
+            Outcome::Close => self.needs_clear = true,
+            Outcome::Quit => self.quit = true,
+            Outcome::Open(location) => {
+                if crate::source::key_of(&location).is_some_and(|k| k == self.book.source.key()) {
+                    self.needs_clear = true;
+                    return;
+                }
+                // The page stays until the book is open (or can't be)
+                self.mode = Mode::Library(lib);
+                self.open_book(&location);
+            }
+            Outcome::Browser(url) => {
+                match open::that_detached(&url) {
+                    Ok(()) => self.toast(format!("Opened {url} in the browser")),
+                    Err(e) => self.toast(format!("Can't open the browser: {e}")),
+                }
+                self.mode = Mode::Library(lib);
+            }
+            Outcome::Remove { key, location, cache } => {
+                if let Some(k) = &key {
+                    self.state.books.remove(k);
+                    self.state.save();
+                }
+                let mut msg = "Removed from your books".to_string();
+                if cache {
+                    if let Some(dir) = crate::source::cache_dir_of(&location) {
+                        let _ = std::fs::remove_dir_all(dir);
+                        msg.push_str(", with its cache");
+                    }
+                }
+                self.toast(msg);
+                self.mode = Mode::Library(lib);
             }
         }
-        for e in books {
-            let built_in = crate::source::built_in().filter(|b| b.url == e.url);
-            let key = match &built_in {
-                Some(b) => b.key.to_string(),
-                None => e.location(),
-            };
-            if seen.contains(&key) {
-                continue;
-            }
-            let mut detail = vec![e.authors_text()];
-            detail.extend(e.publisher.clone());
-            if built_in.is_some() {
-                detail.push("in this program".into());
-            } else if let Some(k) = e.format {
-                detail.push(k.label().into());
-            }
-            items.push(PickItem {
-                icon: "◇".into(),
-                text: e.full_title(),
-                detail: detail.join(" · "),
-                action: PickAction::OpenBook(key),
-            });
-        }
-        self.mode = Mode::Picker(Picker {
-            kind: PickerKind::Library,
-            title: " Open a book (or type a URL or a path) ".into(),
-            input: String::new(),
-            items,
-            selected: 0,
-            scroll: 0,
-        });
     }
 
     // ---------------------------------------------------------------- sidebar
@@ -2009,6 +1991,10 @@ impl App {
                     Mode::Picker(p) => {
                         p.input.push_str(&s.replace('\n', " "));
                         self.update_find();
+                    }
+                    Mode::Library(lib) => {
+                        lib.typing = true;
+                        lib.query.push_str(s.trim());
                     }
                     _ => {
                         if self.focus == Focus::Terminal {
@@ -2137,6 +2123,10 @@ impl App {
                 _ => self.mode = Mode::Command { input },
             },
             Mode::Picker(mut p) => self.picker_key(k, &mut p),
+            Mode::Library(mut lib) => {
+                let out = lib.key(k);
+                self.library_outcome(lib, out);
+            }
             Mode::Hints(mut h) => match k.code {
                 KeyCode::Esc => {}
                 KeyCode::Backspace => {
@@ -2863,11 +2853,6 @@ impl App {
                 if let Some(i) = visible.get(p.selected) {
                     let a = p.items[*i].action.clone();
                     self.pick(a);
-                } else if p.kind == PickerKind::Library && !p.input.trim().is_empty() {
-                    // A URL or a path
-                    let loc = p.input.trim().to_string();
-                    self.mode = Mode::Normal;
-                    self.open_book(&loc);
                 }
                 return;
             }
@@ -3145,6 +3130,13 @@ impl App {
         let inside =
             |r: Option<Rect>| r.is_some_and(|r| x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height);
         // Popups and pickers first
+        if matches!(self.mode, Mode::Library(_)) {
+            if let Mode::Library(mut lib) = std::mem::replace(&mut self.mode, Mode::Normal) {
+                let out = lib.mouse(m);
+                self.library_outcome(lib, out);
+            }
+            return;
+        }
         match &mut self.mode {
             Mode::Popup(p) => {
                 match m.kind {
@@ -3460,7 +3452,7 @@ fn picker_row_at(geo: &Geo, p: &Picker, y: u16) -> Option<usize> {
     let first = r.y + 3;
     let rows = r.height.saturating_sub(4) as usize;
     if y >= first && ((y - first) as usize) < rows {
-        let per = if matches!(p.kind, PickerKind::Find | PickerKind::Library) { 2 } else { 1 };
+        let per = if p.kind == PickerKind::Find { 2 } else { 1 };
         return Some(p.scroll + (y - first) as usize / per);
     }
     None

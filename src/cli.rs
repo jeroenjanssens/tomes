@@ -94,6 +94,8 @@ enum Cmd {
         #[arg(long, default_value = "auto")]
         color: String,
     },
+    /// Open the library: your books, and free books to read
+    Library,
     /// Print the outline
     Toc,
     /// Search the book and print the matches
@@ -176,7 +178,7 @@ impl Profile {
         name: "tomes",
         version: env!("CARGO_PKG_VERSION"),
         about: "Read books made with Quarto, bookdown, Jupyter Book, or mdBook in your terminal",
-        examples: "Examples:\n  tomes                          Read where you left off (or pick a book)\n  tomes https://r4ds.hadley.nz/  Read R for Data Science\n  tomes ./_book                  Read a book on your computer\n  tomes -b ./_book toc           Print the outline\n  tomes -b ./_book cat 3         Print chapter 3\n  tomes -b ./_book search join   Search the book\n\nIn the reader, press ? for all keys and Space o for other books.\nMore at https://tomes.jeroenjanssens.com",
+        examples: "Examples:\n  tomes                          Read where you left off (or pick a book)\n  tomes https://r4ds.hadley.nz/  Read R for Data Science\n  tomes ./_book                  Read a book on your computer\n  tomes -b ./_book toc           Print the outline\n  tomes -b ./_book cat 3         Print chapter 3\n  tomes -b ./_book search join   Search the book\n\nIn the reader, press ? for all keys and Space o for the library.\nMore at https://tomes.jeroenjanssens.com",
         companion: None,
     };
 }
@@ -198,22 +200,22 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
         None => match &profile.companion {
             Some(c) if cli.online => Ok(Arc::new(UrlSource::new(c.url))),
             Some(c) => source::open_location(c.key),
-            None => last_or_welcome(state),
+            None => last_or_none(state),
         },
     }
 }
 
-/// The book you read last, or a welcome page with books to pick
-fn last_or_welcome(state: &State) -> Result<Arc<dyn Source>> {
+/// The book you read last, or an empty one (the library is shown over it)
+fn last_or_none(state: &State) -> Result<Arc<dyn Source>> {
     let last = state
         .books
         .values()
-        .filter(|b| b.location.as_deref().is_some_and(|l| l != source::WELCOME))
+        .filter(|b| b.location.as_deref().is_some_and(|l| l != source::NO_BOOK))
         .max_by_key(|b| b.opened)
         .and_then(|b| b.location.clone());
     match last.and_then(|l| source::open_location(&l).ok()) {
         Some(s) => Ok(s),
-        None => Ok(Arc::new(source::WelcomeSource)),
+        None => Ok(Arc::new(source::NoBook)),
     }
 }
 
@@ -676,7 +678,8 @@ fn run(profile: &Profile) -> Result<()> {
     let (tx, rx) = mpsc::channel::<Msg>();
     book.load_all(tx.clone(), |p| Msg::Page(0, p));
     let mut app = App::new(book, config, state, theme, keymap, images, tx.clone(), start);
-    if app.book.source.key() == source::WELCOME {
+    let no_book = app.book.source.key() == source::NO_BOOK;
+    if no_book || matches!(cli.command, Some(Cmd::Library)) {
         app.open_library();
     }
     if let Some(e) = config_error {
@@ -685,6 +688,8 @@ fn run(profile: &Profile) -> Result<()> {
         app.toast(format!("Config: {e}"));
     } else if let Some(e) = library::books().1.first() {
         app.toast(e.clone());
+    } else if no_book {
+        app.toast("Welcome! Pick a book with Enter; q quits");
     } else if app.state.books.get(&app.book.source.key()).is_none_or(|b| b.visited.len() <= 1) {
         app.toast("Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search");
     }

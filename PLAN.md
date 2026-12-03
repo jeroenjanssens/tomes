@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–2. How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–3. How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -789,3 +789,16 @@ Each step ends with tests passing and a commit; a release after each group.
   doesn't load) and 2 for warnings only (a format mismatch, a cover over 8
   MB): both open or update the issue, only errors fail the run. The issue is
   found by its title, so no label is needed.
+- **Step 3** (the library page, list view): the page is a mode over the
+  book you're reading (`Mode::Library`); with no book read yet, an empty
+  book (`NoBook`, replacing `WelcomeSource`) is behind it, and closing the
+  page quits. A book opens in the background and the page stays until it
+  has. "Your books" are the books in the saved state, the built-in book,
+  your own list, and books from the list that are in the cache (books
+  cached with `-b URL` but not in the list or the state don't appear: the
+  cache doesn't know their URL). Progress is the position of the page in
+  the reading order (`BookState` gets `chapter`, `chapters`, `finished`;
+  `✓` once you've been in the last chapter). Typing a URL or a path goes
+  after `/`, since plain letters are keys. `Space o` pressed again on the
+  page does nothing (instead of `o` opening the browser). `Ctrl-p` comes
+  with step 13.

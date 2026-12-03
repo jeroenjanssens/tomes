@@ -190,6 +190,11 @@ pub struct BookState {
     pub location: Option<String>,
     /// When it was last opened (seconds since 1970)
     pub opened: u64,
+    /// Where you are: chapter `chapter` (from 1) of `chapters`
+    pub chapter: usize,
+    pub chapters: usize,
+    /// You've been in the last chapter
+    pub finished: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -203,6 +208,8 @@ pub struct State {
     pub run_in: Option<RunIn>,
     pub sidebar_width: Option<u16>,
     pub code_blocks: Option<String>,
+    /// The library: `list` or `grid`
+    pub library_view: Option<String>,
 }
 
 impl State {

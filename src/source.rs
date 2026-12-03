@@ -211,6 +211,20 @@ fn cache_name(base: &str) -> String {
         .collect()
 }
 
+/// The cache directory of a book on the web, if it has one
+pub fn cache_dir_of(url: &str) -> Option<PathBuf> {
+    if !url.starts_with("http://") && !url.starts_with("https://") {
+        return None;
+    }
+    let dir = online_cache_dir()?.join(cache_name(&split_url(url).0));
+    dir.exists().then_some(dir)
+}
+
+/// The key that a book at this location is saved under (without reading it)
+pub fn key_of(location: &str) -> Option<String> {
+    open_location(location).ok().map(|s| s.key())
+}
+
 /// When the book in this cache directory was last downloaded
 pub fn fetched_at(dir: &Path) -> Option<SystemTime> {
     std::fs::metadata(dir.join(FETCHED)).and_then(|m| m.modified()).ok()
@@ -293,51 +307,21 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
     Ok(std::sync::Arc::new(DirSource::new(&expanded)?))
 }
 
-/// The key of the welcome page (`tomes` without a book)
-pub const WELCOME: &str = "tomes:welcome";
+/// The key of the empty book behind the library, when no book was read yet
+pub const NO_BOOK: &str = "tomes:none";
 
-/// A page with the books from the library, for when there's no book yet
-pub struct WelcomeSource;
+/// An empty book, for when there's no book yet: the library is shown over it
+pub struct NoBook;
 
-fn escape(s: &str) -> String {
-    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
-}
-
-impl Source for WelcomeSource {
+impl Source for NoBook {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
-        if path != "index.html" {
-            return None;
-        }
-        let mut items = String::new();
-        for e in crate::library::books().0 {
-            let authors = e.authors_text();
-            let by = match &e.publisher {
-                Some(p) => format!("{authors} ({p})"),
-                None => authors,
-            };
-            items.push_str(&format!(
-                "<li><a href=\"tomes:open:{}\">{}</a> by {}</li>\n",
-                escape(&e.location()),
-                escape(&e.full_title()),
-                escape(&by)
-            ));
-        }
-        let html = format!(
-            r#"<html><head><title>tomes</title></head><body><main id="quarto-document-content">
-<header id="title-block-header"><h1 class="title">tomes</h1>
-<p class="subtitle">Read books made with Quarto in your terminal</p></header>
-<p>Press <code>Space o</code> to pick a book, or follow one of the links below (<code>Tab</code> and <code>Enter</code>, <code>f</code>, or a click). You can also start <code>tomes</code> with a URL or a path, like <code>tomes https://r4ds.hadley.nz/</code> or <code>tomes ./_book</code>.</p>
-<p>Press <code>?</code> for all keys and <code>q</code> to quit.</p>
-<h2>Free books made with Quarto</h2>
-<ul>
-{items}</ul>
-<p>Data Science at the Command Line is also available on its own, with the book built in: <code>uvx dsatcl</code>.</p>
-</main></body></html>"#
-        );
-        Some(html.into_bytes())
+        (path == "index.html").then(|| {
+            b"<html><head><title>tomes</title></head><body><main><p>Space o opens the library.</p></main></body></html>"
+                .to_vec()
+        })
     }
     fn key(&self) -> String {
-        WELCOME.to_string()
+        NO_BOOK.to_string()
     }
 }
 
