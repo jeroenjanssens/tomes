@@ -55,6 +55,7 @@ actions! {
     SearchPrev => "search-prev", "Previous match";
     SearchWord => "search-word", "Search the word under the cursor";
     Find => "find", "Search the whole book";
+    FindAll => "find-all", "Search all your books (the ones that open offline)";
     Chapters => "chapters", "Pick a chapter";
     OpenBook => "open-book", "The library: your books, free books, or a URL or a path";
     LinkHints => "link-hints", "Open a link (with labels)";
@@ -189,7 +190,6 @@ const VIM: &[(&str, Action)] = &[
     ("n", Action::SearchNext),
     ("N", Action::SearchPrev),
     ("*", Action::SearchWord),
-    ("<leader> /", Action::Find),
     ("ctrl-p", Action::Find),
     ("<leader> <leader>", Action::Chapters),
     ("<leader> o", Action::OpenBook),
@@ -242,6 +242,7 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> l", Action::ToggleDark),
     ("<leader> C", Action::PickScheme),
     ("<leader> S", Action::PickStyle),
+    ("<leader> /", Action::FindAll),
     ("<leader> m", Action::ToggleMouse),
     ("<leader> i", Action::ToggleImages),
     ("<leader> k", Action::ToggleCodeStyle),

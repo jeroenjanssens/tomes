@@ -98,7 +98,13 @@ pub enum Outcome {
     Stay,
     Open(String),
     Browser(String),
-    Remove { key: Option<String>, location: String, cache: bool },
+    Remove {
+        key: Option<String>,
+        location: String,
+        cache: bool,
+    },
+    /// Search all your books (`Ctrl-p`)
+    FindAll,
     Close,
     Quit,
 }
@@ -445,6 +451,7 @@ impl Library {
             KeyCode::Char('t') => self.open_chooser(Choice::Topic),
             KeyCode::Char('F') => self.open_chooser(Choice::Format),
             KeyCode::Char('L') => self.open_chooser(Choice::Language),
+            KeyCode::Char('p') if ctrl => return Outcome::FindAll,
             KeyCode::Char('d') if ctrl => self.move_by(half),
             KeyCode::Char('u') if ctrl => self.move_by(-half),
             KeyCode::Char('f') if ctrl => self.move_by(self.fits as isize),
@@ -685,7 +692,7 @@ impl Library {
                     Section::Discover => "Your books",
                 };
                 let view = if self.view == View::List { "grid" } else { "list" };
-                format!("Enter open · o in the browser · Tab {other} · v {view}{remove} · {close}")
+                format!("Enter open · Ctrl-p search your books · Tab {other} · v {view}{remove} · {close}")
             }
         };
         let count = format!("{shown} of {}", self.items().len());

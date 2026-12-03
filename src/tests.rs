@@ -921,3 +921,27 @@ fn an_epub_with_drm_says_so() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert!(err.contains("DRM"), "{err}");
 }
+
+#[test]
+fn search_across_books() {
+    let books: Vec<_> = [
+        ("tests/fixtures/epub/epub2.epub", "An Old Book"),
+        ("tests/fixtures/mdbook/book", "Fixture Book (mdBook)"),
+        ("tests/fixtures/quarto-book/_book", ""),
+    ]
+    .iter()
+    .filter_map(|(p, t)| crate::libsearch::index_book(root().join(p).to_str().unwrap(), t))
+    .collect();
+    assert_eq!(books.len(), 3);
+    assert_eq!(books[2].title, "Fixture Book", "the book's own title when there's none");
+    let hits = crate::libsearch::search(&books, "answer", 50);
+    let found: HashSet<usize> = hits.iter().map(|h| h.book).collect();
+    assert!(found.contains(&0) && found.contains(&1), "both books with 'answer'");
+    // Prefixes work as in one book
+    let hits = crate::libsearch::search(&books, "#chapter two", 5);
+    let e = books[hits[0].book].index.entry(&hits[0].hit);
+    assert_eq!(e.text, "Chapter Two");
+    assert_eq!(crate::libsearch::short_title("R for Data Science (2e)"), "R for Data Science");
+    // Nothing from the web: a URL that isn't cached can't be searched
+    assert!(crate::libsearch::offline_source("https://example.com/not-cached-by-tomes/").is_none());
+}

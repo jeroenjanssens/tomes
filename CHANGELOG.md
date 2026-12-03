@@ -40,6 +40,10 @@
   and tabsets. One with DRM gives a clear message.
 - **Outline entries inside a page**: `>` and `<` go from entry to entry,
   also within a page, and the outline marks the one you're in.
+- **Search all your books**: `Space /` (and `Ctrl-p` in the library)
+  searches every book that opens without downloading, and opens the book at
+  the result; `tomes search --all QUERY` on the command line. `Space /` used
+  to search the current book, like `Ctrl-p` still does.
 - **Your own list**: a `books.toml` next to `config.toml` adds private
   books and books on your computer to `Space o`.
 - `tomes config --check` reports problems in the configuration, the keys,

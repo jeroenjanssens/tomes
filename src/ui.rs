@@ -766,6 +766,7 @@ impl App {
         let theme = self.theme.clone();
         let loaded = self.book.parsed.len();
         let total = self.book.order.len();
+        let (lib_done, lib_total, lib_books) = (self.lib_done, self.lib_total.unwrap_or(0), self.lib_index.len());
         let schemes = &self.schemes;
         let Mode::Picker(p) = &mut self.mode else { return };
         let area = picker_rect(&geo, p);
@@ -792,7 +793,18 @@ impl App {
         let x = put(buf, x, inner.y, inner.width.saturating_sub(x - inner.x), &p.input, base);
         put(buf, x, inner.y, 1, "▏", base.fg(theme.accent()));
         let visible = App::filtered_items(p);
-        let info = if p.kind == PickerKind::Find {
+        let info = if p.kind == PickerKind::FindAll {
+            let progress = if lib_done < lib_total {
+                format!("searching {lib_done} of {lib_total} books … ")
+            } else {
+                format!("{lib_books} books · ")
+            };
+            if p.input.trim().is_empty() {
+                format!("{progress}type to search ")
+            } else {
+                format!("{progress}{} results ", visible.len())
+            }
+        } else if p.kind == PickerKind::Find {
             if p.input.trim().is_empty() {
                 if loaded < total {
                     format!("indexing {loaded}/{total} ")
@@ -815,7 +827,7 @@ impl App {
         );
         put(buf, inner.x, inner.y + 1, inner.width, &"─".repeat(inner.width as usize), base.patch(theme.border()));
         let rows = inner.height.saturating_sub(2) as usize;
-        let per = if p.kind == PickerKind::Find { 2 } else { 1 };
+        let per = if matches!(p.kind, PickerKind::Find | PickerKind::FindAll) { 2 } else { 1 };
         let fits = (rows / per).max(1);
         if p.selected < p.scroll {
             p.scroll = p.selected;
@@ -836,7 +848,7 @@ impl App {
                 }
             }
             let x = put(buf, inner.x + 1, y, 2, &it.icon, st.fg(theme.accent()));
-            let text = if p.kind == PickerKind::Find {
+            let text = if matches!(p.kind, PickerKind::Find | PickerKind::FindAll) {
                 search::snippet(&it.text, &p.input, tw)
             } else {
                 truncate(&it.text, tw)

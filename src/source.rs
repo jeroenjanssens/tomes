@@ -260,6 +260,8 @@ pub struct UrlSource {
     cache: Option<PathBuf>,
     /// Read from the cache first
     fresh: bool,
+    /// Only from the cache, never from the web (searching your books)
+    offline: bool,
 }
 
 impl UrlSource {
@@ -273,7 +275,16 @@ impl UrlSource {
             && cache.as_ref().is_some_and(|c| {
                 fetched_at(c).and_then(|t| t.elapsed().ok()).is_some_and(|age| age < Duration::from_secs(days * 86400))
             });
-        UrlSource { base, start, cache, fresh }
+        UrlSource { base, start, cache, fresh, offline: false }
+    }
+
+    /// A book from the cache only (nothing is downloaded), if it's there
+    pub fn cached_only(url: &str) -> Option<Self> {
+        // Not `new`: that would use up a `--refresh` meant for the book being read
+        let (base, start) = split_url(url);
+        let cache = online_cache_dir().map(|d| d.join(cache_name(&base)));
+        let s = UrlSource { base, start, cache, fresh: true, offline: true };
+        s.cache.as_ref().is_some_and(|c| c.join(&s.start).exists()).then_some(s)
     }
 }
 
@@ -330,6 +341,9 @@ pub fn fetched_at(dir: &Path) -> Option<SystemTime> {
 impl Source for UrlSource {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
         let cached = self.cache.as_ref().map(|c| c.join(path));
+        if self.offline {
+            return cached.and_then(|c| std::fs::read(c).ok());
+        }
         if self.fresh {
             if let Some(data) = cached.as_ref().and_then(|c| std::fs::read(c).ok()) {
                 return Some(data);

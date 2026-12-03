@@ -122,6 +122,9 @@ enum Cmd {
         query: Vec<String>,
         #[arg(short = 'n', long, default_value_t = 20)]
         limit: usize,
+        /// Search all your books (the ones that open without downloading)
+        #[arg(long)]
+        all: bool,
     },
     /// Print every command of a chapter (as a script you can follow)
     Commands { chapter: Option<String> },
@@ -425,6 +428,38 @@ fn run(profile: &Profile) -> Result<()> {
             }
             return Ok(());
         }
+        Some(Cmd::Search { query, limit, all: true }) => {
+            let books: Vec<_> = crate::libsearch::books(&state)
+                .into_iter()
+                .filter_map(|(location, title)| crate::libsearch::index_book(&location, &title))
+                .collect();
+            if books.is_empty() {
+                bail!("none of your books can be read without downloading (open one first)");
+            }
+            let q = query.join(" ");
+            let hits = crate::libsearch::search(&books, &q, *limit);
+            if hits.is_empty() {
+                eprintln!("No matches for {q:?} in {} books", books.len());
+                std::process::exit(1);
+            }
+            let tty = std::io::stdout().is_terminal();
+            for h in hits {
+                let b = &books[h.book];
+                let e = b.index.entry(&h.hit);
+                let title = crate::libsearch::short_title(&b.title);
+                if tty {
+                    say!(
+                        "\x1b[2m{title} › {}\x1b[0m\n  {} {}",
+                        e.section,
+                        e.kind.icon(),
+                        search::snippet(&e.text, &q, 100)
+                    );
+                } else {
+                    say!("{}\t{}\t{}\t{}", b.location, e.page, e.section, e.text);
+                }
+            }
+            return Ok(());
+        }
         Some(Cmd::Schemes { json }) => {
             let all = schemes::all();
             let hex = |c: (u8, u8, u8)| format!("#{:02x}{:02x}{:02x}", c.0, c.1, c.2);
@@ -679,7 +714,7 @@ fn run(profile: &Profile) -> Result<()> {
             }
             return Ok(());
         }
-        Some(Cmd::Search { query, limit }) => {
+        Some(Cmd::Search { query, limit, .. }) => {
             book.load_all_now();
             let mut index = search::Index::default();
             for h in book.order.clone() {

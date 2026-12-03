@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–9, 11–12 (10, the release, is up to Jeroen). How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–9, 11–13 (10, the release, is up to Jeroen). How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -909,3 +909,9 @@ Each step ends with tests passing and a commit; a release after each group.
   differently yet. Checked by hand: Standard Ebooks' and Project
   Gutenberg's *Frankenstein* (Gutenberg was down; its mirror
   gutenberg.pglaf.org worked); DRM is tested with a generated file.
+- **Step 13** (search across the library): building the indexes is fast
+  (9 books, among them two copies of *Frankenstein* and DSatCL, in 0.7
+  seconds), so there's no index on disk. A book from the web is searched
+  from its cache only (`UrlSource::cached_only`, which doesn't use up a
+  `--refresh`). `Space /` was a second key for searching the book; now it
+  searches all your books, as planned (`Ctrl-p` is still the book).

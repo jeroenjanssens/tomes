@@ -33,6 +33,9 @@ pub enum Msg {
     Pty(PtyMsg),
     /// A cover for the library: (key, image)
     Cover(String, Option<image::DynamicImage>),
+    /// A book indexed for searching all your books (`None`: it can't be read
+    /// without downloading)
+    LibIndexed(Option<Box<crate::libsearch::Indexed>>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -57,6 +60,14 @@ pub enum PickAction {
     RunIn(RunIn),
     Scheme(String),
     Style(String),
+    /// A result in one of your books: (location, key, page, unit, query)
+    BookGoto {
+        location: String,
+        key: String,
+        page: String,
+        unit: u32,
+        query: String,
+    },
 }
 
 #[derive(Clone, Debug)]
@@ -75,6 +86,8 @@ pub enum PickerKind {
     Targets,
     Schemes,
     Styles,
+    /// Search all your books
+    FindAll,
 }
 
 pub struct Picker {
@@ -198,6 +211,12 @@ pub struct App {
     pub before_preview: Option<Theme>,
     /// The schemes in the picker
     pub schemes: Vec<crate::schemes::Scheme>,
+    /// Your books, indexed for `Space /`, and how many there are to index
+    pub lib_index: Vec<crate::libsearch::Indexed>,
+    pub lib_total: Option<usize>,
+    pub lib_done: usize,
+    /// Where to go once the book that's opening is open
+    pub pending_goto: Option<PickAction>,
     pub index: Index,
     pub tx: Sender<Msg>,
 
@@ -314,6 +333,10 @@ impl App {
             covers: Default::default(),
             before_preview: None,
             schemes: Vec::new(),
+            lib_index: Vec::new(),
+            lib_total: None,
+            lib_done: 0,
+            pending_goto: None,
             index: Index::default(),
             tx,
             page,
@@ -1583,6 +1606,66 @@ impl App {
         p.scroll = 0;
     }
 
+    /// Index your books on a thread (once)
+    fn start_lib_index(&mut self) {
+        if self.lib_total.is_some() {
+            return;
+        }
+        let books = crate::libsearch::books(&self.state);
+        self.lib_total = Some(books.len());
+        let tx = self.tx.clone();
+        std::thread::spawn(move || {
+            for (location, title) in books {
+                let indexed = crate::libsearch::index_book(&location, &title).map(Box::new);
+                if tx.send(Msg::LibIndexed(indexed)).is_err() {
+                    break;
+                }
+            }
+        });
+    }
+
+    /// `Space /`: search all your books
+    pub fn open_find_all(&mut self) {
+        self.start_lib_index();
+        self.mode = Mode::Picker(Picker {
+            kind: PickerKind::FindAll,
+            title: " Search your books (#headings $commands @tools !figures ^footnotes) ".into(),
+            input: String::new(),
+            items: Vec::new(),
+            selected: 0,
+            scroll: 0,
+        });
+    }
+
+    pub fn update_find_all(&mut self) {
+        let Mode::Picker(p) = &mut self.mode else { return };
+        if p.kind != PickerKind::FindAll {
+            return;
+        }
+        let hits = crate::libsearch::search(&self.lib_index, &p.input, 200);
+        p.items = hits
+            .iter()
+            .map(|h| {
+                let b = &self.lib_index[h.book];
+                let e = b.index.entry(&h.hit);
+                PickItem {
+                    icon: e.kind.icon().to_string(),
+                    text: e.text.clone(),
+                    detail: format!("{} › {}", crate::libsearch::short_title(&b.title), e.section),
+                    action: PickAction::BookGoto {
+                        location: b.location.clone(),
+                        key: b.key.clone(),
+                        page: e.page.clone(),
+                        unit: e.unit,
+                        query: p.input.clone(),
+                    },
+                }
+            })
+            .collect();
+        p.selected = 0;
+        p.scroll = 0;
+    }
+
     // ---------------------------------------------------------------- colors
 
     /// What `Space c` switches to: terminal → book → scheme (the book's
@@ -1900,7 +1983,7 @@ impl App {
     }
 
     pub fn filtered_items(p: &Picker) -> Vec<usize> {
-        if p.kind == PickerKind::Find || p.input.is_empty() {
+        if matches!(p.kind, PickerKind::Find | PickerKind::FindAll) || p.input.is_empty() {
             return (0..p.items.len()).collect();
         }
         let q = p.input.to_lowercase();
@@ -1953,6 +2036,15 @@ impl App {
                 self.send_to = Some(SendTo::Tmux);
                 self.tmux_pane = Some(id.clone());
                 self.toast(format!("Commands go to tmux pane {id}"));
+            }
+            PickAction::BookGoto { location, key, page, unit, query } => {
+                let goto = PickAction::Goto { page, unit, query: Some(query) };
+                if key == self.book.source.key() {
+                    self.pick(goto);
+                } else {
+                    self.pending_goto = Some(goto);
+                    self.open_book(&location);
+                }
             }
             PickAction::Style(name) => {
                 self.before_preview = None;
@@ -2093,6 +2185,10 @@ impl App {
         self.build_sidebar();
         self.state.save();
         self.toast(format!("{} · Space o opens the library", self.book.info.title));
+        if let Some(goto) = self.pending_goto.take() {
+            self.ensure_layout();
+            self.pick(goto);
+        }
     }
 
     /// The library page: your books and the list of free books
@@ -2115,6 +2211,10 @@ impl App {
                 self.mode = Mode::Library(lib);
             }
             Outcome::Close => self.needs_clear = true,
+            Outcome::FindAll => {
+                self.needs_clear = true;
+                self.open_find_all();
+            }
             Outcome::Quit => self.quit = true,
             Outcome::Open(location) => {
                 if crate::source::key_of(&location).is_some_and(|k| k == self.book.source.key()) {
@@ -2296,6 +2396,7 @@ impl App {
                     Mode::Picker(p) => {
                         p.input.push_str(&s.replace('\n', " "));
                         self.update_find();
+                        self.update_find_all();
                     }
                     Mode::Library(lib) => {
                         lib.typing = true;
@@ -2327,6 +2428,19 @@ impl App {
                 }
             }
             Msg::Cover(key, img) => self.covers.on_fetched(key, img),
+            Msg::LibIndexed(indexed) => {
+                self.lib_done += 1;
+                if let Some(b) = indexed {
+                    self.lib_index.push(*b);
+                }
+                if matches!(&self.mode, Mode::Picker(pk) if pk.kind == PickerKind::FindAll) {
+                    let keep = if let Mode::Picker(p) = &self.mode { p.selected } else { 0 };
+                    self.update_find_all();
+                    if let Mode::Picker(p) = &mut self.mode {
+                        p.selected = keep.min(p.items.len().saturating_sub(1));
+                    }
+                }
+            }
             Msg::Image(ImageMsg::Decoded(gen, src, img)) => {
                 self.images.on_decoded(gen, src, img);
             }
@@ -2940,6 +3054,7 @@ impl App {
             }
             Action::PickScheme => self.open_schemes(),
             Action::PickStyle => self.open_styles(),
+            Action::FindAll => self.open_find_all(),
             Action::ToggleMouse => {
                 self.mouse = !self.mouse;
                 self.mouse_changed = true;
@@ -3193,6 +3308,12 @@ impl App {
             || kind == PickerKind::Find && ctrl && k.code == KeyCode::Char('u')
         {
             self.update_find();
+        }
+        if kind == PickerKind::FindAll
+            && (matches!(k.code, KeyCode::Char(_) | KeyCode::Backspace) && !ctrl
+                || ctrl && k.code == KeyCode::Char('u'))
+        {
+            self.update_find_all();
         }
         if kind == PickerKind::Schemes {
             self.preview_scheme();
@@ -3751,7 +3872,7 @@ fn picker_row_at(geo: &Geo, p: &Picker, y: u16) -> Option<usize> {
     let first = r.y + 3;
     let rows = r.height.saturating_sub(4) as usize;
     if y >= first && ((y - first) as usize) < rows {
-        let per = if p.kind == PickerKind::Find { 2 } else { 1 };
+        let per = if matches!(p.kind, PickerKind::Find | PickerKind::FindAll) { 2 } else { 1 };
         return Some(p.scroll + (y - first) as usize / per);
     }
     None
