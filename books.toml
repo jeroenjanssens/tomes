@@ -420,3 +420,73 @@ url = "https://doc.rust-lang.org/rust-by-example/"
 format = "mdbook"
 topics = ["rust", "programming"]
 description = "Rust concepts and the standard library, as runnable examples."
+
+[[book]]
+title = "Bash Reference Manual"
+authors = ["Chet Ramey", "Brian Fox"]
+publisher = "Free Software Foundation"
+url = "https://www.gnu.org/software/bash/manual/html_node/"
+format = "texinfo"
+topics = ["command-line", "tools"]
+license = "GFDL 1.3"
+description = "The shell: its syntax, built-in commands, variables, and features."
+
+[[book]]
+title = "GNU Coreutils"
+authors = ["David MacKenzie"]
+publisher = "Free Software Foundation"
+url = "https://www.gnu.org/software/coreutils/manual/html_node/"
+format = "texinfo"
+topics = ["command-line", "tools"]
+license = "GFDL 1.3"
+description = "The core tools: ls, cp, sort, cut, tr, date, and the rest."
+
+[[book]]
+title = "GAWK: Effective AWK Programming"
+authors = ["Arnold D. Robbins"]
+publisher = "Free Software Foundation"
+url = "https://www.gnu.org/software/gawk/manual/html_node/"
+format = "texinfo"
+topics = ["command-line", "programming", "text"]
+license = "GFDL 1.3"
+description = "The AWK language and GNU awk, from one-liners to programs."
+
+[[book]]
+title = "GNU Make"
+authors = ["Richard M. Stallman", "Roland McGrath", "Paul D. Smith"]
+publisher = "Free Software Foundation"
+url = "https://www.gnu.org/software/make/manual/html_node/"
+format = "texinfo"
+topics = ["command-line", "tools"]
+license = "GFDL 1.3"
+description = "Makefiles: rules, variables, functions, and how make decides what to rebuild."
+
+[[book]]
+title = "GNU sed"
+authors = ["Ken Pizzini", "Paolo Bonzini"]
+publisher = "Free Software Foundation"
+url = "https://www.gnu.org/software/sed/manual/html_node/"
+format = "texinfo"
+topics = ["command-line", "text"]
+license = "GFDL 1.3"
+description = "The stream editor: addresses, commands, and regular expressions."
+
+[[book]]
+title = "GNU grep"
+authors = ["Alain Magloire"]
+publisher = "Free Software Foundation"
+url = "https://www.gnu.org/software/grep/manual/html_node/"
+format = "texinfo"
+topics = ["command-line", "text"]
+license = "GFDL 1.3"
+description = "Searching text with grep and regular expressions."
+
+[[book]]
+title = "GNU Emacs Manual"
+authors = ["Richard M. Stallman"]
+publisher = "Free Software Foundation"
+url = "https://www.gnu.org/software/emacs/manual/html_node/emacs/"
+format = "texinfo"
+topics = ["tools"]
+license = "GFDL 1.3"
+description = "The editor: buffers, windows, editing commands, and customization."

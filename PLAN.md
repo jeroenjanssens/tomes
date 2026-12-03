@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–9, 11–14 (10, the release, is up to Jeroen). How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–9, 11–15 (10, the release, is up to Jeroen). How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -928,3 +928,13 @@ Each step ends with tests passing and a commit; a release after each group.
   here). Not checked by hand: Linux with and without groff, and the dsatcl
   Docker image (that needs a Linux build); the text parser is tested on
   macOS's `man` output.
+- **Step 15** (Texinfo): makeinfo 7 writes chapters as `h2.chapter` and
+  sections as `h3.section`, with the number in the text; tomes makes them
+  levels 1 and 2 with the number apart, so they look like chapters in
+  other books. The title is the manual's name from `<title>Top (…)</title>`.
+  Consecutive `dt`s in a `@table` are one term (`-n, --quiet, --silent`).
+  Links to the tables of contents (`#SEC_…`) and the index aren't in the
+  outline. makeinfo isn't installed here, so the fixture's HTML is written
+  by hand in makeinfo 7's shape (compared with gnu.org's); `render.sh
+  texinfo` makes it with makeinfo. The weekly check found all seven GNU
+  manuals in the list fine.

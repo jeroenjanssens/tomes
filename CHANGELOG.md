@@ -48,6 +48,10 @@
   man page), and `gm` (the man page of a command on the line). `SEE ALSO`
   links open the other page; `Ctrl-o` goes back to the book you came from.
   Rendered with mandoc or groff, or read from `man`'s output.
+- **Texinfo manuals** as HTML, split by node or as one page: the GNU
+  manuals on gnu.org read like books, with their numbered outline. The
+  library has seven of them: Bash, Coreutils, Gawk, Make, sed, grep, and
+  Emacs.
 - **Your own list**: a `books.toml` next to `config.toml` adds private
   books and books on your computer to `Space o`.
 - `tomes config --check` reports problems in the configuration, the keys,

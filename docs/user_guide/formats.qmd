@@ -1,6 +1,6 @@
 ---
 title: "Supported formats"
-description: "Quarto, bookdown, Jupyter Book, mdBook, and EPUB, and how to make a book read well"
+description: "Quarto, bookdown, Jupyter Book, mdBook, EPUB, Texinfo, and man pages, and how to make a book read well"
 ---
 
 tomes reads the HTML that these tools make for books, so books work as they
@@ -40,6 +40,24 @@ bookdown make. A directory with one EPUB in it works too.
 - An EPUB protected with DRM can't be read: tomes says so.
 - Add EPUBs to your own `books.toml` (`url = "~/Books/frankenstein.epub"`)
   and they're in the library with their covers.
+
+## Texinfo manuals
+
+The GNU manuals (Bash, Coreutils, Gawk, Make, sed, grep, Emacs, …) are
+made with Texinfo, and their HTML on gnu.org reads like a book:
+
+```bash
+tomes https://www.gnu.org/software/bash/manual/html_node/
+```
+
+The outline is the manual's table of contents, with its numbers; the
+navigation panels and the index are left out. A manual as one page
+(`makeinfo --no-split`) works too. Several GNU manuals are in the
+library's list.
+
+## Man pages
+
+`tomes man jq` reads a man page; see [Other books](other-books.qmd#man-pages).
 
 In a project directory, tomes looks for the output in `_book` (Quarto,
 bookdown), `_site`, `docs`, `_build/html` (Jupyter Book), and `book`

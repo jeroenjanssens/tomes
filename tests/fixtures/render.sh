@@ -6,7 +6,7 @@
 # temporary library); uv (for Jupyter Book 1); mdbook; python3 (for the
 # EPUB 2, zipped from epub/epub2).
 #
-#   tests/fixtures/render.sh [quarto|bookdown|jupyterbook|mdbook|epub]...
+#   tests/fixtures/render.sh [quarto|bookdown|jupyterbook|mdbook|epub|texinfo]...
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -68,6 +68,15 @@ with zipfile.ZipFile(out, "w") as z:
 PY
 }
 
-for f in "${@:-quarto bookdown jupyterbook mdbook epub}"; do
+# A Texinfo manual, split by node and as one page. The committed HTML was
+# written by hand in the shape of makeinfo 7's (makeinfo wasn't installed)
+texinfo() {
+    rm -rf texinfo/html texinfo/mono
+    makeinfo --html -o texinfo/html texinfo/src/fixture.texi
+    mkdir -p texinfo/mono
+    makeinfo --html --no-split -o texinfo/mono/fixture.html texinfo/src/fixture.texi
+}
+
+for f in "${@:-quarto bookdown jupyterbook mdbook epub texinfo}"; do
     for g in $f; do "$g"; done
 done

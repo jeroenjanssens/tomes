@@ -12,6 +12,7 @@ mod jupyterbook;
 mod man;
 mod mdbook;
 pub mod quarto;
+mod texinfo;
 
 use ego_tree::NodeRef;
 use scraper::{node::Element, Html, Node};
@@ -134,6 +135,7 @@ pub fn all() -> &'static [&'static dyn Format] {
         &jupyterbook::JupyterBook,
         &mdbook::MdBook,
         &man::Man,
+        &texinfo::Texinfo,
         &generic::Generic,
     ]
 }

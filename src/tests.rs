@@ -1012,3 +1012,47 @@ fn man_pages_from_text() {
     // SEE ALSO: links
     assert!(page.links.iter().any(|l| matches!(&l.target, Target::Internal { page, .. } if page == "awk.1.html")));
 }
+
+// ---------------------------------------------------------------- Texinfo
+
+#[test]
+fn texinfo_split_by_node() {
+    let book = open(&root().join("tests/fixtures/texinfo/html"));
+    assert_eq!(book.format.name(), "Texinfo");
+    assert_eq!(book.info.title, "The Fixture Manual");
+    let entries: Vec<(Option<&str>, &str, u8)> =
+        book.entries().iter().map(|c| (c.number.as_deref(), c.title.as_str(), c.depth)).collect();
+    assert_eq!(
+        entries,
+        [
+            (None, "The Fixture Manual", 0),
+            (Some("1"), "Introduction", 0),
+            (Some("1.1"), "Details", 1),
+            (Some("2"), "Usage", 0)
+        ],
+        "the index isn't in the outline"
+    );
+    let intro = &book.parsed["Introduction.html"];
+    let text = crate::layout::plain_text(&intro.blocks);
+    assert!(!text.contains("Next:") && !text.contains("¶"), "{text}");
+    assert!(intro.blocks.iter().any(|b| matches!(b, Block::Heading { level: 1, number: Some(n), .. } if n == "1")));
+    assert!(intro.blocks.iter().any(|b| matches!(b, Block::Code { .. })));
+    assert_eq!(intro.footnotes.len(), 1);
+    assert_eq!(crate::layout::plain_text(&intro.footnotes[0].blocks), "The footnote’s text.");
+    assert!(intro.links.iter().any(|l| matches!(&l.target, Target::Internal { page, .. } if page == "Details.html")));
+    assert!(book.parsed["Details.html"].blocks.iter().any(|b| matches!(b, Block::DefList(items) if items.len() == 2)));
+    assert!(book.parsed["Usage.html"].blocks.iter().any(|b| matches!(b, Block::Quote(_))));
+}
+
+#[test]
+fn texinfo_as_one_page() {
+    let book = open(&root().join("tests/fixtures/texinfo/mono/fixture.html"));
+    assert_eq!(book.format.name(), "Texinfo");
+    assert_eq!(book.order, ["fixture.html"]);
+    let anchors: Vec<Option<&str>> = book.entries().iter().map(|c| c.anchor.as_deref()).collect();
+    assert_eq!(anchors, [None, Some("Introduction"), Some("Details"), Some("Usage")]);
+    let l = lay(&book.parsed["fixture.html"], 80);
+    for a in ["Introduction", "Details", "Usage"] {
+        assert!(l.anchors.contains_key(a), "{a}");
+    }
+}

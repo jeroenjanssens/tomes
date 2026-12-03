@@ -1,0 +1,48 @@
+\input texinfo
+@setfilename fixture.info
+@settitle The Fixture Manual
+
+@node Top
+@top The Fixture Manual
+
+This manual is a fixture for tomes.
+
+@menu
+* Introduction::  What it is.
+* Usage::         How to use it.
+* Concept Index:: The index.
+@end menu
+
+@node Introduction
+@chapter Introduction
+@cindex introduction
+
+The fixture has an example and a footnote@footnote{The footnote's text.}.
+See @ref{Details}.
+
+@example
+fixture --run input.txt
+@end example
+
+@node Details
+@section Details
+
+@table @code
+@item -n
+Do nothing.
+@item -v
+Say what happens.
+@end table
+
+@node Usage
+@chapter Usage
+
+@display
+A display, shown as a quote.
+@end display
+
+@node Concept Index
+@unnumbered Concept Index
+@printindex cp
+
+@bye
