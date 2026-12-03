@@ -62,7 +62,7 @@ tomes
 tomes
 
 ``` term-screen
- Library  Your books (1)   Discover (39)
+ Library  Your books (1)   Discover (46)
  / filter, or type a URL or a path · t topic · F format · L language
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
  ▶ R for Data Science (2e)                                                                        ch. 1 of 38 

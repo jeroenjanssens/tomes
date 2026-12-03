@@ -356,7 +356,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#inside-tmux" id="toc-inside-tmux" class="nav-link active" data-scroll-target="#inside-tmux">Inside tmux</a></li>
+  <li><a href="#math" id="toc-math" class="nav-link active" data-scroll-target="#math">Math</a></li>
+  <li><a href="#inside-tmux" id="toc-inside-tmux" class="nav-link" data-scroll-target="#inside-tmux">Inside tmux</a></li>
   <li><a href="#what-half-blocks-look-like" id="toc-what-half-blocks-look-like" class="nav-link" data-scroll-target="#what-half-blocks-look-like">What half blocks look like</a></li>
   </ul>
 </nav>
@@ -417,6 +418,44 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>tomes asks the terminal which one it supports when it starts. <code>:images</code> shows what it found, and <code>--images kitty</code> (or <code>iterm2</code>, <code>sixel</code>, <code>halfblocks</code>, <code>none</code>) chooses one yourself.</p>
 <p><code>Enter</code> on a figure shows it full screen; there, <code>o</code> opens it in your image viewer. <code>Space i</code> turns images off and on.</p>
+<section id="math" class="level1">
+<h1>Math</h1>
+<p>In Kitty, iTerm2, WezTerm, and other terminals with an image protocol, math on lines of its own is drawn as an image, in the text color and the size of the text around it, with <a href="https://www.mathjax.org">MathJax</a> built into tomes. The first formula of a session takes a moment (MathJax starts on a thread of its own, only when a page has math); until a formula is drawn, its TeX shows. Formulas are cached, so they’re there at once next time.</p>
+<ul>
+<li><code>yc</code> on a formula copies its TeX, <code>Enter</code> shows it larger, and search finds it by its TeX.</li>
+<li>A formula MathJax can’t read (a macro it doesn’t know) stays TeX, and the status line says so once.</li>
+<li>With half blocks or <code>images = "none"</code>, and in <code>tomes cat</code>, math is shown as text: as Unicode where it can be (∑ᵢ₌₁ⁿ xᵢ, a/b, √x, x̂, ℝ), and as its TeX where it can’t (matrices, for one). Math inside a sentence is always text, since an image can’t wrap with it.</li>
+</ul>
+<p><em>Bayes Rules!</em> in a terminal without images, with its math as text:</p>
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes -b https://www.bayesrulesbook.com/ cat chapter-2.html --width 90 | sed -n '/joint probabilities/,+22p'
+<span class="term-output"> | head -n 24</span>
+<span class="term-output">In these calculations, we intuited a general formula for calculating joint probabilities</span>
+<span class="term-output">P(A ∩ B) and, through rearranging, a formula for conditional probabilities P(A|B).</span>
+<span class="term-output"></span>
+<span class="term-output">Calculating joint and conditional probabilities</span>
+<span class="term-output"></span>
+<span class="term-output">For events A and B, the joint probability of A ∩ B is calculated by weighting the</span>
+<span class="term-output">conditional probability of A given B by the marginal probability of B:</span>
+<span class="term-output"></span>
+<span class="term-output">    P(A ∩ B) = P(A | B)P(B). (2.1)</span>
+<span class="term-output"></span>
+<span class="term-output">Thus, when A and B are independent,</span>
+<span class="term-output"></span>
+<span class="term-output">    P(A ∩ B) = P(A)P(B).</span>
+<span class="term-output"></span>
+<span class="term-output">Dividing both sides of (2.1) by P(B), and assuming P(B) ≠ 0, reveals the definition of the</span>
+<span class="term-output">conditional probability of A given B:</span>
+<span class="term-output"></span>
+<span class="term-output">    P(A | B) = P(A ∩ B)/P(B). (2.2)</span>
+<span class="term-output"></span>
+<span class="term-output">Thus, to evaluate the chance that A occurs in light of information B, we can consider the</span>
+<span class="term-output">chance that they occur together, P(A ∩ B), relative to the chance that B occurs at all,</span>
+<span class="term-output">P(B).</span></code></pre>
+</div>
+
+</section>
 <section id="inside-tmux" class="level1">
 <h1>Inside tmux</h1>
 <p>tmux passes images to your terminal only with passthrough on:</p>

@@ -65,6 +65,12 @@ time.
   its TeX where it can't (matrices, for one). Math inside a sentence is
   always text, since an image can't wrap with it.
 
+*Bayes Rules!* in a terminal without images, with its math as text:
+
+```{term}
+tomes -b https://www.bayesrulesbook.com/ cat chapter-2.html --width 90 | sed -n '/joint probabilities/,+22p' | head -n 24
+```
+
 ## Inside tmux
 
 tmux passes images to your terminal only with passthrough on:

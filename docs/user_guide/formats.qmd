@@ -15,6 +15,7 @@ are, on the web and on your computer:
 | Notebook output | ✓ | ✓ | ✓, with ANSI colors | | | |
 | Callouts | ✓ | `rmdnote`, `callout-*`, … | admonitions | alerts, mdbook-admonish | Quarto's and bookdown's | |
 | Footnotes | ✓ | ✓, also `bs4_book`'s popovers | ✓ | ✓ | ✓, also endnotes | ✓ |
+| Math | images and Unicode | images and Unicode | images and Unicode | images and Unicode | images and Unicode | |
 | Hidden lines | | | | ✓ (`za` shows them, `yc` copies them) | | |
 | Terminal sessions | quarto-term | | | | | |
 

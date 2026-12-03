@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–9, 11–19 (10 and the releases in 16, are up to Jeroen). How it turned out is in
+Status: **done** (2026-12-03), apart from the releases. Done: steps 1–20 (10, and the releases in 16 and 20, are up to Jeroen). How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -966,3 +966,7 @@ Each step ends with tests passing and a commit; a release after each group.
   In *Bayes Rules!* chapter 2, lines with TeX left went from 83 to 21 (the
   rest is mostly binomial coefficients as arrays). The snapshot changed
   only in the math lines of the fixtures, as it should.
+- **Step 20** (the website): a Math row in the formats table, and on the
+  Images page a section about math with a capture of *Bayes Rules!* in a
+  terminal without images (the captures' terminal has no image protocol,
+  so the capture shows the Unicode version). The release is up to Jeroen.

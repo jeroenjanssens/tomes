@@ -11,6 +11,7 @@ tomes reads the HTML that these tools make for books, so books work as they are,
 | Notebook output | ✓ | ✓ | ✓, with ANSI colors |  |  |  |
 | Callouts | ✓ | `rmdnote`, `callout-*`, … | admonitions | alerts, mdbook-admonish | Quarto's and bookdown's |  |
 | Footnotes | ✓ | ✓, also `bs4_book`'s popovers | ✓ | ✓ | ✓, also endnotes | ✓ |
+| Math | images and Unicode | images and Unicode | images and Unicode | images and Unicode | images and Unicode |  |
 | Hidden lines |  |  |  | ✓ (`za` shows them, `yc` copies them) |  |  |
 | Terminal sessions | quarto-term |  |  |  |  |  |
 
@@ -55,7 +56,7 @@ Jupyter Book 2 builds its pages in the browser, so it isn't supported yet.
 - Terminal sessions made with [quarto-term](https://quarto-term.jeroenjanssens.com), with their colors, prompts, and callouts, and its palettes
 - Images: PNG, JPEG, GIF, WebP, and SVG
 
-Math is shown as its TeX source. Interactive widgets, videos, and Mermaid diagrams that are drawn in the browser are replaced by a note.
+Math on lines of its own is drawn as an image where the terminal shows images (see [Images](images.md#math)); otherwise, and inline, it's shown as Unicode where it can be (`\\alpha \\leq x^2` as α ≤ x²), and as its TeX where it can't. Interactive widgets, videos, and Mermaid diagrams that are drawn in the browser are replaced by a note.
 
 ## Tips for authors
 

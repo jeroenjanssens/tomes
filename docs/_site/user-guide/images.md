@@ -13,6 +13,45 @@ tomes asks the terminal which one it supports when it starts. `:images` shows wh
 
 `Enter` on a figure shows it full screen; there, `o` opens it in your image viewer. `Space i` turns images off and on.
 
+## Math
+
+In Kitty, iTerm2, WezTerm, and other terminals with an image protocol, math on lines of its own is drawn as an image, in the text color and the size of the text around it, with [MathJax](https://www.mathjax.org) built into tomes. The first formula of a session takes a moment (MathJax starts on a thread of its own, only when a page has math); until a formula is drawn, its TeX shows. Formulas are cached, so they're there at once next time.
+
+- `yc` on a formula copies its TeX, `Enter` shows it larger, and search finds it by its TeX.
+- A formula MathJax can't read (a macro it doesn't know) stays TeX, and the status line says so once.
+- With half blocks or `images = "none"`, and in `tomes cat`, math is shown as text: as Unicode where it can be (∑ᵢ₌₁ⁿ xᵢ, a/b, √x, x̂, ℝ), and as its TeX where it can't (matrices, for one). Math inside a sentence is always text, since an image can't wrap with it.
+
+*Bayes Rules!* in a terminal without images, with its math as text:
+
+tomes
+
+``` term-output
+tomes -b https://www.bayesrulesbook.com/ cat chapter-2.html --width 90 | sed -n '/joint probabilities/,+22p'
+ | head -n 24
+In these calculations, we intuited a general formula for calculating joint probabilities
+P(A ∩ B) and, through rearranging, a formula for conditional probabilities P(A|B).
+
+Calculating joint and conditional probabilities
+
+For events A and B, the joint probability of A ∩ B is calculated by weighting the
+conditional probability of A given B by the marginal probability of B:
+
+    P(A ∩ B) = P(A | B)P(B). (2.1)
+
+Thus, when A and B are independent,
+
+    P(A ∩ B) = P(A)P(B).
+
+Dividing both sides of (2.1) by P(B), and assuming P(B) ≠ 0, reveals the definition of the
+conditional probability of A given B:
+
+    P(A | B) = P(A ∩ B)/P(B). (2.2)
+
+Thus, to evaluate the chance that A occurs in light of information B, we can consider the
+chance that they occur together, P(A ∩ B), relative to the chance that B occurs at all,
+P(B).
+```
+
 ## Inside tmux
 
 tmux passes images to your terminal only with passthrough on:

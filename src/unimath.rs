@@ -375,7 +375,7 @@ impl Parser<'_> {
             "frac" | "dfrac" | "tfrac" => {
                 let (a, b) = (self.arg()?, self.arg()?);
                 let wrap = |s: String| {
-                    if s.chars().count() > 1 && s.chars().any(|c| "+-−= ".contains(c)) {
+                    if s.chars().count() > 1 && s.chars().any(|c| "+-−=".contains(c)) {
                         format!("({s})")
                     } else {
                         s
@@ -494,6 +494,7 @@ mod tests {
             (r"\sum_{i=1}^n x_i", "∑ᵢ₌₁ⁿ xᵢ"),
             (r"\frac{a}{b}", "a/b"),
             (r"\frac{a+b}{2}", "(a+b)/2"),
+            (r"\frac{P(A \cap B)}{P(B)}", "P(A ∩ B)/P(B)"),
             (r"\sqrt{x}", "√x"),
             (r"\sqrt{x+1}", "√(x+1)"),
             (r"x \in \mathbb{R}", "x ∈ ℝ"),
