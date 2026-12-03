@@ -78,6 +78,9 @@ docs/build.sh                  # the website, into docs/_site (commit it)
   `vX.Y.Z` tag runs `.github/workflows/release.yml`: PyPI, crates.io, GitHub)
   only when Jeroen asks. `Cargo.toml` is at 0.2.0, which isn't released;
   put new changes in an `## Unreleased` section at the top of CHANGELOG.md.
+- **The README is made from the homepage**: `docs/build.sh` renders
+  `docs/index.qmd` to `README.md` (as quarto-term does). Edit the homepage,
+  never the README; links into the site are full URLs.
 - **The website**: `docs/build.sh` runs the `{term}` captures (quarto-term)
   with the release binary, and keeps their cache in `docs/demos/term-cache`
   (commit new entries). `docs/_site` is committed and published as is.

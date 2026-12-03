@@ -18,16 +18,17 @@ When a book is about code, the terminal is where the code runs. With tomes the b
 
 ### What it does
 
-- **Colors as on the website.** Code keeps its syntax colors, and the output of terminal sessions made with [quarto-term](https://quarto-term.jeroenjanssens.com) keeps its colors. Use your terminal's palette, the book's, or one of 29 color schemes, in light or dark.
-- **Your style.** Change what any element looks like, or start from a preset like `minimal`, `classic`, or `boxed`. See [Styling](user-guide/styling.md).
-- **Getting around.** The outline follows you as you read. Fold sections, jump back with `Ctrl-o`, set marks and bookmarks.
-- **Search.** `/` on the page, `Ctrl-p` in the whole book, straight to the line.
-- **Links, cross-references, and footnotes** work, and `K` shows them in a popup.
-- **Images** with the Kitty, iTerm2, or Sixel protocol, and colored blocks everywhere else. **Tables** fit the width or scroll sideways.
-- **Math** drawn as images where the terminal shows them, and as Unicode everywhere else.
-- **A library.** `Space o` shows your books, with how far you are, and [free books](books/index.md) like *R for Data Science*, *Mastering Shiny*, *Think Python*, and *The Rust Programming Language*, as a list or as covers. Books on your computer work too.
-- **More to read**: EPUBs (`tomes book.epub`), the GNU manuals, and man pages (`tomes man jq`). `Space /` searches all your books at once.
-- **On the command line**, too: `cat`, `toc`, `search`, and `commands`.
+- **Colors as on the website.** Code keeps its syntax colors, and the output of terminal sessions made with [quarto-term](https://quarto-term.jeroenjanssens.com) keeps its colors. Use your terminal's palette (the default), the book's (`Space c`), or one of 29 color schemes (`Space C`), in light or dark (`Space l`). Code blocks have a background, or also a rounded border (`Space k`).
+- **Your style.** Change what any element looks like (`[style]` in `config.toml`), or start from a preset like `minimal`, `classic`, `boxed`, or `ascii` (`Space S`). See [Styling](https://tomes.jeroenjanssens.com/user-guide/styling.html).
+- **A library.** `Space o` shows your books, with how far you are, and [free books](https://tomes.jeroenjanssens.com/books/) like *R for Data Science*, *Mastering Shiny*, *Think Python*, *The Rust Programming Language*, and the Bash manual, as a list or as covers (`v`). Filter it by topic, format, and language; type a URL or a path after `/` to open any other book. Every book remembers where you were.
+- **More to read.** EPUBs (`tomes book.epub`): free ebooks, DRM-free books you bought, and the EPUBs that Quarto and bookdown make. The GNU manuals (Bash, Coreutils, Gawk, Make, …). Man pages (`tomes man jq`, or `gm` on a command): `SEE ALSO` links open the other page.
+- **Getting around.** The outline (`Space e`) follows you as you read. Fold sections, callouts, and long output with `za`; jump back with `Ctrl-o`; set marks and bookmarks.
+- **Search.** `/` on the page, `Ctrl-p` in the whole book, `Space /` in all your books, straight to the line. Prefixes narrow it down: `#` headings, `$` commands, `!` figures, `^` footnotes.
+- **Links, cross-references, and footnotes** work: `Enter` follows a link, `f` shows labels for every link on screen, and `K` shows a footnote or a reference in a popup.
+- **Copy code and follow along.** `yc` copies the commands of the block at the cursor (without prompts and ➊ markers), `Y` shows labels for every block on screen, and so does `⧉ copy` with the mouse. `s` sends the commands to another tmux pane, or to a terminal inside the reader (`Space t`); `S` also runs them. mdBook's hidden lines stay hidden until `za`, and `yc` copies them too, so the code runs.
+- **Images** with the Kitty, iTerm2, or Sixel protocol, and colored blocks everywhere else; `Enter` on a figure shows it full screen. **Tables** fit the width or scroll sideways.
+- **Math** drawn as images where the terminal shows them, and as Unicode everywhere else (∑ᵢ₌₁ⁿ xᵢ, α ≤ β).
+- **Vim keys**, and the mouse when you want it (`Space m` turns it off). Press `?` for all keys.
 
 ### Install
 
@@ -35,7 +36,28 @@ When a book is about code, the terminal is where the code runs. With tomes the b
 uv tool install tomes      # or: pipx install tomes, cargo install tomes
 ```
 
-Or download a binary from the [releases](https://github.com/jeroenjanssens/tomes/releases). See [Installation](user-guide/installation.md).
+Or download a binary from the [releases](https://github.com/jeroenjanssens/tomes/releases). See [Installation](https://tomes.jeroenjanssens.com/user-guide/installation.html).
+
+### On the command line
+
+``` bash
+tomes                            # read where you left off, or open the library
+tomes https://r4ds.hadley.nz/    # a book on the web
+tomes ./_book                    # a book on your computer
+tomes book.epub                  # an EPUB
+tomes man jq                     # a man page
+tomes -b ./_book toc             # the outline
+tomes -b ./_book cat 3 | less -R # print chapter 3
+tomes -b ./_book commands 3      # every command of chapter 3
+tomes -b ./_book search join     # search the book
+tomes search --all 'left join'   # search all your books
+```
+
+tomes finds out how a book is made: Quarto, bookdown (GitBook and `bs4_book`), Jupyter Book 1, mdBook, or Texinfo. Any other page is read as a single page. See [the command line](https://tomes.jeroenjanssens.com/user-guide/command-line.html) and [Supported formats](https://tomes.jeroenjanssens.com/user-guide/formats.html).
+
+### Configuration
+
+`tomes config --init` writes an example to `~/.config/tomes/config.toml`, and `tomes config --check` says what's wrong with it. Where you were, your bookmarks, and your choices (colors, schemes, the style, light or dark, the mouse) are saved in `~/.local/state/tomes/state.json`. See [Configuration](https://tomes.jeroenjanssens.com/user-guide/configuration.html).
 
 ### One book, built in
 
@@ -44,3 +66,9 @@ tomes is also a Rust library: build a book into a program of its own, which open
 ``` bash
 uvx dsatcl
 ```
+
+Give `tomes::main` a `Profile` with a `Companion`: the files of the rendered book (from `rust-embed`, for example) and where the book is on the web. See the documentation of the `tomes` crate, and [dsatcl](https://github.com/jeroenjanssens/data-science-at-the-command-line/tree/main/dsatcl) for a complete example.
+
+### Contributing
+
+Bug reports, ideas, books for the library, and pull requests are welcome on [GitHub](https://github.com/jeroenjanssens/tomes). How to build and test tomes, and how to add a book, is in [CONTRIBUTING.md](https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md). The code is MIT licensed.

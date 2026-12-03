@@ -8,6 +8,42 @@ cargo test                     # all tests, against the books in tests/fixtures
 cargo fmt && cargo clippy --all-targets
 ```
 
+## How the code is laid out
+
+| File | What |
+|----|----|
+| `src/formats/` | One module per format (`quarto`, `bookdown`, `jupyterbook`, `mdbook`, `epub`, `texinfo`, `man`, `generic`), the shared HTML converter (`html.rs`), and code colors (`highlight.rs`) |
+| `model.rs` | The document model |
+| `layout.rs` | A page laid out at a width: lines, links, folds, tables, boxes |
+| `style.rs`, `assets/style.toml`, `assets/styles/` | Styles: every element and property, the default, and the presets |
+| `theme.rs`, `schemes.rs` | Colors: the terminal's, the book's, and the color schemes |
+| `app.rs`, `keys.rs` | State, keys, navigation, actions |
+| `ui.rs` | Drawing |
+| `libpage.rs`, `library.rs`, `books.toml` | The library page and the list of books |
+| `search.rs`, `libsearch.rs` | Searching a book, and all your books |
+| `images.rs`, `mathjax.rs`, `unimath.rs` | Images and covers; math as images (MathJax in QuickJS) and as Unicode |
+| `termpane.rs` | The terminal inside the reader, and tmux |
+| `book.rs`, `source.rs`, `man.rs` | Where a book comes from: built in, a directory, a URL, an EPUB, man pages |
+| `cli.rs`, `config.rs` | The command line (and `Profile`/`Companion`), the configuration and state |
+
+``` bash
+cargo run --release -- https://r4ds.hadley.nz/
+uvx maturin build --release          # a wheel in target/wheels
+scripts/snapshot.sh /tmp/before      # every fixture page, to compare before and after a change
+```
+
+`TOMES_NO_QUERY=1` makes tomes ask the terminal nothing at startup (for terminals that don't answer); `TOMES_TIMING=1` prints how long the first frame took; `TOMES_HOME` keeps the configuration, state, and cache in one directory.
+
+## The website
+
+The website is in `docs/` (Great Docs, with quarto-term for the terminal captures). `docs/build.sh` builds it into `docs/_site`, which is committed and published by `.github/workflows/docs.yml`; `docs/record-demos.sh` records the demo on its homepage.
+
+**`README.md` is made from the homepage**, `docs/index.qmd`: `docs/build.sh` renders it to Markdown. Change the homepage, not the README.
+
+## Releases
+
+Bump the version in `Cargo.toml`, add it to `CHANGELOG.md`, and push a tag `vX.Y.Z`. `.github/workflows/release.yml` builds the wheels for every platform, tests them, publishes them to PyPI and crates.io, and makes a GitHub release with the binaries.
+
 ## Adding a book
 
 The library in tomes (`Space o`) lists good books that are free to read online. The list is [`books.toml`](books.toml); tomes fetches the latest version from the website once a week, so a new book shows up without a new release.

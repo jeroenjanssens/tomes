@@ -202,7 +202,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#adding-a-book" id="toc-adding-a-book" class="nav-link active" data-scroll-target="#adding-a-book">Adding a book</a>
+  <li><a href="#how-the-code-is-laid-out" id="toc-how-the-code-is-laid-out" class="nav-link active" data-scroll-target="#how-the-code-is-laid-out">How the code is laid out</a></li>
+  <li><a href="#the-website" id="toc-the-website" class="nav-link" data-scroll-target="#the-website">The website</a></li>
+  <li><a href="#releases" id="toc-releases" class="nav-link" data-scroll-target="#releases">Releases</a></li>
+  <li><a href="#adding-a-book" id="toc-adding-a-book" class="nav-link" data-scroll-target="#adding-a-book">Adding a book</a>
   <ul class="collapse">
   <li><a href="#what-makes-a-good-entry" id="toc-what-makes-a-good-entry" class="nav-link" data-scroll-target="#what-makes-a-good-entry">What makes a good entry</a></li>
   <li><a href="#the-fields" id="toc-the-fields" class="nav-link" data-scroll-target="#the-fields">The fields</a></li>
@@ -238,6 +241,84 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> build <span class="at">--release</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> test                     <span class="co"># all tests, against the books in tests/fixtures</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> fmt <span class="kw">&amp;&amp;</span> <span class="ex">cargo</span> clippy <span class="at">--all-targets</span></span></code></pre></div>
+<section id="how-the-code-is-laid-out" class="level1">
+<h1>How the code is laid out</h1>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>File</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>src/formats/</code></td>
+<td>One module per format (<code>quarto</code>, <code>bookdown</code>, <code>jupyterbook</code>, <code>mdbook</code>, <code>epub</code>, <code>texinfo</code>, <code>man</code>, <code>generic</code>), the shared HTML converter (<code>html.rs</code>), and code colors (<code>highlight.rs</code>)</td>
+</tr>
+<tr class="even">
+<td><code>model.rs</code></td>
+<td>The document model</td>
+</tr>
+<tr class="odd">
+<td><code>layout.rs</code></td>
+<td>A page laid out at a width: lines, links, folds, tables, boxes</td>
+</tr>
+<tr class="even">
+<td><code>style.rs</code>, <code>assets/style.toml</code>, <code>assets/styles/</code></td>
+<td>Styles: every element and property, the default, and the presets</td>
+</tr>
+<tr class="odd">
+<td><code>theme.rs</code>, <code>schemes.rs</code></td>
+<td>Colors: the terminal’s, the book’s, and the color schemes</td>
+</tr>
+<tr class="even">
+<td><code>app.rs</code>, <code>keys.rs</code></td>
+<td>State, keys, navigation, actions</td>
+</tr>
+<tr class="odd">
+<td><code>ui.rs</code></td>
+<td>Drawing</td>
+</tr>
+<tr class="even">
+<td><code>libpage.rs</code>, <code>library.rs</code>, <code>books.toml</code></td>
+<td>The library page and the list of books</td>
+</tr>
+<tr class="odd">
+<td><code>search.rs</code>, <code>libsearch.rs</code></td>
+<td>Searching a book, and all your books</td>
+</tr>
+<tr class="even">
+<td><code>images.rs</code>, <code>mathjax.rs</code>, <code>unimath.rs</code></td>
+<td>Images and covers; math as images (MathJax in QuickJS) and as Unicode</td>
+</tr>
+<tr class="odd">
+<td><code>termpane.rs</code></td>
+<td>The terminal inside the reader, and tmux</td>
+</tr>
+<tr class="even">
+<td><code>book.rs</code>, <code>source.rs</code>, <code>man.rs</code></td>
+<td>Where a book comes from: built in, a directory, a URL, an EPUB, man pages</td>
+</tr>
+<tr class="odd">
+<td><code>cli.rs</code>, <code>config.rs</code></td>
+<td>The command line (and <code>Profile</code>/<code>Companion</code>), the configuration and state</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> run <span class="at">--release</span> <span class="at">--</span> https://r4ds.hadley.nz/</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uvx</span> maturin build <span class="at">--release</span>          <span class="co"># a wheel in target/wheels</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">scripts/snapshot.sh</span> /tmp/before      <span class="co"># every fixture page, to compare before and after a change</span></span></code></pre></div>
+<p><code>TOMES_NO_QUERY=1</code> makes tomes ask the terminal nothing at startup (for terminals that don’t answer); <code>TOMES_TIMING=1</code> prints how long the first frame took; <code>TOMES_HOME</code> keeps the configuration, state, and cache in one directory.</p>
+</section>
+<section id="the-website" class="level1">
+<h1>The website</h1>
+<p>The website is in <code>docs/</code> (Great Docs, with quarto-term for the terminal captures). <code>docs/build.sh</code> builds it into <code>docs/_site</code>, which is committed and published by <code>.github/workflows/docs.yml</code>; <code>docs/record-demos.sh</code> records the demo on its homepage.</p>
+<p><strong><code>README.md</code> is made from the homepage</strong>, <code>docs/index.qmd</code>: <code>docs/build.sh</code> renders it to Markdown. Change the homepage, not the README.</p>
+</section>
+<section id="releases" class="level1">
+<h1>Releases</h1>
+<p>Bump the version in <code>Cargo.toml</code>, add it to <code>CHANGELOG.md</code>, and push a tag <code>vX.Y.Z</code>. <code>.github/workflows/release.yml</code> builds the wheels for every platform, tests them, publishes them to PyPI and crates.io, and makes a GitHub release with the binaries.</p>
+</section>
 <section id="adding-a-book" class="level1">
 <h1>Adding a book</h1>
 <p>The library in tomes (<code>Space o</code>) lists good books that are free to read online. The list is <a href="books.toml"><code>books.toml</code></a>; tomes fetches the latest version from the website once a week, so a new book shows up without a new release.</p>
@@ -252,19 +333,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="the-fields" class="level2">
 <h2 class="anchored" data-anchor-id="the-fields">The fields</h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"R for Data Science"</span>      <span class="co"># required</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">edition</span> <span class="op">=</span> <span class="st">"2e"</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Hadley Wickham"</span><span class="op">,</span> <span class="st">"Mine Çetinkaya-Rundel"</span><span class="op">,</span> <span class="st">"Garrett Grolemund"</span><span class="op">]</span>  <span class="co"># required</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">publisher</span> <span class="op">=</span> <span class="st">"O'Reilly"</span>            <span class="co"># of the printed edition, if there is one</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">year</span> <span class="op">=</span> <span class="dv">2023</span>                       <span class="co"># of that edition</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://r4ds.hadley.nz/"</span>   <span class="co"># required: the start page</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">format</span> <span class="op">=</span> <span class="st">"quarto"</span>                 <span class="co"># quarto, bookdown, jupyter-book, mdbook, epub, texinfo</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">topics</span> <span class="op">=</span> <span class="op">[</span><span class="st">"r"</span><span class="op">,</span> <span class="st">"data-science"</span><span class="op">]</span>    <span class="co"># from the list at the top of books.toml</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="dt">language</span> <span class="op">=</span> <span class="st">"en"</span>                   <span class="co"># ISO 639-1 (default "en")</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="dt">license</span> <span class="op">=</span> <span class="st">"CC BY-NC-ND 3.0"</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="dt">cover</span> <span class="op">=</span> <span class="st">"https://r4ds.hadley.nz/cover.jpg"</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="dt">description</span> <span class="op">=</span> <span class="st">"Import, tidy, transform, visualize, and model data with R."</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"R for Data Science"</span>      <span class="co"># required</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">edition</span> <span class="op">=</span> <span class="st">"2e"</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Hadley Wickham"</span><span class="op">,</span> <span class="st">"Mine Çetinkaya-Rundel"</span><span class="op">,</span> <span class="st">"Garrett Grolemund"</span><span class="op">]</span>  <span class="co"># required</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">publisher</span> <span class="op">=</span> <span class="st">"O'Reilly"</span>            <span class="co"># of the printed edition, if there is one</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">year</span> <span class="op">=</span> <span class="dv">2023</span>                       <span class="co"># of that edition</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://r4ds.hadley.nz/"</span>   <span class="co"># required: the start page</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">format</span> <span class="op">=</span> <span class="st">"quarto"</span>                 <span class="co"># quarto, bookdown, jupyter-book, mdbook, epub, texinfo</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">topics</span> <span class="op">=</span> <span class="op">[</span><span class="st">"r"</span><span class="op">,</span> <span class="st">"data-science"</span><span class="op">]</span>    <span class="co"># from the list at the top of books.toml</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="dt">language</span> <span class="op">=</span> <span class="st">"en"</span>                   <span class="co"># ISO 639-1 (default "en")</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="dt">license</span> <span class="op">=</span> <span class="st">"CC BY-NC-ND 3.0"</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="dt">cover</span> <span class="op">=</span> <span class="st">"https://r4ds.hadley.nz/cover.jpg"</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="dt">description</span> <span class="op">=</span> <span class="st">"Import, tidy, transform, visualize, and model data with R."</span></span></code></pre></div>
 <ul>
 <li>Leave out what you don’t know; only <code>title</code>, <code>authors</code>, and <code>url</code> are required.</li>
 <li><code>topics</code> must come from the list at the top of <code>books.toml</code>. If none fits, say so in the pull request.</li>
@@ -273,10 +354,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="check-it" class="level2">
 <h2 class="anchored" data-anchor-id="check-it">Check it</h2>
-<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> https://r4ds.hadley.nz/ toc      <span class="co"># the outline: complete?</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> https://r4ds.hadley.nz/ cat 3    <span class="co"># a chapter: does it read well?</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://r4ds.hadley.nz/             <span class="co"># and look at it in the reader</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> test library                        <span class="co"># books.toml is valid</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> https://r4ds.hadley.nz/ toc      <span class="co"># the outline: complete?</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> https://r4ds.hadley.nz/ cat 3    <span class="co"># a chapter: does it read well?</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://r4ds.hadley.nz/             <span class="co"># and look at it in the reader</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> test library                        <span class="co"># books.toml is valid</span></span></code></pre></div>
 <p>A weekly check opens every book in the list, and opens an issue when one moved or broke.</p>
 </section>
 </section>

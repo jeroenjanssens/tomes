@@ -226,6 +226,8 @@ section.level2:first-of-type > h2:first-child,
 </div>
 
 
+<!-- This page is also the README: docs/build.sh renders it to README.md.
+     Links into the site are full URLs, so they work on GitHub and PyPI. -->
 <div class="no-row-height column-margin column-container"><div class="gd-homepage-sidebar">
 <section id="links" class="level3">
 <h3 class="anchored" data-anchor-id="links">Links</h3>
@@ -275,27 +277,51 @@ section.level2:first-of-type > h2:first-child,
 <section id="what-it-does" class="level2">
 <h2 class="anchored" data-anchor-id="what-it-does">What it does</h2>
 <ul>
-<li><strong>Colors as on the website.</strong> Code keeps its syntax colors, and the output of terminal sessions made with <a href="https://quarto-term.jeroenjanssens.com">quarto-term</a> keeps its colors. Use your terminal’s palette, the book’s, or one of 29 color schemes, in light or dark.</li>
-<li><strong>Your style.</strong> Change what any element looks like, or start from a preset like <code>minimal</code>, <code>classic</code>, or <code>boxed</code>. See <a href="./user-guide/styling.html">Styling</a>.</li>
-<li><strong>Getting around.</strong> The outline follows you as you read. Fold sections, jump back with <code>Ctrl-o</code>, set marks and bookmarks.</li>
-<li><strong>Search.</strong> <code>/</code> on the page, <code>Ctrl-p</code> in the whole book, straight to the line.</li>
-<li><strong>Links, cross-references, and footnotes</strong> work, and <code>K</code> shows them in a popup.</li>
-<li><strong>Images</strong> with the Kitty, iTerm2, or Sixel protocol, and colored blocks everywhere else. <strong>Tables</strong> fit the width or scroll sideways.</li>
-<li><strong>Math</strong> drawn as images where the terminal shows them, and as Unicode everywhere else.</li>
-<li><strong>A library.</strong> <code>Space o</code> shows your books, with how far you are, and <a href="./books/index.html">free books</a> like <em>R for Data Science</em>, <em>Mastering Shiny</em>, <em>Think Python</em>, and <em>The Rust Programming Language</em>, as a list or as covers. Books on your computer work too.</li>
-<li><strong>More to read</strong>: EPUBs (<code>tomes book.epub</code>), the GNU manuals, and man pages (<code>tomes man jq</code>). <code>Space /</code> searches all your books at once.</li>
-<li><strong>On the command line</strong>, too: <code>cat</code>, <code>toc</code>, <code>search</code>, and <code>commands</code>.</li>
+<li><strong>Colors as on the website.</strong> Code keeps its syntax colors, and the output of terminal sessions made with <a href="https://quarto-term.jeroenjanssens.com">quarto-term</a> keeps its colors. Use your terminal’s palette (the default), the book’s (<code>Space c</code>), or one of 29 color schemes (<code>Space C</code>), in light or dark (<code>Space l</code>). Code blocks have a background, or also a rounded border (<code>Space k</code>).</li>
+<li><strong>Your style.</strong> Change what any element looks like (<code>[style]</code> in <code>config.toml</code>), or start from a preset like <code>minimal</code>, <code>classic</code>, <code>boxed</code>, or <code>ascii</code> (<code>Space S</code>). See <a href="https://tomes.jeroenjanssens.com/user-guide/styling.html">Styling</a>.</li>
+<li><strong>A library.</strong> <code>Space o</code> shows your books, with how far you are, and <a href="https://tomes.jeroenjanssens.com/books/">free books</a> like <em>R for Data Science</em>, <em>Mastering Shiny</em>, <em>Think Python</em>, <em>The Rust Programming Language</em>, and the Bash manual, as a list or as covers (<code>v</code>). Filter it by topic, format, and language; type a URL or a path after <code>/</code> to open any other book. Every book remembers where you were.</li>
+<li><strong>More to read.</strong> EPUBs (<code>tomes book.epub</code>): free ebooks, DRM-free books you bought, and the EPUBs that Quarto and bookdown make. The GNU manuals (Bash, Coreutils, Gawk, Make, …). Man pages (<code>tomes man jq</code>, or <code>gm</code> on a command): <code>SEE ALSO</code> links open the other page.</li>
+<li><strong>Getting around.</strong> The outline (<code>Space e</code>) follows you as you read. Fold sections, callouts, and long output with <code>za</code>; jump back with <code>Ctrl-o</code>; set marks and bookmarks.</li>
+<li><strong>Search.</strong> <code>/</code> on the page, <code>Ctrl-p</code> in the whole book, <code>Space /</code> in all your books, straight to the line. Prefixes narrow it down: <code>#</code> headings, <code>$</code> commands, <code>!</code> figures, <code>^</code> footnotes.</li>
+<li><strong>Links, cross-references, and footnotes</strong> work: <code>Enter</code> follows a link, <code>f</code> shows labels for every link on screen, and <code>K</code> shows a footnote or a reference in a popup.</li>
+<li><strong>Copy code and follow along.</strong> <code>yc</code> copies the commands of the block at the cursor (without prompts and ➊ markers), <code>Y</code> shows labels for every block on screen, and so does <code>⧉ copy</code> with the mouse. <code>s</code> sends the commands to another tmux pane, or to a terminal inside the reader (<code>Space t</code>); <code>S</code> also runs them. mdBook’s hidden lines stay hidden until <code>za</code>, and <code>yc</code> copies them too, so the code runs.</li>
+<li><strong>Images</strong> with the Kitty, iTerm2, or Sixel protocol, and colored blocks everywhere else; <code>Enter</code> on a figure shows it full screen. <strong>Tables</strong> fit the width or scroll sideways.</li>
+<li><strong>Math</strong> drawn as images where the terminal shows them, and as Unicode everywhere else (∑ᵢ₌₁ⁿ xᵢ, α ≤ β).</li>
+<li><strong>Vim keys</strong>, and the mouse when you want it (<code>Space m</code> turns it off). Press <code>?</code> for all keys.</li>
 </ul>
 </section>
 <section id="install" class="level2">
 <h2 class="anchored" data-anchor-id="install">Install</h2>
 <div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> tool install tomes      <span class="co"># or: pipx install tomes, cargo install tomes</span></span></code></pre></div>
-<p>Or download a binary from the <a href="https://github.com/jeroenjanssens/tomes/releases">releases</a>. See <a href="./user-guide/installation.html">Installation</a>.</p>
+<p>Or download a binary from the <a href="https://github.com/jeroenjanssens/tomes/releases">releases</a>. See <a href="https://tomes.jeroenjanssens.com/user-guide/installation.html">Installation</a>.</p>
+</section>
+<section id="on-the-command-line" class="level2">
+<h2 class="anchored" data-anchor-id="on-the-command-line">On the command line</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span>                            <span class="co"># read where you left off, or open the library</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://r4ds.hadley.nz/    <span class="co"># a book on the web</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> ./_book                    <span class="co"># a book on your computer</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> book.epub                  <span class="co"># an EPUB</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> man jq                     <span class="co"># a man page</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> ./_book toc             <span class="co"># the outline</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> ./_book cat 3 <span class="kw">|</span> <span class="fu">less</span> <span class="at">-R</span> <span class="co"># print chapter 3</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> ./_book commands 3      <span class="co"># every command of chapter 3</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> ./_book search join     <span class="co"># search the book</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> search <span class="at">--all</span> <span class="st">'left join'</span>   <span class="co"># search all your books</span></span></code></pre></div>
+<p>tomes finds out how a book is made: Quarto, bookdown (GitBook and <code>bs4_book</code>), Jupyter Book 1, mdBook, or Texinfo. Any other page is read as a single page. See <a href="https://tomes.jeroenjanssens.com/user-guide/command-line.html">the command line</a> and <a href="https://tomes.jeroenjanssens.com/user-guide/formats.html">Supported formats</a>.</p>
+</section>
+<section id="configuration" class="level2">
+<h2 class="anchored" data-anchor-id="configuration">Configuration</h2>
+<p><code>tomes config --init</code> writes an example to <code>~/.config/tomes/config.toml</code>, and <code>tomes config --check</code> says what’s wrong with it. Where you were, your bookmarks, and your choices (colors, schemes, the style, light or dark, the mouse) are saved in <code>~/.local/state/tomes/state.json</code>. See <a href="https://tomes.jeroenjanssens.com/user-guide/configuration.html">Configuration</a>.</p>
 </section>
 <section id="one-book-built-in" class="level2">
 <h2 class="anchored" data-anchor-id="one-book-built-in">One book, built in</h2>
 <p>tomes is also a Rust library: build a book into a program of its own, which opens it right away, also offline. <a href="https://pypi.org/project/dsatcl/">dsatcl</a> does that for <em>Data Science at the Command Line</em>:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uvx</span> dsatcl</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uvx</span> dsatcl</span></code></pre></div>
+<p>Give <code>tomes::main</code> a <code>Profile</code> with a <code>Companion</code>: the files of the rendered book (from <code>rust-embed</code>, for example) and where the book is on the web. See the documentation of the <code>tomes</code> crate, and <a href="https://github.com/jeroenjanssens/data-science-at-the-command-line/tree/main/dsatcl">dsatcl</a> for a complete example.</p>
+</section>
+<section id="contributing" class="level2">
+<h2 class="anchored" data-anchor-id="contributing">Contributing</h2>
+<p>Bug reports, ideas, books for the library, and pull requests are welcome on <a href="https://github.com/jeroenjanssens/tomes">GitHub</a>. How to build and test tomes, and how to add a book, is in <a href="https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>. The code is MIT licensed.</p>
 
 
 </section>
