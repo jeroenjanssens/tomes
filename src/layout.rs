@@ -327,7 +327,8 @@ impl<'a> Builder<'a> {
             let p = theme.props(e);
             (p.prefix.clone().unwrap_or_default(), p.suffix.clone().unwrap_or_default())
         };
-        let kinds: [(Element, fn(&Style) -> bool); 4] = [
+        type Is = fn(&Style) -> bool;
+        let kinds: [(Element, Is); 4] = [
             (Element::Code, |s| s.code),
             (Element::Strong, |s| s.bold),
             (Element::Emphasis, |s| s.italic),

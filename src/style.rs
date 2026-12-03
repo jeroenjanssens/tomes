@@ -1836,9 +1836,7 @@ mod preset_tests {
                 assert!(!about.is_empty(), "{} = {v}", p.name);
             }
         }
-        for (_, values) in
-            [Align::VALUES, Case::VALUES, Border::VALUES, BoxWidth::VALUES, Underline::VALUES].iter().enumerate()
-        {
+        for values in [Align::VALUES, Case::VALUES, Border::VALUES, BoxWidth::VALUES, Underline::VALUES] {
             assert!(values.iter().all(|(_, a)| !a.is_empty()));
         }
         // The reference has them all
