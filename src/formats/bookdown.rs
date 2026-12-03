@@ -41,7 +41,14 @@ impl Format for GitBook {
             if has_class(el, "part") || has_class(el, "appendix") {
                 let title = squash(&text_of(*li));
                 if !title.is_empty() {
-                    info.chapters.push(Chapter { href: String::new(), number: None, title, is_part: true, depth: 0, anchor: None });
+                    info.chapters.push(Chapter {
+                        href: String::new(),
+                        number: None,
+                        title,
+                        is_part: true,
+                        depth: 0,
+                        anchor: None,
+                    });
                 }
                 continue;
             }
@@ -107,7 +114,14 @@ impl Format for Bs4Book {
             if has_class(li.value(), "book-part") {
                 let title = squash(&text_of(*li));
                 if !title.is_empty() {
-                    info.chapters.push(Chapter { href: String::new(), number: None, title, is_part: true, depth: 0, anchor: None });
+                    info.chapters.push(Chapter {
+                        href: String::new(),
+                        number: None,
+                        title,
+                        is_part: true,
+                        depth: 0,
+                        anchor: None,
+                    });
                 }
                 continue;
             }
@@ -236,7 +250,7 @@ fn callout_kind(el: &Element) -> Option<&'static str> {
     None
 }
 
-fn block(conv: &mut Conv, node: NodeRef<Node>, el: &Element, out: &mut Vec<Block>) -> bool {
+pub fn block(conv: &mut Conv, node: NodeRef<Node>, el: &Element, out: &mut Vec<Block>) -> bool {
     if el.name() != "div" {
         return false;
     }

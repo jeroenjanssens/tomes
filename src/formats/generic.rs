@@ -24,7 +24,14 @@ impl Format for Generic {
         let title = doc.select(&sel("title")).next().map(|t| squash(&text_of(*t))).unwrap_or_default();
         BookInfo {
             title: title.clone(),
-            chapters: vec![Chapter { href: href.to_string(), number: None, title, is_part: false, depth: 0, anchor: None }],
+            chapters: vec![Chapter {
+                href: href.to_string(),
+                number: None,
+                title,
+                is_part: false,
+                depth: 0,
+                anchor: None,
+            }],
             ..Default::default()
         }
     }

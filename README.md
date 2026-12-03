@@ -31,6 +31,8 @@ built in, so `uvx dsatcl` opens it right away, also offline.
 - **Color schemes and styles.** The 29 color schemes of quarto-term
   (`Space C`), and a style for every element (`[style]` in `config.toml`),
   with presets like `minimal`, `classic`, `boxed`, and `ascii` (`Space S`).
+- **EPUB** too: free ebooks, DRM-free books you bought, and the EPUBs that
+  Quarto and bookdown make.
 - **A library.** `Space o` shows your books (with how far you are) and a
   list of free books, which you can filter by topic, format, and language;
   `/` and a URL or a path opens any other book. Every book remembers where

@@ -275,8 +275,12 @@ fn fetch_cover(key: &str, cover: Option<&str>, location: &str) -> Option<Vec<u8>
     let data = match cover {
         Some(c) => read(c, None, ""),
         None => {
-            // What the book's start page says
+            // An EPUB's own cover, or what the book's start page says
             let source = crate::source::open_location(location).ok()?;
+            if source.is_epub() {
+                let cover = crate::formats::epub::package(source.as_ref())?.cover?;
+                return source.read(&cover);
+            }
             let start = source.start();
             let html = String::from_utf8_lossy(&source.read(&start)?).to_string();
             let src = crate::formats::cover_image(&scraper::Html::parse_document(&html))?;

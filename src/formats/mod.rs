@@ -2,8 +2,9 @@
 //! outline and text are, and what is special about its HTML; the conversion
 //! that all formats share is in `html.rs`.
 
-mod bookdown;
+pub mod bookdown;
 pub mod css;
+pub mod epub;
 mod generic;
 pub mod highlight;
 pub mod html;
@@ -52,6 +53,9 @@ pub struct BookInfo {
     /// Where to start when it isn't the first page (mdBook's index.html is
     /// a copy of the first chapter)
     pub start: Option<String>,
+    /// Every page in reading order, when it isn't the outline's (an EPUB's
+    /// spine also has pages without an outline entry)
+    pub pages: Vec<String>,
 }
 
 /// A way books are made (Quarto, bookdown, …)

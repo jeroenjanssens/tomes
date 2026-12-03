@@ -222,7 +222,8 @@ impl<'f> Conv<'f> {
                 Some((p, a)) => (p.to_string(), Some(a.to_string())),
                 None => (resolved.clone(), None),
             };
-            if path.ends_with(".html") || path.ends_with('/') || path.is_empty() {
+            let page = [".html", ".xhtml", ".htm"].iter().any(|e| path.to_ascii_lowercase().ends_with(e));
+            if page || path.ends_with('/') || path.is_empty() {
                 Target::Internal { page: path, anchor }
             } else {
                 Target::File(path)
@@ -536,7 +537,8 @@ impl<'f> Conv<'f> {
     pub fn footnote_section(&mut self, node: NodeRef<Node>) {
         for d in node.descendants() {
             if let Node::Element(de) = d.value() {
-                if de.name() == "li" {
+                // Pandoc's EPUBs: `aside`s instead of list items
+                if de.name() == "li" || de.name() == "aside" {
                     if let Some(id) = de.id() {
                         let label = id.trim_start_matches("fn").to_string();
                         let blocks = clean_blocks(self.blocks(d));

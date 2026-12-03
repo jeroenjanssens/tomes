@@ -164,6 +164,26 @@ fn tabset(conv: &mut Conv, node: NodeRef<Node>) -> Block {
             }
         }
     }
+    // In an EPUB: `ul.panel-tabset-tabby` with the titles, and a `div` per
+    // pane in `div.tab-content`
+    if panes.is_empty() {
+        for d in node.descendants() {
+            let Node::Element(de) = d.value() else { continue };
+            if de.name() == "ul" && has_class(de, "panel-tabset-tabby") {
+                titles = d
+                    .descendants()
+                    .filter(|a| matches!(a.value(), Node::Element(e) if e.name() == "a"))
+                    .map(|a| squash(&text_of(a)))
+                    .collect();
+            }
+            if de.name() == "div" && has_class(de, "tab-content") {
+                for pane in d.children().filter(|c| matches!(c.value(), Node::Element(e) if e.name() == "div")) {
+                    let b = conv.blocks(pane);
+                    panes.push(clean_blocks(b));
+                }
+            }
+        }
+    }
     while titles.len() < panes.len() {
         titles.push(format!("Tab {}", titles.len() + 1));
     }
@@ -182,13 +202,14 @@ fn callout(conv: &mut Conv, node: NodeRef<Node>, el: &Element) -> Block {
     let mut collapsed = false;
     for d in node.descendants() {
         if let Node::Element(de) = d.value() {
-            if has_class(de, "callout-title-container") && title.is_empty() {
+            // On the web `callout-title-container`; in an EPUB `callout-title`
+            if (has_class(de, "callout-title-container") || has_class(de, "callout-title")) && title.is_empty() {
                 title = conv.inline_runs(d);
             }
             if has_class(de, "callout-collapse") && has_class(de, "collapse") && !has_class(de, "show") {
                 collapsed = true;
             }
-            if has_class(de, "callout-body-container") && body.is_empty() {
+            if (has_class(de, "callout-body-container") || has_class(de, "callout-content")) && body.is_empty() {
                 body = conv.blocks(d);
             }
         }
@@ -312,7 +333,14 @@ fn quarto_book_info(doc: &Html, page_href: &str) -> BookInfo {
         let toggles = el.attr("data-bs-toggle").is_some();
         if toggles || href.is_empty() || href.starts_with('#') {
             if !title.is_empty() {
-                info.chapters.push(Chapter { href: String::new(), number: None, title, is_part: true, depth: 0, anchor: None });
+                info.chapters.push(Chapter {
+                    href: String::new(),
+                    number: None,
+                    title,
+                    is_part: true,
+                    depth: 0,
+                    anchor: None,
+                });
             }
             continue;
         }

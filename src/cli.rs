@@ -659,7 +659,9 @@ fn run(profile: &Profile) -> Result<()> {
                     Some(n) => say!("{n:>3}  {}", c.title),
                     None => say!("     {indent}{}", c.title),
                 }
-                if let Some(p) = book.page(&c.href) {
+                // A page with several entries: they are its sections
+                let shared = book.entries().iter().filter(|e| e.href == c.href).count() > 1;
+                if let Some(p) = book.page(&c.href).filter(|_| !shared) {
                     let lay = search::flat_layout(&p);
                     // A page's first heading can be its title again
                     let sections = lay

@@ -64,6 +64,10 @@ pub trait Source: Send + Sync {
     fn local_path(&self, _path: &str) -> Option<PathBuf> {
         None
     }
+    /// An EPUB: its format comes from the file, not from the HTML
+    fn is_epub(&self) -> bool {
+        false
+    }
 }
 
 /// A book built into the program (dsatcl builds in Data Science at the
@@ -97,6 +101,95 @@ impl Source for StaticSource {
         std::fs::write(&file, data).ok()?;
         Some(file)
     }
+}
+
+/// An EPUB file: a ZIP, read into memory when it's opened
+pub struct EpubSource {
+    path: PathBuf,
+    files: std::collections::HashMap<String, Vec<u8>>,
+    start: String,
+}
+
+impl EpubSource {
+    pub fn new(path: &Path) -> anyhow::Result<Self> {
+        let path = path.canonicalize()?;
+        let data = std::fs::read(&path)?;
+        let mut zip = zip::ZipArchive::new(std::io::Cursor::new(data))
+            .map_err(|e| anyhow::anyhow!("{}: not an EPUB ({e})", path.display()))?;
+        let mut files = std::collections::HashMap::new();
+        for i in 0..zip.len() {
+            let Ok(mut f) = zip.by_index(i) else { continue };
+            if f.is_dir() {
+                continue;
+            }
+            let name = f.name().to_string();
+            let mut buf = Vec::new();
+            if std::io::Read::read_to_end(&mut f, &mut buf).is_ok() {
+                files.insert(name, buf);
+            }
+        }
+        let mut src = EpubSource { path: path.clone(), files, start: String::new() };
+        if crate::formats::epub::has_drm(&src) {
+            anyhow::bail!("{}: this EPUB is protected with DRM; tomes can't read it", path.display());
+        }
+        let Some(pkg) = crate::formats::epub::package(&src) else {
+            anyhow::bail!("{}: not an EPUB (no META-INF/container.xml or OPF file)", path.display());
+        };
+        src.start = pkg.spine.first().cloned().unwrap_or_default();
+        if src.start.is_empty() {
+            anyhow::bail!("{}: this EPUB has no pages", path.display());
+        }
+        Ok(src)
+    }
+}
+
+impl Source for EpubSource {
+    fn read(&self, path: &str) -> Option<Vec<u8>> {
+        let p = path.trim_start_matches("./");
+        self.files.get(p).or_else(|| self.files.get(&crate::formats::epub::percent_decode(p))).cloned()
+    }
+    fn key(&self) -> String {
+        self.path.display().to_string()
+    }
+    fn start(&self) -> String {
+        self.start.clone()
+    }
+    fn local_path(&self, path: &str) -> Option<PathBuf> {
+        // Extract the file, so another program (or the image code) can open it
+        let data = self.read(path)?;
+        let hash = self
+            .path
+            .display()
+            .to_string()
+            .bytes()
+            .fold(0xcbf29ce484222325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100000001b3));
+        let file = crate::config::cache_dir()?.join("epub").join(format!("{hash:016x}")).join(path);
+        if !file.starts_with(crate::config::cache_dir()?) {
+            return None;
+        }
+        if let Some(parent) = file.parent() {
+            std::fs::create_dir_all(parent).ok()?;
+        }
+        std::fs::write(&file, data).ok()?;
+        Some(file)
+    }
+    fn is_epub(&self) -> bool {
+        true
+    }
+}
+
+/// The one EPUB in a directory that has no book of its own
+fn single_epub(dir: &Path) -> Option<PathBuf> {
+    if dir.join("index.html").exists() {
+        return None;
+    }
+    let epubs: Vec<PathBuf> = std::fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("epub")))
+        .collect();
+    (epubs.len() == 1).then(|| epubs[0].clone())
 }
 
 pub struct DirSource {
@@ -307,6 +400,12 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
     };
     if !expanded.exists() {
         anyhow::bail!("{location}: no such file or directory, and not a URL");
+    }
+    if expanded.is_file() && expanded.extension().is_some_and(|e| e.eq_ignore_ascii_case("epub")) {
+        return Ok(std::sync::Arc::new(EpubSource::new(&expanded)?));
+    }
+    if let Some(epub) = expanded.is_dir().then(|| single_epub(&expanded)).flatten() {
+        return Ok(std::sync::Arc::new(EpubSource::new(&epub)?));
     }
     Ok(std::sync::Arc::new(DirSource::new(&expanded)?))
 }

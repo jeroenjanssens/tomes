@@ -35,7 +35,14 @@ impl Format for JupyterBook {
             if el.name() == "p" && has_class(el, "caption") {
                 let title = squash(&text_of(d));
                 if !title.is_empty() {
-                    info.chapters.push(Chapter { href: String::new(), number: None, title, is_part: true, depth: 0, anchor: None });
+                    info.chapters.push(Chapter {
+                        href: String::new(),
+                        number: None,
+                        title,
+                        is_part: true,
+                        depth: 0,
+                        anchor: None,
+                    });
                 }
                 continue;
             }

@@ -41,7 +41,15 @@ impl Book {
                 doc = Html::parse_document(&html);
             }
         }
-        let format = formats::detect(&doc);
+        let format: &'static dyn Format = if source.is_epub() {
+            if formats::epub::package(source.as_ref()).is_some_and(|p| p.pandoc) {
+                &formats::epub::PANDOC
+            } else {
+                &formats::epub::OTHER
+            }
+        } else {
+            formats::detect(&doc)
+        };
         let mut info = format.book_info(&doc, &start, source.as_ref());
         drop(doc);
         if let Some(to) = info.start.take().filter(|to| *to != start) {
@@ -60,11 +68,13 @@ impl Book {
                 anchor: None,
             }];
         }
-        // The pages in reading order, each once (entries can share a page)
+        // The pages in reading order, each once (entries can share a page);
+        // an EPUB's spine has them all, also those without an entry
         let mut order: Vec<String> = Vec::new();
-        for c in info.chapters.iter().filter(|c| !c.is_part) {
-            if !order.contains(&c.href) {
-                order.push(c.href.clone());
+        let outline = info.chapters.iter().filter(|c| !c.is_part).map(|c| &c.href);
+        for href in info.pages.iter().chain(outline) {
+            if !order.contains(href) {
+                order.push(href.clone());
             }
         }
         let page = formats::parse_page(&start, &html, format);

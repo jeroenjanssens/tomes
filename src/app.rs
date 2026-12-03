@@ -29,7 +29,7 @@ pub enum Msg {
     Page(u64, Arc<Page>),
     Image(ImageMsg),
     /// Another book, opened on a background thread: (location, book)
-    BookOpened(String, Result<Book, String>),
+    BookOpened(String, Result<Box<Book>, String>),
     Pty(PtyMsg),
     /// A cover for the library: (key, image)
     Cover(String, Option<image::DynamicImage>),
@@ -44,7 +44,11 @@ pub enum Focus {
 
 #[derive(Clone, Debug)]
 pub enum PickAction {
-    Goto { page: String, unit: u32, query: Option<String> },
+    Goto {
+        page: String,
+        unit: u32,
+        query: Option<String>,
+    },
     /// An outline entry: a page, and where on it
     Entry(String, Option<String>),
     Location(Location),
@@ -2018,7 +2022,7 @@ impl App {
         self.opening = Some(location.clone());
         let tx = self.tx.clone();
         std::thread::spawn(move || {
-            let result = Book::open(source).map_err(|e| format!("{e:#}"));
+            let result = Book::open(source).map(Box::new).map_err(|e| format!("{e:#}"));
             let _ = tx.send(Msg::BookOpened(location, result));
         });
     }
@@ -2329,7 +2333,7 @@ impl App {
             Msg::BookOpened(location, result) => {
                 self.opening = None;
                 match result {
-                    Ok(book) => self.switch_book(book, &location),
+                    Ok(book) => self.switch_book(*book, &location),
                     Err(e) => self.toast(format!("Can't open {location}: {e}")),
                 }
             }

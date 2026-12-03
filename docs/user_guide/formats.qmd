@@ -1,6 +1,6 @@
 ---
 title: "Supported formats"
-description: "Quarto, bookdown, Jupyter Book, and mdBook, and how to make a book read well"
+description: "Quarto, bookdown, Jupyter Book, mdBook, and EPUB, and how to make a book read well"
 ---
 
 tomes reads the HTML that these tools make for books, so books work as they
@@ -20,6 +20,26 @@ are, on the web and on your computer:
 
 tomes finds out the format by itself; `:info` shows which one it found. A
 page made with something else is read as a single page.
+
+## EPUB
+
+`tomes book.epub` opens an EPUB: free ebooks (Project Gutenberg, Standard
+Ebooks), books you bought without DRM, and the EPUBs that Quarto and
+bookdown make. A directory with one EPUB in it works too.
+
+- The outline comes from the book's table of contents (EPUB 3's
+  `nav.xhtml`, or EPUB 2's `toc.ncx`), also when several chapters are in
+  one file; `>` and `<` go from entry to entry.
+- Pages that aren't in the table of contents (a title page, a copyright
+  page) are still in the reading order.
+- Footnotes and endnotes open with `K`, also endnotes on a page of their
+  own.
+- EPUBs made with Pandoc (Quarto, bookdown) keep Pandoc's code colors,
+  callouts, and tabsets; in others, code with a language is colored by
+  tomes.
+- An EPUB protected with DRM can't be read: tomes says so.
+- Add EPUBs to your own `books.toml` (`url = "~/Books/frankenstein.epub"`)
+  and they're in the library with their covers.
 
 In a project directory, tomes looks for the output in `_book` (Quarto,
 bookdown), `_site`, `docs`, `_build/html` (Jupyter Book), and `book`

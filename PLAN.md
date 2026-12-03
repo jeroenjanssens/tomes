@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–8. How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–9, 11–12 (10, the release, is up to Jeroen). How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -891,3 +891,21 @@ Each step ends with tests passing and a commit; a release after each group.
   Worked examples are captures of `tomes cat`, with the style written to
   the capture's config first. The capture cache depends on `Cargo.toml`
   only, so it was cleared to make every capture again with the new binary.
+- **Step 10** (release 0.3.0): not done; releases are up to Jeroen. dsatcl
+  builds against the current tomes (checked with a path patch on a copy).
+- **Step 11** (outline entries inside a page): the existing formats still
+  give one entry per page (their outlines, and so the snapshot, don't
+  change); only EPUB makes entries with anchors so far. A page with
+  several entries doesn't list its own sections in the outline or in
+  `toc`: the entries are its sections.
+- **Step 12** (EPUB): the whole ZIP is read into memory when it's opened
+  (simple, and EPUBs are small). Paths stay encoded as in links
+  (`end%20notes.xhtml`); reading decodes. Pandoc's EPUBs are recognized by
+  their class names (Quarto's OPF doesn't name Pandoc), and keep Quarto's
+  callouts and tabsets (Quarto's EPUB HTML differs from its website's:
+  `callout-title`, `ul.panel-tabset-tabby`) and bookdown's callouts. MathML
+  is shown as its TeX annotation. Links to `.xhtml` pages are links within
+  the book (before, only `.html` was). Fixed-layout EPUBs aren't treated
+  differently yet. Checked by hand: Standard Ebooks' and Project
+  Gutenberg's *Frankenstein* (Gutenberg was down; its mirror
+  gutenberg.pglaf.org worked); DRM is tested with a generated file.

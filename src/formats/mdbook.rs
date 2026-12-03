@@ -57,7 +57,14 @@ impl Format for MdBook {
             if has_class(el, "part-title") {
                 let title = squash(&text_of(*li));
                 if !title.is_empty() {
-                    info.chapters.push(Chapter { href: String::new(), number: None, title, is_part: true, depth: 0, anchor: None });
+                    info.chapters.push(Chapter {
+                        href: String::new(),
+                        number: None,
+                        title,
+                        is_part: true,
+                        depth: 0,
+                        anchor: None,
+                    });
                 }
                 continue;
             }
@@ -92,7 +99,14 @@ impl Format for MdBook {
                 .ancestors()
                 .filter(|n| n.value().as_element().is_some_and(|e| e.name() == "ol" && has_class(e, "section")))
                 .count() as u8;
-            info.chapters.push(Chapter { href: page, number, title: squash(&title), is_part: false, depth, anchor: None });
+            info.chapters.push(Chapter {
+                href: page,
+                number,
+                title: squash(&title),
+                is_part: false,
+                depth,
+                anchor: None,
+            });
         }
         // index.html is a copy of the first chapter: start there instead
         info.start = info.chapters.iter().find(|c| !c.is_part).map(|c| c.href.clone());

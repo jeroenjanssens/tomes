@@ -3,9 +3,10 @@
 # their images (no scripts, styles, fonts or search indexes).
 #
 # Needs: quarto; R with bookdown, bslib and downlit (R_LIBS may point to a
-# temporary library); uv (for Jupyter Book 1); mdbook.
+# temporary library); uv (for Jupyter Book 1); mdbook; python3 (for the
+# EPUB 2, zipped from epub/epub2).
 #
-#   tests/fixtures/render.sh [quarto|bookdown|jupyterbook|mdbook]...
+#   tests/fixtures/render.sh [quarto|bookdown|jupyterbook|mdbook|epub]...
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -43,6 +44,30 @@ mdbook() {
     prune mdbook/book
 }
 
-for f in "${@:-quarto bookdown jupyterbook mdbook}"; do
+# The EPUBs: Quarto's and bookdown's of the same books, and an EPUB 2 (with
+# an NCX) written by hand
+epub() {
+    rm -rf /tmp/tomes-epub && mkdir -p /tmp/tomes-epub
+    (cd quarto-book/src && command quarto render --to epub --output-dir /tmp/tomes-epub/quarto --quiet)
+    rm -f quarto-book/src/.gitignore
+    cp /tmp/tomes-epub/quarto/*.epub epub/quarto.epub
+    (cd bookdown/src && Rscript -e "bookdown::render_book('index.Rmd', 'bookdown::epub_book', output_dir = '/tmp/tomes-epub/bookdown', quiet = TRUE)" >/dev/null)
+    cp /tmp/tomes-epub/bookdown/*.epub epub/bookdown.epub
+    # The mimetype first and stored, as EPUB wants
+    python3 -I - epub/epub2 epub/epub2.epub <<'PY'
+import os, sys, zipfile
+src, out = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(out, "w") as z:
+    z.write(os.path.join(src, "mimetype"), "mimetype", zipfile.ZIP_STORED)
+    for root, _, files in sorted(os.walk(src)):
+        for f in sorted(files):
+            p = os.path.join(root, f)
+            name = os.path.relpath(p, src)
+            if name != "mimetype":
+                z.write(p, name, zipfile.ZIP_DEFLATED)
+PY
+}
+
+for f in "${@:-quarto bookdown jupyterbook mdbook epub}"; do
     for g in $f; do "$g"; done
 done

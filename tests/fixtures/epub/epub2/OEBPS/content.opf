@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="id">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:title>An Old Book</dc:title>
+    <dc:creator>Ada Writer</dc:creator>
+    <dc:creator>Bo Coauthor</dc:creator>
+    <dc:language>en</dc:language>
+    <dc:publisher>Fixture Press</dc:publisher>
+    <dc:identifier id="id">fixture-epub2</dc:identifier>
+    <meta name="cover" content="cover-image"/>
+  </metadata>
+  <manifest>
+    <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+    <item id="cover-image" href="images/cover.png" media-type="image/png"/>
+    <item id="title" href="title.xhtml" media-type="application/xhtml+xml"/>
+    <item id="text" href="text/chapters.xhtml" media-type="application/xhtml+xml"/>
+    <item id="end" href="text/end%20notes.xhtml" media-type="application/xhtml+xml"/>
+  </manifest>
+  <spine toc="ncx">
+    <itemref idref="title"/>
+    <itemref idref="text"/>
+    <itemref idref="end"/>
+  </spine>
+</package>

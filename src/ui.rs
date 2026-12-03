@@ -498,7 +498,10 @@ impl App {
             } else {
                 st = st.patch(theme.el(Element::SidebarChapter));
             }
-            let read = it.depth == 0 && !it.current && it.href.as_ref().is_some_and(|h| visited.contains(h));
+            // A page you've opened (not the one you're on)
+            let read = it.depth == 0
+                && !it.current
+                && it.href.as_ref().is_some_and(|h| visited.contains(h) && *h != self.page.href);
             if i == current {
                 marker = theme.props(Element::SidebarCurrentMarker).mark.as_deref().unwrap_or("▸");
                 if it.depth > 0 {

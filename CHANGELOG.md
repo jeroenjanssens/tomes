@@ -33,6 +33,13 @@
   Your own go in `styles/` (a preset can `extend` another). `tomes styles`
   lists them, `tomes config --style NAME` prints one with everything filled
   in, and `tomes config --reference` prints every element and property.
+- **EPUB**: `tomes book.epub` reads EPUB 2 and 3, with the outline from
+  the book's table of contents (also several chapters in one file),
+  footnotes and endnotes in the `K` popup, code colors, images, and the
+  cover in the library. EPUBs from Quarto and bookdown keep their callouts
+  and tabsets. One with DRM gives a clear message.
+- **Outline entries inside a page**: `>` and `<` go from entry to entry,
+  also within a page, and the outline marks the one you're in.
 - **Your own list**: a `books.toml` next to `config.toml` adds private
   books and books on your computer to `Space o`.
 - `tomes config --check` reports problems in the configuration, the keys,

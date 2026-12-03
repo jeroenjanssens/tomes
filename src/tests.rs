@@ -803,3 +803,121 @@ fn ascii_writes_nothing_else_besides_the_books_text() {
         }
     });
 }
+
+// ---------------------------------------------------------------- EPUB
+
+fn epub(name: &str) -> Book {
+    let path = root().join("tests/fixtures/epub").join(name);
+    let mut b = Book::open(crate::source::open_location(path.to_str().unwrap()).unwrap()).unwrap();
+    b.load_all_now();
+    b
+}
+
+#[test]
+fn epub2_outline_spine_and_anchors() {
+    let book = epub("epub2.epub");
+    assert_eq!(book.format.name(), "EPUB");
+    assert_eq!(book.info.title, "An Old Book");
+    // The title page is in the reading order, without an outline entry
+    assert_eq!(book.order, ["OEBPS/title.xhtml", "OEBPS/text/chapters.xhtml", "OEBPS/text/end%20notes.xhtml"]);
+    let entries: Vec<(&str, Option<&str>, u8)> =
+        book.entries().iter().map(|c| (c.title.as_str(), c.anchor.as_deref(), c.depth)).collect();
+    assert_eq!(
+        entries,
+        [
+            ("Chapter One", None, 0),
+            ("A Section", Some("section"), 1),
+            ("Chapter Two", Some("chapter-two"), 0),
+            ("Notes", None, 0)
+        ]
+    );
+    // Two entries on one page, both anchors in its layout
+    let page = book.parsed["OEBPS/text/chapters.xhtml"].clone();
+    let l = lay(&page, 80);
+    assert!(l.anchors.contains_key("section") && l.anchors.contains_key("chapter-two"));
+    assert!(l.anchors["chapter-two"] > l.anchors["section"]);
+    let p = crate::formats::epub::package(book.source.as_ref()).unwrap();
+    assert_eq!(p.authors, ["Ada Writer", "Bo Coauthor"]);
+    assert_eq!(p.cover.as_deref(), Some("OEBPS/images/cover.png"));
+    assert!(book.source.read("OEBPS/images/cover.png").is_some());
+}
+
+#[test]
+fn epub2_footnotes_code_images_and_links() {
+    let book = epub("epub2.epub");
+    let page = &book.parsed["OEBPS/text/chapters.xhtml"];
+    // epub:type=footnote on the page; the endnote is a link to another page
+    assert_eq!(page.footnotes.len(), 1);
+    assert_eq!(page.footnotes[0].id, "fn1");
+    assert!(page.links.iter().any(|l| matches!(&l.target, Target::Footnote(a) if a == "fn1")));
+    assert!(page.links.iter().any(
+        |l| matches!(&l.target, Target::Internal { page, anchor: Some(a) } if page == "OEBPS/text/end%20notes.xhtml" && a == "en1")
+    ));
+    assert!(page
+        .links
+        .iter()
+        .any(|l| matches!(&l.target, Target::Internal { page, .. } if page == "OEBPS/title.xhtml")));
+    let text = crate::layout::plain_text(&page.blocks);
+    assert!(!text.contains("12\n") && !text.lines().any(|l| l.trim() == "12"), "the page break is left out");
+    // Code with a language, colored by syntect
+    assert!(page.blocks.iter().any(|b| matches!(b, Block::Code { lang: Some(l), lines, .. }
+        if l == "python" && lines.iter().flatten().any(|r| r.style.token.is_some()))));
+    assert!(page.blocks.iter().any(|b| matches!(b, Block::Figure { src, .. } if src == "OEBPS/images/cover.png")));
+}
+
+#[test]
+fn pandoc_epubs() {
+    for (name, code_page) in [("quarto.epub", "EPUB/text/ch003.xhtml"), ("bookdown.epub", "EPUB/text/ch002.xhtml")] {
+        let book = epub(name);
+        assert!(book.info.title.starts_with("Fixture Book"), "{name}");
+        assert!(book.entries().len() >= 3, "{name}");
+        // Pandoc's code colors
+        let code = &book.parsed[code_page];
+        assert!(
+            code.blocks.iter().any(
+                |b| matches!(b, Block::Code { lines, .. } if lines.iter().flatten().any(|r| r.style.token.is_some()))
+            ),
+            "{name}: code colors"
+        );
+        // Pandoc's footnotes
+        assert!(book.parsed.values().any(|p| !p.footnotes.is_empty()), "{name}: footnotes");
+    }
+    let q = epub("quarto.epub");
+    let code = &q.parsed["EPUB/text/ch003.xhtml"];
+    assert!(code.blocks.iter().any(|b| matches!(b, Block::Tabset { titles, .. } if titles == &["R", "Python"])));
+    let kinds: Vec<&str> = code
+        .blocks
+        .iter()
+        .filter_map(|b| if let Block::Callout { kind, .. } = b { Some(kind.as_str()) } else { None })
+        .collect();
+    assert_eq!(kinds, ["warning", "tip"]);
+    assert!(code.blocks.iter().any(|b| matches!(b, Block::Figure { src, .. } if src.ends_with(".svg"))));
+    let b = epub("bookdown.epub");
+    let notes = b.parsed.values().find(|p| crate::layout::plain_text(&p.blocks).contains("A second footnote")).unwrap();
+    assert!(notes.blocks.iter().any(|b| matches!(b, Block::Callout { kind, .. } if kind == "note")));
+    assert!(crate::layout::plain_text(&notes.blocks).contains("\\sum_{i=1}^n x_i"), "math as TeX");
+}
+
+#[test]
+fn an_epub_with_drm_says_so() {
+    let dir = std::env::temp_dir().join(format!("tomes-drm-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("locked.epub");
+    let src = std::fs::read(root().join("tests/fixtures/epub/epub2.epub")).unwrap();
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(src)).unwrap();
+    let mut out = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+    for i in 0..zip.len() {
+        let f = zip.by_index_raw(i).unwrap();
+        out.raw_copy_file(f).unwrap();
+    }
+    out.start_file("META-INF/encryption.xml", zip::write::SimpleFileOptions::default()).unwrap();
+    std::io::Write::write_all(
+        &mut out,
+        br#"<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:enc="http://www.w3.org/2001/04/xmlenc#"><enc:EncryptedData><enc:EncryptionMethod Algorithm="http://www.w3.org/2001/04/xmlenc#aes128-cbc"/><enc:CipherData><enc:CipherReference URI="OEBPS/text/chapters.xhtml"/></enc:CipherData></enc:EncryptedData></encryption>"#,
+    )
+    .unwrap();
+    out.finish().unwrap();
+    let err = crate::source::open_location(path.to_str().unwrap()).err().unwrap().to_string();
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(err.contains("DRM"), "{err}");
+}
