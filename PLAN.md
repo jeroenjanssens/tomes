@@ -1,327 +1,668 @@
-# Plan: more book formats (bookdown, Jupyter Book, mdBook)
+# Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **done** (2026-12-02), except the release (step 9). What turned out
-differently from the plan:
+Status: **planned** (2026-12-03), not started. The previous plan (the
+formats: bookdown, Jupyter Book, mdBook) is in
+[notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
 
-- **No `Block::Cell`.** A notebook cell is its input as a code block followed
-  by its outputs (code blocks, tables, figures), as Quarto and bookdown cells
-  already were. `yc`, `s`, and search work on them as they are, so a new
-  block type wasn't worth it.
-- **syntect costs 0.7 MB** (8.7 → 9.3 MB), not 2 MB, so mdBook code has
-  colors.
-- **Nested chapters.** mdBook's sub-chapters, and GitBook books split by
-  section (*R Graphics Cookbook*), are pages inside chapters:
-  `Chapter.depth`, indented in the outline.
-- **Start pages that redirect** (Jupyter Book's `index.html`) and copies of
-  the first chapter (mdBook's) start at the first chapter.
-- `formats::all()` has the formats in one list; QuantEcon's own Sphinx theme
-  isn't Jupyter Book's, so it's read as plain HTML.
+## 0. What this plan covers
 
-Goal: tomes reads books made with **bookdown** (both HTML themes: GitBook and
-bs4_book), **Jupyter Book** (version 1, which is built on Sphinx), and
-**mdBook**, besides Quarto. Each format is one small module; what they share
-(HTML to the document model, highlighting) is in one place.
+| | What | Why |
+|---|---|---|
+| A | **`books.toml`**: the curated list of free books, in a file people can edit, fetched from the website | New books without a release; authors can add theirs |
+| B | **The library page**: your books and the curated list, as a list or as a grid of covers | Browse and pick books instead of looking up URLs |
+| C | **EPUB** | Free ebooks (Project Gutenberg, Standard Ebooks), DRM-free books people bought, and the EPUBs that Quarto and bookdown make |
+| D | **Search across the library** | Find something in any book you've read |
+| E | **Color schemes**: the 29 from quarto-term | The same look as quarto-term's pages, in any terminal |
+| F | **Styles**: what every element looks like (colors, bold, alignment, rules, borders, numbers), in `config.toml` | Make tomes look the way you like |
+| G | **Man pages** | The manuals of the tools that books about the command line are about |
+| H | **Texinfo manuals** (as HTML) | The GNU manuals: Bash, coreutils, gawk, Make, sed, … |
+| I | **Math as images** (Typst + MiTeX), and inline math as Unicode | Statistics and machine learning books are full of equations |
+| J | **The website**: a gallery of the books, a page about related tools, a page of schemes, a reference of style keys | Show it, and let authors add their books |
 
-There is no `bs5_book`. bookdown's HTML book formats are `gitbook()`,
-`bs4_book()`, `html_book()` (plain, rare) and `tufte_html_book()` (rare).
-`html_book()` falls under the generic fallback (§2.6).
+### Decisions (2026-12-03)
 
-## 1. What the HTML looks like (checked 2026-12-02)
+- The curated list has **only free books**. Books people bought (EPUBs)
+  live in their own `books.toml`.
+- The list is **fetched from the website** (cached like a book), so it
+  doesn't need a release; a copy is built in for offline use.
+- **Topics** come from a fixed list.
+- **Covers are linked**, never committed to the repo.
+- **dsatcl** uses the same library, with its own book at the top.
+- **Math:** Typst as a library with MiTeX first; measure the binary size,
+  and fall back to an external `typst` if it's too big.
+- **Styles** are as configurable as possible, in `config.toml`.
 
-| | Quarto (today) | bookdown GitBook | bookdown bs4_book | Jupyter Book 1 | mdBook |
-|---|---|---|---|---|---|
-| Example | R for Data Science | Tidy Modeling with R | Mastering Shiny | Think Python | The Rust Programming Language |
-| Recognized by | `<meta name="generator" content="quarto-…">` | generator `bookdown … and GitBook …` | generator `bookdown … with bs4_book()` | `pydata-sphinx-theme` / `sphinx-book-theme` in the HTML (no generator meta) | the comment `<!-- Book generated using mdBook -->` |
-| Outline | `#quarto-sidebar` | `nav` → `li.chapter[data-path] > a` (numbers in `data-level`) | `ul.book-toc` → `li > a`, parts as `li.book-part` | `nav.bd-docs-nav` → `li.toctree-l1 > a.reference.internal` (and `l2`) | `toc.html` (newer; loaded by `toc.js`) or the inline `#sidebar`: `ol.chapter` → `li.chapter-item a`, numbers in `strong`, parts as `li.part-title` |
-| Text | `main#quarto-document-content` | `div.page-inner > section.normal` | `main#content` | `article.bd-article` | `main` |
-| Sections | `section.levelN` | `div.section.levelN` | `div.section.levelN` | `section[id]` | headings only |
-| Heading extras | `span.header-section-number` | the same, plus `a.anchor-section` | the same, plus `a.anchor` | `a.headerlink` (`¶`) | heading text inside `a.header` |
-| Code | Pandoc classes (`kw`, `st`, …) | Pandoc | Pandoc (+ `downlit`) | Pygments classes (`k`, `n`, `mi`, `s1`, `c1`, `o`, …) in `div.highlight-<lang> pre` | **not highlighted**: `pre code.language-rust` (the browser colors it), hidden lines in `span.boring` |
-| Notebook cells | (`div.cell`, Quarto's) | — | — | `div.cell > div.cell_input` + `div.cell_output > div.output.text_plain pre` (also `text_html`, images) | — |
-| Footnotes | `section.footnotes` | `div.footnotes` with `li#fnN` | **no list**: the footnote's HTML is in `a.footnote-ref[data-content]` (a popover) | `aside.footnote` or `dl.footnote` | `div.footnote-definition` + `sup.footnote-reference` |
-| Callouts | `div.callout-*` | per book: `div.rmdnote`, `rmdtip`, `rmdwarning`, `rmdimportant`, `rmdcaution`, or `div.callout-*` | the same | `div.admonition.note` (`tip`, `warning`, …) with `p.admonition-title` | none (`mdbook-admonish`: `div.admonition`) |
-| Figures | `figure` | `div.figure` + `p.caption` (old) or `figure` | `figure` | `figure` / `div.figure` + `p.caption` | plain `img` |
-| Links | relative | often root-relative (`/recipes#fn17`) | relative | relative | relative |
-| Math | `span.math` | `span.math` | `span.math` | `span.math` / `div.math` | (none) |
+### Not in this plan
 
-## 2. Architecture: one module per format
+- **API docsets** (Dash, Zeal, devdocs): look-up, not reading; a different
+  product. If ever, devdocs.io's JSON is the easier source.
+- **Local `.info` files**: the Texinfo manuals as HTML come first.
+- **Plain Markdown files**, **PDF**, **Jupyter Book 2**: later, if people ask.
+- **Named built-in styles** (`minimal`, `high-contrast`): the mechanism comes
+  now, a gallery of styles later.
 
-Today `src/quarto.rs` mixes two things:
-- the conversion from HTML to the document model, much of which is just
-  Pandoc's HTML;
-- what is specific to Quarto: the sidebar, the title block, callouts,
-  tabsets, quarto-term's blocks and palettes.
+## A. `books.toml`: the curated list
 
-Split it:
+### A.1 The format
 
-```
-src/
-  formats/
-    mod.rs          Format trait, detection, the registry
-    html.rs         The converter (from quarto.rs): HTML → model, with hooks
-    highlight.rs    Code colors: Pandoc and Pygments classes, and syntect for
-                    code without colors (mdBook)
-    quarto.rs       Quarto (+ quarto-term)
-    bookdown.rs     bookdown: GitBook and bs4_book
-    jupyterbook.rs  Jupyter Book 1 (Sphinx with pydata/sphinx-book-theme)
-    mdbook.rs       mdBook
-    generic.rs      Any other HTML: the main content and its headings
+One `[[book]]` per book. Required: `title`, `authors`, `url`. Everything else
+is optional.
+
+```toml
+[[book]]
+title = "R for Data Science"
+edition = "2e"
+authors = ["Hadley Wickham", "Mine Çetinkaya-Rundel", "Garrett Grolemund"]
+publisher = "O'Reilly"            # of the printed edition
+year = 2023
+url = "https://r4ds.hadley.nz/"
+format = "quarto"                 # quarto, bookdown, jupyter-book, mdbook, epub, texinfo
+topics = ["r", "data-science"]
+language = "en"
+license = "CC BY-NC-ND 3.0"
+cover = "https://r4ds.hadley.nz/cover.jpg"
+description = "Import, tidy, transform, visualize, and model data with R."
 ```
 
-### 2.1 The `Format` trait
+- **`format`** lets the library filter and show the format without
+  downloading the book. tomes still detects the format when it opens the
+  book; a mismatch is a warning in the weekly check (A.4), not an error.
+- **`topics`** must come from the fixed list in `books.toml` itself:
 
-```rust
-pub trait Format: Send + Sync {
-    fn name(&self) -> &'static str;                 // "Quarto", "bookdown (GitBook)", …
-    /// How sure we are that this page is in this format (0: not at all)
-    fn detect(&self, page: &Html) -> u8;
-    /// Title, outline, palettes, site URL. `source` for formats whose
-    /// outline is a separate page (mdBook's toc.html)
-    fn book_info(&self, page: &Html, href: &str, source: &dyn Source) -> BookInfo;
-    /// Where the text of a page is
-    fn content<'a>(&self, page: &'a Html) -> Option<ElementRef<'a>>;
-    /// Format-specific elements, before the generic conversion
-    fn block(&self, conv: &mut Conv, node: NodeRef<Node>, el: &Element, out: &mut Vec<Block>) -> Handled;
-    fn inline(&self, conv: &mut Conv, node: NodeRef<Node>, el: &Element, out: &mut Vec<Run>) -> Handled;
-    /// Elements to leave out (anchor links, buttons, …)
-    fn skip(&self, el: &Element) -> bool;
-    /// The colors of code: Pandoc's classes, Pygments', or none (highlight it ourselves)
-    fn highlighting(&self) -> Highlighting;
-}
+  ```toml
+  topics = ["r", "python", "julia", "rust", "command-line", "data-science",
+            "statistics", "machine-learning", "visualization", "programming",
+            "databases", "geospatial", "text", "web", "tools"]
+  ```
+
+- **`language`**: an ISO 639-1 code; default `"en"`.
+- **`url`** can also be a path or a `file://` URL in a personal list.
+
+### A.2 Where the list comes from
+
+Three sources, merged in this order (a later entry with the same `url`
+replaces an earlier one):
+
+1. **Built in**: `books.toml` in the tomes repo, compiled in with
+   `include_str!`, so the list works offline and on the first run.
+2. **From the website**: `https://tomes.jeroenjanssens.com/books.toml`,
+   fetched like a book (cached for `cache_days`, so at most once a week),
+   in the background, so the library opens at once. When it can't be fetched,
+   the cached copy or the built-in one is used. A `version = 1` field at the
+   top lets the format change later; tomes ignores a list with a version it
+   doesn't know.
+3. **Yours**: `~/.config/tomes/books.toml` (and `$TOMES_HOME/books.toml`):
+   private books, local paths, EPUBs you bought. The same format; `topics`
+   may also be your own there.
+
+`library_url = "…"` in the configuration points at another list (or `""`
+to never fetch one).
+
+### A.3 Code
+
+- `src/library.rs` becomes a loader: `serde` structs `BookList { version,
+  topics, book: Vec<Entry> }`, `Entry` with the fields above, and
+  `library::books() -> Vec<Entry>` that merges the three sources. The 39
+  entries move from Rust to `books.toml`.
+- `Entry::format` is an enum with `#[serde(rename_all = "kebab-case")]`;
+  `Format::name()` maps to it for `:info`.
+- Errors in a personal list are shown (in `tomes config --check` and as a
+  toast), never fatal.
+
+### A.4 Checks
+
+- **A unit test**: `books.toml` parses, every entry has the required fields,
+  formats and topics are known, URLs are unique and `https`.
+- **A weekly workflow** (`.github/workflows/books.yml`, also run on changes
+  to `books.toml`): for every entry, `tomes -b URL toc` must print an
+  outline, the detected format must match `format`, and the cover must
+  load. It opens an issue (or updates one) with what's broken, so books that
+  moved are noticed.
+- **`CONTRIBUTING.md`**, "Adding a book": what makes a good entry (free to
+  read online, reads well in tomes, a cover if there is one), the fields, and
+  how to check it locally (`tomes -b URL toc`, and a look in the reader).
+
+### A.5 dsatcl
+
+The built-in book is the first entry of the library and is marked "in this
+program". The list is the same as tomes'.
+
+## B. The library page
+
+### B.1 What it is
+
+One screen that replaces both the welcome page and the `Space o` picker.
+tomes without arguments, with no book read yet, opens it; `Space o` opens it
+from anywhere; `tomes library` opens it from the command line.
+
+Two sections, `Tab` switches:
+
+- **Your books**: read recently, cached, local, and the ones in your own
+  `books.toml`, newest first, with progress (`ch. 5 of 29`, from the saved
+  state) and `✓` for books you finished.
+- **Discover**: the curated list, with filters.
+
+### B.2 Views
+
+`v` switches between them; the choice is saved in the state.
+
+- **List**: one book per line: title, authors, format, and (in Discover) the
+  topics. As `Space o` today.
+- **Grid**: covers with the title (and authors, dimmed) under each.
+  - A cover cell is `cover_width` columns wide (default 20) and
+    `round(cover_width * 1.5 / cell_aspect)` rows tall (2:3 covers), plus two
+    lines for the title. The number of columns is
+    `(width + gap) / (cover_width + gap)`: 3 at 80 columns, 7 at 160.
+  - The selected book has a border in the accent color (`style.library.selected`).
+
+### B.3 Keys
+
+- `h` `j` `k` `l` and the arrows move; `gg` `G`; `Ctrl-d` `Ctrl-u`.
+- `Enter` opens the book, `o` opens it in the browser.
+- `/` filters by title, author, publisher, and topic as you type;
+  `t` picks a topic, `F` picks a format, `L` a language; `Esc` clears filters.
+- `Ctrl-p` searches inside your books (D).
+- `d` removes a book from "Your books" (its saved state; `D` also its cache).
+- The mouse: click to select, double-click to open, scroll.
+- Typing a URL or a path and `Enter` opens it, as `Space o` does today.
+
+### B.4 Covers
+
+In this order:
+
+1. the `cover` field;
+2. what the book says: `og:image` (Quarto's and bookdown's `cover-image`
+   usually end up there), the first image in Quarto's sidebar, an EPUB's
+   cover (C), a Jupyter Book's logo;
+3. a generated cover: a filled box in a color from a hash of the title, with
+   the title and authors in it, wrapped and centered. Books without a cover
+   look intentional instead of missing.
+
+Covers are fetched only when the grid is shown and only for the books on the
+screen (plus one screen ahead), on a background thread, and cached in
+`cache/covers/` (by URL), with the same `cache_days`. Book pages aren't
+downloaded for this: only the start page when there's no `cover` field (and
+that page is cached anyway).
+
+They're drawn with the image code that figures use (Kitty, iTerm2, Sixel,
+half blocks), scaled to the cover cell. With `images = "none"` the grid shows
+generated covers.
+
+### B.5 Code
+
+- `src/libpage.rs`: the state (section, view, filters, selection, scroll),
+  key handling, and drawing; `app.rs` gets a `Mode::Library`.
+- `images.rs`: cover slots in the grid, with their own cache key, so covers
+  and figures don't evict each other.
+- The welcome page (`WelcomeSource`) goes; a fresh start shows the library.
+
+## C. EPUB
+
+### C.1 Reading the file
+
+- `EpubSource` (in `source.rs`): opens the ZIP (the `zip` crate, pure Rust,
+  only the deflate feature), reads `META-INF/container.xml` to find the OPF
+  file, and serves files by their path in the ZIP. `key()` is the absolute
+  path; `local_path` extracts images to `cache/epub/<hash>/` for the image
+  code.
+- **The OPF** (`roxmltree`, small): the metadata (title, authors, language,
+  publisher), the manifest, the spine (reading order), the cover
+  (`properties="cover-image"` in EPUB 3, `<meta name="cover">` in EPUB 2), and
+  the table of contents (`properties="nav"`, or the NCX in EPUB 2).
+- **DRM**: `META-INF/encryption.xml` with encrypted content files means
+  "This EPUB is protected with DRM; tomes can't read it", not a broken page.
+- `tomes book.epub` and `tomes ./dir/` (with one EPUB in it) open it; an
+  EPUB in your `books.toml` appears in the library with its cover.
+
+### C.2 The format (`src/formats/epub.rs`)
+
+- **Detection**: by the source (an `EpubSource` always uses this format),
+  not by the HTML. Pandoc's EPUBs (Quarto, bookdown) get Pandoc's code
+  colors (`Highlighting::Pandoc`); others get none, and code with a language
+  class is colored with syntect, as for mdBook.
+- **The outline** from `nav.xhtml` (`nav[epub:type=toc] > ol`, nested, with
+  `span` for parts) or `toc.ncx` (`navPoint`, nested). Pages that are in the
+  spine but not in the outline (title page, copyright) stay in the reading
+  order, without an outline entry.
+- **Footnotes**: `a[epub:type=noteref]` and `aside[epub:type=footnote]` (also
+  `endnote`, `rearnote`), besides Pandoc's `section.footnotes`. Endnotes on a
+  page of their own still open in the `K` popup, since the link target is
+  resolved through the book, not the page.
+- **Content**: `body`, without `epub:type=pagebreak` markers.
+
+### C.3 Outline entries inside a page
+
+Many EPUBs put several chapters in one file, or link sections as
+`chapter.xhtml#sec-2`. Today an outline entry is a page.
+
+- `Chapter` gets `anchor: Option<String>`. Entries with the same page and
+  different anchors are separate entries; `>` and `<` go to the next entry,
+  which may be on the same page; the sidebar marks the entry the cursor is
+  in (by the anchor's line, as for sections).
+- `Book::order` stays a list of pages (for loading and search); a new
+  `Book::entries()` is the outline in reading order.
+- This also helps the other formats: mdBook and GitBook outlines with
+  anchors work without changes.
+
+### C.4 Tests
+
+- A fixture: the Quarto fixture rendered to EPUB (`quarto render --to
+  epub`), and the bookdown fixture with `bookdown::epub_book()`, both added
+  to `tests/fixtures/render.sh`. Plus a small EPUB 2 with an NCX, written by
+  hand (a few files), for the old format.
+- Outline (also anchors inside a page), spine order, cover, footnotes
+  (Pandoc's and `epub:type`), code colors, images (also SVG), links between
+  files.
+- By hand: a Standard Ebooks book and a Project Gutenberg book (both EPUB 3),
+  and one with DRM (the error message).
+
+## D. Search across the library
+
+- **Which books**: the books in "Your books" that can be read without
+  downloading: cached web books, local books, EPUBs, the built-in book.
+  Nothing is downloaded for a search.
+- **Where**: `Ctrl-p` on the library page; `Space /` while reading (the
+  current book's `Ctrl-p` stays as it is); `tomes search --all QUERY` on the
+  command line.
+- **How**: an `Index` per book, built on a background thread, book by book,
+  with progress in the picker's title (`Searching 7 of 12 books …`). Results
+  show the book: `R4DS › 26.2 Compare with pivot_longer()`. `Enter` opens the
+  book at that line. The prefixes (`#` headings, `$` commands, …) work as
+  in a book.
+- **Speed**: indexes stay in memory while tomes runs. If building them takes
+  more than a few seconds for a typical library, cache them on disk
+  (`cache/index/<book>.bin`, keyed by the book's `.fetched` time or the
+  files' modification times): a later step, measured first.
+
+## E. Color schemes
+
+### E.1 The schemes
+
+- The 29 schemes of quarto-term (22 dark, 7 light), as the CSS files in
+  quarto-term's `_extensions/term/themes/` (`--term-fg`, `--term-bg`,
+  `--term-0` … `--term-15`). They're copied into `assets/schemes/` by
+  `scripts/sync-schemes.sh` (from a quarto-term checkout or its release) and
+  compiled in. `formats::quarto::parse_palettes` already reads that format.
+- Dark: ayu-dark, campbell, catppuccin-frappe, catppuccin-macchiato,
+  catppuccin-mocha, dracula, everforest-dark, github-dark, gruvbox-dark,
+  iterm2, kanagawa, material-ocean, material-palenight, monokai, night-owl,
+  nightfox, nord, one-dark, rose-pine, solarized-dark, tokyo-night, ubuntu.
+  Light: ayu-light, catppuccin-latte, everforest-light, github-light,
+  gruvbox-light, rose-pine-dawn, solarized-light.
+- Your own: `~/.config/tomes/schemes/<name>.css` (the same format) or
+  `<name>.toml` (`fg`, `bg`, `colors = [16 colors]`). Whether a scheme is
+  dark or light comes from its background's luminance.
+
+### E.2 Configuration and keys
+
+```toml
+colors = "terminal"           # "terminal", "book", or "scheme"
+dark_scheme = "github-dark"
+light_scheme = "github-light"
 ```
 
-- **Detection:** `formats::detect(&Html)` asks every format and takes the
-  highest score; the generic format gets 1. It runs once per book, on the
-  start page, and the result is kept in `Book`, so `parse_page` doesn't
-  detect again.
-- **Overriding:** `Conv` calls `format.block`/`inline` first, and only falls
-  back to its own handling when they return `Handled::No`. So a format can
-  take over any element without knowing about the others.
-- **`Highlighting`** is `Pandoc | Pygments | Syntect(lang_from_class)`.
+- `ColorMode` gets a third value, `Scheme`: the palette is the scheme's,
+  for the text and for terminal output (quarto-term's blocks then look as
+  on a quarto-term page with that scheme). `Space l` switches between
+  `dark_scheme` and `light_scheme`.
+- `Space c` cycles terminal → book → scheme (book is skipped for books
+  without palettes).
+- `:scheme NAME` (with `Tab` completion) sets the scheme for the current
+  mode (dark or light) and switches to scheme colors; saved in the state,
+  like the other color choices.
+- `Space C`: a picker of schemes, each line drawn in its own colors, that
+  previews the scheme on the page as you move; `Enter` keeps it, `Esc` goes
+  back.
+- `tomes schemes` lists them (each name in its colors, dark and light
+  separately); `tomes cat --scheme nord` prints in a scheme.
 
-### 2.2 `html.rs`: what all formats share
+### E.3 Tests
 
-Moved from `quarto.rs`, unchanged except that the Quarto-only parts move out:
-- paragraphs, lists, definition lists, quotes, tables (with spans), figures
-  (`figure`, and also `div.figure` + `p.caption`), math, details,
-  whitespace, links, footnote references
-- the footnote list as `section.footnotes`, `div.footnotes`,
-  `aside.footnote` and `dl.footnote`, and footnote references `a.footnote-ref`
-  and `a.footnote-reference`
-- root-relative links (`/recipes#fn17`), resolved against the book's root
-  (today these resolve as absolute paths, which only works when the book is at
-  the root of its site)
+- All 29 parse into 18 colors; dark ones are dark, light ones light.
+- `cat --scheme nord --color always` uses Nord's RGB values.
+- A user scheme (CSS and TOML) overrides a built-in one of the same name.
 
-### 2.3 `highlight.rs`
+## F. Styles
 
-- **Pandoc:** today's map (`kw` → blue and bold, `st` → green, …).
-- **Pygments:** `k*` keywords, `n`/`nb`/`nf`/`nc` names, builtins and
-  functions, `s*` strings, `m*` numbers, `c*` comments, `o`/`ow` operators,
-  `err`. Mapped to the same 16 terminal colors as Pandoc's, so all books look
-  alike.
-- **syntect** (pure Rust, `regex-fancy`, default syntaxes, no themes):
-  for code that has no colors in the HTML (mdBook). Map scopes (`keyword`,
-  `string`, `comment`, `constant.numeric`, `entity.name.function`,
-  `storage.type`, …) to the same 16 colors. Only when the book needs it, and
-  with a cache per code block.
-  - **Size:** about +2 MB in the binary. I'll measure it; it's acceptable for
-    mdBook's audience.
-  - **The alternative:** show mdBook code without colors, and add syntect
-    later. Decide after measuring the size.
+### F.1 What a style is
 
-### 2.4 The formats
+A scheme says what the colors are (color 4 is `#81a1c1`); a style says
+which element gets which color and how it looks (headings are color 4,
+bold, with a line under them). There's one built-in style, exactly what
+tomes looks like today; `[style]` in `config.toml` changes any part of it.
 
-**`quarto.rs`** keeps:
-- the sidebar, the title block (`quarto-title-meta`)
-- callouts, tabsets, `panel-tabset`
-- quarto-term's blocks (`term-output`, `term-callout-list`) and palettes
+### F.2 Properties
 
-**`bookdown.rs`**, with two variants (`GitBook`, `Bs4Book`) in one module,
-because the content is the same:
-- **Outline, GitBook:** `li.chapter[data-path]`. Parts are `li.part` or
-  entries without `data-path`. Skip the "Published with bookdown" and
-  appendix links that aren't chapters.
-- **Outline, bs4_book:** `ul.book-toc > li`, with `book-part` entries as parts,
-  and the numbers from `span.header-section-number`.
-- **Content:** `section.normal` (GitBook) and `main#content` (bs4_book).
-- **Skip:**
-  - `a.anchor-section` and `a.anchor` (the `#` links after headings)
-  - GitBook's `.book-header` and navigation arrows
-  - bs4_book's "On this page" sidebar
-- **Footnotes, bs4_book:** parse each `a.footnote-ref`'s `data-content` (HTML)
-  into a footnote with a generated id. The reference gets a label (1, 2, …)
-  and the footnotes are listed at the end of the page, as elsewhere.
-- **Callouts:**
-  - `div.rmdnote|rmdtip|rmdwarning|rmdimportant|rmdcaution` and `div.callout-*`
-  - common spellings like `div.note`, `div.tip`, `div.warning`, `div.important`
-- **Book title:** from `.book-summary .title` / `h1 a` in the header.
+Any element:
 
-**`jupyterbook.rs`:**
-- **Outline:** `nav.bd-docs-nav li.toctree-l1 > a`, with `toctree-l2` as
-  sections. The caption (`p.caption`) becomes the part.
-- **Content:** `article.bd-article`, falling back to `div[role=main]`.
-- **Skip:** `a.headerlink` (the `¶`), and the buttons for downloading, Binder
-  and launching.
-- **Notebook cells:** `div.cell` becomes a new `Block::Cell` (§2.5). The input
-  comes from `cell_input` with Pygments highlighting; the outputs from
-  `cell_output`:
-  - `text_plain`: a `pre` (with ANSI color classes when there are any)
-  - `text_html`: converted like HTML, often a table
-  - images: figures
-- **Callouts:** `div.admonition.<kind>`, with the title from
-  `p.admonition-title`.
-- **Footnotes:** `aside.footnote` / `dl.footnote`, and references
-  `a.footnote-reference`.
-- **Math:** `span.math` and `div.math`, shown as TeX.
+| Key | Values |
+|---|---|
+| `color`, `background` | a palette color: `"blue"`, `"bright-blue"`, `4`; `"#88c0d0"`; an xterm color `236`; `"mix:6"` (6% from the background to the text color); `"blend:4:35"` (35% from the background to palette color 4); `"dim"`; `"default"` |
+| `bold`, `italic`, `dim`, `reverse`, `strikethrough` | `true` / `false` |
+| `underline` | `false`, `true`, `"double"`, `"curly"`, `"dotted"`, `"dashed"` |
+| `underline_color` | a color |
 
-**`mdbook.rs`:**
-- **Outline:** read `toc.html` from the source if the page loads `toc.js`;
-  otherwise use the inline `#sidebar`. Chapter numbers come from `strong`;
-  parts from `li.part-title`; leave out drafts (`li.chapter-item` without a
-  link).
-- **Content:** `main`.
-- **Headings:** take the text out of `a.header`.
-- **Code:**
-  - `pre code.language-X`, highlighted with syntect.
-  - Lines in `span.boring` are hidden; `za` shows them, like mdBook's eye
-    button.
-  - `yc` copies all lines, hidden ones too, so the code runs, as with
-    mdBook's copy button.
-  - The `playground`/`ignore`/`edition2024` classes aren't languages.
-- **Footnotes:** `div.footnote-definition` + `sup.footnote-reference`.
-- **Callouts:** `div.admonition` (mdbook-admonish) and `blockquote` with
-  `[!NOTE]`-style markers.
+Elements with lines of their own (headings, paragraphs, captions, figures,
+tables, display math, callouts, quotes, code blocks, footnotes):
 
-**`generic.rs`:** for any other HTML:
-- the content is `main`, `article`, `[role=main]` or `body`
-- the outline is the page itself
-- a book is then a single page, as today for HTML that isn't from Quarto
+| Key | Values |
+|---|---|
+| `align` | `"left"`, `"center"`, `"right"` (of the box, and of the text in it) |
+| `text_align` | the text inside a box, when it differs from `align` |
+| `margin_top`, `margin_bottom` | blank lines |
+| `indent` | columns |
+| `case` | `"upper"`, `"lower"`, `"title"`, `"as-is"` |
+| `prefix`, `suffix` | text, e.g. `"§ "` |
+| `rule`, `rule_width` | the line under a heading: a character or `""`; `"full"`, `"text"`, or columns |
+| `border` | `"none"`, `"rounded"`, `"square"`, `"heavy"`, `"double"`, `"ascii"` (tables also `"minimal"`) |
+| `border_color` | a color |
+| `padding` | columns, or `[lines, columns]` |
+| `box_width` | `"text"` (fits the content) or `"full"` |
+| `bar` | the character on the left (callouts, quotes): `"▌"`, `"│"`, `"┃"`, `""` |
+| `icon` | callouts: e.g. `"ℹ"`, `""` |
+| `bullets` | lists: one per level, e.g. `["•", "◦", "▪", "‣"]` |
+| `mark` | sidebar: `"▸"`, `"✓"` |
 
-### 2.5 Model changes
+Numbers (`[style.heading.number]`, per level as
+`[style.heading.h1.number]`, and `[style.sidebar.number]`):
 
-- **`Block::Code`** gets `hidden: Vec<bool>` per line (mdBook's hidden lines).
-  The layout leaves those lines out unless the block is unfolded, and copying
-  includes them.
-- **`Block::Cell { input: Code, outputs: Vec<Output> }`** for notebook cells,
-  where `Output` is `Text(lines with runs)`, `Blocks(Vec<Block>)`, or
-  `Image`. The layout draws the input as a code block and its outputs right
-  under it, in the same box. `yc` copies the input, `yo` the output, and
-  `s`/`S` sends the input.
-- **`TargetKind::Code`** gets the hidden lines for copying.
-- **`BookInfo`** gets `format: &'static str` for `:info`, `tomes --version`
-  and the website.
+| Key | Values |
+|---|---|
+| `show` | `true`, `false`, `"chapters"` |
+| `format` | `"{n} "`; placeholders `{n}` (`5.1`), `{last}` (`1`), `{chapter}` (`5`) |
+| + the text properties | the number's own color and style |
 
-### 2.6 What else changes
+### F.3 Elements, and inheritance
 
-- **`Book::open`** detects the format once (`formats::detect`), keeps it, and
-  passes it to `parse_page`. It passes the source to `book_info` (for
-  mdBook's `toc.html`).
-- **`DirSource`** also finds `_book/` (bookdown, GitBook), `docs/`,
-  `_build/html/` (Jupyter Book) and `book/` (mdBook) in a project directory.
-- **`:info`** (new) shows the book's title, format, address and how many
-  pages are loaded. The welcome page and the list of books say which format
-  each book is.
-- **Search:** cells and hidden lines are indexed too (hidden lines count as
-  code).
+`[style.heading]` applies to all levels, `[style.heading.h1]` overrides it;
+the same for callouts (`[style.callout]`, `[style.callout.warning]`), syntax
+(`[style.syntax]`, `[style.syntax.comment]`), and so on. `[style.light.…]`,
+`[style.dark.…]`, and `[style.book.…]` / `[style.scheme.…]` /
+`[style.terminal.…]` override for a mode (needed for today's defaults: links
+are bright blue in a dark terminal, blue in a light one; inline code is cyan
+with the terminal's colors, magenta with the book's).
 
-## 3. Steps
+The elements:
 
-Each step ends with tests passing and a commit.
+- **Text**: `text`, `emphasis`, `strong`, `strikethrough`, `code`, `kbd`,
+  `link`, `link_visited`, `footnote_ref` (+ `superscript = true`), `math`
+- **Headings**: `heading`, `heading.h1` … `heading.h6`, `heading.number`
+- **Blocks**: `paragraph`, `quote`, `list.bullet`, `list.number`
+  (`format = "{n}."`), `definition.term`, `definition.body`, `rule`,
+  `tabset.title`, `callout` (+ `.title`, `.body`, `.note`, `.tip`,
+  `.warning`, `.important`, `.caution`, `.details`)
+- **Code**: `code_block` (+ `.label`, `.button`, `.hidden`),
+  `terminal_block` (+ `.prompt`, `.command`, `.output`, `.callout_marker`),
+  `syntax.keyword`, `.string`, `.number`, `.constant`, `.comment`,
+  `.function`, `.type`, `.variable`, `.builtin`, `.operator`, `.error`
+- **Figures and tables**: `figure` (+ `.caption`, `.placeholder`),
+  `math_display`, `table` (+ `header_rule`, `stripes`, `.header`, `.caption`)
+- **Footnotes**: `footnotes` (+ `rule`, `rule_width`, `title`), `.label`,
+  `.text`
+- **The outline**: `sidebar.title`, `.part`, `.chapter`, `.chapter_current`,
+  `.chapter_read`, `.section`, `.section_current`, `.current_marker`,
+  `.selected`, `.number`
+- **Around the text**: `cursor_line`, `selection`, `search.match`,
+  `search.current`, `hint`, `status` (+ `.target`), `command_line`, `toast`,
+  `popup` (+ `.selected`, `.match`, `.detail`), `terminal_pane` (+
+  `.focused`), `library.cover`, `library.title`, `library.selected`
 
-1. **Refactor, with no change in behavior:**
-   - Create `src/formats/` with the `Format` trait, `html.rs` (the converter
-     from `quarto.rs`) and `formats/quarto.rs`.
-   - `Book` and `parse_page` use the format.
-   - All 20 tests stay green. Compare the output before and after (`cat` of
-     every page of the DSatCL fixture and the Quarto fixture): it must be the
-     same.
-2. **`generic.rs` and `highlight.rs`:** move Pandoc's map out of the
-   converter, and add Pygments' (with unit tests for the mapping).
-3. **Fixture books** (`tests/fixtures/<format>/src` + rendered output, as for
-   Quarto, with `tests/fixtures/render.sh`). One small book per format with:
-   - two chapters and a part
-   - numbered sections, a footnote and a cross-reference
-   - code in R or Python (Rust for mdBook), a table, a figure, a callout
-   - notebook cells with output (Jupyter Book)
-   - a hidden line (mdBook)
+The complete default, as worked out on 2026-12-03, is in
+[notes/default-config.toml](notes/default-config.toml); its `[style]` becomes
+`assets/style.toml` (F.4).
 
-   Rendered with:
-   - **bookdown:** R with bookdown installed into a temporary library
-     (`Rscript -e 'install.packages("bookdown", lib=…)'`), as `gitbook()` and as
-     `bs4_book()`
-   - **Jupyter Book:** `uvx --from 'jupyter-book<2' jupyter-book build`.
-     Version 2 is a different system (MyST); see §5.
-   - **mdBook:** `cargo install mdbook` (0.5), or its release binary
+### F.4 Configuration
 
-   The rendered HTML is committed, so tests don't need these tools.
-4. **`bookdown.rs`:**
-   - Tests for both variants: outline, parts, numbers, footnotes (the popovers
-     too), callouts, figures with captions, root-relative links, no `#` anchor
-     links.
-   - Then try it on *Mastering Shiny* and *Tidy Modeling with R*.
-5. **`jupyterbook.rs` + `Block::Cell`:**
-   - Tests: outline, cells with outputs (text, an HTML table, an image),
-     admonitions, footnotes, math.
-   - Then try it on *Think Python* and *Think Stats*.
-6. **`mdbook.rs`:**
-   - Outline from `toc.html` and from the inline sidebar.
-   - Hidden lines, and syntect (measure the binary size first; decide about
-     colors).
-   - Footnotes.
-   - Then try it on *The Rust Programming Language* and *Rust by Example*.
-7. **The list of free books:** add the ones that read well, each checked
-   with `tomes -b URL toc` and a look in the reader.
-   - **bookdown, O'Reilly:** *Mastering Shiny*, *Tidy Modeling with R*,
-     *Text Mining with R*, *R Graphics Cookbook*, *Fundamentals of Data
-     Visualization*, *Efficient R Programming*, *Hands-On Programming with R*.
-   - **bookdown, others:** *Advanced R*, *R Markdown: The Definitive Guide*,
-     *Geocomputation with R*, *Supervised Machine Learning for Text Analysis in
-     R*, *Bayes Rules!*, *ModernDive*, *Data Science: A First Introduction*,
-     *Happy Git with R*.
-   - **Jupyter Book:** *Think Python* (3e), *Think Stats* (3e), *Think Bayes*
-     (2e), the QuantEcon lectures.
-   - **mdBook:** *The Rust Programming Language*, *Rust by Example*.
+- `[style]` in `config.toml`, or `style = "~/my-style.toml"` (a file with
+  a `[style]` table; `[style]` in `config.toml` still overrides it).
+- **The default is TOML too**: `assets/style.toml`, compiled in, parsed at
+  start. Today's look is that file; there's no second source of defaults
+  in the code. `tomes config --style` prints it: the reference of every key,
+  and a starting point.
+- **Checks**: unknown elements and keys, and values of the wrong type, are
+  warnings with the line (`tomes config --check`, and a toast at start),
+  never errors; the rest of the style still applies.
+- **`:reload`** reads `config.toml` (and the style file) again, so you can
+  edit and look.
 
-   `library.rs` gets a `format` per entry, shown in `Space o`.
-8. **The website:**
-   - "For authors" becomes "Supported formats", with a table of what works
-     per format.
-   - "Other books" gets the longer list, and the Troubleshooting page loses
-     its note about bookdown.
-   - Captures: a bookdown book and a Jupyter Book book in the Quick start or
-     the gallery.
-   - Rebuild with `docs/build.sh` and commit `docs/_site`.
-9. **Release tomes 0.2.0:** CHANGELOG; then dsatcl depends on 0.2.0 (it gets
-   the new formats for `Space o` too).
+### F.5 Code
 
-## 4. Tests
+In three steps, each with no visible change until the last:
 
-- **Per format** (against the fixtures):
-  - outline: titles, numbers, parts, order
-  - the page's blocks: headings with numbers, a code block with its language
-    and colors, a table, a figure with its caption, a callout of the right
-    kind, a footnote that resolves
-  - every internal link resolves (like `dsatcl_links_resolve`)
-  - `cat` doesn't print anchor characters (`¶`, `#`)
-- **Detection:** each fixture is detected as its own format; Quarto pages
-  aren't mistaken for Jupyter Book (both use Bootstrap); a random HTML page
-  gets the generic format.
-- **No change for Quarto:** `cat` of all fixture pages is the same before
-  and after step 1.
-- **Real books** (manual, in step 7): `toc`, `search`, and a look in the
-  reader for each book added to the list.
+1. **The model**:
+   - `src/style.rs`: `Element` (an enum of every element, with its parent for
+     inheritance), `Props` (every property, all `Option`s), `StyleSheet`
+     (`Element` → `Props`, per mode), loading and merging (default file,
+     style file, `[style]`), and resolving (`sheet.get(Element, mode) ->
+     Resolved`, cached).
+   - `ColorSpec` → `ratatui::Color` with the theme's palette (moves out of
+     `theme.rs`).
+   - **Syntax colors become tokens**: `model::Style` gets `token:
+     Option<Token>` (keyword, string, …); `highlight.rs` sets the token
+     instead of `fg`. Colors from terminal output (`fg`/`bg`) stay as they
+     are.
+2. **Colors and text attributes from the style**: `Theme::style(role, …)` looks
+   up the element instead of the `match` in `theme.rs`; `ui.rs` (sidebar,
+   status line, popups, terminal pane) too. The snapshot (below) must
+   not change.
+3. **The layout from the style**: `layout.rs` gets the `StyleSheet` in
+   `Options` and reads alignment, margins, indent, case, prefix/suffix,
+   rules, bars, bullets, number formats, borders, padding, and box widths,
+   instead of its built-in characters and spacing. A box is a new kind of
+   line decoration (`Edge` grows to `BoxTop`/`BoxSide`/`BoxBottom`), drawn like the
+   rounded code block borders are now. The snapshot must not change, again.
+   A style change makes the layout dirty, as a width change does.
 
-## 5. Risks and open questions
+### F.6 Tests
 
-- **Jupyter Book 2** (MyST, released 2025) builds its pages in the browser
-  from JSON. Books will move to it over time, so support it later, possibly
-  by reading its JSON (`*.json` per page), which might be easier than HTML.
-  Not in this round.
-- **Themes and versions:** older bookdown (GitBook 2.6.x) and Sphinx themes
-  differ in details. The fixtures cover the current versions; the real books
-  in the list cover older ones.
-- **syntect's size** (§2.3), measured in step 6.
-- **mdBook's `toc.html`** is new (0.4.40+); older books have the outline
-  inline. Both are covered.
-- **bs4_book's popover footnotes** have HTML inside an attribute; parse it as
-  a fragment with scraper.
+- **No change**: the snapshot of every fixture page (`cat`, with and without
+  colors, at width 80) is the same before and after each step (as for the
+  formats refactor), with the default style.
+- **Each property** on a small page: a centered heading, a boxed heading
+  (rounded, `box_width = "text"` and `"full"`, padding), `case = "upper"`,
+  prefixes, number formats (`"{n}) "`, `"Chapter {n}: "`, `show = false`),
+  bullets, bars, table borders, stripes, captions centered.
+- **Inheritance and modes**: `heading` → `h1`, `[style.light…]`.
+- **Errors**: an unknown key gives a warning with its line, and the rest
+  applies.
+- `tomes config --style` parses back into the same style.
+
+## G. Man pages
+
+### G.1 How
+
+- **All man pages are one book**, `ManSource`: page `grep.1.html` is
+  rendered when it's read, with `mandoc -T html -O man=%N.%S.html` (macOS,
+  BSD, some Linux), so "SEE ALSO" links (`<a class="Xr" href="grep.1.html">`)
+  are links within the book: they open, and `Ctrl-o` goes back. On Linux
+  without mandoc, `groff -man -Thtml` (when installed, `groff` not just
+  `groff-base`).
+- **Without either**: read `man`'s formatted output (`MANWIDTH`, with
+  bold/underline as overstrike or SGR) and build the page from it: section
+  headings are unindented bold lines, options are bold terms with an
+  indented body, and `name(N)` in SEE ALSO becomes a link. Works wherever
+  `man` works (Docker images included, if they have man pages at all).
+- **Finding a page**: `man -w [section] name` gives the file; `.gz` is
+  decompressed (`flate2`). `man.1.html` with no section asks `man -w` for
+  the first.
+- **The format** (`src/formats/man.rs`): for mandoc's HTML, `section.Sh`
+  with `h1.Sh` → level-2 headings (the page's outline), `section.Ss` →
+  level 3, `dl.Bl-tag` → definition lists (options), `div.Bd` / `pre` → code
+  blocks (so `yc` copies examples), `a.Xr` → links. groff's HTML: `h2` and
+  `dl` likewise.
+
+### G.2 Using it
+
+- `tomes man jq` (also `tomes man 1 printf`) opens the page; `:man jq` and
+  `Space M` (a picker of man pages: `apropos`/`man -k`, filtered as you type)
+  while reading. A man page opened from a book is a book switch, so `Ctrl-o`
+  returns to the book.
+- **dsatcl**: `dsatcl tool jq` and the tool's entry in the book get "man
+  page" (`gm` on a tool name, or a link under its entry) when one is
+  installed, which it is in the Docker image.
+- `tomes -b man:jq cat` prints it; search inside a man page as in a book.
+
+### G.3 Tests
+
+- Fixtures: mandoc's HTML of two pages (one linking the other), groff's HTML
+  of one, and `man`'s formatted text of one (all committed, so tests need
+  no man pages).
+- Outline (sections), options as a definition list, examples as code, SEE
+  ALSO links resolve within the book, the fallback parser finds sections and
+  options.
+- By hand: macOS (mandoc), Debian with and without groff, and the dsatcl
+  Docker image.
+
+## H. Texinfo manuals
+
+- **The format** (`src/formats/texinfo.rs`): HTML made by `makeinfo`
+  (`<meta name="Generator" content="makeinfo">`), split by node (the GNU
+  manuals on gnu.org, e.g. `…/manual/html_node/`). The outline from the
+  contents (`div.contents` / `ul.toc-numbered-mark`, with chapter numbers);
+  skip the navigation panels (`div.nav-panel`, "Next:", "Up:") and the
+  index; `div.example` / `pre.example` are code blocks; `div.display`
+  quotes; Texinfo's own footnotes.
+- Also as one page (`html_mono`), where outline entries are anchors (C.3).
+- **Fixture**: a small `.texi` (two chapters, an example, a footnote, a
+  cross-reference) rendered with `makeinfo --html` (Homebrew's `texinfo`),
+  committed.
+- **Books**: the Bash Reference Manual, GNU Coreutils, Gawk (*Effective AWK
+  Programming*), GNU Make, sed, grep, GNU Emacs, under the topic
+  `command-line` (and `tools`).
+
+## I. Math
+
+### I.1 Display math as images
+
+- **When**: the terminal shows images (Kitty, iTerm2, Sixel); not with half
+  blocks or `images = "none"`, which show the TeX (or the Unicode version,
+  I.2).
+- **How**: TeX → Typst with **MiTeX** (`mitex` crate) → compiled with
+  **Typst** as a library (`typst`, `typst-svg`, a math font such as New
+  Computer Modern Math from `typst-assets`) → SVG → pixels with resvg (as
+  for SVG figures).
+  - The glyphs in the text color; the background transparent for Kitty and
+    iTerm2, the actual background for Sixel (no transparency).
+  - The size from the terminal's cell height (the image picker knows the
+    font size), so the math matches the text: one cell row per line of
+    math, centered like figures (`style.math_display`).
+- **Cache**: by TeX, colors, and cell size, in memory (and `cache/math/`); a
+  color or scheme change renders again.
+- **Errors**: MiTeX or Typst can't handle every LaTeX macro; on an error
+  show the TeX, and note it once in the status line.
+- `yc` on an equation copies its TeX; `Enter` shows it larger; search
+  matches the TeX.
+
+### I.2 Inline math as Unicode
+
+Inline math stays text (an image can't wrap with a sentence). A converter
+turns what it can into Unicode and leaves the rest as TeX: Greek letters,
+operators and relations (`\leq` ≤, `\sum` ∑, `\infty` ∞, `\to` →, …),
+super- and subscripts that exist in Unicode (`x^2` x², `x_i` xᵢ),
+`\frac{a}{b}` a/b, `\sqrt{x}` √x, `\mathbb{R}` ℝ, `\hat{x}` x̂. Also used
+for display math when there are no images.
+
+### I.3 Size first
+
+Step one is a branch that adds Typst and MiTeX and renders one formula, to
+measure the release binary (today 9.3 MB) and the time of the first
+formula. Then:
+
+- **Up to ~10 MB more**: built in, behind a `math` Cargo feature that the
+  release builds enable.
+- **More than that**: use an external `typst` when it's installed (`typst
+  compile` on a generated file, with MiTeX's output as input), and Unicode
+  otherwise.
+
+### I.4 Tests
+
+- The Unicode converter: a table of TeX → expected text.
+- Rendering: a few formulas from the fixtures (`\sum_{i=1}^n x_i`, a
+  fraction, a matrix) give an image of the expected height; an unknown
+  macro falls back to TeX.
+- By hand: *Introduction to Modern Statistics*, *Bayes Rules!*,
+  *Forecasting*, *Dive into Deep Learning* in Kitty, iTerm2, and a Sixel
+  terminal.
+
+## J. The website
+
+- **Books** (a new top-level page): a gallery generated from `books.toml`
+  by `docs/gd_prerender.py`: covers (linked, not copied), title, authors,
+  format, topics, and the command to open it (`tomes URL`); filters by
+  topic and format (a little JavaScript). `books.toml` itself is published
+  at the site's root, where tomes fetches it.
+- **Adding your book**: the "Adding a book" part of CONTRIBUTING, on the
+  website.
+- **Related tools**: from `notes/related-tools.md`.
+- **Color schemes**: every scheme, with a capture of the same page in it
+  (quarto-term captures with `tomes … --scheme NAME`), dark and light.
+- **Styles**: what a style is (scheme vs style), examples (a boxed centered
+  heading, numbered `1)`, centered captions), and the reference of every
+  key, generated from `assets/style.toml`.
+- **Supported formats**: EPUB, man pages, Texinfo added to the table.
+- Rebuild with `docs/build.sh`, commit `docs/_site`.
+
+## 1. Steps
+
+Each step ends with tests passing and a commit; a release after each group.
+
+**0.3.0: the library and the looks**
+
+1. **`books.toml`** (A): the file with today's 39 books (formats, topics,
+   covers where there are any), the loader, merging, fetching, the unit test,
+   CONTRIBUTING. `Space o` keeps its picker for now, fed by the loader.
+2. **The weekly check** (A.4): the workflow, run once by hand.
+3. **The library page, list view** (B), replacing the welcome page and the
+   `Space o` picker.
+4. **Covers and the grid** (B.2, B.4).
+5. **Color schemes** (E).
+6. **Styles, step 1 and 2** (F.5): the model, tokens, colors and attributes
+   from the style. Snapshot unchanged.
+7. **Styles, step 3** (F.5): the layout from the style, boxes, number
+   formats. Snapshot unchanged; the property tests.
+8. **The website for 0.3.0** (J: books, schemes, styles, related tools).
+9. **Release 0.3.0**; dsatcl follows.
+
+**0.4.0: more to read**
+
+10. **Outline entries inside a page** (C.3).
+11. **EPUB** (C).
+12. **Search across the library** (D).
+13. **Man pages** (G), then dsatcl's `tool` + man page.
+14. **Texinfo manuals** (H), and the GNU manuals in `books.toml`.
+15. **The website for 0.4.0**; **release 0.4.0**.
+
+**0.5.0: math**
+
+16. **Measure** Typst + MiTeX (I.3), decide built in or external.
+17. **Display math as images** (I.1).
+18. **Inline math as Unicode** (I.2).
+19. **The website** (math in the formats table, a capture); **release 0.5.0**.
+
+## 2. Risks and open questions
+
+- **The weekly check opens issues**: it needs `issues: write` and must not
+  open a new issue every week for the same broken book (update one
+  issue instead).
+- **Fetching `books.toml`** is a request to tomes.jeroenjanssens.com at most
+  once a week per user, with a generic User-Agent (`tomes/VERSION`), no
+  personal data. Say so in the docs; `library_url = ""` turns it off.
+- **Covers from other sites** can disappear or be large: a size limit (say
+  2 MB) and a timeout; the generated cover as fallback.
+- **The grid with half blocks** draws many images at once: make sure
+  scrolling stays fast (render covers once per size, reuse).
+- **EPUB's variety**: old EPUB 2 books, fixed-layout EPUBs (drawn as
+  pages: show what text there is and say it's fixed-layout), and odd
+  outlines. The fixtures cover the common cases; the books checked by hand
+  cover more.
+- **Styles make the layout configurable**: a style can make lines too wide
+  (big padding, prefixes). The layout must clamp, never panic: a property
+  test that random styles lay out every fixture page without panicking.
+- **Underline styles** (`curly`, `dotted`) need terminal support and
+  ratatui/crossterm support (SGR 4:3 and 58 for the color); where it's
+  missing they fall back to a plain underline.
+- **Man pages on Linux** differ (man-db vs mandoc, groff present or not);
+  the fallback parser has to be good enough for the dsatcl image.
+- **Typst's size and start-up time** (I.3), and LaTeX that MiTeX can't
+  convert (macros defined by the book: Quarto books sometimes define
+  `\newcommand`s in a hidden block; collect and apply them).
