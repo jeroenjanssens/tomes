@@ -40,6 +40,7 @@ fn pandoc(style: &mut Style, class: &str) {
         "va" => Some(Token::Variable),
         "bu" | "ex" => Some(Token::Builtin),
         "al" | "er" => Some(Token::Error),
+        "op" => Some(Token::Operator),
         _ => style.token,
     }
 }
@@ -56,6 +57,7 @@ fn pygments(style: &mut Style, class: &str) {
         "na" => Token::Constant,
         "m" | "mi" | "mf" | "mh" | "mo" | "mb" | "il" => Token::Number,
         "err" | "gr" | "gt" => Token::Error,
+        "o" => Token::Operator,
         // Generic tokens (prompts, diffs) keep their own look
         "gp" => return style.dim = true,
         "gh" | "gu" => return style.bold = true,

@@ -834,9 +834,10 @@ Each step ends with tests passing and a commit; a release after each group.
   (`[style.book.dark.hint]`); within a layer from the parent to the child.
   Hint labels in light book colors use palette color 0 (before: the dark
   palette's background); everything else is exactly as before. Tokens:
-  operators aren't tagged yet (`syntax.operator`), because tagging them
-  splits runs of code, which changes the bytes of the snapshot (not the
-  look); that comes in a commit of its own. Bold terminal output uses
+  operators were tagged in a commit of their own (`syntax.operator`),
+  because tagging them splits runs of code, which changes the bytes of the
+  snapshot (four pages) but not the look: every character has the same
+  text and attributes. Bold terminal output uses
   `strong`, as bold text in a paragraph does. Checked: the snapshot, and
   `cat` in book colors and two schemes, light and dark, on every fixture
   page, and the reader's screens (text, outline, picker, hints) in all
