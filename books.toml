@@ -1,0 +1,422 @@
+# The books that tomes shows in its library: good books that are free to read
+# online. tomes has a copy built in, and fetches the latest from
+# https://tomes.jeroenjanssens.com/books.toml once a week.
+#
+# To add a book, see CONTRIBUTING.md ("Adding a book"). Required: title,
+# authors, url. Topics must come from the list below.
+
+version = 1
+
+topics = ["r", "python", "julia", "rust", "command-line", "data-science",
+          "statistics", "machine-learning", "visualization", "programming",
+          "databases", "geospatial", "text", "web", "tools"]
+
+[[book]]
+title = "Data Science at the Command Line"
+edition = "2e"
+authors = ["Jeroen Janssens"]
+publisher = "O'Reilly"
+year = 2021
+url = "https://dsatcl.jeroenjanssens.com/"
+format = "quarto"
+topics = ["command-line", "data-science"]
+cover = "https://dsatcl.jeroenjanssens.com/images/cover-small.png"
+description = "Obtain, scrub, explore, and model data with small command-line tools."
+
+[[book]]
+title = "R for Data Science"
+edition = "2e"
+authors = ["Hadley Wickham", "Mine Çetinkaya-Rundel", "Garrett Grolemund"]
+publisher = "O'Reilly"
+year = 2023
+url = "https://r4ds.hadley.nz/"
+format = "quarto"
+topics = ["r", "data-science"]
+cover = "https://r4ds.hadley.nz/cover.jpg"
+description = "Import, tidy, transform, visualize, and model data with R and the tidyverse."
+
+[[book]]
+title = "Python for Data Analysis"
+edition = "3e"
+authors = ["Wes McKinney"]
+publisher = "O'Reilly"
+year = 2022
+url = "https://wesmckinney.com/book/"
+format = "quarto"
+topics = ["python", "data-science"]
+cover = "https://wesmckinney.com/book/images/cover.png"
+description = "Data wrangling with pandas, NumPy, and Jupyter."
+
+[[book]]
+title = "R Packages"
+edition = "2e"
+authors = ["Hadley Wickham", "Jennifer Bryan"]
+publisher = "O'Reilly"
+year = 2023
+url = "https://r-pkgs.org/"
+format = "quarto"
+topics = ["r", "programming"]
+cover = "https://r-pkgs.org/images/cover-2e-small.png"
+description = "How to create a package, the unit of shareable, reusable R code."
+
+[[book]]
+title = "ggplot2: Elegant Graphics for Data Analysis"
+edition = "3e"
+authors = ["Hadley Wickham", "Danielle Navarro", "Thomas Lin Pedersen"]
+publisher = "Springer"
+url = "https://ggplot2-book.org/"
+format = "quarto"
+topics = ["r", "visualization"]
+cover = "https://ggplot2-book.org/cover.jpg"
+description = "The grammar of graphics behind ggplot2, and how to use it."
+
+[[book]]
+title = "Forecasting: Principles and Practice"
+edition = "3e"
+authors = ["Rob J Hyndman", "George Athanasopoulos"]
+publisher = "OTexts"
+year = 2021
+url = "https://otexts.com/fpp3/"
+format = "quarto"
+topics = ["r", "statistics"]
+cover = "https://otexts.com/fpp3/figs/fpp3_front_cover.jpg"
+description = "Forecasting methods, with R and the tidyverts packages."
+
+[[book]]
+title = "Feature Engineering and Selection"
+authors = ["Max Kuhn", "Kjell Johnson"]
+publisher = "CRC Press"
+year = 2019
+url = "https://bookdown.org/max/FES/"
+format = "quarto"
+topics = ["r", "machine-learning"]
+cover = "https://bookdown.org/max/FES/premade/logo.jpeg"
+description = "Ways to find good predictors for predictive models."
+
+[[book]]
+title = "Dive into Deep Learning"
+authors = ["Aston Zhang", "Zachary C. Lipton", "Mu Li", "Alexander J. Smola"]
+publisher = "Cambridge University Press"
+year = 2023
+url = "https://d2l.ai/"
+format = "quarto"
+topics = ["python", "machine-learning"]
+cover = "https://d2l.ai/static/landing/cover-second-edition.jpg"
+description = "Deep learning, with the math, the code, and the discussion side by side."
+
+[[book]]
+title = "Telling Stories with Data"
+authors = ["Rohan Alexander"]
+publisher = "CRC Press"
+year = 2023
+url = "https://tellingstorieswithdata.com/"
+format = "quarto"
+topics = ["r", "data-science", "statistics"]
+cover = "https://tellingstorieswithdata.com/figures/tellingstorieswithdatapainting.png"
+description = "The whole workflow of a data science project, from gathering data to writing about it."
+
+[[book]]
+title = "Introduction to Data Science"
+authors = ["Rafael A. Irizarry"]
+publisher = "CRC Press"
+url = "https://rafalab.dfci.harvard.edu/dsbook-part-1/"
+format = "quarto"
+topics = ["r", "data-science"]
+cover = "https://rafalab.dfci.harvard.edu/dsbook-part-1/cover.png"
+description = "R, data wrangling, and visualization, with case studies."
+
+[[book]]
+title = "Introduction to Modern Statistics"
+edition = "2e"
+authors = ["Mine Çetinkaya-Rundel", "Johanna Hardin"]
+publisher = "OpenIntro"
+url = "https://openintro-ims.netlify.app/"
+format = "quarto"
+topics = ["r", "statistics"]
+cover = "https://openintro-ims.netlify.app/images/IMS2_front_cover.png"
+description = "An introductory statistics course with data and simulation."
+
+[[book]]
+title = "Causal Inference in R"
+authors = ["Malcolm Barrett", "Lucy D'Agostino McGowan", "Travis Gerke"]
+url = "https://www.r-causal.org/"
+format = "quarto"
+topics = ["r", "statistics"]
+description = "Causal inference from observational data, with R."
+
+[[book]]
+title = "Feature Engineering A-Z"
+authors = ["Emil Hvitfeldt"]
+url = "https://feaz-book.com/"
+format = "quarto"
+topics = ["r", "python", "machine-learning"]
+description = "A catalog of feature engineering methods, with R and Python."
+
+[[book]]
+title = "Applied Machine Learning Using mlr3 in R"
+authors = ["Bernd Bischl", "Raphael Sonabend", "Lars Kotthoff", "Michel Lang"]
+publisher = "CRC Press"
+url = "https://mlr3book.mlr-org.com/"
+format = "quarto"
+topics = ["r", "machine-learning"]
+description = "Machine learning in R with the mlr3 ecosystem."
+
+[[book]]
+title = "Deep Learning and Scientific Computing with R torch"
+authors = ["Sigrid Keydana"]
+publisher = "CRC Press"
+url = "https://skeydan.github.io/Deep-Learning-and-Scientific-Computing-with-R-torch/"
+format = "quarto"
+topics = ["r", "machine-learning"]
+description = "torch for R: tensors, automatic differentiation, deep learning, and more."
+
+[[book]]
+title = "Geocomputation with Python"
+authors = ["Michael Dorman", "Anita Graser", "Jakub Nowosad", "Robin Lovelace"]
+publisher = "CRC Press"
+url = "https://py.geocompx.org/"
+format = "quarto"
+topics = ["python", "geospatial"]
+cover = "https://geocompx.org/static/img/book_cover_py.png"
+description = "Geographic data analysis with Python."
+
+[[book]]
+title = "Data Visualization: A Practical Introduction"
+authors = ["Kieran Healy"]
+publisher = "Princeton University Press"
+url = "https://socviz.co/"
+format = "quarto"
+topics = ["r", "visualization"]
+cover = "https://socviz.co/assets/cover/dv-cover-2e.png"
+description = "Effective graphs with R and ggplot2, and why they work."
+
+[[book]]
+title = "What They Forgot to Teach You About R"
+authors = ["Jennifer Bryan", "Jim Hester", "Shannon Pileggi", "E. David Aja"]
+url = "https://rstats.wtf/"
+format = "quarto"
+topics = ["r", "tools"]
+description = "Workflows, projects, and habits for working with R."
+
+[[book]]
+title = "Tidy Design Principles"
+authors = ["Hadley Wickham"]
+url = "https://design.tidyverse.org/"
+format = "quarto"
+topics = ["r", "programming"]
+description = "The principles behind the design of tidyverse functions."
+
+[[book]]
+title = "Mastering Shiny"
+authors = ["Hadley Wickham"]
+publisher = "O'Reilly"
+year = 2021
+url = "https://mastering-shiny.org/"
+format = "bookdown"
+topics = ["r", "web"]
+cover = "https://mastering-shiny.org/cover.png"
+description = "Interactive web apps with R and Shiny."
+
+[[book]]
+title = "Tidy Modeling with R"
+authors = ["Max Kuhn", "Julia Silge"]
+publisher = "O'Reilly"
+year = 2022
+url = "https://www.tmwr.org/"
+format = "bookdown"
+topics = ["r", "machine-learning"]
+cover = "https://www.tmwr.org/images/cover.png"
+description = "Modeling and machine learning with the tidymodels packages."
+
+[[book]]
+title = "Text Mining with R"
+authors = ["Julia Silge", "David Robinson"]
+publisher = "O'Reilly"
+year = 2017
+url = "https://www.tidytextmining.com/"
+format = "bookdown"
+topics = ["r", "text"]
+cover = "https://www.tidytextmining.com/images/cover.png"
+description = "Text analysis with tidy data principles and the tidytext package."
+
+[[book]]
+title = "R Graphics Cookbook"
+edition = "2e"
+authors = ["Winston Chang"]
+publisher = "O'Reilly"
+year = 2018
+url = "https://r-graphics.org/"
+format = "bookdown"
+topics = ["r", "visualization"]
+cover = "https://r-graphics.org/cover.jpg"
+description = "Recipes for making graphs in R, mostly with ggplot2."
+
+[[book]]
+title = "Fundamentals of Data Visualization"
+authors = ["Claus O. Wilke"]
+publisher = "O'Reilly"
+year = 2019
+url = "https://clauswilke.com/dataviz/"
+format = "bookdown"
+topics = ["visualization"]
+cover = "https://clauswilke.com/dataviz/cover.png"
+description = "Visualizations that reflect the data, tell a story, and look professional."
+
+[[book]]
+title = "Efficient R Programming"
+authors = ["Colin Gillespie", "Robin Lovelace"]
+publisher = "O'Reilly"
+year = 2016
+url = "https://csgillespie.github.io/efficientR/"
+format = "bookdown"
+topics = ["r", "programming"]
+cover = "https://csgillespie.github.io/efficientR/figures/f0_web.png"
+description = "Getting more done with R: faster code and better workflows."
+
+[[book]]
+title = "Hands-On Programming with R"
+authors = ["Garrett Grolemund"]
+publisher = "O'Reilly"
+year = 2014
+url = "https://rstudio-education.github.io/hopr/"
+format = "bookdown"
+topics = ["r", "programming"]
+cover = "https://rstudio-education.github.io/hopr/cover.png"
+description = "An introduction to programming in R, through hands-on projects."
+
+[[book]]
+title = "Advanced R"
+edition = "2e"
+authors = ["Hadley Wickham"]
+publisher = "CRC Press"
+year = 2019
+url = "https://adv-r.hadley.nz/"
+format = "bookdown"
+topics = ["r", "programming"]
+cover = "https://adv-r.hadley.nz/cover.png"
+description = "How R works: environments, functions, object-oriented programming, metaprogramming."
+
+[[book]]
+title = "R Markdown: The Definitive Guide"
+authors = ["Yihui Xie", "J. J. Allaire", "Garrett Grolemund"]
+publisher = "CRC Press"
+year = 2018
+url = "https://bookdown.org/yihui/rmarkdown/"
+format = "bookdown"
+topics = ["r", "tools"]
+cover = "https://bookdown.org/yihui/rmarkdown/images/cover.png"
+description = "A reference to R Markdown: documents, presentations, dashboards, and books."
+
+[[book]]
+title = "Geocomputation with R"
+edition = "2e"
+authors = ["Robin Lovelace", "Jakub Nowosad", "Jannes Muenchow"]
+publisher = "CRC Press"
+url = "https://r.geocompx.org/"
+format = "bookdown"
+topics = ["r", "geospatial"]
+cover = "https://r.geocompx.org/images/cover2.png"
+description = "Analyzing, visualizing, and modeling geographic data with R."
+
+[[book]]
+title = "Supervised Machine Learning for Text Analysis in R"
+authors = ["Emil Hvitfeldt", "Julia Silge"]
+publisher = "CRC Press"
+year = 2021
+url = "https://smltar.com/"
+format = "bookdown"
+topics = ["r", "machine-learning", "text"]
+cover = "https://smltar.com/cover.jpg"
+description = "Predictive models for text, from regression to deep learning."
+
+[[book]]
+title = "Bayes Rules!"
+authors = ["Alicia A. Johnson", "Miles Q. Ott", "Mine Dogucu"]
+publisher = "CRC Press"
+year = 2022
+url = "https://www.bayesrulesbook.com/"
+format = "bookdown"
+topics = ["r", "statistics"]
+cover = "https://www.bayesrulesbook.com/chapters/figs/index/book_cover.jpeg"
+description = "An introduction to applied Bayesian modeling."
+
+[[book]]
+title = "Statistical Inference via Data Science (ModernDive)"
+authors = ["Chester Ismay", "Albert Y. Kim"]
+publisher = "CRC Press"
+url = "https://moderndive.com/"
+format = "bookdown"
+topics = ["r", "statistics"]
+cover = "https://moderndive.com/images/logos/v2_cover.jpg"
+description = "Statistical inference with tidyverse tools."
+
+[[book]]
+title = "Data Science: A First Introduction"
+authors = ["Tiffany Timbers", "Trevor Campbell", "Melissa Lee"]
+publisher = "CRC Press"
+year = 2022
+url = "https://datasciencebook.ca/"
+format = "bookdown"
+topics = ["r", "data-science"]
+cover = "https://datasciencebook.ca/img/frontmatter/ds-a-first-intro-cover.jpg"
+description = "A first introduction to data science, with R."
+
+[[book]]
+title = "Happy Git and GitHub for the useR"
+authors = ["Jennifer Bryan"]
+url = "https://happygitwithr.com/"
+format = "bookdown"
+topics = ["r", "tools"]
+description = "Using Git and GitHub with R and RStudio."
+
+[[book]]
+title = "Think Python"
+edition = "3e"
+authors = ["Allen B. Downey"]
+publisher = "O'Reilly"
+year = 2024
+url = "https://allendowney.github.io/ThinkPython/"
+format = "jupyter-book"
+topics = ["python", "programming"]
+cover = "https://raw.githubusercontent.com/AllenDowney/ThinkPython/v3/think_python_3e.jpg"
+description = "An introduction to Python for beginners, as Jupyter notebooks."
+
+[[book]]
+title = "Think Stats"
+edition = "3e"
+authors = ["Allen B. Downey"]
+publisher = "O'Reilly"
+url = "https://allendowney.github.io/ThinkStats/"
+format = "jupyter-book"
+topics = ["python", "statistics"]
+cover = "https://raw.githubusercontent.com/AllenDowney/ThinkStats/v3/think_stats_3e_cover_medium.jpg"
+description = "Exploratory data analysis and statistics in Python with pandas."
+
+[[book]]
+title = "Think Bayes"
+edition = "2e"
+authors = ["Allen B. Downey"]
+publisher = "O'Reilly"
+year = 2021
+url = "https://allendowney.github.io/ThinkBayes2/"
+format = "jupyter-book"
+topics = ["python", "statistics"]
+cover = "https://greenteapress.com/wp/wp-content/uploads/2021/04/think_bayes_2e_cover_medium.jpg"
+description = "Bayesian statistics with Python and computation instead of calculus."
+
+[[book]]
+title = "The Rust Programming Language"
+authors = ["Steve Klabnik", "Carol Nichols", "Chris Krycho"]
+publisher = "No Starch Press"
+url = "https://doc.rust-lang.org/book/"
+format = "mdbook"
+topics = ["rust", "programming"]
+description = "The official introduction to Rust."
+
+[[book]]
+title = "Rust by Example"
+authors = ["The Rust Project"]
+url = "https://doc.rust-lang.org/rust-by-example/"
+format = "mdbook"
+topics = ["rust", "programming"]
+description = "Rust concepts and the standard library, as runnable examples."

@@ -38,7 +38,7 @@ use crate::config::{Config, State};
 use crate::source::{Source, UrlSource};
 use crate::theme::{ColorMode, Theme};
 
-use crate::{config, images, keys, layout, model, search, source, ui};
+use crate::{config, images, keys, layout, library, model, search, source, ui};
 
 #[derive(Parser)]
 #[command(subcommand_precedence_over_arg = true)]
@@ -129,6 +129,9 @@ enum Cmd {
         /// Write an example configuration file if there is none
         #[arg(long)]
         init: bool,
+        /// Check the configuration and your list of books, and say what's wrong
+        #[arg(long)]
+        check: bool,
     },
 }
 
@@ -360,7 +363,21 @@ fn run(profile: &Profile) -> Result<()> {
             }
             return Ok(());
         }
-        Some(Cmd::Config { init }) => {
+        Some(Cmd::Config { check: true, .. }) => {
+            let mut problems = Vec::new();
+            problems.extend(config_error.clone());
+            problems.extend(keys::Keymap::new(&config.keys_preset, &config.keys).1);
+            problems.extend(library::books().1);
+            for p in &problems {
+                say!("{p}");
+            }
+            if problems.is_empty() {
+                say!("No problems found.");
+                return Ok(());
+            }
+            std::process::exit(1);
+        }
+        Some(Cmd::Config { init, .. }) => {
             let path = config::config_path().context("no home directory")?;
             if *init && !path.exists() {
                 if let Some(d) = path.parent() {
@@ -552,6 +569,7 @@ fn run(profile: &Profile) -> Result<()> {
         start = Some((href, None));
     }
 
+    library::refresh_in_background(&config.library_url, config.cache_days);
     let (keymap, key_errors) = keys::Keymap::new(&config.keys_preset, &config.keys);
     if cli.no_mouse {
         config.mouse = Some(false);
@@ -604,6 +622,8 @@ fn run(profile: &Profile) -> Result<()> {
         app.toast(format!("Config error: {e}"));
     } else if let Some(e) = key_errors.first() {
         app.toast(format!("Config: {e}"));
+    } else if let Some(e) = library::books().1.first() {
+        app.toast(e.clone());
     } else if app.state.books.get(&app.book.source.key()).is_none_or(|b| b.visited.len() <= 1) {
         app.toast("Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search");
     }

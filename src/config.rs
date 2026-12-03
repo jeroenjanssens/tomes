@@ -73,6 +73,9 @@ pub struct Config {
     /// Read a book from the web from the cache for this many days after
     /// downloading it, then check the web again (0: always check)
     pub cache_days: u64,
+    /// Where the list of books in the library comes from (`""`: only the
+    /// copy built into the program, and yours)
+    pub library_url: String,
 }
 
 impl Default for Config {
@@ -99,6 +102,7 @@ impl Default for Config {
             keys_preset: "vim".into(),
             keys: HashMap::new(),
             cache_days: 7,
+            library_url: crate::library::DEFAULT_URL.into(),
         }
     }
 }
@@ -237,6 +241,7 @@ pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are
 # sidebar = true
 # fold_output_after = 30     # fold long output (0: never)
 # cache_days = 7             # read books from the web from the cache for 7 days (0: always check the web)
+# library_url = "https://tomes.jeroenjanssens.com/books.toml"  # the list of books ("": don't fetch it)
 # clipboard = "auto"         # system, tmux, or osc52
 # send = "auto"              # where `s` sends commands: tmux, terminal, or clipboard
 # terminal_position = "auto" # bottom or right

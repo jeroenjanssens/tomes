@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **The list of books is `books.toml`.** It's built in, and tomes fetches
+  the latest version from the website once a week (in the background), so
+  new books don't need a release. `library_url` points elsewhere, or `""`
+  turns that off. Covers, topics, and descriptions are in the list too.
+- **Your own list**: a `books.toml` next to `config.toml` adds private
+  books and books on your computer to `Space o`.
+- `tomes config --check` reports problems in the configuration, the keys,
+  and your list of books.
+- CONTRIBUTING.md explains how to add a book.
+
 ## 0.2.0 (2026-12-02)
 
 - **A cache first.** A book from the web is downloaded once and then read

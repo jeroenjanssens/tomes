@@ -1853,26 +1853,35 @@ impl App {
                 action: PickAction::OpenBook(location),
             });
         }
-        for e in crate::library::BOOKS {
+        let (mut books, _) = crate::library::books();
+        // The book built into this program comes first
+        if let Some(b) = crate::source::built_in() {
+            if let Some(i) = books.iter().position(|e| e.url == b.url) {
+                let e = books.remove(i);
+                books.insert(0, e);
+            }
+        }
+        for e in books {
             let built_in = crate::source::built_in().filter(|b| b.url == e.url);
             let key = match &built_in {
                 Some(b) => b.key.to_string(),
-                None => e.url.to_string(),
+                None => e.location(),
             };
             if seen.contains(&key) {
                 continue;
             }
-            let location = key.clone();
-            let by = if e.publisher.is_empty() {
-                format!("{} · {}", e.authors, e.format)
-            } else {
-                format!("{} · {} · {}", e.authors, e.publisher, e.format)
-            };
+            let mut detail = vec![e.authors_text()];
+            detail.extend(e.publisher.clone());
+            if built_in.is_some() {
+                detail.push("in this program".into());
+            } else if let Some(k) = e.format {
+                detail.push(k.label().into());
+            }
             items.push(PickItem {
                 icon: "◇".into(),
-                text: e.title.into(),
-                detail: by,
-                action: PickAction::OpenBook(location),
+                text: e.full_title(),
+                detail: detail.join(" · "),
+                action: PickAction::OpenBook(key),
             });
         }
         self.mode = Mode::Picker(Picker {

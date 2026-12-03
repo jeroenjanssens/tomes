@@ -1,288 +1,311 @@
-//! A curated list of good books that are free to read online, made with
-//! Quarto, bookdown, Jupyter Book, or mdBook (checked 2026-12-02: each is
-//! detected as its format and its outline and text read well).
+//! The library: good books that are free to read online, from `books.toml`.
+//!
+//! Three lists, merged in this order (a later entry with the same URL
+//! replaces an earlier one):
+//!
+//! 1. the copy built into the program (`books.toml` in the repository);
+//! 2. the latest one from the website, fetched in the background at most
+//!    once every `cache_days`, and cached;
+//! 3. yours: `books.toml` next to `config.toml`, for private books, local
+//!    paths, and EPUBs you bought.
 
-pub struct Entry {
-    pub title: &'static str,
-    pub authors: &'static str,
-    pub publisher: &'static str,
-    pub url: &'static str,
-    /// How it's made, as `Format::name` says it
-    pub format: &'static str,
+use std::path::PathBuf;
+use std::time::Duration;
+
+use serde::Deserialize;
+
+/// The list built into the program
+pub const BUILT_IN: &str = include_str!("../books.toml");
+
+/// Where the latest list is (`library_url` in the configuration changes it)
+pub const DEFAULT_URL: &str = "https://tomes.jeroenjanssens.com/books.toml";
+
+/// The version of the list's format that this program reads
+const VERSION: u32 = 1;
+
+/// How a book is made
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Kind {
+    Quarto,
+    Bookdown,
+    JupyterBook,
+    Mdbook,
+    Epub,
+    Texinfo,
 }
 
-pub const BOOKS: &[Entry] = &[
-    Entry {
-        title: "Data Science at the Command Line (2e)",
-        authors: "Jeroen Janssens",
-        publisher: "O'Reilly",
-        url: "https://dsatcl.jeroenjanssens.com/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "R for Data Science (2e)",
-        authors: "Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund",
-        publisher: "O'Reilly",
-        url: "https://r4ds.hadley.nz/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Python for Data Analysis (3e)",
-        authors: "Wes McKinney",
-        publisher: "O'Reilly",
-        url: "https://wesmckinney.com/book/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "R Packages (2e)",
-        authors: "Hadley Wickham and Jennifer Bryan",
-        publisher: "O'Reilly",
-        url: "https://r-pkgs.org/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "ggplot2: Elegant Graphics for Data Analysis (3e)",
-        authors: "Hadley Wickham, Danielle Navarro, and Thomas Lin Pedersen",
-        publisher: "Springer",
-        url: "https://ggplot2-book.org/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Forecasting: Principles and Practice (3e)",
-        authors: "Rob J Hyndman and George Athanasopoulos",
-        publisher: "OTexts",
-        url: "https://otexts.com/fpp3/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Feature Engineering and Selection",
-        authors: "Max Kuhn and Kjell Johnson",
-        publisher: "CRC Press",
-        url: "https://bookdown.org/max/FES/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Dive into Deep Learning",
-        authors: "Aston Zhang, Zachary C. Lipton, Mu Li, and Alexander J. Smola",
-        publisher: "Cambridge University Press",
-        url: "https://d2l.ai/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Telling Stories with Data",
-        authors: "Rohan Alexander",
-        publisher: "CRC Press",
-        url: "https://tellingstorieswithdata.com/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Introduction to Data Science",
-        authors: "Rafael A. Irizarry",
-        publisher: "CRC Press",
-        url: "https://rafalab.dfci.harvard.edu/dsbook-part-1/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Introduction to Modern Statistics (2e)",
-        authors: "Mine Çetinkaya-Rundel and Johanna Hardin",
-        publisher: "OpenIntro",
-        url: "https://openintro-ims.netlify.app/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Causal Inference in R",
-        authors: "Malcolm Barrett, Lucy D'Agostino McGowan, and Travis Gerke",
-        publisher: "",
-        url: "https://www.r-causal.org/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Feature Engineering A-Z",
-        authors: "Emil Hvitfeldt",
-        publisher: "",
-        url: "https://feaz-book.com/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Applied Machine Learning Using mlr3 in R",
-        authors: "Bernd Bischl, Raphael Sonabend, Lars Kotthoff, and Michel Lang",
-        publisher: "CRC Press",
-        url: "https://mlr3book.mlr-org.com/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Deep Learning and Scientific Computing with R torch",
-        authors: "Sigrid Keydana",
-        publisher: "CRC Press",
-        url: "https://skeydan.github.io/Deep-Learning-and-Scientific-Computing-with-R-torch/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Geocomputation with Python",
-        authors: "Michael Dorman, Anita Graser, Jakub Nowosad, and Robin Lovelace",
-        publisher: "CRC Press",
-        url: "https://py.geocompx.org/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Data Visualization: A Practical Introduction",
-        authors: "Kieran Healy",
-        publisher: "Princeton University Press",
-        url: "https://socviz.co/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "What They Forgot to Teach You About R",
-        authors: "Jennifer Bryan, Jim Hester, Shannon Pileggi, and E. David Aja",
-        publisher: "",
-        url: "https://rstats.wtf/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Tidy Design Principles",
-        authors: "Hadley Wickham",
-        publisher: "",
-        url: "https://design.tidyverse.org/",
-        format: "Quarto",
-    },
-    Entry {
-        title: "Mastering Shiny",
-        authors: "Hadley Wickham",
-        publisher: "O'Reilly",
-        url: "https://mastering-shiny.org/",
-        format: "bookdown (bs4_book)",
-    },
-    Entry {
-        title: "Tidy Modeling with R",
-        authors: "Max Kuhn and Julia Silge",
-        publisher: "O'Reilly",
-        url: "https://www.tmwr.org/",
-        format: "bookdown (GitBook)",
-    },
-    Entry {
-        title: "Text Mining with R",
-        authors: "Julia Silge and David Robinson",
-        publisher: "O'Reilly",
-        url: "https://www.tidytextmining.com/",
-        format: "bookdown (bs4_book)",
-    },
-    Entry {
-        title: "R Graphics Cookbook (2e)",
-        authors: "Winston Chang",
-        publisher: "O'Reilly",
-        url: "https://r-graphics.org/",
-        format: "bookdown (GitBook)",
-    },
-    Entry {
-        title: "Fundamentals of Data Visualization",
-        authors: "Claus O. Wilke",
-        publisher: "O'Reilly",
-        url: "https://clauswilke.com/dataviz/",
-        format: "bookdown (GitBook)",
-    },
-    Entry {
-        title: "Efficient R Programming",
-        authors: "Colin Gillespie and Robin Lovelace",
-        publisher: "O'Reilly",
-        url: "https://csgillespie.github.io/efficientR/",
-        format: "bookdown (GitBook)",
-    },
-    Entry {
-        title: "Hands-On Programming with R",
-        authors: "Garrett Grolemund",
-        publisher: "O'Reilly",
-        url: "https://rstudio-education.github.io/hopr/",
-        format: "bookdown (GitBook)",
-    },
-    Entry {
-        title: "Advanced R (2e)",
-        authors: "Hadley Wickham",
-        publisher: "CRC Press",
-        url: "https://adv-r.hadley.nz/",
-        format: "bookdown (bs4_book)",
-    },
-    Entry {
-        title: "R Markdown: The Definitive Guide",
-        authors: "Yihui Xie, J. J. Allaire, and Garrett Grolemund",
-        publisher: "CRC Press",
-        url: "https://bookdown.org/yihui/rmarkdown/",
-        format: "bookdown (GitBook)",
-    },
-    Entry {
-        title: "Geocomputation with R (2e)",
-        authors: "Robin Lovelace, Jakub Nowosad, and Jannes Muenchow",
-        publisher: "CRC Press",
-        url: "https://r.geocompx.org/",
-        format: "bookdown (bs4_book)",
-    },
-    Entry {
-        title: "Supervised Machine Learning for Text Analysis in R",
-        authors: "Emil Hvitfeldt and Julia Silge",
-        publisher: "CRC Press",
-        url: "https://smltar.com/",
-        format: "bookdown (GitBook)",
-    },
-    Entry {
-        title: "Bayes Rules!",
-        authors: "Alicia A. Johnson, Miles Q. Ott, and Mine Dogucu",
-        publisher: "CRC Press",
-        url: "https://www.bayesrulesbook.com/",
-        format: "bookdown (GitBook)",
-    },
-    Entry {
-        title: "Statistical Inference via Data Science (ModernDive)",
-        authors: "Chester Ismay and Albert Y. Kim",
-        publisher: "CRC Press",
-        url: "https://moderndive.com/",
-        format: "bookdown (GitBook)",
-    },
-    Entry {
-        title: "Data Science: A First Introduction",
-        authors: "Tiffany Timbers, Trevor Campbell, and Melissa Lee",
-        publisher: "CRC Press",
-        url: "https://datasciencebook.ca/",
-        format: "bookdown (GitBook)",
-    },
-    Entry {
-        title: "Happy Git and GitHub for the useR",
-        authors: "Jennifer Bryan",
-        publisher: "",
-        url: "https://happygitwithr.com/",
-        format: "bookdown (bs4_book)",
-    },
-    Entry {
-        title: "Think Python (3e)",
-        authors: "Allen B. Downey",
-        publisher: "O'Reilly",
-        url: "https://allendowney.github.io/ThinkPython/",
-        format: "Jupyter Book",
-    },
-    Entry {
-        title: "Think Stats (3e)",
-        authors: "Allen B. Downey",
-        publisher: "O'Reilly",
-        url: "https://allendowney.github.io/ThinkStats/",
-        format: "Jupyter Book",
-    },
-    Entry {
-        title: "Think Bayes (2e)",
-        authors: "Allen B. Downey",
-        publisher: "O'Reilly",
-        url: "https://allendowney.github.io/ThinkBayes2/",
-        format: "Jupyter Book",
-    },
-    Entry {
-        title: "The Rust Programming Language",
-        authors: "Steve Klabnik, Carol Nichols, and Chris Krycho",
-        publisher: "No Starch Press",
-        url: "https://doc.rust-lang.org/book/",
-        format: "mdBook",
-    },
-    Entry {
-        title: "Rust by Example",
-        authors: "The Rust Project",
-        publisher: "",
-        url: "https://doc.rust-lang.org/rust-by-example/",
-        format: "mdBook",
-    },
-];
+#[allow(dead_code)]
+impl Kind {
+    pub fn label(self) -> &'static str {
+        match self {
+            Kind::Quarto => "Quarto",
+            Kind::Bookdown => "bookdown",
+            Kind::JupyterBook => "Jupyter Book",
+            Kind::Mdbook => "mdBook",
+            Kind::Epub => "EPUB",
+            Kind::Texinfo => "Texinfo",
+        }
+    }
+
+    /// The kind of a detected format, from `Format::name()`
+    /// (`"bookdown (GitBook)"` is bookdown)
+    pub fn of_format(name: &str) -> Option<Kind> {
+        let n = name.to_lowercase();
+        [Kind::Quarto, Kind::Bookdown, Kind::JupyterBook, Kind::Mdbook, Kind::Epub, Kind::Texinfo]
+            .into_iter()
+            .find(|k| n.starts_with(&k.label().to_lowercase()))
+    }
+}
+
+/// A book in the list
+#[derive(Clone, Debug, Deserialize)]
+#[allow(dead_code)]
+pub struct Entry {
+    pub title: String,
+    /// `"2e"`
+    pub edition: Option<String>,
+    pub authors: Vec<String>,
+    /// Of the printed edition
+    pub publisher: Option<String>,
+    pub year: Option<u32>,
+    /// A URL; in your own list also a path or a `file://` URL
+    pub url: String,
+    pub format: Option<Kind>,
+    #[serde(default)]
+    pub topics: Vec<String>,
+    /// An ISO 639-1 code (default `en`)
+    pub language: Option<String>,
+    pub license: Option<String>,
+    pub cover: Option<String>,
+    pub description: Option<String>,
+    /// From your own `books.toml`
+    #[serde(skip)]
+    pub mine: bool,
+}
+
+#[allow(dead_code)]
+impl Entry {
+    /// The title with the edition: `R for Data Science (2e)`
+    pub fn full_title(&self) -> String {
+        match &self.edition {
+            Some(e) => format!("{} ({e})", self.title),
+            None => self.title.clone(),
+        }
+    }
+
+    /// `A`, `A and B`, `A, B, and C`
+    pub fn authors_text(&self) -> String {
+        match self.authors.as_slice() {
+            [] => String::new(),
+            [a] => a.clone(),
+            [a, b] => format!("{a} and {b}"),
+            [rest @ .., last] => format!("{}, and {last}", rest.join(", ")),
+        }
+    }
+
+    pub fn language(&self) -> &str {
+        self.language.as_deref().unwrap_or("en")
+    }
+
+    /// Where to open it: the URL, or a path (`file://` taken off)
+    pub fn location(&self) -> String {
+        let u = self.url.strip_prefix("file://").unwrap_or(&self.url);
+        u.to_string()
+    }
+}
+
+/// A list as read from a file: its entries, and what was wrong with it
+#[derive(Default)]
+pub struct List {
+    pub version: u32,
+    pub topics: Vec<String>,
+    pub books: Vec<Entry>,
+    pub warnings: Vec<String>,
+}
+
+/// Read a list. An entry with an error is left out (with a warning); the
+/// rest is kept.
+pub fn parse(text: &str, name: &str) -> List {
+    let mut list = List::default();
+    let table: toml::Table = match toml::from_str(text) {
+        Ok(t) => t,
+        Err(e) => {
+            list.warnings.push(format!("{name}: {}", e.message()));
+            return list;
+        }
+    };
+    list.version = match table.get("version") {
+        None => VERSION,
+        Some(v) => v.as_integer().map(|v| v as u32).unwrap_or(0),
+    };
+    if let Some(t) = table.get("topics").and_then(|t| t.as_array()) {
+        list.topics = t.iter().filter_map(|t| t.as_str().map(String::from)).collect();
+    }
+    let books = match table.get("book") {
+        None => &Vec::new(),
+        Some(toml::Value::Array(a)) => a,
+        Some(_) => {
+            list.warnings.push(format!("{name}: `book` must be a list of [[book]] tables"));
+            return list;
+        }
+    };
+    for (i, b) in books.iter().enumerate() {
+        let title = b.get("title").and_then(|t| t.as_str()).map(|t| format!(" ({t:?})")).unwrap_or_default();
+        match Entry::deserialize(b.clone()) {
+            Ok(e) if e.title.is_empty() || e.url.is_empty() || e.authors.is_empty() => {
+                list.warnings.push(format!("{name}: book {}{title}: title, authors, and url can't be empty", i + 1))
+            }
+            Ok(e) => list.books.push(e),
+            Err(e) => list.warnings.push(format!("{name}: book {}{title}: {}", i + 1, e.message())),
+        }
+    }
+    list
+}
+
+/// Your own list: `books.toml` next to `config.toml`
+pub fn user_path() -> Option<PathBuf> {
+    crate::config::config_path().and_then(|p| p.parent().map(|d| d.join("books.toml")))
+}
+
+/// Where the list from the website is cached
+fn cache_path() -> Option<PathBuf> {
+    crate::config::cache_dir().map(|d| d.join("books.toml"))
+}
+
+/// The list from the website, if it was fetched and has a version this
+/// program reads
+fn cached() -> Option<List> {
+    let text = std::fs::read_to_string(cache_path()?).ok()?;
+    let list = parse(&text, "books.toml from the web");
+    (list.version == VERSION && !list.books.is_empty()).then_some(list)
+}
+
+/// Every book: the built-in list, the one from the website, and yours.
+/// The warnings are about your list.
+pub fn books() -> (Vec<Entry>, Vec<String>) {
+    let mut books: Vec<Entry> = Vec::new();
+    let add = |books: &mut Vec<Entry>, e: Entry| {
+        let key = e.url.trim_end_matches('/').to_string();
+        match books.iter_mut().find(|b| b.url.trim_end_matches('/') == key) {
+            Some(b) => *b = e,
+            None => books.push(e),
+        }
+    };
+    for e in cached().unwrap_or_else(|| parse(BUILT_IN, "books.toml")).books {
+        add(&mut books, e);
+    }
+    let mut warnings = Vec::new();
+    if let Some(path) = user_path() {
+        if let Ok(text) = std::fs::read_to_string(&path) {
+            let list = parse(&text, &path.display().to_string());
+            warnings = list.warnings;
+            if list.version != VERSION {
+                warnings.push(format!("{}: version {} isn't known (1 is)", path.display(), list.version));
+            }
+            for mut e in list.books {
+                e.mine = true;
+                add(&mut books, e);
+            }
+        }
+    }
+    (books, warnings)
+}
+
+/// Fetch the list from the website in the background, when the cached copy
+/// is older than `days` (or missing). `url` empty: never.
+pub fn refresh_in_background(url: &str, days: u64) {
+    let Some(path) = cache_path() else { return };
+    if url.is_empty() {
+        return;
+    }
+    let fresh = std::fs::metadata(&path)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.elapsed().ok())
+        .is_some_and(|age| days > 0 && age < Duration::from_secs(days * 86400));
+    if fresh {
+        return;
+    }
+    let url = url.to_string();
+    std::thread::spawn(move || {
+        let Ok(data) = crate::source::http_get(&url) else { return };
+        let Ok(text) = String::from_utf8(data) else { return };
+        let list = parse(&text, "books.toml from the web");
+        if list.version != VERSION || list.books.is_empty() {
+            return;
+        }
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let tmp = path.with_extension("toml.tmp");
+        if std::fs::write(&tmp, text).is_ok() {
+            let _ = std::fs::rename(tmp, &path);
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_built_in_list_is_valid() {
+        let list = parse(BUILT_IN, "books.toml");
+        assert!(list.warnings.is_empty(), "{:?}", list.warnings);
+        assert_eq!(list.version, VERSION);
+        assert!(list.books.len() >= 39);
+        let mut urls = std::collections::HashSet::new();
+        for b in &list.books {
+            assert!(b.url.starts_with("https://"), "{}: {}", b.title, b.url);
+            assert!(urls.insert(b.url.trim_end_matches('/')), "{}: listed twice", b.url);
+            assert!(b.format.is_some(), "{}: no format", b.title);
+            assert!(!b.topics.is_empty(), "{}: no topics", b.title);
+            for t in &b.topics {
+                assert!(list.topics.contains(t), "{}: unknown topic {t}", b.title);
+            }
+            if let Some(c) = &b.cover {
+                assert!(c.starts_with("https://"), "{}: cover {c}", b.title);
+            }
+            assert!(b.language().len() == 2, "{}: language", b.title);
+        }
+    }
+
+    #[test]
+    fn a_bad_entry_is_left_out_with_a_warning() {
+        let list = parse(
+            r#"
+[[book]]
+title = "Good"
+authors = ["A"]
+url = "~/books/good"
+
+[[book]]
+title = "No URL"
+authors = ["B"]
+
+[[book]]
+title = "Bad format"
+authors = ["C"]
+url = "https://x.org/"
+format = "pdf"
+"#,
+            "mine",
+        );
+        assert_eq!(list.books.len(), 1);
+        assert_eq!(list.warnings.len(), 2);
+        assert!(list.warnings[0].contains("\"No URL\"") && list.warnings[0].contains("url"), "{}", list.warnings[0]);
+        assert!(list.warnings[1].contains("pdf"), "{}", list.warnings[1]);
+    }
+
+    #[test]
+    fn titles_authors_and_kinds() {
+        let list = parse(BUILT_IN, "books.toml");
+        let r4ds = list.books.iter().find(|b| b.url == "https://r4ds.hadley.nz/").unwrap();
+        assert_eq!(r4ds.full_title(), "R for Data Science (2e)");
+        assert_eq!(r4ds.authors_text(), "Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund");
+        assert_eq!(Kind::of_format("bookdown (GitBook)"), Some(Kind::Bookdown));
+        assert_eq!(Kind::of_format("Jupyter Book"), Some(Kind::JupyterBook));
+        assert_eq!(Kind::of_format("HTML"), None);
+    }
+}

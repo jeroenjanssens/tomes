@@ -469,7 +469,8 @@ fn formats_are_detected() {
 
 #[test]
 fn library_formats_exist() {
-    for e in crate::library::BOOKS {
-        assert!(crate::formats::all().iter().any(|f| f.name() == e.format), "{}: {}", e.title, e.format);
+    for f in crate::formats::all() {
+        let kind = crate::library::Kind::of_format(f.name());
+        assert_eq!(kind.is_none(), f.name() == "HTML", "{}", f.name());
     }
 }

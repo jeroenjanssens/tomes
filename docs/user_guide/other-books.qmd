@@ -152,7 +152,37 @@ Free books, with the publishers of their printed editions:
 
 - *The Rust Programming Language* (No Starch Press), *Rust by Example*
 
-Know a good one? [Open an issue](https://github.com/jeroenjanssens/tomes/issues).
+Know a good one? The list is
+[`books.toml`](https://github.com/jeroenjanssens/tomes/blob/main/books.toml):
+add it there (see [Adding a
+book](https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md#adding-a-book)),
+or [open an issue](https://github.com/jeroenjanssens/tomes/issues).
+
+tomes has a copy of the list built in, and fetches the latest one from
+`https://tomes.jeroenjanssens.com/books.toml` at most once a week (with
+`cache_days`), so new books show up without a new release. That request
+sends nothing about you. `library_url = ""` in the configuration turns it
+off.
+
+### Your own list
+
+Put books of your own (private ones, books on your computer) in a
+`books.toml` next to your `config.toml`, in the same format:
+
+```toml
+[[book]]
+title = "My Thesis"
+authors = ["Me"]
+url = "~/thesis/_book"
+
+[[book]]
+title = "The Team Handbook"
+authors = ["Our Team"]
+url = "https://handbook.example.com/"
+```
+
+They appear in `Space o` with the others. `tomes config --check` says what's
+wrong with the file, if anything.
 
 ## Books on the web
 

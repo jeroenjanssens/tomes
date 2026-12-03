@@ -5,7 +5,8 @@ description: "Settings, keys, and what tomes remembers"
 
 tomes works without configuration. To change its defaults, write them to
 `~/.config/tomes/config.toml`; `tomes config --init` writes an example with
-every setting.
+every setting, and `tomes config --check` says what's wrong with your
+configuration, if anything.
 
 ```toml
 colors = "book"             # or "terminal": the book's palette or yours
@@ -25,6 +26,7 @@ shell = "/bin/zsh"          # for the terminal in the reader
 scrolloff = 4
 smooth_scroll = false
 keys_preset = "vim"         # or "less"
+library_url = "https://tomes.jeroenjanssens.com/books.toml"  # the list of books ("": don't fetch it)
 
 [keys]
 "ctrl-n" = "next-chapter"

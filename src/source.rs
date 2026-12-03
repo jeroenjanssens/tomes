@@ -309,13 +309,16 @@ impl Source for WelcomeSource {
             return None;
         }
         let mut items = String::new();
-        for e in crate::library::BOOKS {
-            let by =
-                if e.publisher.is_empty() { e.authors.to_string() } else { format!("{} ({})", e.authors, e.publisher) };
+        for e in crate::library::books().0 {
+            let authors = e.authors_text();
+            let by = match &e.publisher {
+                Some(p) => format!("{authors} ({p})"),
+                None => authors,
+            };
             items.push_str(&format!(
                 "<li><a href=\"tomes:open:{}\">{}</a> by {}</li>\n",
-                escape(e.url),
-                escape(e.title),
+                escape(&e.location()),
+                escape(&e.full_title()),
                 escape(&by)
             ));
         }

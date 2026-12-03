@@ -1,6 +1,7 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **planned** (2026-12-03), not started. The previous plan (the
+Status: **in progress** (2026-12-03). Done: step 1. How it turned out is in
+"3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
 
@@ -768,3 +769,16 @@ Each step ends with tests passing and a commit; a release after each group.
 - **Typst's size and start-up time** (I.3), and LaTeX that MiTeX can't
   convert (macros defined by the book: Quarto books sometimes define
   `\newcommand`s in a hidden block; collect and apply them).
+
+## 3. What turned out differently
+
+- **Step 1** (`books.toml`): an entry with an error in a list (a missing
+  field, an unknown format) is left out with a warning, and the rest of the
+  list is kept, instead of the whole file failing. Your own list is
+  `books.toml` next to `config.toml` (so `$TOMES_HOME/books.toml` with
+  `TOMES_HOME`). The list from the website is cached as
+  `cache/books.toml`, and fetched only by the reader (not by `cat`, `toc`,
+  …). Covers are from the books' sites (29 of 39 have one); years only
+  where the printed edition's year is clear. `tomes config --check` is new
+  (it also checks the configuration and the keys) and exits with 1 when
+  something's wrong.
