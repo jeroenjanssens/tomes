@@ -8,6 +8,9 @@ use rquickjs::{Context, Function, Runtime};
 /// bundled with esbuild: `globalThis.tex2svg(tex, display)`
 const BUNDLE: &str = include_str!("../assets/mathjax/tex-svg.js");
 
+/// The stack of a thread that runs MathJax
+pub const STACK: usize = 16 * 1024 * 1024;
+
 pub struct MathJax {
     _rt: Runtime,
     ctx: Context,
@@ -16,7 +19,8 @@ pub struct MathJax {
 impl MathJax {
     pub fn new() -> Result<Self, String> {
         let rt = Runtime::new().map_err(|e| e.to_string())?;
-        rt.set_max_stack_size(4 * 1024 * 1024);
+        // Below the stack of the thread it runs on (`STACK`)
+        rt.set_max_stack_size(STACK - 4 * 1024 * 1024);
         let ctx = Context::full(&rt).map_err(|e| e.to_string())?;
         ctx.with(|ctx| ctx.eval::<(), _>(BUNDLE).map_err(|e| format!("loading MathJax: {e}")))?;
         Ok(MathJax { _rt: rt, ctx })

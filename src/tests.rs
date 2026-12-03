@@ -1071,6 +1071,12 @@ fn texinfo_as_one_page() {
 #[cfg(feature = "math")]
 #[test]
 fn math_renders_and_unknown_commands_fall_back() {
+    // On a thread with a stack as big as the math thread's
+    std::thread::Builder::new().stack_size(crate::mathjax::STACK).spawn(math_renders).unwrap().join().unwrap();
+}
+
+#[cfg(feature = "math")]
+fn math_renders() {
     let mj = crate::mathjax::MathJax::new().unwrap();
     let px = 12.0; // pixels per ex
     let line = mj.render(r"a + b = c", "#000000", px).unwrap();

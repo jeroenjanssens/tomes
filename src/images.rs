@@ -458,7 +458,9 @@ fn math_worker() -> &'static std::sync::Mutex<Sender<(u64, String, Done)>> {
     static W: std::sync::OnceLock<std::sync::Mutex<Sender<(u64, String, Done)>>> = std::sync::OnceLock::new();
     W.get_or_init(|| {
         let (tx, rx) = std::sync::mpsc::channel::<(u64, String, Done)>();
-        std::thread::spawn(move || {
+        // QuickJS recurses deeply while loading MathJax: more stack than
+        // threads get by default (Windows gives 1 MB)
+        let _ = std::thread::Builder::new().stack_size(crate::mathjax::STACK).spawn(move || {
             let mut mathjax: Option<Result<crate::mathjax::MathJax, String>> = None;
             for (gen, src, done) in rx {
                 let img = draw_math(&src, &mut mathjax);
