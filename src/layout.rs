@@ -186,6 +186,9 @@ pub struct Options<'a> {
     pub math: Option<&'a dyn Fn(&str) -> String>,
     /// A cell's size in pixels
     pub cell_px: (u16, u16),
+    /// Math as Unicode where it can be (not for the search index, which
+    /// keeps the TeX)
+    pub unicode_math: bool,
 }
 
 #[derive(Clone)]
@@ -351,7 +354,8 @@ impl<'a> Builder<'a> {
             .filter(|((pre, suf), _)| !pre.is_empty() || !suf.is_empty())
             .collect();
         let superscript = theme.props(Element::FootnoteRef).superscript.unwrap_or(true);
-        if affixes.is_empty() && superscript {
+        let unicode = self.opts.unicode_math && runs.iter().any(|r| r.style.math);
+        if affixes.is_empty() && superscript && !unicode {
             return wrap(runs, width);
         }
         let mut out: Vec<Run> = Vec::new();
@@ -359,6 +363,9 @@ impl<'a> Builder<'a> {
             let mut r = r.clone();
             if r.style.note && !superscript {
                 r.text = format!("[{}]", normal_digits(&r.text));
+            }
+            if r.style.math && unicode {
+                r.text = crate::unimath::convert(&r.text);
             }
             for ((pre, suf), is) in &affixes {
                 let prev = i > 0 && is(&runs[i - 1].style);
@@ -864,7 +871,18 @@ impl<'a> Builder<'a> {
                             self.out.math.push(s);
                         }
                         let indent = " ".repeat(self.props(Element::MathDisplay).indent.unwrap_or(4) as usize);
-                        for l in tex.lines() {
+                        // As Unicode when all of it converts, else its TeX
+                        let text = if self.opts.unicode_math {
+                            let u = crate::unimath::convert(tex.trim());
+                            if u != tex.trim() {
+                                u
+                            } else {
+                                tex.clone()
+                            }
+                        } else {
+                            tex.clone()
+                        };
+                        for l in text.lines() {
                             self.emit(
                                 ctx,
                                 vec![Seg::new(format!("{indent}{}", l.trim()), Role::Math)],

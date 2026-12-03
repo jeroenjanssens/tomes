@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–9, 11–18 (10 and the releases in 16, are up to Jeroen). How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–9, 11–19 (10 and the releases in 16, are up to Jeroen). How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -958,3 +958,11 @@ Each step ends with tests passing and a commit; a release after each group.
   error: the TeX stays, and the status line says so once. Not done yet:
   a book's own `\newcommand`s. `scripts/build-mathjax.sh` builds the
   bundle (MathJax 3.2.2, Apache-2.0).
+- **Step 19** (inline math as Unicode): all of a formula converts, or it
+  stays TeX (no half-converted formulas). Superscripts without a Unicode
+  character become `^(…)` (`e^(iπ)`). `equation`, `split`, `aligned`, and
+  the like give a line per `\\`, without `&`, and `\tag{2.1}` as `(2.1)`.
+  The search index keeps the TeX (`Options::unicode_math` is off for it).
+  In *Bayes Rules!* chapter 2, lines with TeX left went from 83 to 21 (the
+  rest is mostly binomial coefficients as arrays). The snapshot changed
+  only in the math lines of the fixtures, as it should.

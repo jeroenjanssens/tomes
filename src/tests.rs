@@ -49,6 +49,7 @@ fn lay(page: &Page, width: usize) -> layout::Layout {
         theme: crate::theme::Theme::default_ref(),
         math: None,
         cell_px: (10, 20),
+        unicode_math: false,
     };
     layout::layout(page, &opts)
 }
@@ -275,6 +276,7 @@ fn folding_keeps_units_stable() {
         theme: crate::theme::Theme::default_ref(),
         math: None,
         cell_px: (10, 20),
+        unicode_math: false,
     };
     let l = layout::layout(p, &opts);
     assert!(l.lines.len() < lay(p, 80).lines.len());
@@ -536,6 +538,7 @@ fn lay_styled(page: &Page, width: usize, theme: &crate::theme::Theme) -> layout:
         theme,
         math: None,
         cell_px: (10, 20),
+        unicode_math: false,
     };
     layout::layout(page, &opts)
 }
@@ -1106,6 +1109,7 @@ fn math_is_tex_until_its_image_is_there() {
             theme,
             math: Some(&src),
             cell_px: (8, 16),
+            unicode_math: false,
         };
         let l = layout::layout(&page, &opts);
         let math = l.targets.iter().find(|t| matches!(t.kind, TargetKind::Math { .. })).unwrap();

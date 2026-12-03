@@ -88,6 +88,7 @@ pub fn flat_layout(page: &Page) -> Layout {
         theme: crate::theme::Theme::default_ref(),
         math: None,
         cell_px: (10, 20),
+        unicode_math: false,
     };
     layout::layout(page, &opts)
 }

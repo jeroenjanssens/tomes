@@ -505,6 +505,7 @@ impl App {
             theme: &self.theme,
             math: if math_on { Some(&math_src) } else { None },
             cell_px: cell,
+            unicode_math: true,
         };
         let had = !self.layout.lines.is_empty() && self.layout.width > 0;
         self.layout = layout::layout(&self.page, &opts);
@@ -1409,6 +1410,7 @@ impl App {
             theme: &self.theme,
             math: None,
             cell_px: (10, 20),
+            unicode_math: true,
         };
         layout::layout(page, &opts)
     }

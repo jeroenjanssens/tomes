@@ -49,6 +49,7 @@ mod style;
 mod termpane;
 mod theme;
 mod ui;
+mod unimath;
 
 #[cfg(test)]
 mod tests;

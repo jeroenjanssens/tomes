@@ -57,6 +57,11 @@
   when a page has math), in the text color and at the size of the text, and
   cached. Until it's drawn, and where images can't be shown, it's TeX. `yc`
   copies the TeX, `Enter` shows it larger.
+- **Math as Unicode**: inline math, and display math without images, is
+  shown as Unicode where it can be: Greek letters, operators, relations,
+  super- and subscripts, `\frac`, `\sqrt`, `\mathbb`, accents, and
+  equations over several lines. The rest stays TeX; search still finds
+  the TeX.
 - **Your own list**: a `books.toml` next to `config.toml` adds private
   books and books on your computer to `Space o`.
 - `tomes config --check` reports problems in the configuration, the keys,

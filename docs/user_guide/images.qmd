@@ -61,7 +61,9 @@ time.
 - A formula MathJax can't read (a macro it doesn't know) stays TeX, and the
   status line says so once.
 - With half blocks or `images = "none"`, and in `tomes cat`, math is shown
-  as text.
+  as text: as Unicode where it can be (∑ᵢ₌₁ⁿ xᵢ, a/b, √x, x̂, ℝ), and as
+  its TeX where it can't (matrices, for one). Math inside a sentence is
+  always text, since an image can't wrap with it.
 
 ## Inside tmux
 
