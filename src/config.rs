@@ -164,9 +164,19 @@ pub fn state_path() -> Option<PathBuf> {
 impl Config {
     /// The style: the default with `[style]` on top, and what's wrong with it
     pub fn style_sheet(&self) -> (crate::style::StyleSheet, Vec<crate::style::Warning>) {
+        self.style_sheet_with(None, None)
+    }
+
+    /// The style with a preset chosen on the command line (it wins over the
+    /// configuration's) or saved (the configuration's wins over it)
+    pub fn style_sheet_with(
+        &self,
+        preset: Option<&str>,
+        saved: Option<&str>,
+    ) -> (crate::style::StyleSheet, Vec<crate::style::Warning>) {
         let path = config_path().map(|p| p.display().to_string()).unwrap_or_else(|| "config.toml".into());
         let text = config_path().and_then(|p| std::fs::read_to_string(p).ok()).unwrap_or_default();
-        crate::style::load(&self.style, &text, &path)
+        crate::style::load_with(&self.style, &text, &path, preset.filter(|p| !p.is_empty()), saved)
     }
 
     pub fn load() -> (Config, Option<String>) {
@@ -228,6 +238,8 @@ pub struct State {
     pub code_blocks: Option<String>,
     /// The library: `list` or `grid`
     pub library_view: Option<String>,
+    /// The style preset chosen with `:style` or `Space S`
+    pub style: Option<String>,
     /// The color schemes chosen with `:scheme` or `Space C`
     pub dark_scheme: Option<String>,
     pub light_scheme: Option<String>,

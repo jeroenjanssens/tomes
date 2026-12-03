@@ -1,0 +1,49 @@
+description = "For people who think in Markdown: # before headings, `code`, > quotes, - bullets"
+
+[style.heading.h1]
+prefix = "# "
+rule = ""
+
+[style.heading.h2]
+prefix = "## "
+rule = ""
+
+[style.heading.h3]
+prefix = "### "
+
+[style.heading.h4]
+prefix = "#### "
+
+[style.heading.h5]
+prefix = "##### "
+
+[style.heading.h6]
+prefix = "###### "
+
+[style.code]
+prefix = "`"
+suffix = "`"
+
+[style.emphasis]
+prefix = "*"
+suffix = "*"
+
+[style.strong]
+prefix = "**"
+suffix = "**"
+
+[style.quote]
+bar = ">"
+
+[style.list.bullet]
+bullets = ["-", "-", "-", "-"]
+
+[style.rule]
+rule = "-"
+rule_width = 3
+
+[style.callout]
+bar = ">"
+
+[style.footnote_ref]
+superscript = false

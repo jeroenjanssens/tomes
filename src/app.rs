@@ -51,6 +51,7 @@ pub enum PickAction {
     Pane(String),
     RunIn(RunIn),
     Scheme(String),
+    Style(String),
 }
 
 #[derive(Clone, Debug)]
@@ -68,6 +69,7 @@ pub enum PickerKind {
     Bookmarks,
     Targets,
     Schemes,
+    Styles,
 }
 
 pub struct Picker {
@@ -1631,6 +1633,70 @@ impl App {
         self.state.save();
     }
 
+    /// A style preset, and its changes in `[style]` on top (`:style NAME`)
+    fn set_style(&mut self, name: &str) -> Result<(), String> {
+        let (sheet, warnings) = self.config.style_sheet_with(Some(name), None);
+        if let Some(w) = warnings.iter().find(|w| w.line.is_none()) {
+            return Err(w.message.clone());
+        }
+        self.theme.sheet = std::sync::Arc::new(sheet);
+        self.layout_dirty = true;
+        self.needs_clear = true;
+        self.build_sidebar();
+        Ok(())
+    }
+
+    fn use_style(&mut self, name: &str) {
+        match self.set_style(name) {
+            Ok(()) => {
+                self.state.style = Some(name.to_string());
+                self.state.save();
+                let configured = self.config.style.contains_key("preset");
+                self.toast(if configured {
+                    format!("Style: {name} (preset in config.toml chooses the style when tomes starts)")
+                } else {
+                    format!("Style: {name} (Space S: another style)")
+                });
+            }
+            Err(e) => self.toast(e),
+        }
+    }
+
+    /// `Space S`: every preset, previewed on the page as you move
+    fn open_styles(&mut self) {
+        let current = self.theme.sheet.preset.clone().unwrap_or_else(|| "default".into());
+        let items: Vec<PickItem> = crate::style::presets()
+            .into_iter()
+            .map(|p| PickItem {
+                icon: if p.name == current { "▸".into() } else { " ".into() },
+                text: p.name.clone(),
+                detail: if p.yours { format!("{} · yours", p.description) } else { p.description },
+                action: PickAction::Style(p.name),
+            })
+            .collect();
+        let selected = items.iter().position(|i| i.icon == "▸").unwrap_or(0);
+        self.before_preview = Some(self.theme.clone());
+        self.mode = Mode::Picker(Picker {
+            kind: PickerKind::Styles,
+            title: " Styles (previewed as you move) ".into(),
+            input: String::new(),
+            items,
+            selected,
+            scroll: 0,
+        });
+        self.preview_style();
+    }
+
+    fn preview_style(&mut self) {
+        let Mode::Picker(p) = &self.mode else { return };
+        if p.kind != PickerKind::Styles {
+            return;
+        }
+        let vis = Self::filtered_items(p);
+        let Some(PickAction::Style(name)) = vis.get(p.selected).map(|i| p.items[*i].action.clone()) else { return };
+        let _ = self.set_style(&name);
+    }
+
     /// `Space C`: every scheme, previewed on the page as you move
     fn open_schemes(&mut self) {
         let schemes = crate::schemes::all();
@@ -1680,7 +1746,9 @@ impl App {
 
     /// Put the colors back when the scheme picker closes without a choice
     fn end_preview(&mut self) {
-        if self.before_preview.is_some() && !matches!(&self.mode, Mode::Picker(p) if p.kind == PickerKind::Schemes) {
+        if self.before_preview.is_some()
+            && !matches!(&self.mode, Mode::Picker(p) if matches!(p.kind, PickerKind::Schemes | PickerKind::Styles))
+        {
             if let Some(t) = self.before_preview.take() {
                 self.theme = t;
                 self.needs_clear = true;
@@ -1852,6 +1920,10 @@ impl App {
                 self.send_to = Some(SendTo::Tmux);
                 self.tmux_pane = Some(id.clone());
                 self.toast(format!("Commands go to tmux pane {id}"));
+            }
+            PickAction::Style(name) => {
+                self.before_preview = None;
+                self.use_style(&name);
             }
             PickAction::Scheme(name) => {
                 if let Some(s) = self.schemes.iter().find(|s| s.name == name).cloned() {
@@ -2822,6 +2894,7 @@ impl App {
                 self.toast(self.colors_message());
             }
             Action::PickScheme => self.open_schemes(),
+            Action::PickStyle => self.open_styles(),
             Action::ToggleMouse => {
                 self.mouse = !self.mouse;
                 self.mouse_changed = true;
@@ -3079,6 +3152,9 @@ impl App {
         if kind == PickerKind::Schemes {
             self.preview_scheme();
         }
+        if kind == PickerKind::Styles {
+            self.preview_style();
+        }
     }
 
     fn popup_key(&mut self, k: KeyEvent, p: &mut Popup) {
@@ -3187,6 +3263,8 @@ impl App {
                 self.set_colors(mode);
                 self.toast(self.colors_message());
             }
+            "style" if arg.is_empty() => self.open_styles(),
+            "style" => self.use_style(arg),
             "scheme" if arg.is_empty() => self.open_schemes(),
             "scheme" => match crate::schemes::get(arg) {
                 Some(s) => {
@@ -3609,15 +3687,21 @@ fn trim_layout(lay: &mut Layout) {
     }
 }
 
-pub fn picker_rect(geo: &Geo) -> Rect {
+pub fn picker_rect(geo: &Geo, p: &Picker) -> Rect {
     let f = geo.frame;
-    let w = (f.width.saturating_sub(4)).min(110).max(20);
-    let h = (f.height.saturating_sub(4)).min(30).max(6);
+    if matches!(p.kind, PickerKind::Schemes | PickerKind::Styles) {
+        // Small and at the bottom right, so the page it previews shows
+        let w = (f.width.saturating_sub(4)).clamp(20, 72);
+        let h = (p.items.len() as u16 + 4).min(f.height.saturating_sub(4) / 2).max(6);
+        return Rect { x: f.x + f.width - w - 2, y: f.y + f.height.saturating_sub(h + 1), width: w, height: h };
+    }
+    let w = (f.width.saturating_sub(4)).clamp(20, 110);
+    let h = (f.height.saturating_sub(4)).clamp(6, 30);
     Rect { x: f.x + (f.width - w) / 2, y: f.y + (f.height.saturating_sub(h)) / 3, width: w, height: h }
 }
 
 fn picker_row_at(geo: &Geo, p: &Picker, y: u16) -> Option<usize> {
-    let r = picker_rect(geo);
+    let r = picker_rect(geo, p);
     // Border, input line, separator
     let first = r.y + 3;
     let rows = r.height.saturating_sub(4) as usize;
@@ -3657,6 +3741,7 @@ const COMMANDS: &[&str] = &[
     "find",
     "colors",
     "scheme",
+    "style",
     "light",
     "dark",
     "width",
@@ -3682,6 +3767,14 @@ const COMMANDS: &[&str] = &[
 ];
 
 fn complete_command(input: &str) -> Option<String> {
+    if let Some(prefix) = input.strip_prefix("style ") {
+        let names: Vec<String> =
+            crate::style::presets().into_iter().map(|p| p.name).filter(|n| n.starts_with(prefix.trim())).collect();
+        return match names.as_slice() {
+            [one] => Some(format!("style {one}")),
+            _ => None,
+        };
+    }
     if let Some(prefix) = input.strip_prefix("scheme ") {
         let names: Vec<String> =
             crate::schemes::all().into_iter().map(|s| s.name).filter(|n| n.starts_with(prefix.trim())).collect();

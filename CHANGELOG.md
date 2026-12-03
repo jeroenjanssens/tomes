@@ -26,6 +26,13 @@
   (`"Chapter {n}: "`). The default is `assets/style.toml`; `tomes config
   --check` says what's wrong with yours, with the line. `:reload` reads it
   again (`:refresh` still downloads the book again).
+- **Style presets**: `minimal`, `high-contrast`, `classic`, `boxed`,
+  `compact`, `markdown`, `no-color` (chosen by itself with `NO_COLOR`), and
+  `ascii`. `Space S` picks one, previewed on the page as you move;
+  `:style NAME`, `--style NAME`, and `preset = "…"` in `[style]` choose one.
+  Your own go in `styles/` (a preset can `extend` another). `tomes styles`
+  lists them, `tomes config --style NAME` prints one with everything filled
+  in, and `tomes config --reference` prints every element and property.
 - **Your own list**: a `books.toml` next to `config.toml` adds private
   books and books on your computer to `Space o`.
 - `tomes config --check` reports problems in the configuration, the keys,

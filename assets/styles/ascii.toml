@@ -1,0 +1,60 @@
+description = "Fonts and terminals without box-drawing characters: +, -, |, and *"
+
+[style.heading.h1]
+rule = "="
+
+[style.heading.h2]
+rule = "-"
+
+[style.quote]
+bar = "|"
+
+[style.list.bullet]
+bullets = ["*", "-", "+", "*"]
+
+[style.rule]
+rule = "-"
+
+[style.tabset.title]
+marker = ">"
+
+[style.callout]
+bar = "|"
+collapsed_marker = ">"
+
+[style.code_block]
+border = "none"
+
+[style.table]
+border = "ascii"
+header_rule = "ascii"
+
+[style.footnotes]
+rule = "-"
+
+[style.footnote_ref]
+superscript = false
+
+[style.figure.placeholder]
+mark = "#"
+
+[style.code_block.hidden]
+mark = "..."
+
+[style.sidebar]
+border = "ascii"
+
+[style.sidebar.chapter_read]
+mark = "*"
+
+[style.sidebar.current_marker]
+mark = ">"
+
+[style.popup]
+border = "ascii"
+
+[style.terminal_pane]
+border = "ascii"
+
+[style.library.selected]
+border = "ascii"

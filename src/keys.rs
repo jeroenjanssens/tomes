@@ -92,6 +92,7 @@ actions! {
     ToggleColors => "toggle-colors", "Colors: the terminal's, the book's, or a scheme";
     ToggleDark => "toggle-dark", "Light or dark";
     PickScheme => "pick-scheme", "Pick a color scheme (previewed as you move)";
+    PickStyle => "pick-style", "Pick a style preset (previewed as you move)";
     ToggleMouse => "toggle-mouse", "Mouse on or off";
     ToggleImages => "toggle-images", "Images on or off";
     ToggleCodeStyle => "toggle-code-style", "Code blocks with a background or a border";
@@ -240,6 +241,7 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> c", Action::ToggleColors),
     ("<leader> l", Action::ToggleDark),
     ("<leader> C", Action::PickScheme),
+    ("<leader> S", Action::PickStyle),
     ("<leader> m", Action::ToggleMouse),
     ("<leader> i", Action::ToggleImages),
     ("<leader> k", Action::ToggleCodeStyle),

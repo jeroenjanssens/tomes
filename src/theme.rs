@@ -219,6 +219,9 @@ impl Theme {
 
     /// Color `n` (0–15) of the palette in use
     pub fn ansi(&self, n: u8) -> TColor {
+        if self.mono() {
+            return TColor::Reset;
+        }
         match self.mode {
             ColorMode::Terminal => TColor::Indexed(n),
             ColorMode::Book | ColorMode::Scheme => self.rgb(self.palette().colors[n as usize % 16]),
@@ -240,6 +243,9 @@ impl Theme {
     }
 
     pub fn fg(&self) -> TColor {
+        if self.mono() {
+            return TColor::Reset;
+        }
         match self.mode {
             ColorMode::Terminal => TColor::Reset,
             ColorMode::Book | ColorMode::Scheme => self.rgb(self.palette().fg),
@@ -247,6 +253,9 @@ impl Theme {
     }
 
     pub fn bg(&self) -> TColor {
+        if self.mono() {
+            return TColor::Reset;
+        }
         match self.mode {
             ColorMode::Terminal => TColor::Reset,
             ColorMode::Book | ColorMode::Scheme => self.rgb(self.palette().bg),
@@ -260,6 +269,9 @@ impl Theme {
 
     /// A subtle background: code blocks, the cursor line, the status line
     pub fn tint(&self, amount: f32) -> TColor {
+        if self.mono() {
+            return TColor::Reset;
+        }
         match self.mode {
             ColorMode::Terminal => {
                 // Grays from the 256-color ramp
@@ -281,7 +293,15 @@ impl Theme {
         self.ansi(4)
     }
 
+    /// A style without colors (`monochrome = true`, the no-color preset)
+    pub fn mono(&self) -> bool {
+        self.sheet.monochrome == Some(true)
+    }
+
     pub fn dim(&self) -> TStyle {
+        if self.mono() {
+            return TStyle::default().add_modifier(Modifier::DIM);
+        }
         match self.mode {
             ColorMode::Terminal => TStyle::default().add_modifier(Modifier::DIM),
             ColorMode::Book | ColorMode::Scheme => {
@@ -326,6 +346,9 @@ impl Theme {
 
     /// A color from a style
     pub fn color(&self, c: ColorSpec) -> TColor {
+        if self.mono() {
+            return TColor::Reset;
+        }
         match c {
             ColorSpec::Default => TColor::Reset,
             ColorSpec::Palette(n) => self.ansi(n),
@@ -451,10 +474,10 @@ impl Theme {
         if let Some(tok) = s.token {
             t = t.patch(self.el(Element::of_token(tok)));
         }
-        if let Some(fg) = s.fg {
+        if let (Some(fg), false) = (s.fg, self.mono()) {
             t = t.fg(self.model_color(fg));
         }
-        if let Some(bg) = s.bg {
+        if let (Some(bg), false) = (s.bg, self.mono()) {
             t = t.bg(self.model_color(bg));
         }
         // Reverse video in terminal mode: let the terminal do it

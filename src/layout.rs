@@ -314,6 +314,57 @@ impl<'a> Builder<'a> {
         self.opts.theme.props(e).clone()
     }
 
+    fn placeholder_mark(&self) -> String {
+        self.props(Element::FigurePlaceholder).mark.unwrap_or_else(|| "▣".into())
+    }
+
+    /// Wrap runs, with what the style adds to text: prefixes and suffixes
+    /// of inline code, emphasis, and strong text, and footnote marks as
+    /// `[1]` instead of `¹`
+    fn wrap(&self, runs: &[Run], width: usize) -> Vec<Vec<Seg>> {
+        let theme = self.opts.theme;
+        let affix = |e: Element| {
+            let p = theme.props(e);
+            (p.prefix.clone().unwrap_or_default(), p.suffix.clone().unwrap_or_default())
+        };
+        let kinds: [(Element, fn(&Style) -> bool); 4] = [
+            (Element::Code, |s| s.code),
+            (Element::Strong, |s| s.bold),
+            (Element::Emphasis, |s| s.italic),
+            (Element::Strikethrough, |s| s.strike),
+        ];
+        let affixes: Vec<_> = kinds
+            .iter()
+            .map(|(e, f)| (affix(*e), *f))
+            .filter(|((pre, suf), _)| !pre.is_empty() || !suf.is_empty())
+            .collect();
+        let superscript = theme.props(Element::FootnoteRef).superscript.unwrap_or(true);
+        if affixes.is_empty() && superscript {
+            return wrap(runs, width);
+        }
+        let mut out: Vec<Run> = Vec::new();
+        for (i, r) in runs.iter().enumerate() {
+            let mut r = r.clone();
+            if r.style.note && !superscript {
+                r.text = format!("[{}]", normal_digits(&r.text));
+            }
+            for ((pre, suf), is) in &affixes {
+                let prev = i > 0 && is(&runs[i - 1].style);
+                let next = runs.get(i + 1).is_some_and(|n| is(&n.style));
+                if is(&r.style) {
+                    if !prev {
+                        r.text = format!("{pre}{}", r.text);
+                    }
+                    if !next {
+                        r.text.push_str(suf);
+                    }
+                }
+            }
+            out.push(r);
+        }
+        wrap(&out, width)
+    }
+
     /// `n` blank lines between blocks
     fn gap(&mut self, ctx: &Ctx, n: u16) {
         if n == 0 {
@@ -422,7 +473,7 @@ impl<'a> Builder<'a> {
         let runs = decorate(runs, &p);
         let width = ctx.avail();
         let align = p.align.unwrap_or(BlockAlign::Left);
-        for mut line in wrap(&runs, width) {
+        for mut line in self.wrap(&runs, width) {
             for s in &mut line {
                 if s.role == Role::Text {
                     s.role = role;
@@ -497,7 +548,7 @@ impl<'a> Builder<'a> {
                 let (pad_lines, pad_cols) = hp.padding.unwrap_or((0, if chars.is_some() { 1 } else { 0 }));
                 let (pad_lines, pad_cols) = (pad_lines as usize, pad_cols as usize);
                 let inner = if chars.is_some() { width.saturating_sub(2 + 2 * pad_cols).max(1) } else { width };
-                let mut lines = wrap(&head_runs, inner);
+                let mut lines = self.wrap(&head_runs, inner);
                 for line in &mut lines {
                     for s in line.iter_mut() {
                         s.role = Role::Heading(level);
@@ -640,7 +691,7 @@ impl<'a> Builder<'a> {
                     head.push(Seg::new(format!("{icon} "), Role::CalloutTitle(k)));
                 }
                 let width = ctx.avail().saturating_sub(4);
-                for (i, mut line) in wrap(title, width).into_iter().enumerate() {
+                for (i, mut line) in self.wrap(title, width).into_iter().enumerate() {
                     for s in &mut line {
                         s.role = Role::CalloutTitle(k);
                     }
@@ -758,9 +809,9 @@ impl<'a> Builder<'a> {
                             ctx,
                             vec![Seg::new(
                                 if label.is_empty() {
-                                    "▣ Image  (Enter to view)".to_string()
+                                    format!("{} Image  (Enter to view)", self.placeholder_mark())
                                 } else {
-                                    format!("▣ Image: {label}  (Enter to view)")
+                                    format!("{} Image: {label}  (Enter to view)", self.placeholder_mark())
                                 },
                                 Role::Placeholder,
                             )],
@@ -819,7 +870,7 @@ impl<'a> Builder<'a> {
                 self.emit(
                     ctx,
                     vec![Seg::new(
-                        format!("▣ Not shown here: {what} (gx opens the page in a browser)"),
+                        format!("{} Not shown here: {what} (gx opens the page in a browser)", self.placeholder_mark()),
                         Role::Placeholder,
                     )],
                     LineOpts::default(),
@@ -907,7 +958,13 @@ impl<'a> Builder<'a> {
                     if run == keep + 1 && hidden > 0 {
                         let line = self.emit(
                             ctx,
-                            vec![Seg::new(format!(" … {hidden} more lines (za to show)"), Role::Hidden)],
+                            vec![Seg::new(
+                                format!(
+                                    " {} {hidden} more lines (za to show)",
+                                    self.props(Element::CodeBlockHidden).mark.unwrap_or_else(|| "…".into())
+                                ),
+                                Role::Hidden,
+                            )],
                             fill,
                         );
                         self.out.buttons.push(Button {
@@ -1079,7 +1136,7 @@ impl<'a> Builder<'a> {
                 let span = cell.colspan.max(1).min(n - c);
                 let w: usize = widths[c..c + span].iter().sum::<usize>() + 3 * (span - 1);
                 c += span;
-                wrap(&cell.runs, w.max(1)).len() > 1
+                self.wrap(&cell.runs, w.max(1)).len() > 1
             })
         });
         for (ri, row) in table.rows.iter().enumerate() {
@@ -1093,7 +1150,7 @@ impl<'a> Builder<'a> {
                 let span = cell.colspan.max(1).min(n - c);
                 let w: usize = widths[c..c + span].iter().sum::<usize>() + 3 * (span - 1);
                 let header = cell.header || ri < table.header_rows;
-                let mut lines = wrap(&cell.runs, w.max(1));
+                let mut lines = self.wrap(&cell.runs, w.max(1));
                 if header {
                     for l in &mut lines {
                         for s in l.iter_mut() {
@@ -1157,6 +1214,16 @@ impl<'a> Builder<'a> {
         }
         self.close_target(t);
     }
+}
+
+/// Superscript digits back to normal ones: `¹²` → `12`
+fn normal_digits(s: &str) -> String {
+    s.chars()
+        .map(|c| match "⁰¹²³⁴⁵⁶⁷⁸⁹".chars().position(|d| d == c) {
+            Some(i) => char::from(b'0' + i as u8),
+            None => c,
+        })
+        .collect()
 }
 
 /// The element whose margins a block has

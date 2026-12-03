@@ -1,0 +1,28 @@
+description = "Small terminals, splits, tmux panes: fewer blank lines and no rules"
+
+[style.heading]
+margin_bottom = 0
+
+[style.heading.h1]
+rule = ""
+
+[style.heading.h2]
+rule = ""
+
+[style.paragraph]
+margin_top = 0
+
+[style.list.bullet]
+margin_top = 0
+
+[style.list.number]
+margin_top = 0
+
+[style.heading.h1.number]
+format = "{n} "
+
+[style.sidebar.number]
+format = "{n} "
+
+[style.footnotes]
+rule_width = 10

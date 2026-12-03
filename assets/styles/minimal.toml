@@ -1,0 +1,42 @@
+description = "A calm page: few colors, no rules, thin bars, light tables"
+
+[style.heading.h1]
+color = "default"
+rule = ""
+
+[style.heading.h2]
+color = "default"
+rule = ""
+
+[style.link]
+color = "default"
+underline = true
+
+[style.light.link]
+color = "default"
+
+[style.book.link]
+color = "default"
+
+[style.scheme.link]
+color = "default"
+
+[style.callout]
+bar = "│"
+icon = ""
+
+[style.callout.title]
+bold = true
+
+[style.table]
+border = "minimal"
+header_rule = "square"
+
+[style.list.bullet]
+color = "default"
+
+[style.list.number]
+color = "default"
+
+[style.tabset.title]
+marker_color = "default"

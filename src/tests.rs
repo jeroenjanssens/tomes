@@ -733,3 +733,73 @@ fn random_styles_never_panic() {
         }
     }
 }
+
+fn preset_theme(name: &str) -> crate::theme::Theme {
+    let (sheet, w) = crate::style::load_with(&Default::default(), "", "", Some(name), None);
+    assert!(w.is_empty(), "{name}: {w:?}");
+    let mut theme = crate::theme::Theme::new(crate::theme::ColorMode::Terminal, true, true, &[]);
+    theme.sheet = Arc::new(sheet);
+    theme
+}
+
+fn every_fixture_page(mut f: impl FnMut(&str, &Page)) {
+    for b in [
+        "tests/fixtures/quarto-book/_book",
+        "tests/fixtures/dsatcl",
+        "tests/fixtures/bookdown/_book-gitbook",
+        "tests/fixtures/bookdown/_book-bs4_book",
+        "tests/fixtures/jupyterbook/html",
+        "tests/fixtures/mdbook/book",
+    ] {
+        let mut book = open(&root().join(b));
+        book.load_all_now();
+        for href in book.order.clone() {
+            let page = book.page(&href).unwrap();
+            f(&format!("{b}/{href}"), &page);
+        }
+    }
+}
+
+#[test]
+fn every_preset_lays_out_every_page() {
+    let names: Vec<String> = crate::style::presets().into_iter().filter(|p| !p.yours).map(|p| p.name).collect();
+    let themes: Vec<_> = names.iter().map(|n| preset_theme(n)).collect();
+    every_fixture_page(|_, page| {
+        for t in &themes {
+            let l = lay_styled(page, 80, t);
+            let _ = crate::ui::ansi(&l, t, true);
+        }
+    });
+}
+
+#[test]
+fn no_color_writes_no_colors() {
+    let theme = preset_theme("no-color");
+    let re = regex::Regex::new(r"\x1b\[([0-9;]*)m").unwrap();
+    every_fixture_page(|name, page| {
+        let out = crate::ui::ansi(&lay_styled(page, 80, &theme), &theme, true);
+        for c in re.captures_iter(&out) {
+            for code in c[1].split(';').filter(|c| !c.is_empty()) {
+                let n: u32 = code.parse().unwrap();
+                assert!(n < 30, "{name}: color code {}", &c[0]);
+            }
+        }
+    });
+}
+
+#[test]
+fn ascii_writes_nothing_else_besides_the_books_text() {
+    let theme = preset_theme("ascii");
+    every_fixture_page(|name, page| {
+        let mut book_text: String = crate::layout::plain_text(&page.blocks);
+        for f in &page.footnotes {
+            book_text.push_str(&crate::layout::plain_text(&f.blocks));
+        }
+        // What the page's blocks say besides their text (labels, alt texts, tab titles)
+        book_text.push_str(&format!("{:?}", page.blocks));
+        let out = crate::ui::ansi(&lay_styled(page, 80, &theme), &theme, false);
+        for c in out.chars().filter(|c| !c.is_ascii()) {
+            assert!(book_text.contains(c), "{name}: {c:?} isn't in the book");
+        }
+    });
+}

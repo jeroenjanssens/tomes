@@ -1,0 +1,30 @@
+description = "NO_COLOR, monochrome terminals, screen readers: bold, italic, and underline only"
+monochrome = true
+
+[style.cursor_line]
+reverse = true
+
+[style.cursor_line.code]
+reverse = true
+
+[style.search.match]
+reverse = true
+underline = true
+
+[style.hint]
+reverse = true
+
+[style.status]
+reverse = true
+
+[style.popup.selected]
+reverse = true
+
+[style.sidebar.chapter_current]
+underline = true
+
+[style.sidebar.section_current]
+underline = true
+
+[style.link]
+underline = true

@@ -776,7 +776,7 @@ impl Library {
                 let r = Rect { x, y, width: cell_w, height: cell_h.min(area.y + area.height - y) };
                 Block::default()
                     .borders(Borders::ALL)
-                    .border_type(crate::ui::border_type(selected.border))
+                    .border_set(crate::ui::border_set(selected.border))
                     .border_style(base.patch(theme.line_style(selected.border_color)))
                     .render(r, buf);
             }

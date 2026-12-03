@@ -16,6 +16,10 @@
 # ── Text ────────────────────────────────────────────────────────────────
 
 [style.text]
+# color, background          # any color (see above)
+# bold, italic, dim, reverse, strikethrough = true or false
+# underline = true           # or "double", "curly", "dotted", "dashed" (where the terminal can)
+# underline_color = "red"    # the color of the underline (default: the text's)
 
 [style.emphasis]
 italic = true
@@ -35,6 +39,7 @@ underline = true
 
 [style.footnote_ref]
 color = "bright-blue"
+superscript = true            # ¹; false: [1]
 
 [style.math]
 color = "magenta"
@@ -52,6 +57,7 @@ prefix = ""                   # e.g. "§ "
 suffix = ""
 border = "none"               # "rounded", "square", "heavy", "double", "ascii"
 box_width = "text"            # with a border: "text" fits the title, "full" the column
+# text_align = "left"         # the text inside the box, when it differs from align
 padding = 1                   # inside the border: columns, or [lines, columns]
 rule = ""                     # the line under it: a character, or "" for none
 
@@ -59,6 +65,7 @@ rule = ""                     # the line under it: a character, or "" for none
 color = "blue"
 rule = "━"
 rule_width = "full"           # "full", "text", or columns
+# rule_color = "blue"         # default: the heading's color
 
 [style.heading.h2]
 color = "blue"
@@ -172,6 +179,7 @@ dim = true
 
 [style.code_block.hidden]
 dim = true
+mark = "…"                    # before "12 more lines (za to show)"
 
 [style.terminal_block]
 background = "mix:6"

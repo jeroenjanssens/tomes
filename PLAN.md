@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–7. How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–8. How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -860,3 +860,21 @@ Each step ends with tests passing and a commit; a release after each group.
   the preset goes inside the table: `[style]` with `preset = "minimal"`.
   Snapshot identical; so are `cat` in book colors (light and dark) and two
   schemes, and the reader's screens in all three modes.
+- **Step 8** (presets and the reference): the preset is `preset = "…"` in
+  `[style]` (see step 7), or a path to a file. A later source wins over an
+  earlier one, whatever the element: the default, then the preset (and what
+  it extends), then `[style]`; within a source, the layers and then the
+  inheritance. (Before, the default's `[style.light.link]` beat a preset's
+  `[style.link]`.) The chosen preset is saved (`:style`, `Space S`), below
+  the configuration's. New: `monochrome = true` at the top of a style
+  (the `no-color` preset): no colors at all, also not from terminal output.
+  `superscript` and `mark` (for `figure.placeholder` and
+  `code_block.hidden`) came back, since `ascii` needs every symbol tomes
+  adds to be in the style; the cursor line can have attributes (`reverse`
+  for `no-color`). A property for an element is also for what inherits
+  from it. `tomes config --style NAME` writes the resolved style (what's the
+  same in every mode, then per mode, then per mode and shade), so it reads
+  back as the same style. The scheme and style pickers sit small at the
+  bottom right, so the page they preview shows. Not done: a narrower
+  outline in `compact` (the outline's width isn't part of the style).
+  Snapshot identical.

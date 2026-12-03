@@ -1,0 +1,31 @@
+description = "A bit of decoration: chapter titles in a box, callouts with icons and borders"
+
+[style.heading.h1]
+align = "center"
+border = "rounded"
+padding = [0, 2]
+rule = ""
+
+[style.callout]
+border = "rounded"
+
+[style.callout.note]
+icon = "ℹ"
+
+[style.callout.tip]
+icon = "💡"
+
+[style.callout.warning]
+icon = "⚠"
+
+[style.callout.important]
+icon = "❗"
+
+[style.callout.caution]
+icon = "🛑"
+
+[style.code_block]
+border = "rounded"
+
+[style.table]
+border = "rounded"

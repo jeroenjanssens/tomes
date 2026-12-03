@@ -7,7 +7,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style as TStyle};
 use ratatui::text::{Line as TLine, Span};
-use ratatui::widgets::{Block, BorderType, Borders, Clear, Widget};
+use ratatui::widgets::{Block, Borders, Clear, Widget};
 use ratatui::Frame;
 use ratatui_image::sliced::{SignedPosition, SlicedImage};
 use unicode_segmentation::UnicodeSegmentation;
@@ -20,20 +20,44 @@ use crate::search;
 use crate::style::Element;
 use crate::theme::{ColorMode, Role, Theme};
 
-/// The border of popups and pickers: its style and kind
-fn popup_border(theme: &Theme, base: TStyle) -> (TStyle, BorderType) {
+/// The border of popups and pickers: its style and characters
+fn popup_border(theme: &Theme, base: TStyle) -> (TStyle, ratatui::symbols::border::Set<'static>) {
     let p = theme.props(Element::Popup);
-    (base.patch(theme.line_style(p.border_color)), border_type(p.border))
+    (base.patch(theme.line_style(p.border_color)), border_set(p.border))
 }
 
-/// ratatui's kind of border for a style's
-pub fn border_type(b: Option<crate::style::Border>) -> BorderType {
+/// The characters of a border, for ratatui
+pub fn border_set(b: Option<crate::style::Border>) -> ratatui::symbols::border::Set<'static> {
     use crate::style::Border;
+    use ratatui::symbols::border;
     match b {
-        Some(Border::Square) | Some(Border::Ascii) | Some(Border::Minimal) | Some(Border::None) => BorderType::Plain,
-        Some(Border::Heavy) => BorderType::Thick,
-        Some(Border::Double) => BorderType::Double,
-        _ => BorderType::Rounded,
+        Some(Border::Square) | Some(Border::Minimal) | Some(Border::None) => border::PLAIN,
+        Some(Border::Heavy) => border::THICK,
+        Some(Border::Double) => border::DOUBLE,
+        Some(Border::Ascii) => border::Set {
+            top_left: "+",
+            top_right: "+",
+            bottom_left: "+",
+            bottom_right: "+",
+            vertical_left: "|",
+            vertical_right: "|",
+            horizontal_top: "-",
+            horizontal_bottom: "-",
+        },
+        _ => border::ROUNDED,
+    }
+}
+
+/// The corners and lines of a code block's border: (top left, top right,
+/// bottom left, bottom right, horizontal, vertical)
+pub fn code_border_chars(theme: &Theme) -> [&'static str; 6] {
+    use crate::style::Border;
+    match theme.props(Element::CodeBlock).border {
+        Some(Border::Square) => ["┌", "┐", "└", "┘", "─", "│"],
+        Some(Border::Heavy) => ["┏", "┓", "┗", "┛", "━", "┃"],
+        Some(Border::Double) => ["╔", "╗", "╚", "╝", "═", "║"],
+        Some(Border::Ascii) => ["+", "+", "+", "+", "-", "|"],
+        _ => ["╭", "╮", "╰", "╯", "─", "│"],
     }
 }
 
@@ -54,6 +78,9 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
     let fill_style = line.fill.map(|r| theme.style(r, &Default::default(), false));
     let mut line_bg = None;
     let selection = theme.selection();
+    // What the cursor line adds besides a background (reverse, underline, …)
+    let cursor_mods =
+        theme.el(if line.fill.is_some() { Element::CursorLineCode } else { Element::CursorLine }).add_modifier;
     if d.selected {
         line_bg = selection.bg.or(Some(theme.cursor_bg()));
     } else if d.cursor {
@@ -78,6 +105,9 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
         if d.selected && selection.add_modifier.contains(Modifier::REVERSED) {
             st = st.add_modifier(Modifier::REVERSED);
         }
+        if d.cursor && !d.selected && !cursor_mods.is_empty() {
+            st = st.add_modifier(cursor_mods);
+        }
         cell.set_symbol(" ");
         cell.set_style(st);
     }
@@ -86,10 +116,11 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
     if border {
         let left = (x as usize + line.prefix_w).checked_sub(1).map(|l| l as u16);
         let right = x + width;
+        let [tl, tr, bl, br, h, v] = code_border_chars(theme);
         let (l, m, r) = match line.edge {
-            Some(Edge::Top) => ("╭", "─", "╮"),
-            Some(Edge::Bottom) => ("╰", "─", "╯"),
-            None => ("│", " ", "│"),
+            Some(Edge::Top) => (tl, h, tr),
+            Some(Edge::Bottom) => (bl, h, br),
+            None => (v, " ", v),
         };
         if let Some(lx) = left {
             if let Some(cell) = buf.cell_mut((lx, y)) {
@@ -429,9 +460,10 @@ impl App {
         fill(buf, s, bg);
         // Border
         let border = bg.patch(theme.line_style(theme.props(Element::Sidebar).border_color));
+        let bar = border_set(theme.props(Element::Sidebar).border).vertical_left;
         for y in s.y..s.y + s.height {
             if let Some(c) = buf.cell_mut((s.x + s.width - 1, y)) {
-                c.set_symbol("│");
+                c.set_symbol(bar);
                 c.set_style(border);
             }
         }
@@ -506,7 +538,7 @@ impl App {
         let border_style = self.theme.base().patch(self.theme.line_style(self.theme.props(el).border_color));
         let block = Block::default()
             .borders(Borders::ALL)
-            .border_type(BorderType::Rounded)
+            .border_set(border_set(self.theme.props(el).border))
             .title(Span::styled(title, border_style))
             .border_style(border_style)
             .style(self.theme.base());
@@ -651,7 +683,7 @@ impl App {
         }
     }
 
-    fn popup_border(&self, base: TStyle) -> (TStyle, BorderType) {
+    fn popup_border(&self, base: TStyle) -> (TStyle, ratatui::symbols::border::Set<'static>) {
         popup_border(&self.theme, base)
     }
 
@@ -661,10 +693,10 @@ impl App {
             ColorMode::Terminal => ratatui::style::Color::Reset,
             ColorMode::Book | ColorMode::Scheme => self.theme.tint(0.04),
         });
-        let (border, border_type) = self.popup_border(base);
+        let (border, border_set) = self.popup_border(base);
         let block = Block::default()
             .borders(Borders::ALL)
-            .border_type(border_type)
+            .border_set(border_set)
             .border_style(border)
             .title(Span::styled(title.to_string(), border.add_modifier(Modifier::BOLD)))
             .title_bottom(
@@ -733,15 +765,15 @@ impl App {
         let total = self.book.order.len();
         let schemes = &self.schemes;
         let Mode::Picker(p) = &mut self.mode else { return };
-        let area = picker_rect(&geo);
+        let area = picker_rect(&geo, p);
         let footer = " ↑↓ choose · Enter go · Esc close ";
         let inner = {
             Clear.render(area, buf);
             let base = theme.base();
-            let (border, border_type) = popup_border(&theme, base);
+            let (border, border_set) = popup_border(&theme, base);
             let block = Block::default()
                 .borders(Borders::ALL)
-                .border_type(border_type)
+                .border_set(border_set)
                 .border_style(border)
                 .title(Span::styled(p.title.clone(), border.add_modifier(Modifier::BOLD)))
                 .title_bottom(
@@ -861,8 +893,13 @@ impl App {
             if per == 2 {
                 put(buf, inner.x + 3, y + 1, inner.width.saturating_sub(4), &truncate(&it.detail, tw), detail);
             } else if !it.detail.is_empty() {
-                let dw = it.detail.width() as u16;
-                put(buf, inner.x + inner.width.saturating_sub(dw + 1), y, dw, &it.detail, detail);
+                // What's left after the text, with a gap
+                let room = (inner.x + inner.width).saturating_sub(cx + 3) as usize;
+                if room > 3 {
+                    let d = truncate(&it.detail, room);
+                    let dw = d.width() as u16;
+                    put(buf, inner.x + inner.width.saturating_sub(dw + 1), y, dw, &d, detail);
+                }
             }
         }
         if visible.is_empty() && !p.input.trim().is_empty() {
@@ -959,6 +996,7 @@ impl App {
                     Action::ToggleColors,
                     Action::ToggleDark,
                     Action::PickScheme,
+                    Action::PickStyle,
                     Action::ToggleImages,
                     Action::ToggleCodeStyle,
                     Action::ToggleMouse,
@@ -1112,11 +1150,12 @@ pub fn ansi(layout: &Layout, theme: &Theme, color: bool) -> String {
             let w = layout.width.saturating_sub(line.prefix_w);
             let dim = |t: &str| if color { format!("{}{t}\x1b[0m", sgr(theme.border())) } else { t.to_string() };
             s.push_str(&prefix);
+            let [tl, tr, bl, br, h, v] = code_border_chars(theme);
             match line.edge {
-                Some(Edge::Top) => s.push_str(&dim(&format!("╭{}╮", "─".repeat(w)))),
-                Some(Edge::Bottom) => s.push_str(&dim(&format!("╰{}╯", "─".repeat(w)))),
+                Some(Edge::Top) => s.push_str(&dim(&format!("{tl}{}{tr}", h.repeat(w)))),
+                Some(Edge::Bottom) => s.push_str(&dim(&format!("{bl}{}{br}", h.repeat(w)))),
                 None => {
-                    s.push_str(&dim("│"));
+                    s.push_str(&dim(v));
                     let mut used = 0;
                     let mut col = 0;
                     for seg in &line.segs {
@@ -1140,7 +1179,7 @@ pub fn ansi(layout: &Layout, theme: &Theme, color: bool) -> String {
                         (true, Some(f)) => s.push_str(&format!("{}{pad}\x1b[0m", sgr(f))),
                         _ => s.push_str(&pad),
                     }
-                    s.push_str(&dim("│"));
+                    s.push_str(&dim(v));
                 }
             }
             out.push_str(&s);

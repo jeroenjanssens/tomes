@@ -56,6 +56,10 @@ struct Cli {
     /// Use a color scheme, e.g. `nord` (`schemes` lists them)
     #[arg(long, global = true, value_name = "NAME")]
     scheme: Option<String>,
+    /// Use a style preset, e.g. `minimal` (`styles` lists them); with
+    /// `config`, print it
+    #[arg(long, global = true, value_name = "NAME", num_args = 0..=1, default_missing_value = "")]
+    style: Option<String>,
     /// Use the book's light colors
     #[arg(long, global = true, conflicts_with = "dark")]
     light: bool,
@@ -99,6 +103,12 @@ enum Cmd {
     },
     /// Open the library: your books, and free books to read
     Library,
+    /// List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
+    Styles {
+        /// As JSON, with each preset's TOML
+        #[arg(long)]
+        json: bool,
+    },
     /// List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)
     Schemes {
         /// As JSON, with every color
@@ -152,6 +162,9 @@ enum Cmd {
         /// Check the configuration and your list of books, and say what's wrong
         #[arg(long)]
         check: bool,
+        /// Print every element and property of a style, as JSON (or `markdown`)
+        #[arg(long, value_name = "FORMAT", num_args = 0..=1, default_missing_value = "json")]
+        reference: Option<String>,
     },
 }
 
@@ -284,7 +297,7 @@ fn make_theme(cli: &Cli, config: &Config, state: &State, book: &Book, detect: bo
         config.dark.or(state.dark).or_else(|| if detect { detect_dark() } else { None }).unwrap_or(true)
     };
     let mut theme = Theme::new(mode, dark, truecolor(), &book.info.palettes);
-    theme.sheet = std::sync::Arc::new(config.style_sheet().0);
+    theme.sheet = std::sync::Arc::new(config.style_sheet_with(cli.style.as_deref(), state.style.as_deref()).0);
     theme.dark_scheme =
         schemes::palette_or_default(config.dark_scheme.as_deref().or(state.dark_scheme.as_deref()), true);
     theme.light_scheme =
@@ -362,6 +375,14 @@ fn run(profile: &Profile) -> Result<()> {
         bail!("that's for a book built into the program, like Data Science at the Command Line: try `uvx dsatcl`");
     }
     let (mut config, config_error) = Config::load();
+    if let Some(name) = cli.style.as_deref().filter(|s| !s.is_empty()) {
+        if !matches!(cli.command, Some(Cmd::Config { .. })) {
+            let (_, w) = crate::style::load_with(&Default::default(), "", "--style", Some(name), None);
+            if let Some(w) = w.first() {
+                bail!("{}", w.message);
+            }
+        }
+    }
     if let Some(name) = &cli.scheme {
         if schemes::get(name).is_none() {
             bail!("no scheme {name:?} (`{} schemes` lists them)", profile.name);
@@ -503,13 +524,58 @@ fn run(profile: &Profile) -> Result<()> {
                 2
             });
         }
+        Some(Cmd::Config { reference: Some(format), .. }) => {
+            match format.as_str() {
+                "markdown" | "md" => say!("{}", crate::style::reference_markdown()),
+                _ => say!("{}", serde_json::to_string_pretty(&crate::style::reference_json())?),
+            }
+            return Ok(());
+        }
+        Some(Cmd::Config { .. }) if cli.style.is_some() => {
+            match cli.style.as_deref() {
+                Some("") | Some("default") => print!("{}", crate::style::DEFAULT),
+                Some(name) => {
+                    let (sheet, warnings) = crate::style::load_with(&Default::default(), "", "", Some(name), None);
+                    if let Some(w) = warnings.first() {
+                        bail!("{w}");
+                    }
+                    print!("{}", sheet.to_toml());
+                }
+                None => {}
+            }
+            return Ok(());
+        }
+        Some(Cmd::Styles { json }) => {
+            let all = crate::style::presets();
+            if *json {
+                let list: Vec<serde_json::Value> = all
+                    .iter()
+                    .map(|p| {
+                        serde_json::json!({
+                            "name": p.name,
+                            "description": p.description,
+                            "yours": p.yours,
+                            "toml": p.text,
+                        })
+                    })
+                    .collect();
+                say!("{}", serde_json::to_string_pretty(&list)?);
+                return Ok(());
+            }
+            let width = all.iter().map(|p| p.name.len()).max().unwrap_or(10);
+            for p in &all {
+                let yours = if p.yours { "  (yours)" } else { "" };
+                say!("{:<width$}  {}{yours}", p.name, p.description);
+            }
+            return Ok(());
+        }
         Some(Cmd::Config { check: true, .. }) => {
             let mut problems = Vec::new();
             problems.extend(config_error.clone());
             problems.extend(keys::Keymap::new(&config.keys_preset, &config.keys).1);
             problems.extend(library::books().1);
             problems.extend(schemes::warnings());
-            problems.extend(config.style_sheet().1.iter().map(|w| w.to_string()));
+            problems.extend(config.style_sheet_with(cli.style.as_deref(), None).1.iter().map(|w| w.to_string()));
             for name in [&config.dark_scheme, &config.light_scheme].into_iter().flatten() {
                 if schemes::get(name).is_none() {
                     problems.push(format!("No scheme {name:?} (`{} schemes` lists them)", profile.name));
@@ -718,7 +784,8 @@ fn run(profile: &Profile) -> Result<()> {
     }
 
     library::refresh_in_background(&config.library_url, config.cache_days);
-    let config_style_warning = config.style_sheet().1.first().map(|w| w.to_string());
+    let config_style_warning =
+        config.style_sheet_with(cli.style.as_deref(), state.style.as_deref()).1.first().map(|w| w.to_string());
     let (keymap, key_errors) = keys::Keymap::new(&config.keys_preset, &config.keys);
     if cli.no_mouse {
         config.mouse = Some(false);

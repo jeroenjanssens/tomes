@@ -1,0 +1,84 @@
+description = "Low vision, bright rooms, projectors: no dim text, strong backgrounds, thick lines"
+
+[style.quote]
+dim = false
+
+[style.rule]
+dim = false
+rule = "━"
+
+[style.code_block]
+background = "mix:20"
+
+[style.code_block.label]
+dim = false
+bold = true
+
+[style.code_block.button]
+dim = false
+
+[style.code_block.hidden]
+dim = false
+italic = true
+
+[style.terminal_block]
+background = "mix:20"
+
+[style.terminal_block.prompt]
+dim = false
+bold = true
+
+[style.figure.placeholder]
+dim = false
+
+[style.table]
+dim = false
+border = "heavy"
+header_rule = "heavy"
+
+[style.footnotes]
+dim = false
+rule = "━"
+
+[style.heading.h2]
+rule = "━"
+
+[style.link]
+bold = true
+underline = true
+
+[style.footnote_ref]
+bold = true
+
+[style.callout]
+bar = "┃"
+
+[style.sidebar.part]
+dim = false
+
+[style.sidebar.section]
+dim = false
+
+[style.sidebar.chapter_read]
+dim = false
+
+[style.popup.detail]
+dim = false
+
+[style.cursor_line]
+background = "mix:20"
+
+[style.cursor_line.code]
+background = "mix:30"
+
+[style.selection]
+reverse = true
+background = "default"
+
+[style.search.match]
+reverse = true
+background = "default"
+color = "default"
+
+[style.status]
+background = "mix:25"

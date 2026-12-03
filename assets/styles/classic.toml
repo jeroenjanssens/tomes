@@ -1,0 +1,43 @@
+description = "Like a printed book: centered chapter titles, numbered chapters, few colors"
+
+[style.heading.h1]
+align = "center"
+case = "upper"
+color = "default"
+rule = "═"
+rule_width = "text"
+margin_top = 2
+
+[style.heading.h1.number]
+format = "CHAPTER {n} · "
+
+[style.heading.h2]
+color = "default"
+rule = ""
+
+[style.heading.h2.number]
+format = "{n}. "
+
+[style.heading.h3.number]
+format = "{n}. "
+
+[style.figure.caption]
+align = "center"
+italic = true
+
+[style.table.caption]
+align = "center"
+
+[style.quote]
+bar = ""
+indent = 4
+dim = false
+
+[style.list.bullet]
+color = "default"
+
+[style.list.number]
+color = "default"
+
+[style.tabset.title]
+marker_color = "default"
