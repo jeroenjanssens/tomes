@@ -17,7 +17,25 @@ use crate::app::{dialog_rect, picker_rect, App, Focus, Mode, PickerKind, ScreenL
 use crate::keys::Action;
 use crate::layout::{Edge, Layout, Line};
 use crate::search;
+use crate::style::Element;
 use crate::theme::{ColorMode, Role, Theme};
+
+/// The border of popups and pickers: its style and kind
+fn popup_border(theme: &Theme, base: TStyle) -> (TStyle, BorderType) {
+    let p = theme.props(Element::Popup);
+    (base.patch(theme.line_style(p.border_color)), border_type(p.border))
+}
+
+/// ratatui's kind of border for a style's
+pub fn border_type(b: Option<crate::style::Border>) -> BorderType {
+    use crate::style::Border;
+    match b {
+        Some(Border::Square) | Some(Border::Ascii) | Some(Border::Minimal) | Some(Border::None) => BorderType::Plain,
+        Some(Border::Heavy) => BorderType::Thick,
+        Some(Border::Double) => BorderType::Double,
+        _ => BorderType::Rounded,
+    }
+}
 
 pub struct LineDraw<'a> {
     pub theme: &'a Theme,
@@ -35,10 +53,11 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
     let base = theme.base();
     let fill_style = line.fill.map(|r| theme.style(r, &Default::default(), false));
     let mut line_bg = None;
+    let selection = theme.selection();
     if d.selected {
-        line_bg = theme.selection().bg.or(Some(theme.cursor_bg()));
+        line_bg = selection.bg.or(Some(theme.cursor_bg()));
     } else if d.cursor {
-        line_bg = Some(if line.fill.is_some() { theme.tint(0.16) } else { theme.cursor_bg() });
+        line_bg = Some(if line.fill.is_some() { theme.cursor_code_bg() } else { theme.cursor_bg() });
     }
     // Code blocks are a filled background, or a rounded border
     let border = theme.code_border && line.fill.is_some();
@@ -56,7 +75,7 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
                 st = st.bg(bg);
             }
         }
-        if d.selected && theme.mode == ColorMode::Terminal {
+        if d.selected && selection.add_modifier.contains(Modifier::REVERSED) {
             st = st.add_modifier(Modifier::REVERSED);
         }
         cell.set_symbol(" ");
@@ -409,15 +428,16 @@ impl App {
         let bg = if self.geo.sidebar_overlay { theme.base().bg(theme.tint(0.05)) } else { theme.base() };
         fill(buf, s, bg);
         // Border
+        let border = bg.patch(theme.line_style(theme.props(Element::Sidebar).border_color));
         for y in s.y..s.y + s.height {
             if let Some(c) = buf.cell_mut((s.x + s.width - 1, y)) {
                 c.set_symbol("│");
-                c.set_style(bg.patch(theme.border()));
+                c.set_style(border);
             }
         }
         let w = s.width.saturating_sub(2);
         let title = truncate(&self.book.info.title, w as usize - 1);
-        put(buf, s.x + 1, s.y, w, &title, bg.add_modifier(Modifier::BOLD));
+        put(buf, s.x + 1, s.y, w, &title, bg.patch(theme.el(Element::SidebarTitle)));
         let current = self.sidebar_current();
         let rows = s.height.saturating_sub(1) as usize;
         let focus = self.focus == Focus::Sidebar;
@@ -438,24 +458,23 @@ impl App {
             let mut st = bg;
             let mut marker = " ";
             if it.is_part {
-                st = st.patch(theme.dim()).add_modifier(Modifier::BOLD);
+                st = st.patch(theme.el(Element::SidebarPart));
             } else if it.depth == 0 && it.current {
-                st = st.fg(theme.accent()).add_modifier(Modifier::BOLD);
+                st = st.patch(theme.el(Element::SidebarChapterCurrent));
             } else if it.depth > 0 {
-                st = st.patch(theme.dim());
+                st = st.patch(theme.el(Element::SidebarSection));
+            } else {
+                st = st.patch(theme.el(Element::SidebarChapter));
             }
             let read = it.depth == 0 && !it.current && it.href.as_ref().is_some_and(|h| visited.contains(h));
             if i == current {
-                marker = "▸";
+                marker = theme.props(Element::SidebarCurrentMarker).mark.as_deref().unwrap_or("▸");
                 if it.depth > 0 {
-                    st = bg.fg(theme.accent());
+                    st = bg.patch(theme.el(Element::SidebarSectionCurrent));
                 }
             }
             if focus && i == self.sidebar_sel {
-                st = st.patch(theme.selection());
-                if theme.mode != ColorMode::Terminal {
-                    st = st.bg(theme.tint(0.2));
-                }
+                st = st.patch(theme.el(Element::SidebarSelected));
             }
             let room = (w as usize).saturating_sub(indent + if read { 4 } else { 2 });
             let label = truncate(&it.label, room);
@@ -464,7 +483,9 @@ impl App {
             put(buf, s.x, y, w + 1, &text, st);
             if read {
                 // Chapters you've opened
-                put(buf, s.x + text_w as u16 + 1, y, 1, "✓", st.patch(theme.dim()));
+                let p = theme.props(Element::SidebarChapterRead);
+                let mark = p.mark.as_deref().unwrap_or("✓");
+                put(buf, s.x + text_w as u16 + 1, y, mark.width() as u16, mark, st.patch(theme.text_style(p)));
             }
             if focus && i == self.sidebar_sel {
                 let pad = (w as usize + 1).saturating_sub(text_w);
@@ -481,11 +502,8 @@ impl App {
             tp.title,
             if focused { "· Ctrl-w w: back to the book " } else { "· Ctrl-w w: type here " }
         );
-        let border_style = if focused {
-            self.theme.base().fg(self.theme.accent())
-        } else {
-            self.theme.base().patch(self.theme.border())
-        };
+        let el = if focused { Element::TerminalPaneFocused } else { Element::TerminalPane };
+        let border_style = self.theme.base().patch(self.theme.line_style(self.theme.props(el).border_color));
         let block = Block::default()
             .borders(Borders::ALL)
             .border_type(BorderType::Rounded)
@@ -633,18 +651,26 @@ impl App {
         }
     }
 
+    fn popup_border(&self, base: TStyle) -> (TStyle, BorderType) {
+        popup_border(&self.theme, base)
+    }
+
     fn popup_box(&self, buf: &mut Buffer, area: Rect, title: &str, footer: &str) -> Rect {
         Clear.render(area, buf);
         let base = self.theme.base().bg(match self.theme.mode {
             ColorMode::Terminal => ratatui::style::Color::Reset,
             ColorMode::Book | ColorMode::Scheme => self.theme.tint(0.04),
         });
+        let (border, border_type) = self.popup_border(base);
         let block = Block::default()
             .borders(Borders::ALL)
-            .border_type(BorderType::Rounded)
-            .border_style(base.fg(self.theme.accent()))
-            .title(Span::styled(title.to_string(), base.fg(self.theme.accent()).add_modifier(Modifier::BOLD)))
-            .title_bottom(TLine::from(Span::styled(footer.to_string(), base.patch(self.theme.dim()))).right_aligned())
+            .border_type(border_type)
+            .border_style(border)
+            .title(Span::styled(title.to_string(), border.add_modifier(Modifier::BOLD)))
+            .title_bottom(
+                TLine::from(Span::styled(footer.to_string(), base.patch(self.theme.el(Element::PopupDetail))))
+                    .right_aligned(),
+            )
             .style(base);
         let inner = block.inner(area);
         block.render(area, buf);
@@ -712,12 +738,15 @@ impl App {
         let inner = {
             Clear.render(area, buf);
             let base = theme.base();
+            let (border, border_type) = popup_border(&theme, base);
             let block = Block::default()
                 .borders(Borders::ALL)
-                .border_type(BorderType::Rounded)
-                .border_style(base.fg(theme.accent()))
-                .title(Span::styled(p.title.clone(), base.fg(theme.accent()).add_modifier(Modifier::BOLD)))
-                .title_bottom(TLine::from(Span::styled(footer, base.patch(theme.dim()))).right_aligned())
+                .border_type(border_type)
+                .border_style(border)
+                .title(Span::styled(p.title.clone(), border.add_modifier(Modifier::BOLD)))
+                .title_bottom(
+                    TLine::from(Span::styled(footer, base.patch(theme.el(Element::PopupDetail)))).right_aligned(),
+                )
                 .style(base);
             let inner = block.inner(area);
             block.render(area, buf);
@@ -766,10 +795,7 @@ impl App {
             let sel = p.scroll + row == p.selected;
             let mut st = base;
             if sel {
-                st = st.bg(theme.tint(0.18));
-                if theme.mode == ColorMode::Terminal {
-                    st = st.add_modifier(Modifier::BOLD);
-                }
+                st = st.patch(theme.el(Element::PopupSelected));
                 for k in 0..per {
                     put(buf, inner.x, y + k as u16, inner.width, &" ".repeat(inner.width as usize), st);
                 }
@@ -804,11 +830,8 @@ impl App {
                 marks = vec![false; text.len()];
             }
             for (bi, g) in text.grapheme_indices(true) {
-                let gst = if marks.get(bi).copied().unwrap_or(false) {
-                    st.fg(theme.accent()).add_modifier(Modifier::BOLD)
-                } else {
-                    st
-                };
+                let gst =
+                    if marks.get(bi).copied().unwrap_or(false) { st.patch(theme.el(Element::PopupMatch)) } else { st };
                 cx = put(buf, cx, y, (inner.x + inner.width).saturating_sub(cx), g, gst);
             }
             if let (PickerKind::Schemes, Some(s)) = (p.kind, schemes.iter().find(|s| s.name == it.text)) {
@@ -834,18 +857,12 @@ impl App {
                 put(buf, inner.x + inner.width.saturating_sub(dw + 1), y, dw, &it.detail, base.patch(theme.dim()));
                 continue;
             }
+            let detail = st.patch(theme.el(Element::PopupDetail));
             if per == 2 {
-                put(
-                    buf,
-                    inner.x + 3,
-                    y + 1,
-                    inner.width.saturating_sub(4),
-                    &truncate(&it.detail, tw),
-                    st.patch(theme.dim()),
-                );
+                put(buf, inner.x + 3, y + 1, inner.width.saturating_sub(4), &truncate(&it.detail, tw), detail);
             } else if !it.detail.is_empty() {
                 let dw = it.detail.width() as u16;
-                put(buf, inner.x + inner.width.saturating_sub(dw + 1), y, dw, &it.detail, st.patch(theme.dim()));
+                put(buf, inner.x + inner.width.saturating_sub(dw + 1), y, dw, &it.detail, detail);
             }
         }
         if visible.is_empty() && !p.input.trim().is_empty() {

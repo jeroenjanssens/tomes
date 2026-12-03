@@ -7,8 +7,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::formats::css::xterm_rgb;
 use crate::model::{Color, Palette, Style};
+use crate::style::{ColorSpec, Element, Props, StyleSheet};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ColorMode {
     Terminal,
@@ -35,10 +36,22 @@ pub enum Role {
     Rule,
     TableBorder,
     TableHeader,
+    /// A bullet; a list number is `ListNumber`
     ListMarker,
+    ListNumber,
     Placeholder,
     Button,
     Math,
+    /// The background of terminal sessions (`CodeBg` is for code)
+    TermBg,
+    TableCaption,
+    /// The rule above the footnotes, and their labels
+    FootnoteRule,
+    FootnoteLabel,
+    TabsetMarker,
+    TabsetTitle,
+    /// mdBook's hidden lines, and folded output
+    Hidden,
 }
 
 pub fn callout_kind(kind: &str) -> u8 {
@@ -111,6 +124,8 @@ pub struct Theme {
     pub light_scheme: (String, Palette),
     /// Code blocks with a rounded border instead of a background
     pub code_border: bool,
+    /// What every element looks like
+    pub sheet: std::sync::Arc<StyleSheet>,
 }
 
 fn blend(a: (u8, u8, u8), b: (u8, u8, u8), t: f32) -> (u8, u8, u8) {
@@ -148,6 +163,7 @@ impl Theme {
             dark_scheme: ("frappe".into(), FRAPPE),
             light_scheme: ("latte".into(), LATTE),
             code_border: false,
+            sheet: crate::style::default_arc(),
         }
     }
 
@@ -256,24 +272,6 @@ impl Theme {
         self.ansi(4)
     }
 
-    pub fn link_color(&self) -> TColor {
-        match self.mode {
-            ColorMode::Terminal => TColor::Indexed(if self.dark { 12 } else { 4 }),
-            ColorMode::Book | ColorMode::Scheme => self.ansi(4),
-        }
-    }
-
-    pub fn callout_color(&self, kind: u8) -> TColor {
-        match kind {
-            0 => self.ansi(4),
-            1 => self.ansi(2),
-            2 => self.ansi(3),
-            3 => self.ansi(1),
-            4 => self.ansi(5),
-            _ => self.ansi(8),
-        }
-    }
-
     pub fn dim(&self) -> TStyle {
         match self.mode {
             ColorMode::Terminal => TStyle::default().add_modifier(Modifier::DIM),
@@ -283,77 +281,148 @@ impl Theme {
         }
     }
 
-    pub fn code_bg(&self) -> TColor {
-        self.tint(0.06)
+    pub fn cursor_bg(&self) -> TColor {
+        self.background(Element::CursorLine)
     }
 
-    pub fn cursor_bg(&self) -> TColor {
-        self.tint(0.10)
+    /// The cursor line in a code block
+    pub fn cursor_code_bg(&self) -> TColor {
+        self.background(Element::CursorLineCode)
     }
 
     pub fn selection(&self) -> TStyle {
-        match self.mode {
-            ColorMode::Terminal => TStyle::default().add_modifier(Modifier::REVERSED),
-            ColorMode::Book | ColorMode::Scheme => {
-                let p = self.palette();
-                TStyle::default().bg(self.rgb(blend(p.bg, p.colors[4], 0.35)))
-            }
-        }
+        self.el(Element::Selection)
     }
 
     pub fn search_hit(&self) -> TStyle {
-        TStyle::default().bg(self.ansi(3)).fg(match self.mode {
-            ColorMode::Terminal => TColor::Black,
-            ColorMode::Book | ColorMode::Scheme => self.rgb(self.palette().bg),
-        })
+        self.el(Element::SearchMatch)
     }
 
     pub fn hint_label(&self) -> TStyle {
-        TStyle::default()
-            .bg(self.ansi(3))
-            .fg(match self.mode {
-                ColorMode::Terminal => TColor::Black,
-                ColorMode::Book => self.rgb(self.dark_palette.bg),
-                ColorMode::Scheme => self.rgb(self.dark_scheme.1.bg),
-            })
-            .add_modifier(Modifier::BOLD)
+        self.el(Element::Hint)
     }
 
     pub fn status(&self) -> TStyle {
-        TStyle::default().bg(self.tint(0.14)).fg(self.fg())
+        self.el(Element::Status)
     }
 
     pub fn border(&self) -> TStyle {
         self.dim()
     }
 
+    /// An element as resolved for the colors in use
+    pub fn props(&self, e: Element) -> &Props {
+        self.sheet.get(e, self.mode, self.dark)
+    }
+
+    /// A color from a style
+    pub fn color(&self, c: ColorSpec) -> TColor {
+        match c {
+            ColorSpec::Default => TColor::Reset,
+            ColorSpec::Palette(n) => self.ansi(n),
+            ColorSpec::Hex(r, g, b) => self.rgb((r, g, b)),
+            ColorSpec::Xterm(i) => self.model_color(Color::Indexed(i)),
+            ColorSpec::Mix(n) => self.tint(n as f32 / 100.0),
+            ColorSpec::Blend(c, n) => match self.mode {
+                ColorMode::Terminal => self.ansi(c),
+                ColorMode::Book | ColorMode::Scheme => {
+                    let p = self.palette();
+                    self.rgb(blend(p.bg, p.colors[c as usize % 16], n as f32 / 100.0))
+                }
+            },
+            ColorSpec::Dim => self.dim().fg.unwrap_or(TColor::Reset),
+            ColorSpec::Text => self.fg(),
+            ColorSpec::Background => self.bg(),
+        }
+    }
+
+    /// The background of an element (the terminal's when it has none)
+    pub fn background(&self, e: Element) -> TColor {
+        self.props(e).background.map(|c| self.color(c)).unwrap_or(TColor::Reset)
+    }
+
+    /// A color for lines: a border, a rule (`dim` dims them)
+    pub fn line_style(&self, c: Option<ColorSpec>) -> TStyle {
+        match c {
+            Some(ColorSpec::Dim) => self.dim(),
+            Some(c) => TStyle::default().fg(self.color(c)),
+            None => TStyle::default(),
+        }
+    }
+
+    /// The text attributes and colors of properties
+    pub fn text_style(&self, p: &Props) -> TStyle {
+        let mut t = TStyle::default();
+        match p.color {
+            Some(ColorSpec::Dim) => t = t.patch(self.dim()),
+            Some(c) => t = t.fg(self.color(c)),
+            None => {}
+        }
+        if let Some(c) = p.background {
+            t = t.bg(self.color(c));
+        }
+        let mut flag = |on: Option<bool>, m: Modifier| match on {
+            Some(true) => t = t.add_modifier(m),
+            Some(false) => t = t.remove_modifier(m),
+            None => {}
+        };
+        flag(p.bold, Modifier::BOLD);
+        flag(p.italic, Modifier::ITALIC);
+        flag(p.reverse, Modifier::REVERSED);
+        flag(p.strikethrough, Modifier::CROSSED_OUT);
+        flag(p.underline.map(|u| u != crate::style::Underline::None), Modifier::UNDERLINED);
+        match p.dim {
+            Some(true) => t = t.patch(self.dim()),
+            Some(false) => t = t.remove_modifier(Modifier::DIM),
+            None => {}
+        }
+        t
+    }
+
+    /// The style of an element
+    pub fn el(&self, e: Element) -> TStyle {
+        self.text_style(self.props(e))
+    }
+
+    fn role_style(&self, role: Role) -> TStyle {
+        match role {
+            Role::Text => TStyle::default(),
+            Role::Heading(l) => self.el(Element::heading(l)),
+            Role::HeadingRule(l) => {
+                let p = self.props(Element::heading(l));
+                self.line_style(p.rule_color.or(p.color))
+            }
+            Role::Quote => self.el(Element::Quote),
+            Role::CalloutBar(k) => self.el(Element::callout(k)),
+            Role::CalloutTitle(k) => self.el(Element::callout(k)).patch(self.el(Element::CalloutTitle)),
+            Role::Prompt => self.el(Element::TerminalPrompt),
+            Role::Marker => self.el(Element::TerminalCalloutMarker),
+            Role::CodeBg => self.el(Element::CodeBlock),
+            Role::TermBg => self.el(Element::TerminalBlock),
+            Role::Caption => self.el(Element::FigureCaption),
+            Role::TableCaption => self.el(Element::TableCaption),
+            Role::Dim => self.el(Element::CodeBlockLabel),
+            Role::Rule => self.el(Element::Rule),
+            Role::FootnoteRule => self.el(Element::Footnotes),
+            Role::FootnoteLabel => self.el(Element::FootnotesLabel),
+            Role::TableBorder => self.el(Element::Table),
+            Role::TableHeader => self.el(Element::TableHeader),
+            Role::ListMarker => self.el(Element::ListBullet),
+            Role::ListNumber => self.el(Element::ListNumber),
+            Role::TabsetMarker => self.line_style(self.props(Element::TabsetTitle).marker_color),
+            Role::TabsetTitle => self.el(Element::TabsetTitle),
+            Role::Placeholder => self.el(Element::FigurePlaceholder),
+            Role::Hidden => self.el(Element::CodeBlockHidden),
+            Role::Button => self.el(Element::CodeBlockButton),
+            Role::Math => self.el(Element::MathDisplay),
+        }
+    }
+
     /// Resolve a piece of text
     pub fn style(&self, role: Role, s: &Style, link: bool) -> TStyle {
-        let mut t = TStyle::default();
-        match role {
-            Role::Text => {}
-            Role::Heading(l) => {
-                t = t.add_modifier(Modifier::BOLD);
-                if l <= 2 {
-                    t = t.fg(self.accent());
-                }
-                if l >= 4 {
-                    t = t.add_modifier(Modifier::ITALIC);
-                }
-            }
-            Role::HeadingRule(_) => t = t.fg(self.accent()),
-            Role::Quote => t = t.patch(self.dim()).add_modifier(Modifier::ITALIC),
-            Role::CalloutBar(k) => t = t.fg(self.callout_color(k)),
-            Role::CalloutTitle(k) => t = t.fg(self.callout_color(k)).add_modifier(Modifier::BOLD),
-            Role::Prompt => t = t.patch(self.dim()),
-            Role::Marker => t = t.fg(self.ansi(3)).add_modifier(Modifier::BOLD),
-            Role::CodeBg => t = t.bg(self.code_bg()),
-            Role::Caption => t = t.add_modifier(Modifier::ITALIC),
-            Role::Dim | Role::Rule | Role::TableBorder | Role::Placeholder => t = t.patch(self.dim()),
-            Role::TableHeader => t = t.add_modifier(Modifier::BOLD),
-            Role::ListMarker => t = t.fg(self.accent()),
-            Role::Button => t = t.patch(self.dim()),
-            Role::Math => t = t.fg(self.ansi(5)),
+        let mut t = self.role_style(role);
+        if let Some(tok) = s.token {
+            t = t.patch(self.el(Element::of_token(tok)));
         }
         if let Some(fg) = s.fg {
             t = t.fg(self.model_color(fg));
@@ -368,31 +437,31 @@ impl Theme {
             t = t.add_modifier(Modifier::REVERSED);
         }
         if s.bold {
-            t = t.add_modifier(Modifier::BOLD);
+            t = t.patch(self.el(Element::Strong));
         }
         if s.italic {
-            t = t.add_modifier(Modifier::ITALIC);
+            t = t.patch(self.el(Element::Emphasis));
         }
         if s.underline {
             t = t.add_modifier(Modifier::UNDERLINED);
         }
         if s.strike {
-            t = t.add_modifier(Modifier::CROSSED_OUT);
+            t = t.patch(self.el(Element::Strikethrough));
         }
         if s.dim {
             t = t.patch(self.dim());
         }
         if s.code {
-            t = t.fg(self.ansi(if self.mode == ColorMode::Terminal { 6 } else { 5 }));
+            t = t.patch(self.el(Element::Code));
         }
         if s.math {
-            t = t.fg(self.ansi(5));
+            t = t.patch(self.el(Element::Math));
         }
         if s.note {
-            t = t.fg(self.link_color());
+            t = t.patch(self.el(Element::FootnoteRef));
         }
         if link && !s.note {
-            t = t.fg(self.link_color()).add_modifier(Modifier::UNDERLINED);
+            t = t.patch(self.el(Element::Link));
         }
         t
     }

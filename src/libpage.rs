@@ -10,7 +10,8 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::config::State;
 use crate::library::{self, Entry, Kind};
-use crate::theme::{ColorMode, Theme};
+use crate::style::Element;
+use crate::theme::Theme;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Section {
@@ -623,10 +624,7 @@ impl Library {
             let sel = self.scroll + row == self.selected;
             let mut st = base;
             if sel {
-                st = st.bg(theme.tint(0.18));
-                if theme.mode == ColorMode::Terminal {
-                    st = st.add_modifier(Modifier::BOLD);
-                }
+                st = st.patch(theme.el(Element::PopupSelected));
                 for k in 0..2 {
                     put(buf, area.x, y + k, area.width, &" ".repeat(area.width as usize), st);
                 }
@@ -753,10 +751,11 @@ impl Library {
                 generated_cover(buf, cover, theme, &it.entry);
             }
             let sel = first + pos as usize == self.selected;
+            let selected = theme.props(Element::LibrarySelected);
             let tst = if sel {
-                base.fg(theme.accent()).add_modifier(Modifier::BOLD)
+                base.patch(theme.el(Element::LibraryTitle)).patch(theme.line_style(selected.border_color))
             } else {
-                base.add_modifier(Modifier::BOLD)
+                base.patch(theme.el(Element::LibraryTitle))
             };
             let title = truncate(&it.entry.full_title(), cw as usize);
             put(buf, x + 1, y + 1 + cover_rows, cw, &title, tst);
@@ -773,12 +772,12 @@ impl Library {
             };
             put(buf, x + 1, y + 2 + cover_rows, cw, &truncate(&below, cw as usize), base.patch(theme.dim()));
             if sel {
-                use ratatui::widgets::{Block, BorderType, Borders, Widget};
+                use ratatui::widgets::{Block, Borders, Widget};
                 let r = Rect { x, y, width: cell_w, height: cell_h.min(area.y + area.height - y) };
                 Block::default()
                     .borders(Borders::ALL)
-                    .border_type(BorderType::Rounded)
-                    .border_style(base.fg(theme.accent()))
+                    .border_type(crate::ui::border_type(selected.border))
+                    .border_style(base.patch(theme.line_style(selected.border_color)))
                     .render(r, buf);
             }
         }
@@ -878,7 +877,7 @@ fn draw_chooser(buf: &mut Buffer, area: Rect, theme: &Theme, c: &Chooser) {
         let y = inner.y + (row - scroll) as u16;
         let mut st = base;
         if row == c.selected {
-            st = st.bg(theme.tint(0.18)).add_modifier(Modifier::BOLD);
+            st = st.patch(theme.el(Element::PopupSelected));
             put(buf, inner.x, y, inner.width, &" ".repeat(inner.width as usize), st);
         }
         put(buf, inner.x + 1, y, inner.width.saturating_sub(2), label, st);
@@ -965,7 +964,7 @@ mod tests {
 
     #[test]
     fn the_grid_has_3_columns_at_80_and_7_at_160() {
-        let theme = Theme::new(ColorMode::Terminal, true, true, &[]);
+        let theme = Theme::new(crate::theme::ColorMode::Terminal, true, true, &[]);
         let (tx, _rx) = std::sync::mpsc::channel();
         for (width, cols) in [(80u16, 3usize), (160, 7)] {
             let mut lib = Library::new(&State::default(), "", true);

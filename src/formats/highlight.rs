@@ -1,14 +1,15 @@
 //! The colors of code. Books mark tokens with classes: Pandoc's (Quarto,
 //! bookdown) or Pygments' (Sphinx, Jupyter Book). Code without classes
 //! (mdBook's: the browser colors it) is highlighted here, with syntect. All
-//! map to the 16 terminal colors, so code follows the reader's palette and
-//! all books look alike.
+//! map to kinds of tokens (keyword, string, …), whose colors come from the
+//! style, so code follows the reader's palette and all books look alike.
 
 use std::sync::OnceLock;
 
 use syntect::parsing::{ParseState, Scope, ScopeStack, SyntaxSet};
 
 use crate::model::{Color, Run, Style};
+use crate::style::Token;
 
 /// How a format marks the tokens of code
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,28 +28,19 @@ pub fn apply(h: Highlighting, style: &mut Style, class: &str) {
     }
 }
 
-/// Pandoc's highlighting classes, mapped to the 16 terminal colors so code
-/// follows the reader's palette
+/// Pandoc's highlighting classes
 fn pandoc(style: &mut Style, class: &str) {
-    let c = |n| Some(Color::Ansi(n));
-    match class {
-        "kw" | "cf" => {
-            style.fg = c(4);
-            style.bold = true;
-        }
-        "dt" | "dv" | "bn" | "fl" | "cn" | "at" => style.fg = c(3),
-        "ch" | "st" | "vs" | "ss" | "sc" => style.fg = c(2),
-        "co" | "do" | "an" | "cv" | "in" | "wa" => {
-            style.fg = c(8);
-            style.italic = true;
-        }
-        "fu" | "im" | "pp" => style.fg = c(5),
-        "va" | "bu" | "ex" => style.fg = c(6),
-        "al" | "er" => {
-            style.fg = c(1);
-            style.bold = true;
-        }
-        _ => {}
+    style.token = match class {
+        "kw" | "cf" => Some(Token::Keyword),
+        "dv" | "bn" | "fl" => Some(Token::Number),
+        "dt" | "cn" | "at" => Some(Token::Constant),
+        "ch" | "st" | "vs" | "ss" | "sc" => Some(Token::String),
+        "co" | "do" | "an" | "cv" | "in" | "wa" => Some(Token::Comment),
+        "fu" | "im" | "pp" => Some(Token::Function),
+        "va" => Some(Token::Variable),
+        "bu" | "ex" => Some(Token::Builtin),
+        "al" | "er" => Some(Token::Error),
+        _ => style.token,
     }
 }
 
@@ -56,29 +48,24 @@ fn pandoc(style: &mut Style, class: &str) {
 /// numbers, `c*` comments, `o*` operators, `g*` generic (diffs, prompts)
 fn pygments(style: &mut Style, class: &str) {
     let c = |n| Some(Color::Ansi(n));
-    match class {
-        "k" | "kc" | "kd" | "kn" | "kp" | "kr" | "kt" | "ow" => {
-            style.fg = c(4);
-            style.bold = true;
-        }
-        "nb" | "bp" | "nv" | "vc" | "vg" | "vi" | "vm" | "ni" | "py" => style.fg = c(6),
-        "nf" | "fm" | "nc" | "nn" | "nd" | "ne" | "nt" => style.fg = c(5),
-        "na" | "m" | "mi" | "mf" | "mh" | "mo" | "mb" | "il" => style.fg = c(3),
-        "err" | "gr" | "gt" => {
-            style.fg = c(1);
-            style.bold = true;
-        }
-        "gp" => style.dim = true,
-        "gh" | "gu" => style.bold = true,
-        "gi" => style.fg = c(2),
-        "gd" => style.fg = c(1),
-        s if s.starts_with('s') && s.len() <= 2 => style.fg = c(2),
-        s if s.starts_with('c') && s.len() <= 2 => {
-            style.fg = c(8);
-            style.italic = true;
-        }
-        _ => {}
-    }
+    let token = match class {
+        "k" | "kc" | "kd" | "kn" | "kp" | "kr" | "kt" | "ow" => Token::Keyword,
+        "nb" | "bp" => Token::Builtin,
+        "nv" | "vc" | "vg" | "vi" | "vm" | "ni" | "py" => Token::Variable,
+        "nf" | "fm" | "nc" | "nn" | "nd" | "ne" | "nt" => Token::Function,
+        "na" => Token::Constant,
+        "m" | "mi" | "mf" | "mh" | "mo" | "mb" | "il" => Token::Number,
+        "err" | "gr" | "gt" => Token::Error,
+        // Generic tokens (prompts, diffs) keep their own look
+        "gp" => return style.dim = true,
+        "gh" | "gu" => return style.bold = true,
+        "gi" => return style.fg = c(2),
+        "gd" => return style.fg = c(1),
+        s if s.starts_with('s') && s.len() <= 2 => Token::String,
+        s if s.starts_with('c') && s.len() <= 2 => Token::Comment,
+        _ => return,
+    };
+    style.token = Some(token);
 }
 
 static SYNTAXES: OnceLock<SyntaxSet> = OnceLock::new();
@@ -131,23 +118,23 @@ fn push(runs: &mut Vec<Run>, text: &str, stack: &ScopeStack) {
 
 /// The innermost scope that means something decides
 fn scope_style(scopes: &[Scope]) -> Style {
-    let c = |n| Some(Color::Ansi(n));
     let mut style = Style::default();
+    let mut tok = |t| style.token = Some(t);
     for scope in scopes.iter().rev() {
         let name = scope.build_string();
         let is = |p: &str| name == p || name.starts_with(&format!("{p}."));
         if is("comment") {
-            style.fg = c(8);
-            style.italic = true;
+            tok(Token::Comment);
         } else if is("string") || is("constant.character") {
-            style.fg = c(2);
-        } else if is("constant.numeric") || is("constant.language") || is("entity.other.attribute-name") {
-            style.fg = c(3);
+            tok(Token::String);
+        } else if is("constant.numeric") {
+            tok(Token::Number);
+        } else if is("constant.language") || is("entity.other.attribute-name") {
+            tok(Token::Constant);
         } else if is("keyword.operator") || is("punctuation") {
             continue;
         } else if is("keyword") || is("storage") {
-            style.fg = c(4);
-            style.bold = true;
+            tok(Token::Keyword);
         } else if is("entity.name.function")
             || is("support.function")
             || is("variable.function")
@@ -155,11 +142,14 @@ fn scope_style(scopes: &[Scope]) -> Style {
             || is("entity.name.macro")
             || is("entity.name.tag")
         {
-            style.fg = c(5);
-        } else if is("entity.name.type") || is("support.type") || is("entity.name.class") || is("variable.language") {
-            style.fg = c(6);
+            tok(Token::Function);
+        } else if is("entity.name.type") || is("support.type") || is("entity.name.class") {
+            tok(Token::Type);
+        } else if is("variable.language") {
+            tok(Token::Variable);
         } else if is("invalid") {
-            style.fg = c(1);
+            // Red, but not bold like errors
+            style.fg = Some(Color::Ansi(1));
         } else {
             continue;
         }
@@ -176,13 +166,13 @@ mod tests {
     fn maps_pygments() {
         let mut s = Style::default();
         apply(Highlighting::Pygments, &mut s, "k");
-        assert_eq!(s.fg, Some(Color::Ansi(4)));
+        assert_eq!(s.token, Some(Token::Keyword));
         let mut s = Style::default();
         apply(Highlighting::Pygments, &mut s, "s1");
-        assert_eq!(s.fg, Some(Color::Ansi(2)));
+        assert_eq!(s.token, Some(Token::String));
         let mut s = Style::default();
         apply(Highlighting::Pygments, &mut s, "c1");
-        assert!(s.italic);
+        assert_eq!(s.token, Some(Token::Comment));
         let mut s = Style::default();
         apply(Highlighting::Pygments, &mut s, "n");
         assert_eq!(s, Style::default());
@@ -192,7 +182,7 @@ mod tests {
     fn maps_pandoc() {
         let mut s = Style::default();
         apply(Highlighting::Pandoc, &mut s, "kw");
-        assert_eq!(s.fg, Some(Color::Ansi(4)));
+        assert_eq!(s.token, Some(Token::Keyword));
         let mut s = Style::default();
         apply(Highlighting::None, &mut s, "kw");
         assert_eq!(s, Style::default());
@@ -202,9 +192,9 @@ mod tests {
     fn highlights_rust() {
         let lines = syntect("rust", &["let answer = 42; // the answer".to_string()]).unwrap();
         let find = |t: &str| lines[0].iter().find(|r| r.text.contains(t)).unwrap().style;
-        assert!(find("let").bold);
-        assert_eq!(find("42").fg, Some(Color::Ansi(3)));
-        assert!(find("the answer").italic);
+        assert_eq!(find("let").token, Some(Token::Keyword));
+        assert_eq!(find("42").token, Some(Token::Number));
+        assert_eq!(find("the answer").token, Some(Token::Comment));
         assert!(syntect("no-such-language", &[]).is_none());
     }
 }

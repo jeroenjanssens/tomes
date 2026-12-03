@@ -31,6 +31,8 @@ pub struct Style {
     pub math: bool,
     /// A footnote reference marker
     pub note: bool,
+    /// A kind of token in colored code (its color comes from the style)
+    pub token: Option<crate::style::Token>,
 }
 
 /// A piece of text with one style, maybe part of a link

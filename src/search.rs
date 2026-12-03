@@ -102,11 +102,12 @@ impl Index {
         let tools_page = crate::book::is_tools_page(&page.href);
         let mut section = chapter.to_string();
         for (i, line) in lay.lines.iter().enumerate() {
-            if line
-                .segs
-                .iter()
-                .all(|s| matches!(s.role, Role::Rule | Role::TableBorder | Role::HeadingRule(_) | Role::Button))
-            {
+            if line.segs.iter().all(|s| {
+                matches!(
+                    s.role,
+                    Role::Rule | Role::FootnoteRule | Role::TableBorder | Role::HeadingRule(_) | Role::Button
+                )
+            }) {
                 continue;
             }
             let text: String = line

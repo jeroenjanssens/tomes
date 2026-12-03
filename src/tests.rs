@@ -334,7 +334,7 @@ fn check_fixture(book: &Book, format: &str) {
     assert!(code.iter().any(|b| matches!(b, Block::Heading { number: Some(n), .. } if n == "1.1")));
     assert!(code.iter().any(|b| matches!(b, Block::Table(_))));
     assert!(code.iter().any(|b| matches!(b, Block::Code { lines, .. }
-        if lines.iter().flatten().any(|r| r.text == "30" && r.style.fg.is_some()))));
+        if lines.iter().flatten().any(|r| r.text == "30" && r.style.token.is_some()))));
 
     let missing = unresolved(book);
     assert!(missing.is_empty(), "unresolved: {missing:#?}");
@@ -422,7 +422,10 @@ fn mdbook() {
     };
     assert_eq!(lang.as_deref(), Some("rust"));
     assert_eq!(hidden, &[true, false, false, true], "the `# ` lines");
-    assert!(lines[1].iter().any(|r| r.text == "let" && r.style.bold), "highlighted");
+    assert!(
+        lines[1].iter().any(|r| r.text == "let" && r.style.token == Some(crate::style::Token::Keyword)),
+        "highlighted"
+    );
     // Hidden lines are left out, but copied
     let l = lay(&book.parsed["code.html"], 80);
     let text: Vec<_> = l.lines.iter().map(|l| l.text()).collect();

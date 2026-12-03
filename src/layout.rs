@@ -227,7 +227,7 @@ pub fn layout(page: &Page, opts: &Options) -> Layout {
         b.blank(&ctx);
         b.cur_unit = b.next_seq();
         b.out.footnotes_start = Some(b.out.lines.len());
-        b.emit(&mut ctx, vec![Seg::new("─".repeat(opts.width.min(20)), Role::Rule)], LineOpts::default());
+        b.emit(&mut ctx, vec![Seg::new("─".repeat(opts.width.min(20)), Role::FootnoteRule)], LineOpts::default());
         b.emit(&mut ctx, vec![Seg::new("Footnotes", Role::Heading(3))], LineOpts::default());
         b.blank(&ctx);
         let label_w = page.footnotes.iter().map(|f| f.label.width()).max().unwrap_or(1) + 2;
@@ -236,7 +236,7 @@ pub fn layout(page: &Page, opts: &Options) -> Layout {
             b.pending_anchors.push(f.id.clone());
             let marker = format!("{:>w$} ", format!("{}.", f.label), w = label_w - 1);
             let mut child =
-                ctx.child(vec![Seg::new(marker, Role::ListMarker)], vec![Seg::new(" ".repeat(label_w), Role::Text)]);
+                ctx.child(vec![Seg::new(marker, Role::FootnoteLabel)], vec![Seg::new(" ".repeat(label_w), Role::Text)]);
             b.blocks(&f.blocks, &mut child, true, false);
         }
     }
@@ -468,7 +468,11 @@ impl<'a> Builder<'a> {
                         self.blank(ctx);
                     }
                     let label = format!("{:>w$} ", labels[i], w = mw - 1);
-                    let role = if markers.is_some() { Role::Marker } else { Role::ListMarker };
+                    let role = match (markers.is_some(), *ordered) {
+                        (true, _) => Role::Marker,
+                        (false, true) => Role::ListNumber,
+                        (false, false) => Role::ListMarker,
+                    };
                     let mut child = ctx.child(vec![Seg::new(label, role)], vec![Seg::new(" ".repeat(mw), Role::Text)]);
                     child.list_depth += 1;
                     if item.iter().all(|b| matches!(b, Block::Anchor(_))) {
@@ -552,7 +556,7 @@ impl<'a> Builder<'a> {
                     segs.extend(l.iter().map(|r| Seg {
                         text: r.text.replace('\t', "    "),
                         style: if is_hidden { Style { dim: true, ..r.style } } else { r.style },
-                        role: Role::Text,
+                        role: if is_hidden { Role::Hidden } else { Role::Text },
                         link: r.link,
                     }));
                     self.emit(ctx, segs, fill);
@@ -635,7 +639,7 @@ impl<'a> Builder<'a> {
                     let title = titles.get(i).cloned().unwrap_or_default();
                     self.emit(
                         ctx,
-                        vec![Seg::new("▍", Role::ListMarker), Seg::new(format!(" {title}"), Role::Heading(4))],
+                        vec![Seg::new("▍", Role::TabsetMarker), Seg::new(format!(" {title}"), Role::TabsetTitle)],
                         LineOpts::default(),
                     );
                     self.blank(ctx);
@@ -715,7 +719,7 @@ impl<'a> Builder<'a> {
             start,
         );
         self.cur_target = Some(t);
-        let fill = LineOpts { fill: Some(Role::CodeBg), nowrap: true, ..Default::default() };
+        let fill = LineOpts { fill: Some(Role::TermBg), nowrap: true, ..Default::default() };
         let has_commands = tb.lines.iter().any(|l| matches!(l.kind, TermLineKind::Command { .. }));
         let top = self.emit(ctx, Vec::new(), LineOpts { edge: Some(Edge::Top), ..fill });
         if has_commands {
@@ -738,7 +742,7 @@ impl<'a> Builder<'a> {
                     if run == keep + 1 && hidden > 0 {
                         let line = self.emit(
                             ctx,
-                            vec![Seg::new(format!(" … {hidden} more lines (za to show)"), Role::Placeholder)],
+                            vec![Seg::new(format!(" … {hidden} more lines (za to show)"), Role::Hidden)],
                             fill,
                         );
                         self.out.buttons.push(Button {
@@ -781,7 +785,7 @@ impl<'a> Builder<'a> {
         let t = self.add_target(TargetKind::Table { tsv: table.to_tsv() }, start);
         self.cur_target = Some(t);
         if !table.caption.is_empty() {
-            self.para(&table.caption, ctx, Role::Caption);
+            self.para(&table.caption, ctx, Role::TableCaption);
         }
         let n = table.columns();
         if n == 0 {

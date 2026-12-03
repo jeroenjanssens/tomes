@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–5. How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–6. How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -821,3 +821,23 @@ Each step ends with tests passing and a commit; a release after each group.
   own palette. `tomes schemes --json` is there now for the website (J).
   The list of built-in schemes is in `src/schemes.rs`; a test checks that
   it matches `assets/schemes/`.
+- **Step 6** (styles, steps 1 and 2): `assets/style.toml` describes what
+  the code drew, which differs from `notes/default-config.toml` in places:
+  pickers have a rounded border in the accent color (not square and dim),
+  a selected item is `mix:18` and bold (not reversed), the selected line of
+  the outline is reversed in terminal colors and `mix:20` otherwise, the
+  status line needs `color = "text"`. Elements the plan didn't list, needed
+  to keep today's look: `cursor_line.code` (the cursor line in code is
+  `mix:16`), and a parent for every group (`list`, `definition`, `tabset`,
+  `search`, `sidebar`, `library`, `syntax`). Layers apply in this order:
+  everything, `light`/`dark`, `terminal`/`book`/`scheme`, and both
+  (`[style.book.dark.hint]`); within a layer from the parent to the child.
+  Hint labels in light book colors use palette color 0 (before: the dark
+  palette's background); everything else is exactly as before. Tokens:
+  operators aren't tagged yet (`syntax.operator`), because tagging them
+  splits runs of code, which changes the bytes of the snapshot (not the
+  look); that comes in a commit of its own. Bold terminal output uses
+  `strong`, as bold text in a paragraph does. Checked: the snapshot, and
+  `cat` in book colors and two schemes, light and dark, on every fixture
+  page, and the reader's screens (text, outline, picker, hints) in all
+  three modes, byte for byte against the previous build.

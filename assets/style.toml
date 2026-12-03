@@ -1,0 +1,385 @@
+# The default style of tomes: what every element looks like.
+#
+# `tomes config --style` prints this file. Copy what you want to change into
+# [style] in your config.toml; everything else stays as it is here.
+#
+# Colors are palette colors ("blue" is color 4, "bright-blue" 12, or the
+# numbers 0–15), so they follow your terminal, the book, or the scheme. Also:
+# "#88c0d0", an xterm color (16–255), "mix:6" (6% from the background to the
+# text color), "blend:4:35" (35% from the background to color 4), "dim",
+# "text", "background", and "default".
+#
+# [style.light.…] and [style.dark.…] apply in light or dark mode only;
+# [style.terminal.…], [style.book.…], and [style.scheme.…] with your
+# terminal's colors, the book's, or a scheme; [style.book.light.…] both.
+
+# ── Text ────────────────────────────────────────────────────────────────
+
+[style.text]
+
+[style.emphasis]
+italic = true
+
+[style.strong]
+bold = true
+
+[style.strikethrough]
+strikethrough = true
+
+[style.code]
+color = "cyan"
+
+[style.kbd]
+color = "cyan"
+
+[style.link]
+color = "bright-blue"
+underline = true
+
+[style.link_visited]
+
+[style.footnote_ref]
+color = "bright-blue"
+
+[style.math]
+color = "magenta"
+
+# ── Headings ────────────────────────────────────────────────────────────
+
+[style.heading]
+bold = true
+
+[style.heading.h1]
+color = "blue"
+
+[style.heading.h2]
+color = "blue"
+
+[style.heading.h3]
+
+[style.heading.h4]
+italic = true
+
+[style.heading.h5]
+italic = true
+
+[style.heading.h6]
+italic = true
+
+[style.heading.number]
+
+# ── Blocks ──────────────────────────────────────────────────────────────
+
+[style.paragraph]
+
+[style.quote]
+dim = true
+italic = true
+
+[style.list]
+
+[style.list.bullet]
+color = "blue"
+
+[style.list.number]
+color = "blue"
+
+[style.definition]
+
+[style.definition.term]
+
+[style.definition.body]
+
+[style.rule]
+dim = true
+
+[style.tabset]
+
+[style.tabset.title]
+bold = true
+italic = true
+marker_color = "blue"
+
+[style.callout]
+
+[style.callout.title]
+bold = true
+
+[style.callout.body]
+
+[style.callout.note]
+color = "blue"
+
+[style.callout.tip]
+color = "green"
+
+[style.callout.warning]
+color = "yellow"
+
+[style.callout.important]
+color = "red"
+
+[style.callout.caution]
+color = "magenta"
+
+[style.callout.details]
+color = "bright-black"
+
+# ── Code ────────────────────────────────────────────────────────────────
+
+[style.code_block]
+background = "mix:6"
+
+[style.code_block.label]
+dim = true
+
+[style.code_block.button]
+dim = true
+
+[style.code_block.hidden]
+dim = true
+
+[style.terminal_block]
+background = "mix:6"
+
+[style.terminal_block.prompt]
+dim = true
+
+[style.terminal_block.command]
+
+[style.terminal_block.output]
+
+[style.terminal_block.callout_marker]
+color = "yellow"
+bold = true
+
+[style.syntax]
+
+[style.syntax.keyword]
+color = "blue"
+bold = true
+
+[style.syntax.string]
+color = "green"
+
+[style.syntax.number]
+color = "yellow"
+
+[style.syntax.constant]
+color = "yellow"
+
+[style.syntax.comment]
+color = "bright-black"
+italic = true
+
+[style.syntax.function]
+color = "magenta"
+
+[style.syntax.type]
+color = "cyan"
+
+[style.syntax.variable]
+color = "cyan"
+
+[style.syntax.builtin]
+color = "cyan"
+
+[style.syntax.operator]
+
+[style.syntax.error]
+color = "red"
+bold = true
+
+# ── Figures and tables ──────────────────────────────────────────────────
+
+[style.figure]
+
+[style.figure.caption]
+italic = true
+
+[style.figure.placeholder]
+dim = true
+
+[style.math_display]
+color = "magenta"
+
+[style.table]
+dim = true
+
+[style.table.header]
+bold = true
+
+[style.table.caption]
+italic = true
+
+# ── Footnotes ───────────────────────────────────────────────────────────
+
+[style.footnotes]
+dim = true
+
+[style.footnotes.label]
+color = "blue"
+
+[style.footnotes.text]
+
+# ── The outline ─────────────────────────────────────────────────────────
+
+[style.sidebar]
+border_color = "dim"
+
+[style.sidebar.title]
+bold = true
+
+[style.sidebar.part]
+dim = true
+bold = true
+
+[style.sidebar.chapter]
+
+[style.sidebar.chapter_current]
+color = "blue"
+bold = true
+
+[style.sidebar.chapter_read]
+dim = true
+
+[style.sidebar.section]
+dim = true
+
+[style.sidebar.section_current]
+color = "blue"
+dim = false
+
+[style.sidebar.current_marker]
+
+[style.sidebar.selected]
+reverse = true
+
+[style.sidebar.number]
+
+# ── Around the text ─────────────────────────────────────────────────────
+
+[style.cursor_line]
+background = "mix:10"
+
+[style.cursor_line.code]
+background = "mix:16"
+
+[style.selection]
+reverse = true
+
+[style.search]
+
+[style.search.match]
+background = "yellow"
+color = "black"
+
+[style.search.current]
+
+[style.hint]
+background = "yellow"
+color = "black"
+bold = true
+
+[style.status]
+color = "text"
+background = "mix:14"
+
+[style.status.target]
+
+[style.command_line]
+
+[style.toast]
+
+[style.popup]
+border = "rounded"
+border_color = "blue"
+
+[style.popup.selected]
+background = "mix:18"
+bold = true
+
+[style.popup.match]
+color = "blue"
+bold = true
+
+[style.popup.detail]
+dim = true
+
+[style.terminal_pane]
+border = "rounded"
+border_color = "dim"
+
+[style.terminal_pane.focused]
+border_color = "blue"
+
+[style.library]
+
+[style.library.cover]
+
+[style.library.title]
+bold = true
+
+[style.library.selected]
+border = "rounded"
+border_color = "blue"
+
+# ── With the book's colors or a scheme ──────────────────────────────────
+
+[style.light.link]
+color = "blue"
+
+[style.light.footnote_ref]
+color = "blue"
+
+[style.book.code]
+color = "magenta"
+
+[style.book.link]
+color = "blue"
+
+[style.book.footnote_ref]
+color = "blue"
+
+[style.book.selection]
+reverse = false
+background = "blend:4:35"
+
+[style.book.sidebar.selected]
+reverse = false
+background = "mix:20"
+
+[style.book.search.match]
+color = "background"
+
+[style.book.popup.selected]
+bold = false
+
+[style.scheme.code]
+color = "magenta"
+
+[style.scheme.link]
+color = "blue"
+
+[style.scheme.footnote_ref]
+color = "blue"
+
+[style.scheme.selection]
+reverse = false
+background = "blend:4:35"
+
+[style.scheme.sidebar.selected]
+reverse = false
+background = "mix:20"
+
+[style.scheme.search.match]
+color = "background"
+
+[style.scheme.popup.selected]
+bold = false
+
+[style.book.dark.hint]
+color = "background"
+
+[style.scheme.dark.hint]
+color = "background"

@@ -41,6 +41,7 @@ mod model;
 mod schemes;
 mod search;
 mod source;
+mod style;
 mod termpane;
 mod theme;
 mod ui;
