@@ -14,6 +14,9 @@ Print a chapter (with colors when the output is a terminal)
 [tomes library](library.md)  
 Open the library: your books, and free books to read
 
+[tomes man](man.md)  
+Read a man page: `tomes man jq`, `tomes man 1 printf`
+
 [tomes styles](styles.md)  
 List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
 

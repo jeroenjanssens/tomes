@@ -16,6 +16,7 @@ Full `--help` output
       open      Read another book or website: a directory, an HTML file, or a URL
       cat       Print a chapter (with colors when the output is a terminal)
       library   Open the library: your books, and free books to read
+      man       Read a man page: `tomes man jq`, `tomes man 1 printf`
       styles    List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
       schemes   List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)
       toc       Print the outline
@@ -141,6 +142,9 @@ Optional.
 
 `library`  
 [Open the library: your books, and free books to read](library.md)
+
+`man`  
+[Read a man page: `tomes man jq`, `tomes man 1 printf`](man.md)
 
 `styles`  
 [List the style presets (for `--style`, `:style`, and `preset` in `[style]`)](styles.md)

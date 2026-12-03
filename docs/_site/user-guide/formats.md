@@ -2,19 +2,46 @@
 
 tomes reads the HTML that these tools make for books, so books work as they are, on the web and on your computer:
 
-|  | Quarto | bookdown | Jupyter Book | mdBook |
-|----|----|----|----|----|
-| Themes | books and websites | GitBook and `bs4_book` | version 1 (Sphinx Book Theme) | all |
-| Outline and parts | ✓ | ✓ | ✓ | ✓, nested chapters too |
-| Section numbers | ✓ | ✓ | ✓ (when numbered) | in the outline |
-| Code colors | Pandoc's | Pandoc's | Pygments' | tomes colors it |
-| Notebook output | ✓ | ✓ | ✓, with ANSI colors |  |
-| Callouts | ✓ | `rmdnote`, `callout-*`, … | admonitions | alerts, mdbook-admonish |
-| Footnotes | ✓ | ✓, also `bs4_book`'s popovers | ✓ | ✓ |
-| Hidden lines |  |  |  | ✓ (`za` shows them, `yc` copies them) |
-| Terminal sessions | quarto-term |  |  |  |
+|  | Quarto | bookdown | Jupyter Book | mdBook | EPUB | Texinfo |
+|----|----|----|----|----|----|----|
+| Themes | books and websites | GitBook and `bs4_book` | version 1 (Sphinx Book Theme) | all | EPUB 2 and 3 | split by node, or one page |
+| Outline and parts | ✓ | ✓ | ✓ | ✓, nested chapters too | ✓, also within a file | ✓ |
+| Section numbers | ✓ | ✓ | ✓ (when numbered) | in the outline | as the book has them | ✓ |
+| Code colors | Pandoc's | Pandoc's | Pygments' | tomes colors it | Pandoc's, or tomes colors it |  |
+| Notebook output | ✓ | ✓ | ✓, with ANSI colors |  |  |  |
+| Callouts | ✓ | `rmdnote`, `callout-*`, … | admonitions | alerts, mdbook-admonish | Quarto's and bookdown's |  |
+| Footnotes | ✓ | ✓, also `bs4_book`'s popovers | ✓ | ✓ | ✓, also endnotes | ✓ |
+| Hidden lines |  |  |  | ✓ (`za` shows them, `yc` copies them) |  |  |
+| Terminal sessions | quarto-term |  |  |  |  |  |
+
+Man pages are read too, as one book of all of them (see [below](#man-pages)).
 
 tomes finds out the format by itself; `:info` shows which one it found. A page made with something else is read as a single page.
+
+## EPUB
+
+`tomes book.epub` opens an EPUB: free ebooks (Project Gutenberg, Standard Ebooks), books you bought without DRM, and the EPUBs that Quarto and bookdown make. A directory with one EPUB in it works too.
+
+- The outline comes from the book's table of contents (EPUB 3's `nav.xhtml`, or EPUB 2's `toc.ncx`), also when several chapters are in one file; `>` and `<` go from entry to entry.
+- Pages that aren't in the table of contents (a title page, a copyright page) are still in the reading order.
+- Footnotes and endnotes open with `K`, also endnotes on a page of their own.
+- EPUBs made with Pandoc (Quarto, bookdown) keep Pandoc's code colors, callouts, and tabsets; in others, code with a language is colored by tomes.
+- An EPUB protected with DRM can't be read: tomes says so.
+- Add EPUBs to your own `books.toml` (`url = "~/Books/frankenstein.epub"`) and they're in the library with their covers.
+
+## Texinfo manuals
+
+The GNU manuals (Bash, Coreutils, Gawk, Make, sed, grep, Emacs, …) are made with Texinfo, and their HTML on gnu.org reads like a book:
+
+``` bash
+tomes https://www.gnu.org/software/bash/manual/html_node/
+```
+
+The outline is the manual's table of contents, with its numbers; the navigation panels and the index are left out. A manual as one page (`makeinfo --no-split`) works too. Several GNU manuals are in the library's list.
+
+## Man pages
+
+`tomes man jq` reads a man page; see [Other books](other-books.md#man-pages).
 
 In a project directory, tomes looks for the output in `_book` (Quarto, bookdown), `_site`, `docs`, `_build/html` (Jupyter Book), and `book` (mdBook).
 

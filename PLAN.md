@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–9, 11–15 (10, the release, is up to Jeroen). How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–9, 11–16 (10 and the releases in 16, are up to Jeroen). How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -938,3 +938,7 @@ Each step ends with tests passing and a commit; a release after each group.
   by hand in makeinfo 7's shape (compared with gnu.org's); `render.sh
   texinfo` makes it with makeinfo. The weekly check found all seven GNU
   manuals in the list fine.
+- **Step 16** (the website for 0.4.0): EPUB and Texinfo are columns of the
+  formats table, with sections of their own and one for man pages; the
+  home page and the related-tools page mention them. The gallery has the
+  GNU manuals (with generated covers). The release is up to Jeroen.

@@ -36,6 +36,8 @@ mdBook
 
 Quarto
 
+Texinfo
+
 [![](https://dsatcl.jeroenjanssens.com/images/cover-small.png)](https://dsatcl.jeroenjanssens.com/)
 
 [Data Science at the Command Line (2e)](https://dsatcl.jeroenjanssens.com/)
@@ -521,6 +523,104 @@ mdBook
 Rust concepts and the standard library, as runnable examples.
 
 `tomes https://doc.rust-lang.org/rust-by-example/`
+
+[](https://www.gnu.org/software/bash/manual/html_node/)
+
+Bash Reference Manual
+
+[Bash Reference Manual](https://www.gnu.org/software/bash/manual/html_node/)
+
+Chet Ramey and Brian Fox
+
+Free Software Foundation · Texinfo
+
+The shell: its syntax, built-in commands, variables, and features.
+
+`tomes https://www.gnu.org/software/bash/manual/html_node/`
+
+[](https://www.gnu.org/software/coreutils/manual/html_node/)
+
+GNU Coreutils
+
+[GNU Coreutils](https://www.gnu.org/software/coreutils/manual/html_node/)
+
+David MacKenzie
+
+Free Software Foundation · Texinfo
+
+The core tools: ls, cp, sort, cut, tr, date, and the rest.
+
+`tomes https://www.gnu.org/software/coreutils/manual/html_node/`
+
+[](https://www.gnu.org/software/gawk/manual/html_node/)
+
+GAWK: Effective AWK Programming
+
+[GAWK: Effective AWK Programming](https://www.gnu.org/software/gawk/manual/html_node/)
+
+Arnold D. Robbins
+
+Free Software Foundation · Texinfo
+
+The AWK language and GNU awk, from one-liners to programs.
+
+`tomes https://www.gnu.org/software/gawk/manual/html_node/`
+
+[](https://www.gnu.org/software/make/manual/html_node/)
+
+GNU Make
+
+[GNU Make](https://www.gnu.org/software/make/manual/html_node/)
+
+Richard M. Stallman, Roland McGrath, and Paul D. Smith
+
+Free Software Foundation · Texinfo
+
+Makefiles: rules, variables, functions, and how make decides what to rebuild.
+
+`tomes https://www.gnu.org/software/make/manual/html_node/`
+
+[](https://www.gnu.org/software/sed/manual/html_node/)
+
+GNU sed
+
+[GNU sed](https://www.gnu.org/software/sed/manual/html_node/)
+
+Ken Pizzini and Paolo Bonzini
+
+Free Software Foundation · Texinfo
+
+The stream editor: addresses, commands, and regular expressions.
+
+`tomes https://www.gnu.org/software/sed/manual/html_node/`
+
+[](https://www.gnu.org/software/grep/manual/html_node/)
+
+GNU grep
+
+[GNU grep](https://www.gnu.org/software/grep/manual/html_node/)
+
+Alain Magloire
+
+Free Software Foundation · Texinfo
+
+Searching text with grep and regular expressions.
+
+`tomes https://www.gnu.org/software/grep/manual/html_node/`
+
+[](https://www.gnu.org/software/emacs/manual/html_node/emacs/)
+
+GNU Emacs Manual
+
+[GNU Emacs Manual](https://www.gnu.org/software/emacs/manual/html_node/emacs/)
+
+Richard M. Stallman
+
+Free Software Foundation · Texinfo
+
+The editor: buffers, windows, editing commands, and customization.
+
+`tomes https://www.gnu.org/software/emacs/manual/html_node/emacs/`
 
 ## Adding your book
 

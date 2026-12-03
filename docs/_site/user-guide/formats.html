@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Quarto, bookdown, Jupyter Book, and mdBook, and how to make a book read well">
+<meta name="description" content="Quarto, bookdown, Jupyter Book, mdBook, EPUB, Texinfo, and man pages, and how to make a book read well">
 
 <title>Supported formats | tomes</title>
 <meta property="og:type" content="website">
@@ -138,10 +138,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="Supported formats | tomes">
-<meta property="og:description" content="Quarto, bookdown, Jupyter Book, and mdBook, and how to make a book read well">
+<meta property="og:description" content="Quarto, bookdown, Jupyter Book, mdBook, EPUB, Texinfo, and man pages, and how to make a book read well">
 <meta property="og:site_name" content="tomes">
 <meta name="twitter:title" content="Supported formats | tomes">
-<meta name="twitter:description" content="Quarto, bookdown, Jupyter Book, and mdBook, and how to make a book read well">
+<meta name="twitter:description" content="Quarto, bookdown, Jupyter Book, mdBook, EPUB, Texinfo, and man pages, and how to make a book read well">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -355,7 +355,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#what-tomes-understands" id="toc-what-tomes-understands" class="nav-link active" data-scroll-target="#what-tomes-understands">What tomes understands</a></li>
+  <li><a href="#epub" id="toc-epub" class="nav-link active" data-scroll-target="#epub">EPUB</a></li>
+  <li><a href="#texinfo-manuals" id="toc-texinfo-manuals" class="nav-link" data-scroll-target="#texinfo-manuals">Texinfo manuals</a></li>
+  <li><a href="#man-pages" id="toc-man-pages" class="nav-link" data-scroll-target="#man-pages">Man pages</a></li>
+  <li><a href="#what-tomes-understands" id="toc-what-tomes-understands" class="nav-link" data-scroll-target="#what-tomes-understands">What tomes understands</a></li>
   <li><a href="#tips-for-authors" id="toc-tips-for-authors" class="nav-link" data-scroll-target="#tips-for-authors">Tips for authors</a></li>
   <li><a href="#your-book-in-a-program-of-its-own" id="toc-your-book-in-a-program-of-its-own" class="nav-link" data-scroll-target="#your-book-in-a-program-of-its-own">Your book in a program of its own</a></li>
   </ul>
@@ -371,7 +374,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    Quarto, bookdown, Jupyter Book, and mdBook, and how to make a book read well
+    Quarto, bookdown, Jupyter Book, mdBook, EPUB, Texinfo, and man pages, and how to make a book read well
   </div>
 </div>
 
@@ -397,6 +400,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <th>bookdown</th>
 <th>Jupyter Book</th>
 <th>mdBook</th>
+<th>EPUB</th>
+<th>Texinfo</th>
 </tr>
 </thead>
 <tbody>
@@ -406,6 +411,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>GitBook and <code>bs4_book</code></td>
 <td>version 1 (Sphinx Book Theme)</td>
 <td>all</td>
+<td>EPUB 2 and 3</td>
+<td>split by node, or one page</td>
 </tr>
 <tr class="even">
 <td>Outline and parts</td>
@@ -413,6 +420,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>✓</td>
 <td>✓</td>
 <td>✓, nested chapters too</td>
+<td>✓, also within a file</td>
+<td>✓</td>
 </tr>
 <tr class="odd">
 <td>Section numbers</td>
@@ -420,6 +429,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>✓</td>
 <td>✓ (when numbered)</td>
 <td>in the outline</td>
+<td>as the book has them</td>
+<td>✓</td>
 </tr>
 <tr class="even">
 <td>Code colors</td>
@@ -427,12 +438,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Pandoc’s</td>
 <td>Pygments’</td>
 <td>tomes colors it</td>
+<td>Pandoc’s, or tomes colors it</td>
+<td></td>
 </tr>
 <tr class="odd">
 <td>Notebook output</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓, with ANSI colors</td>
+<td></td>
+<td></td>
 <td></td>
 </tr>
 <tr class="even">
@@ -441,12 +456,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><code>rmdnote</code>, <code>callout-*</code>, …</td>
 <td>admonitions</td>
 <td>alerts, mdbook-admonish</td>
+<td>Quarto’s and bookdown’s</td>
+<td></td>
 </tr>
 <tr class="odd">
 <td>Footnotes</td>
 <td>✓</td>
 <td>✓, also <code>bs4_book</code>’s popovers</td>
 <td>✓</td>
+<td>✓</td>
+<td>✓, also endnotes</td>
 <td>✓</td>
 </tr>
 <tr class="even">
@@ -455,6 +474,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td></td>
 <td></td>
 <td>✓ (<code>za</code> shows them, <code>yc</code> copies them)</td>
+<td></td>
+<td></td>
 </tr>
 <tr class="odd">
 <td>Terminal sessions</td>
@@ -462,12 +483,37 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td></td>
 <td></td>
 <td></td>
+<td></td>
+<td></td>
 </tr>
 </tbody>
 </table>
+<p>Man pages are read too, as one book of all of them (see <a href="#man-pages">below</a>).</p>
 <p>tomes finds out the format by itself; <code>:info</code> shows which one it found. A page made with something else is read as a single page.</p>
+<section id="epub" class="level1">
+<h1>EPUB</h1>
+<p><code>tomes book.epub</code> opens an EPUB: free ebooks (Project Gutenberg, Standard Ebooks), books you bought without DRM, and the EPUBs that Quarto and bookdown make. A directory with one EPUB in it works too.</p>
+<ul>
+<li>The outline comes from the book’s table of contents (EPUB 3’s <code>nav.xhtml</code>, or EPUB 2’s <code>toc.ncx</code>), also when several chapters are in one file; <code>&gt;</code> and <code>&lt;</code> go from entry to entry.</li>
+<li>Pages that aren’t in the table of contents (a title page, a copyright page) are still in the reading order.</li>
+<li>Footnotes and endnotes open with <code>K</code>, also endnotes on a page of their own.</li>
+<li>EPUBs made with Pandoc (Quarto, bookdown) keep Pandoc’s code colors, callouts, and tabsets; in others, code with a language is colored by tomes.</li>
+<li>An EPUB protected with DRM can’t be read: tomes says so.</li>
+<li>Add EPUBs to your own <code>books.toml</code> (<code>url = "~/Books/frankenstein.epub"</code>) and they’re in the library with their covers.</li>
+</ul>
+</section>
+<section id="texinfo-manuals" class="level1">
+<h1>Texinfo manuals</h1>
+<p>The GNU manuals (Bash, Coreutils, Gawk, Make, sed, grep, Emacs, …) are made with Texinfo, and their HTML on gnu.org reads like a book:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://www.gnu.org/software/bash/manual/html_node/</span></code></pre></div>
+<p>The outline is the manual’s table of contents, with its numbers; the navigation panels and the index are left out. A manual as one page (<code>makeinfo --no-split</code>) works too. Several GNU manuals are in the library’s list.</p>
+</section>
+<section id="man-pages" class="level1">
+<h1>Man pages</h1>
+<p><code>tomes man jq</code> reads a man page; see <a href="../user-guide/other-books.html#man-pages">Other books</a>.</p>
 <p>In a project directory, tomes looks for the output in <code>_book</code> (Quarto, bookdown), <code>_site</code>, <code>docs</code>, <code>_build/html</code> (Jupyter Book), and <code>book</code> (mdBook).</p>
 <p>Jupyter Book 2 builds its pages in the browser, so it isn’t supported yet.</p>
+</section>
 <section id="what-tomes-understands" class="level1">
 <h1>What tomes understands</h1>
 <ul>
@@ -491,26 +537,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="your-book-in-a-program-of-its-own" class="level1">
 <h1>Your book in a program of its own</h1>
 <p>tomes is also a Rust library. A program of a few lines builds your book in, opens it right away (also offline), and can bring the book’s data and Docker image. <a href="https://github.com/jeroenjanssens/data-science-at-the-command-line/tree/main/dsatcl">dsatcl</a> does that for <em>Data Science at the Command Line</em>:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode rust"><code class="sourceCode rust"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> files(path<span class="op">:</span> <span class="op">&amp;</span><span class="dt">str</span>) <span class="op">-&gt;</span> <span class="dt">Option</span><span class="op">&lt;</span><span class="pp">std::borrow::</span>Cow<span class="op">&lt;</span><span class="ot">'static</span><span class="op">,</span> [<span class="dt">u8</span>]<span class="op">&gt;&gt;</span> <span class="op">{</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="pp">Book::</span>get(path)<span class="op">.</span>map(<span class="op">|</span>f<span class="op">|</span> f<span class="op">.</span>data) <span class="co">// rust-embed</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> main() <span class="op">{</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="pp">tomes::</span>main(<span class="pp">tomes::</span>Profile <span class="op">{</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        name<span class="op">:</span> <span class="st">"mybook"</span><span class="op">,</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        version<span class="op">:</span> <span class="pp">env!</span>(<span class="st">"CARGO_PKG_VERSION"</span>)<span class="op">,</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        about<span class="op">:</span> <span class="st">"Read My Book in your terminal"</span><span class="op">,</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        examples<span class="op">:</span> <span class="st">""</span><span class="op">,</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        companion<span class="op">:</span> <span class="cn">Some</span>(<span class="pp">tomes::</span>Companion <span class="op">{</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>            key<span class="op">:</span> <span class="st">"mybook"</span><span class="op">,</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>            url<span class="op">:</span> <span class="st">"https://mybook.example.com/"</span><span class="op">,</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>            files<span class="op">,</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>            data_url<span class="op">:</span> <span class="cn">None</span><span class="op">,</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>            docker_image<span class="op">:</span> <span class="cn">None</span><span class="op">,</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>            toolbox_env<span class="op">:</span> <span class="cn">None</span><span class="op">,</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span>)<span class="op">,</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span>)<span class="op">;</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode rust"><code class="sourceCode rust"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> files(path<span class="op">:</span> <span class="op">&amp;</span><span class="dt">str</span>) <span class="op">-&gt;</span> <span class="dt">Option</span><span class="op">&lt;</span><span class="pp">std::borrow::</span>Cow<span class="op">&lt;</span><span class="ot">'static</span><span class="op">,</span> [<span class="dt">u8</span>]<span class="op">&gt;&gt;</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="pp">Book::</span>get(path)<span class="op">.</span>map(<span class="op">|</span>f<span class="op">|</span> f<span class="op">.</span>data) <span class="co">// rust-embed</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> main() <span class="op">{</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="pp">tomes::</span>main(<span class="pp">tomes::</span>Profile <span class="op">{</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        name<span class="op">:</span> <span class="st">"mybook"</span><span class="op">,</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        version<span class="op">:</span> <span class="pp">env!</span>(<span class="st">"CARGO_PKG_VERSION"</span>)<span class="op">,</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        about<span class="op">:</span> <span class="st">"Read My Book in your terminal"</span><span class="op">,</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        examples<span class="op">:</span> <span class="st">""</span><span class="op">,</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        companion<span class="op">:</span> <span class="cn">Some</span>(<span class="pp">tomes::</span>Companion <span class="op">{</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>            key<span class="op">:</span> <span class="st">"mybook"</span><span class="op">,</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>            url<span class="op">:</span> <span class="st">"https://mybook.example.com/"</span><span class="op">,</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>            files<span class="op">,</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>            data_url<span class="op">:</span> <span class="cn">None</span><span class="op">,</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>            docker_image<span class="op">:</span> <span class="cn">None</span><span class="op">,</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>            toolbox_env<span class="op">:</span> <span class="cn">None</span><span class="op">,</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span>)<span class="op">,</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span>)<span class="op">;</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Build it with maturin’s <code>bindings = "bin"</code> to put it on PyPI, so readers can run <code>uvx mybook</code>.</p>
 
 

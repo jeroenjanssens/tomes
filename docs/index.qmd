@@ -4,7 +4,8 @@ pagetitle: tomes
 
 **tomes reads books made with [Quarto](https://quarto.org),
 [bookdown](https://bookdown.org), [Jupyter Book](https://jupyterbook.org),
-and [mdBook](https://rust-lang.github.io/mdBook/) in your terminal.**
+and [mdBook](https://rust-lang.github.io/mdBook/), EPUBs, the GNU manuals,
+and man pages in your terminal.**
 Code and terminal output keep their colors. Search the whole book, follow
 links and footnotes, copy code, and run it in a terminal next to the book.
 
@@ -55,6 +56,8 @@ a book, and also works over SSH.
   [free books](books/index.qmd) like *R for Data Science*, *Mastering
   Shiny*, *Think Python*, and *The Rust Programming Language*, as a list or
   as covers. Books on your computer work too.
+- **More to read**: EPUBs (`tomes book.epub`), the GNU manuals, and man
+  pages (`tomes man jq`). `Space /` searches all your books at once.
 - **On the command line**, too: `cat`, `toc`, `search`, and `commands`.
 
 ## Install

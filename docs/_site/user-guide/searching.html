@@ -359,6 +359,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#on-the-page" id="toc-on-the-page" class="nav-link active" data-scroll-target="#on-the-page">On the page</a></li>
   <li><a href="#in-the-whole-book" id="toc-in-the-whole-book" class="nav-link" data-scroll-target="#in-the-whole-book">In the whole book</a></li>
   <li><a href="#on-the-command-line" id="toc-on-the-command-line" class="nav-link" data-scroll-target="#on-the-command-line">On the command line</a></li>
+  <li><a href="#in-all-your-books" id="toc-in-all-your-books" class="nav-link" data-scroll-target="#in-all-your-books">In all your books</a></li>
   </ul>
 </nav>
     </div>
@@ -395,7 +396,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="in-the-whole-book" class="level1">
 <h1>In the whole book</h1>
-<p><code>Ctrl-p</code> (or <code>Space /</code>) searches every chapter and goes to the exact line. The book’s pages load in the background as soon as tomes starts, so the search covers the whole book after a moment.</p>
+<p><code>Ctrl-p</code> searches every chapter and goes to the exact line. The book’s pages load in the background as soon as tomes starts, so the search covers the whole book after a moment.</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes https://r4ds.hadley.nz/</code></pre>
@@ -508,6 +509,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> https://r4ds.hadley.nz/ search <span class="st">"left join"</span> <span class="at">-n</span> 5</span></code></pre></div>
 <p>In a pipe, the matches are tab-separated: page, section, text.</p>
 
+</section>
+<section id="in-all-your-books" class="level1">
+<h1>In all your books</h1>
+<p><code>Space /</code> (or <code>Ctrl-p</code> in the library) searches every book you have that opens without downloading: the books from the web in the cache, the ones on your computer, your EPUBs, and the book built into the program. Nothing is downloaded for it. The title shows how far it got (<code>searching 7 of 12 books</code>), results show the book they’re in, and <code>Enter</code> opens the book at that line. The prefixes (<code>#</code> headings, <code>$</code> commands, …) work as in one book.</p>
+<p>On the command line:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> search <span class="at">--all</span> <span class="st">'left join'</span></span></code></pre></div>
 
 
 </section>

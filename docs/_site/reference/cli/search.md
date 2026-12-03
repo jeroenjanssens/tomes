@@ -17,6 +17,7 @@ Full `--help` output
 
     Options:
       -n, --limit <LIMIT>      [default: 20]
+          --all                Search all your books (the ones that open without downloading)
       -c, --chapter <CHAPTER>  Open this chapter (a number, a file name, or part of the title)
           --colors <COLORS>    Colors: `terminal` (your palette), `book` (the book's palette), or `scheme` [possible values: terminal, book, scheme]
           --scheme <NAME>      Use a color scheme, e.g. `nord` (`schemes` lists them)
@@ -40,6 +41,9 @@ Optional.
 
 `-n, --limit <LIMIT>: limit = 20`  
  
+
+`--all`  
+Search all your books (the ones that open without downloading)
 
 `-c, --chapter <CHAPTER>: chapter`  
 Open this chapter (a number, a file name, or part of the title)

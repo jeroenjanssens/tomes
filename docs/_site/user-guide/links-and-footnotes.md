@@ -54,7 +54,7 @@ tomes
  7  Exploring Data               │                                                                           │
  8  Parallel Pipelines           │ Sometimes you can use the same command-line tool to perform several       │
  9  Modeling Data                │ operations or multiple tools to perform the same operation. This chapter  │
- 5  Scrubbing Data                                                                ▶ terminal  term  8/17  Top 
+ Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search         ▶ terminal  term  8/17  Top 
 ```
 
 tomes

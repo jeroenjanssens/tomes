@@ -13,8 +13,8 @@ There are good tools for reading in the terminal. They read other things, or rea
 
 ## Where tomes fits
 
-- **It reads what publishing tools make**: Quarto, bookdown, Jupyter Book, and mdBook. So it knows a book's structure: the outline, numbered sections, cross-references, footnotes, and callouts.
+- **It reads what publishing tools make**: Quarto, bookdown, Jupyter Book, mdBook, EPUB, and Texinfo (the GNU manuals), and man pages too. So it knows a book's structure: the outline, numbered sections, cross-references, footnotes, and callouts.
 - **It's made for books about code.** Code keeps its colors, and so does the output of terminal sessions. `yc` copies code, `s` sends it to a tmux pane or to a terminal inside the reader, and you follow along without leaving the book.
-- **It has a library**: a list of free books, a cache, so books you've read open offline, and your own list.
+- **It has a library**: a list of free books, a cache, so books you've read open offline, your own list, and a search across all your books.
 
 The closest you can get elsewhere is an ebook reader, a Markdown viewer, and a terminal browser together, and none of them helps you follow along with a book about the command line.

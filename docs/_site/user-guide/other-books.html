@@ -356,7 +356,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#books-made-with-other-tools" id="toc-books-made-with-other-tools" class="nav-link active" data-scroll-target="#books-made-with-other-tools">Books made with other tools</a></li>
+  <li><a href="#man-pages" id="toc-man-pages" class="nav-link active" data-scroll-target="#man-pages">Man pages</a></li>
+  <li><a href="#books-made-with-other-tools" id="toc-books-made-with-other-tools" class="nav-link" data-scroll-target="#books-made-with-other-tools">Books made with other tools</a></li>
   <li><a href="#the-list" id="toc-the-list" class="nav-link" data-scroll-target="#the-list">The list</a>
   <ul class="collapse">
   <li><a href="#your-own-list" id="toc-your-own-list" class="nav-link" data-scroll-target="#your-own-list">Your own list</a></li>
@@ -474,12 +475,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 
- <span style="opacity:0.5">Enter open · o in the browser · Tab Discover · v grid · d remove · q back to the book</span>                 <span style="opacity:0.5">1 of 1</span></code></pre>
+ <span style="opacity:0.5">Enter open · Ctrl-p search your books · Tab Discover · v grid · d remove · q back to the book</span>         <span style="opacity:0.5">1 of 1</span></code></pre>
 </div>
 
 
 
 <p>Every book remembers where you were. tomes without arguments opens the book you read last.</p>
+<section id="man-pages" class="level1">
+<h1>Man pages</h1>
+<p>tomes reads man pages too, as one book: <code>SEE ALSO</code> links open the other page, <code>Ctrl-o</code> comes back, and search, copying, and the outline (the page’s sections) work as in a book.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> man jq                 <span class="co"># or: tomes man 1 printf</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> man:jq cat          <span class="co"># print it</span></span></code></pre></div>
+<p>In the reader, <code>:man jq</code> opens a page, <code>Space M</code> lists every man page there is (type to filter), and <code>gm</code> opens the man page of a command on the line you’re on, like a tool’s name in <em>Data Science at the Command Line</em>; <code>Ctrl-o</code> goes back to the book. tomes uses <code>mandoc</code> (macOS, BSD) or <code>groff</code> to render the page, and reads what <code>man</code> prints when neither is there.</p>
+</section>
 <section id="books-made-with-other-tools" class="level1">
 <h1>Books made with other tools</h1>
 <p>A book made with bookdown, like <em>Mastering Shiny</em>:</p>
@@ -632,15 +640,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="your-own-list" class="level2">
 <h2 class="anchored" data-anchor-id="your-own-list">Your own list</h2>
 <p>Put books of your own (private ones, books on your computer) in a <code>books.toml</code> next to your <code>config.toml</code>, in the same format:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"My Thesis"</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Me"</span><span class="op">]</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"~/thesis/_book"</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"The Team Handbook"</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Our Team"</span><span class="op">]</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://handbook.example.com/"</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"My Thesis"</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Me"</span><span class="op">]</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"~/thesis/_book"</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"The Team Handbook"</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Our Team"</span><span class="op">]</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://handbook.example.com/"</span></span></code></pre></div>
 <p>They appear under “Your books” in the library. <code>tomes config --check</code> says what’s wrong with the file, if anything.</p>
 </section>
 </section>

@@ -6,7 +6,7 @@
 
 ## In the whole book
 
-`Ctrl-p` (or `Space /`) searches every chapter and goes to the exact line. The book's pages load in the background as soon as tomes starts, so the search covers the whole book after a moment.
+`Ctrl-p` searches every chapter and goes to the exact line. The book's pages load in the background as soon as tomes starts, so the search covers the whole book after a moment.
 
 tomes
 
@@ -105,3 +105,13 @@ tomes -b https://r4ds.hadley.nz/ search "left join" -n 5
 ```
 
 In a pipe, the matches are tab-separated: page, section, text.
+
+## In all your books
+
+`Space /` (or `Ctrl-p` in the library) searches every book you have that opens without downloading: the books from the web in the cache, the ones on your computer, your EPUBs, and the book built into the program. Nothing is downloaded for it. The title shows how far it got (`searching 7 of 12 books`), results show the book they're in, and `Enter` opens the book at that line. The prefixes (`#` headings, `$` commands, …) work as in one book.
+
+On the command line:
+
+``` bash
+tomes search --all 'left join'
+```

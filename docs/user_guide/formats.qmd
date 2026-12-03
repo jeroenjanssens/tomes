@@ -6,17 +6,20 @@ description: "Quarto, bookdown, Jupyter Book, mdBook, EPUB, Texinfo, and man pag
 tomes reads the HTML that these tools make for books, so books work as they
 are, on the web and on your computer:
 
-| | Quarto | bookdown | Jupyter Book | mdBook |
-|---|---|---|---|---|
-| Themes | books and websites | GitBook and `bs4_book` | version 1 (Sphinx Book Theme) | all |
-| Outline and parts | ✓ | ✓ | ✓ | ✓, nested chapters too |
-| Section numbers | ✓ | ✓ | ✓ (when numbered) | in the outline |
-| Code colors | Pandoc's | Pandoc's | Pygments' | tomes colors it |
-| Notebook output | ✓ | ✓ | ✓, with ANSI colors | |
-| Callouts | ✓ | `rmdnote`, `callout-*`, … | admonitions | alerts, mdbook-admonish |
-| Footnotes | ✓ | ✓, also `bs4_book`'s popovers | ✓ | ✓ |
-| Hidden lines | | | | ✓ (`za` shows them, `yc` copies them) |
-| Terminal sessions | quarto-term | | | |
+| | Quarto | bookdown | Jupyter Book | mdBook | EPUB | Texinfo |
+|---|---|---|---|---|---|---|
+| Themes | books and websites | GitBook and `bs4_book` | version 1 (Sphinx Book Theme) | all | EPUB 2 and 3 | split by node, or one page |
+| Outline and parts | ✓ | ✓ | ✓ | ✓, nested chapters too | ✓, also within a file | ✓ |
+| Section numbers | ✓ | ✓ | ✓ (when numbered) | in the outline | as the book has them | ✓ |
+| Code colors | Pandoc's | Pandoc's | Pygments' | tomes colors it | Pandoc's, or tomes colors it | |
+| Notebook output | ✓ | ✓ | ✓, with ANSI colors | | | |
+| Callouts | ✓ | `rmdnote`, `callout-*`, … | admonitions | alerts, mdbook-admonish | Quarto's and bookdown's | |
+| Footnotes | ✓ | ✓, also `bs4_book`'s popovers | ✓ | ✓ | ✓, also endnotes | ✓ |
+| Hidden lines | | | | ✓ (`za` shows them, `yc` copies them) | | |
+| Terminal sessions | quarto-term | | | | | |
+
+Man pages are read too, as one book of all of them (see
+[below](#man-pages)).
 
 tomes finds out the format by itself; `:info` shows which one it found. A
 page made with something else is read as a single page.
