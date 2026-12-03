@@ -39,6 +39,8 @@ mod libpage;
 mod library;
 mod libsearch;
 mod man;
+#[cfg(feature = "math")]
+mod mathjax;
 mod model;
 mod schemes;
 mod search;

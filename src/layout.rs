@@ -86,6 +86,11 @@ pub enum TargetKind {
     },
     Callout,
     Heading,
+    /// Display math: its TeX, and its image
+    Math {
+        tex: String,
+        src: Option<String>,
+    },
 }
 
 #[derive(Clone, Debug)]
@@ -146,6 +151,8 @@ pub struct Layout {
     pub units: HashMap<u32, usize>,
     /// Where the footnotes start
     pub footnotes_start: Option<usize>,
+    /// Formulas to draw (shown as TeX until they are)
+    pub math: Vec<String>,
 }
 
 impl Layout {
@@ -175,6 +182,10 @@ pub struct Options<'a> {
     pub buttons: bool,
     /// The style: alignment, margins, rules, borders, …
     pub theme: &'a crate::theme::Theme,
+    /// The image of a formula (`None`: math is shown as TeX)
+    pub math: Option<&'a dyn Fn(&str) -> String>,
+    /// A cell's size in pixels
+    pub cell_px: (u16, u16),
 }
 
 #[derive(Clone)]
@@ -827,14 +838,42 @@ impl<'a> Builder<'a> {
             }
             Block::Table(table) => self.table(table, ctx),
             Block::Math(tex) => {
-                let indent = " ".repeat(self.props(Element::MathDisplay).indent.unwrap_or(4) as usize);
-                for l in tex.lines() {
-                    self.emit(
-                        ctx,
-                        vec![Seg::new(format!("{indent}{}", l.trim()), Role::Math)],
-                        LineOpts { nowrap: true, ..Default::default() },
-                    );
+                let src = self.opts.math.map(|m| m(tex.trim()));
+                let t = self.add_target(
+                    TargetKind::Math { tex: tex.trim().to_string(), src: src.clone() },
+                    self.out.lines.len(),
+                );
+                self.cur_target = Some(t);
+                let size = src.as_deref().and_then(|s| (self.opts.image_size)(s));
+                match (src, size) {
+                    // Drawn: an image, in whole cells, centered
+                    (Some(src), Some((w, h))) if w > 0 && h > 0 => {
+                        let (cw, ch) = (self.opts.cell_px.0.max(1) as usize, self.opts.cell_px.1.max(1) as usize);
+                        let avail = ctx.avail();
+                        let cols = (w as usize).div_ceil(cw).min(avail);
+                        let rows = (h as usize).div_ceil(ch).max(1);
+                        let col = (avail - cols) / 2;
+                        let slot = self.out.images.len();
+                        self.out.images.push(ImageSlot { line: self.out.lines.len(), rows, cols, col, src });
+                        for _ in 0..rows {
+                            self.emit(ctx, Vec::new(), LineOpts { image: Some(slot), ..Default::default() });
+                        }
+                    }
+                    (src, _) => {
+                        if let Some(s) = src {
+                            self.out.math.push(s);
+                        }
+                        let indent = " ".repeat(self.props(Element::MathDisplay).indent.unwrap_or(4) as usize);
+                        for l in tex.lines() {
+                            self.emit(
+                                ctx,
+                                vec![Seg::new(format!("{indent}{}", l.trim()), Role::Math)],
+                                LineOpts { nowrap: true, ..Default::default() },
+                            );
+                        }
+                    }
                 }
+                self.close_target(t);
             }
             Block::Tabset { titles, panes } => {
                 for (i, pane) in panes.iter().enumerate() {

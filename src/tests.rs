@@ -47,6 +47,8 @@ fn lay(page: &Page, width: usize) -> layout::Layout {
         max_image_rows: 20,
         buttons: true,
         theme: crate::theme::Theme::default_ref(),
+        math: None,
+        cell_px: (10, 20),
     };
     layout::layout(page, &opts)
 }
@@ -271,6 +273,8 @@ fn folding_keeps_units_stable() {
         max_image_rows: 20,
         buttons: true,
         theme: crate::theme::Theme::default_ref(),
+        math: None,
+        cell_px: (10, 20),
     };
     let l = layout::layout(p, &opts);
     assert!(l.lines.len() < lay(p, 80).lines.len());
@@ -530,6 +534,8 @@ fn lay_styled(page: &Page, width: usize, theme: &crate::theme::Theme) -> layout:
         max_image_rows: 20,
         buttons: false,
         theme,
+        math: None,
+        cell_px: (10, 20),
     };
     layout::layout(page, &opts)
 }
@@ -1054,5 +1060,65 @@ fn texinfo_as_one_page() {
     let l = lay(&book.parsed["fixture.html"], 80);
     for a in ["Introduction", "Details", "Usage"] {
         assert!(l.anchors.contains_key(a), "{a}");
+    }
+}
+
+// ---------------------------------------------------------------- math
+
+#[cfg(feature = "math")]
+#[test]
+fn math_renders_and_unknown_commands_fall_back() {
+    let mj = crate::mathjax::MathJax::new().unwrap();
+    let px = 12.0; // pixels per ex
+    let line = mj.render(r"a + b = c", "#000000", px).unwrap();
+    let sum = mj.render(r"\sum_{i=1}^n x_i", "#000000", px).unwrap();
+    let frac = mj.render(r"\frac{a}{b}", "#000000", px).unwrap();
+    let matrix = mj.render(r"\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}", "#000000", px).unwrap();
+    // A line of math is about 2 ex; a sum with limits and a matrix are taller
+    assert!((15..40).contains(&line.height()), "{}", line.height());
+    assert!(sum.height() > 2 * line.height(), "{} {}", sum.height(), line.height());
+    assert!(frac.height() > line.height() && matrix.height() > line.height());
+    // Transparent, with the glyphs in the color
+    assert_eq!(line.get_pixel(0, 0)[3], 0);
+    assert!(line.pixels().any(|p| p[3] > 200 && p[0] < 50));
+    assert!(mj.render(r"\nosuchmacro{x}", "#000000", px).is_err());
+}
+
+#[test]
+fn math_is_tex_until_its_image_is_there() {
+    let page = small_page(vec![Block::Math(r"\sum_{i=1}^n x_i".into())]);
+    let none = HashSet::new();
+    let theme = crate::theme::Theme::default_ref();
+    let src = |t: &str| crate::images::math_src(t, (0, 0, 0), None, (8, 16));
+    let want = src(r"\sum_{i=1}^n x_i");
+    for drawn in [false, true] {
+        let size = |s: &str| (drawn && s == want).then_some((48u32, 48u32));
+        let opts = Options {
+            width: 60,
+            folded: &none,
+            toggled: &none,
+            fold_output_after: 0,
+            images: true,
+            image_size: &size,
+            cell_aspect: 2.0,
+            max_image_rows: 20,
+            buttons: false,
+            theme,
+            math: Some(&src),
+            cell_px: (8, 16),
+        };
+        let l = layout::layout(&page, &opts);
+        let math = l.targets.iter().find(|t| matches!(t.kind, TargetKind::Math { .. })).unwrap();
+        assert!(matches!(&math.kind, TargetKind::Math { tex, .. } if tex == r"\sum_{i=1}^n x_i"));
+        if drawn {
+            assert_eq!(l.images.len(), 1);
+            assert_eq!((l.images[0].rows, l.images[0].cols), (3, 6));
+            assert_eq!(l.images[0].col, (60 - 6) / 2, "centered");
+            assert!(l.math.is_empty());
+        } else {
+            assert!(l.images.is_empty());
+            assert!(l.lines.iter().any(|x| x.text().contains(r"\sum")));
+            assert_eq!(l.math, std::slice::from_ref(&want));
+        }
     }
 }

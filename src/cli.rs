@@ -814,6 +814,8 @@ fn run(profile: &Profile) -> Result<()> {
                 max_image_rows: 1,
                 buttons: false,
                 theme: &theme,
+                math: None,
+                cell_px: (10, 20),
             };
             let lay = layout::layout(&page, &opts);
             let text = ui::ansi(&lay, &theme, color);

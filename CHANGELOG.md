@@ -52,6 +52,11 @@
   manuals on gnu.org read like books, with their numbered outline. The
   library has seven of them: Bash, Coreutils, Gawk, Make, sed, grep, and
   Emacs.
+- **Math as images**: in terminals with an image protocol, display math is
+  drawn with MathJax (built in, run in QuickJS on a thread of its own, only
+  when a page has math), in the text color and at the size of the text, and
+  cached. Until it's drawn, and where images can't be shown, it's TeX. `yc`
+  copies the TeX, `Enter` shows it larger.
 - **Your own list**: a `books.toml` next to `config.toml` adds private
   books and books on your computer to `Space o`.
 - `tomes config --check` reports problems in the configuration, the keys,

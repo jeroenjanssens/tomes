@@ -50,6 +50,13 @@ unicode-width = "0.2"
 ureq = "3"
 zip = { version = "7.3.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
+# Display math as images: MathJax in QuickJS
+rquickjs = { version = "0.10", optional = true }
+
+[features]
+default = ["math"]
+math = ["dep:rquickjs"]
+
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 

@@ -46,6 +46,23 @@ shows what it found, and `--images kitty` (or `iterm2`, `sixel`,
 `Enter` on a figure shows it full screen; there, `o` opens it in your
 image viewer. `Space i` turns images off and on.
 
+## Math
+
+In Kitty, iTerm2, WezTerm, and other terminals with an image protocol,
+math on lines of its own is drawn as an image, in the text color and the
+size of the text around it, with [MathJax](https://www.mathjax.org) built
+into tomes. The first formula of a session takes a moment (MathJax starts
+on a thread of its own, only when a page has math); until a formula is
+drawn, its TeX shows. Formulas are cached, so they're there at once next
+time.
+
+- `yc` on a formula copies its TeX, `Enter` shows it larger, and search
+  finds it by its TeX.
+- A formula MathJax can't read (a macro it doesn't know) stays TeX, and the
+  status line says so once.
+- With half blocks or `images = "none"`, and in `tomes cat`, math is shown
+  as text.
+
 ## Inside tmux
 
 tmux passes images to your terminal only with passthrough on:

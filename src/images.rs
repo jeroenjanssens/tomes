@@ -138,6 +138,10 @@ impl Images {
     }
 
     pub fn dims(&self, src: &str) -> Option<(u32, u32)> {
+        // A formula's size is known once it's drawn
+        if src.starts_with("math:") {
+            return self.decoded.get(src).and_then(|d| d.as_ref()).map(|i| (i.width(), i.height()));
+        }
         if let Some(d) = self.dims.borrow().get(src) {
             return *d;
         }
@@ -171,10 +175,20 @@ impl Images {
             return;
         }
         self.pending.insert(src.to_string());
-        let source = self.source.clone();
         let src = src.to_string();
         let tx = tx.clone();
         let gen = self.gen;
+        #[cfg(feature = "math")]
+        if src.starts_with("math:") {
+            let done: Done = Box::new(move |m| {
+                let _ = tx.send(wrap(m));
+            });
+            if let Ok(w) = math_worker().lock() {
+                let _ = w.send((gen, src, done));
+            }
+            return;
+        }
+        let source = self.source.clone();
         std::thread::spawn(move || {
             let img = read_src(source.as_ref(), &src).and_then(|d| decode(&src, &d));
             let _ = tx.send(wrap(ImageMsg::Decoded(gen, src, img)));
@@ -399,4 +413,89 @@ impl Covers {
         }
         self.protocols.get(&k).map(|p| (p, fc, fr))
     }
+}
+
+// ---------------------------------------------------------------- math
+
+/// The image of a formula: its key says everything it's drawn with, so a
+/// change of colors or cell size draws it again
+pub fn math_src(tex: &str, color: (u8, u8, u8), bg: Option<(u8, u8, u8)>, cell: (u16, u16)) -> String {
+    let hex = |c: (u8, u8, u8)| format!("#{:02x}{:02x}{:02x}", c.0, c.1, c.2);
+    let bg = bg.map(hex).unwrap_or_else(|| "none".into());
+    format!("math:{}:{bg}:{}x{}:{tex}", hex(color), cell.0, cell.1)
+}
+
+/// A formula's key, read back: (color, background, cell size, TeX)
+#[cfg(feature = "math")]
+type MathKey = (String, Option<(u8, u8, u8)>, (u32, u32), String);
+
+#[cfg(feature = "math")]
+fn parse_math_src(src: &str) -> Option<MathKey> {
+    let rest = src.strip_prefix("math:")?;
+    let mut parts = rest.splitn(4, ':');
+    let color = parts.next()?.to_string();
+    let bg = parts.next()?;
+    let (cw, ch) = parts.next()?.split_once('x')?;
+    let tex = parts.next()?.to_string();
+    let rgb = |s: &str| -> Option<(u8, u8, u8)> {
+        let s = s.strip_prefix('#')?;
+        Some((
+            u8::from_str_radix(&s[0..2], 16).ok()?,
+            u8::from_str_radix(&s[2..4], 16).ok()?,
+            u8::from_str_radix(&s[4..6], 16).ok()?,
+        ))
+    };
+    Some((color, if bg == "none" { None } else { rgb(bg) }, (cw.parse().ok()?, ch.parse().ok()?), tex))
+}
+
+#[cfg(feature = "math")]
+type Done = Box<dyn FnOnce(ImageMsg) + Send>;
+
+/// The thread that draws formulas: it starts MathJax the first time a
+/// formula isn't in the cache, and keeps it
+#[cfg(feature = "math")]
+fn math_worker() -> &'static std::sync::Mutex<Sender<(u64, String, Done)>> {
+    static W: std::sync::OnceLock<std::sync::Mutex<Sender<(u64, String, Done)>>> = std::sync::OnceLock::new();
+    W.get_or_init(|| {
+        let (tx, rx) = std::sync::mpsc::channel::<(u64, String, Done)>();
+        std::thread::spawn(move || {
+            let mut mathjax: Option<Result<crate::mathjax::MathJax, String>> = None;
+            for (gen, src, done) in rx {
+                let img = draw_math(&src, &mut mathjax);
+                done(ImageMsg::Decoded(gen, src, img));
+            }
+        });
+        std::sync::Mutex::new(tx)
+    })
+}
+
+#[cfg(feature = "math")]
+fn draw_math(src: &str, mathjax: &mut Option<Result<crate::mathjax::MathJax, String>>) -> Option<DynamicImage> {
+    let file = crate::config::cache_dir().map(|d| d.join("math").join(format!("{:016x}.png", fnv(src))));
+    if let Some(img) = file.as_ref().and_then(|f| image::open(f).ok()) {
+        return Some(img);
+    }
+    let (color, bg, (cw, ch), tex) = parse_math_src(src)?;
+    let mj = mathjax.get_or_insert_with(crate::mathjax::MathJax::new).as_ref().ok()?;
+    // The size of the text around it: a terminal font's x-height is about
+    // 0.38 of a cell, so a line of math is about one row
+    let img = mj.render(&tex, &color, ch as f32 * 0.38).ok()?;
+    // Whole cells, centered, so the image isn't stretched to fit them
+    let (w, h) = (img.width().div_ceil(cw).max(1) * cw, img.height().div_ceil(ch).max(1) * ch);
+    let mut canvas = image::RgbaImage::from_pixel(
+        w,
+        h,
+        match bg {
+            Some((r, g, b)) => image::Rgba([r, g, b, 255]),
+            None => image::Rgba([0, 0, 0, 0]),
+        },
+    );
+    image::imageops::overlay(&mut canvas, &img, ((w - img.width()) / 2) as i64, ((h - img.height()) / 2) as i64);
+    if let Some(f) = &file {
+        if let Some(dir) = f.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = canvas.save(f);
+    }
+    Some(DynamicImage::ImageRgba8(canvas))
 }

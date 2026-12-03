@@ -293,6 +293,24 @@ impl Theme {
         self.ansi(4)
     }
 
+    /// The text color as RGB (a guess with the terminal's colors)
+    pub fn text_rgb(&self) -> (u8, u8, u8) {
+        match self.mode {
+            ColorMode::Terminal if self.dark => (0xe6, 0xe6, 0xe6),
+            ColorMode::Terminal => (0x1e, 0x1e, 0x1e),
+            _ => self.palette().fg,
+        }
+    }
+
+    /// The background as RGB (a guess with the terminal's colors)
+    pub fn bg_rgb(&self) -> (u8, u8, u8) {
+        match self.mode {
+            ColorMode::Terminal if self.dark => (0, 0, 0),
+            ColorMode::Terminal => (0xff, 0xff, 0xff),
+            _ => self.palette().bg,
+        }
+    }
+
     /// A style without colors (`monochrome = true`, the no-color preset)
     pub fn mono(&self) -> bool {
         self.sheet.monochrome == Some(true)

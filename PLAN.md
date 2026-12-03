@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–9, 11–16 (10 and the releases in 16, are up to Jeroen). How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–9, 11–18 (10 and the releases in 16, are up to Jeroen). How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -942,3 +942,19 @@ Each step ends with tests passing and a commit; a release after each group.
   formats table, with sections of their own and one for man pages; the
   home page and the related-tools page mention them. The gallery has the
   GNU manuals (with generated covers). The release is up to Jeroen.
+- **Step 17, the decision** (Jeroen, 2026-12-03): MathJax in QuickJS,
+  built in (+5.4 MB), loaded in the background only when a page has math.
+- **Step 18** (display math as images): MathJax instead of Typst + MiTeX
+  (I.1). A `math` feature, on by default, so every release has it. One
+  thread owns QuickJS and MathJax, started by the first formula that isn't
+  in the cache (`cache/math/`, keyed by TeX, color, background, and cell
+  size); the layout shows the TeX and lists the formulas it wants, and
+  lays the page out again when one arrives. An ex is 0.38 of a cell's
+  height, so a line of math is about one row. Each image is padded to
+  whole cells, so it isn't stretched. Colors: the text color (with the
+  terminal's colors a guess from light or dark: tomes doesn't know the
+  terminal's RGB); Sixel gets the background, Kitty and iTerm2
+  transparency. An unknown command (drawn red by MathJax) counts as an
+  error: the TeX stays, and the status line says so once. Not done yet:
+  a book's own `\newcommand`s. `scripts/build-mathjax.sh` builds the
+  bundle (MathJax 3.2.2, Apache-2.0).

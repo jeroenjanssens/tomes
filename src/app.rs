@@ -221,6 +221,8 @@ pub struct App {
     pub pending_goto: Option<PickAction>,
     /// The books we came from (a man page from a book): `Ctrl-o` goes back
     pub book_back: Vec<String>,
+    /// A formula couldn't be drawn (said once)
+    pub math_failed: bool,
     pub index: Index,
     pub tx: Sender<Msg>,
 
@@ -342,6 +344,7 @@ impl App {
             lib_done: 0,
             pending_goto: None,
             book_back: Vec::new(),
+            math_failed: false,
             index: Index::default(),
             tx,
             page,
@@ -472,6 +475,23 @@ impl App {
         let toggled = self.toggled.get(&self.page.href).unwrap_or(&empty);
         let images = &self.images;
         let size = |s: &str| images.dims(s);
+        // Display math as images, with a protocol that shows real pixels
+        let math_on = cfg!(feature = "math")
+            && self.images_on
+            && self
+                .images
+                .picker
+                .as_ref()
+                .is_some_and(|p| !matches!(p.protocol_type(), ratatui_image::picker::ProtocolType::Halfblocks));
+        let sixel = self
+            .images
+            .picker
+            .as_ref()
+            .is_some_and(|p| matches!(p.protocol_type(), ratatui_image::picker::ProtocolType::Sixel));
+        let cell = self.images.picker.as_ref().map(|p| (p.font_size().width, p.font_size().height)).unwrap_or((10, 20));
+        let (fg, bg) = (self.theme.text_rgb(), self.theme.bg_rgb());
+        // Sixel has no transparency: the formula gets the background
+        let math_src = move |tex: &str| crate::images::math_src(tex, fg, sixel.then_some(bg), cell);
         let opts = Options {
             width: self.width.max(20),
             folded,
@@ -483,10 +503,16 @@ impl App {
             max_image_rows: self.config.max_image_rows.min(self.view_h().saturating_sub(2)).max(4),
             buttons: true,
             theme: &self.theme,
+            math: if math_on { Some(&math_src) } else { None },
+            cell_px: cell,
         };
         let had = !self.layout.lines.is_empty() && self.layout.width > 0;
         self.layout = layout::layout(&self.page, &opts);
         self.layout_dirty = false;
+        // The formulas that aren't drawn yet: they show as TeX until they are
+        for src in self.layout.math.clone() {
+            self.images.request(&src, &self.tx, Msg::Image);
+        }
         if had {
             self.top = self.line_of(&keep_top);
             self.cursor = self.line_of(&keep_cursor);
@@ -1038,6 +1064,7 @@ impl App {
             },
             TargetKind::Code { text, .. } => (text.clone(), "code"),
             TargetKind::Table { tsv } => (tsv.clone(), "table"),
+            TargetKind::Math { tex, .. } => (tex.clone(), "TeX"),
             TargetKind::Figure { src, caption } => {
                 if which == 'b' {
                     (caption.clone(), "caption")
@@ -1380,6 +1407,8 @@ impl App {
             max_image_rows: 1,
             buttons: false,
             theme: &self.theme,
+            math: None,
+            cell_px: (10, 20),
         };
         layout::layout(page, &opts)
     }
@@ -1501,6 +1530,10 @@ impl App {
                 }
                 TargetKind::Table { .. } => {
                     self.show_table(t);
+                    return;
+                }
+                TargetKind::Math { src: Some(src), .. } if self.images.decoded(&src).is_some() => {
+                    self.mode = Mode::Image { src };
                     return;
                 }
                 TargetKind::Callout
@@ -2515,6 +2548,14 @@ impl App {
                 }
             }
             Msg::Image(ImageMsg::Decoded(gen, src, img)) => {
+                if src.starts_with("math:") {
+                    if img.is_none() && !self.math_failed {
+                        self.math_failed = true;
+                        self.toast("Some math can't be drawn here: it's shown as TeX");
+                    }
+                    // Its size is known now
+                    self.layout_dirty = true;
+                }
                 self.images.on_decoded(gen, src, img);
             }
             Msg::BookOpened(location, result) => {

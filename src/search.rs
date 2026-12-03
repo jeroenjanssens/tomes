@@ -86,6 +86,8 @@ pub fn flat_layout(page: &Page) -> Layout {
         max_image_rows: 1,
         buttons: false,
         theme: crate::theme::Theme::default_ref(),
+        math: None,
+        cell_px: (10, 20),
     };
     layout::layout(page, &opts)
 }
