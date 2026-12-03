@@ -22,6 +22,10 @@ pipx install tomes                  # or with pipx
 cargo install tomes
 ```
 
+This needs a C compiler (for QuickJS, which draws math). `cargo install
+tomes --no-default-features` builds tomes without drawing math, and
+without a C compiler.
+
 ## A binary
 
 Every [release](https://github.com/jeroenjanssens/tomes/releases) has

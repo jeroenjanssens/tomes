@@ -1,6 +1,6 @@
 # tomes
 
-Read books made with Quarto, bookdown, Jupyter Book, or mdBook in your terminal: a book on the web, or one on your computer.
+Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages, on the web or on your computer.
 
 ``` bash
 tomes [OPTIONS] [LOCATION] COMMAND [ARGS]...
@@ -8,7 +8,7 @@ tomes [OPTIONS] [LOCATION] COMMAND [ARGS]...
 
 Full `--help` output
 
-    Read books made with Quarto, bookdown, Jupyter Book, or mdBook in your terminal: a book on the web, or one on your computer.
+    Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages, on the web or on your computer.
 
     Usage: tomes [OPTIONS] [LOCATION] [COMMAND]
 
@@ -28,7 +28,7 @@ Full `--help` output
 
     Arguments:
       [LOCATION]
-              A book to read: a URL, a directory with Quarto's output, or an HTML file
+              A book to read: a URL, a directory with a book's output, an HTML file, or an EPUB
 
     Options:
       -c, --chapter <CHAPTER>

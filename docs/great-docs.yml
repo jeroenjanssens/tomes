@@ -38,9 +38,10 @@ seo:
   canonical:
     base_url: https://tomes.jeroenjanssens.com/
   default_description: >-
-    tomes reads books made with Quarto, bookdown, Jupyter Book, and mdBook in
-    your terminal: code and terminal output keep their colors, and you can
-    search, follow links, copy code, and run it next to the book.
+    tomes reads books made with Quarto, bookdown, Jupyter Book, and mdBook,
+    EPUBs, the GNU manuals, and man pages in your terminal: code and terminal
+    output keep their colors, and you can search, follow links, copy code,
+    and run it next to the book.
 
 # Copies quarto-term into the build and keeps its cache in demos/term-cache
 pre_render: gd_prerender.py
@@ -88,7 +89,8 @@ changelog:
 skill:
   enabled: true
   gotchas:
-    - "tomes reads books made with Quarto, bookdown (GitBook and bs4_book), Jupyter Book 1, and mdBook; other HTML is read as a single page."
+    - "tomes reads books made with Quarto, bookdown (GitBook and bs4_book), Jupyter Book 1, and mdBook, EPUB files, Texinfo manuals as HTML (the GNU manuals), and man pages (`tomes man NAME`); other HTML is read as a single page."
+    - "Math is drawn as images only with the Kitty, iTerm2, or Sixel protocol; elsewhere it's Unicode or TeX."
     - "Inside tmux, real images need `set -g allow-passthrough on`; otherwise tomes draws them with half blocks."
     - "Press `?` in the reader for all keys; `:images` shows which image protocol was detected."
     - "Set `TOMES_NO_QUERY=1` when the terminal doesn't answer questions (scripts, recordings)."
@@ -100,6 +102,12 @@ skill:
       use: "tomes https://r4ds.hadley.nz/"
     - need: "Read a book on your computer"
       use: "tomes path/to/_book"
+    - need: "Read an EPUB"
+      use: "tomes book.epub"
+    - need: "Read a man page"
+      use: "tomes man jq"
+    - need: "Search all the books you've read"
+      use: "tomes search --all 'left join'"
     - need: "Print a chapter"
       use: "tomes -b BOOK cat 3 | less -R"
     - need: "Every command of a chapter"

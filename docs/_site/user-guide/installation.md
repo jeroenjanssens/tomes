@@ -18,6 +18,8 @@ pipx install tomes                  # or with pipx
 cargo install tomes
 ```
 
+This needs a C compiler (for QuickJS, which draws math). `cargo install tomes --no-default-features` builds tomes without drawing math, and without a C compiler.
+
 ## A binary
 
 Every [release](https://github.com/jeroenjanssens/tomes/releases) has binaries for Linux (x86-64 and ARM, glibc and musl), macOS (Intel and Apple silicon), and Windows, with a `SHA256SUMS` file. Unpack one and put `tomes` somewhere on your `PATH`.

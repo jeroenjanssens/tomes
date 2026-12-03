@@ -6,11 +6,12 @@ $ uvx tomes https://r4ds.hadley.nz/
 
 `tomes` reads books made with [Quarto](https://quarto.org),
 [bookdown](https://bookdown.org), [Jupyter Book](https://jupyterbook.org),
-and [mdBook](https://rust-lang.github.io/mdBook/) in your terminal: from the
-web, or from a directory with their output. Without a book, it opens the one
-you read last, or a list of free books to pick from (R for Data Science,
-Python for Data Analysis, Mastering Shiny, Think Python, The Rust Programming
-Language, …).
+and [mdBook](https://rust-lang.github.io/mdBook/) in your terminal, from the
+web or from a directory with their output; and EPUBs, the GNU manuals, and
+man pages. Without a book, it opens the one you read last, or the library:
+free books to pick from (R for Data Science, Python for Data Analysis,
+Mastering Shiny, Think Python, The Rust Programming Language, the Bash
+manual, …).
 Install it with `uv tool install tomes` (or `pipx install tomes`,
 `cargo install tomes`, or a binary from the
 [releases](https://github.com/jeroenjanssens/tomes/releases)).
@@ -31,8 +32,10 @@ built in, so `uvx dsatcl` opens it right away, also offline.
 - **Color schemes and styles.** The 29 color schemes of quarto-term
   (`Space C`), and a style for every element (`[style]` in `config.toml`),
   with presets like `minimal`, `classic`, `boxed`, and `ascii` (`Space S`).
-- **EPUB** too: free ebooks, DRM-free books you bought, and the EPUBs that
-  Quarto and bookdown make.
+- **More to read.** EPUBs (`tomes book.epub`): free ebooks, DRM-free books
+  you bought, and the EPUBs that Quarto and bookdown make. The GNU manuals
+  (Bash, Coreutils, Gawk, Make, …). Man pages (`tomes man jq`, `gm` on a
+  command): `SEE ALSO` links open the other page.
 - **A library.** `Space o` shows your books (with how far you are) and a
   list of free books, which you can filter by topic, format, and language;
   `/` and a URL or a path opens any other book. Every book remembers where
@@ -47,13 +50,15 @@ built in, so `uvx dsatcl` opens it right away, also offline.
 - **Outline.** `Space e` shows the chapters and the sections of the current
   chapter, and follows you as you read.
 - **Search.** `/` searches the page; `Ctrl-p` searches the whole book and
-  jumps to the exact line. Prefixes narrow it down: `#` headings, `$` commands,
-  `!` figures, `^` footnotes.
+  jumps to the exact line; `Space /` searches all your books. Prefixes narrow
+  it down: `#` headings, `$` commands, `!` figures, `^` footnotes.
 - **Links, cross-references, and footnotes.** `Enter` follows a link, `f`
   shows labels for every link on screen, `K` shows a footnote or reference in a
   popup, `Ctrl-o` goes back.
 - **Images** with the Kitty, iTerm2, or Sixel protocol, or with colored
   blocks in any other terminal. `Enter` on a figure shows it full screen.
+- **Math**, drawn with MathJax in terminals that show images, and as Unicode
+  everywhere else (∑ᵢ₌₁ⁿ xᵢ, α ≤ β).
 - **Tables** that fit the width, and scroll sideways when they don't.
 - **Folding.** `za` folds a section, a callout, or long output.
 - **Vim keys**, and the mouse when you want it (`Space m` turns it off).

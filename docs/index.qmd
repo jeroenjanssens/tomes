@@ -52,6 +52,8 @@ a book, and also works over SSH.
   popup.
 - **Images** with the Kitty, iTerm2, or Sixel protocol, and colored blocks
   everywhere else. **Tables** fit the width or scroll sideways.
+- **Math** drawn as images where the terminal shows them, and as Unicode
+  everywhere else.
 - **A library.** `Space o` shows your books, with how far you are, and
   [free books](books/index.qmd) like *R for Data Science*, *Mastering
   Shiny*, *Think Python*, and *The Rust Programming Language*, as a list or

@@ -321,10 +321,12 @@ ul.task-list li input[type="checkbox"] {
   <ul class="collapse">
   <li><a href="#images-are-colored-blocks" id="toc-images-are-colored-blocks" class="nav-link active" data-scroll-target="#images-are-colored-blocks">Images are colored blocks</a></li>
   <li><a href="#images-dont-show-or-tomes-hangs-at-startup" id="toc-images-dont-show-or-tomes-hangs-at-startup" class="nav-link" data-scroll-target="#images-dont-show-or-tomes-hangs-at-startup">Images don’t show, or tomes hangs at startup</a></li>
+  <li><a href="#math-is-shown-as-text" id="toc-math-is-shown-as-text" class="nav-link" data-scroll-target="#math-is-shown-as-text">Math is shown as text</a></li>
   <li><a href="#colors-look-wrong" id="toc-colors-look-wrong" class="nav-link" data-scroll-target="#colors-look-wrong">Colors look wrong</a></li>
   <li><a href="#i-cant-select-text" id="toc-i-cant-select-text" class="nav-link" data-scroll-target="#i-cant-select-text">I can’t select text</a></li>
   <li><a href="#copying-does-nothing" id="toc-copying-does-nothing" class="nav-link" data-scroll-target="#copying-does-nothing">Copying does nothing</a></li>
   <li><a href="#a-book-doesnt-open" id="toc-a-book-doesnt-open" class="nav-link" data-scroll-target="#a-book-doesnt-open">A book doesn’t open</a></li>
+  <li><a href="#an-epub-doesnt-open" id="toc-an-epub-doesnt-open" class="nav-link" data-scroll-target="#an-epub-doesnt-open">An EPUB doesn’t open</a></li>
   <li><a href="#something-else" id="toc-something-else" class="nav-link" data-scroll-target="#something-else">Something else</a></li>
   </ul>
 </nav>
@@ -364,6 +366,10 @@ ul.task-list li input[type="checkbox"] {
 <h1>Images don’t show, or tomes hangs at startup</h1>
 <p>Some terminals don’t answer when tomes asks what they support. Start with <code>--images halfblocks</code> (or <code>--no-images</code>), or set <code>TOMES_NO_QUERY=1</code>.</p>
 </section>
+<section id="math-is-shown-as-text" class="level1">
+<h1>Math is shown as text</h1>
+<p>Math is drawn as an image only where real images can be shown (Kitty, iTerm2, Sixel; inside tmux with <code>set -g allow-passthrough on</code>). Elsewhere, and inside a sentence, it’s shown as Unicode, or as its TeX when part of it can’t be written that way. A formula MathJax can’t read stays TeX too.</p>
+</section>
 <section id="colors-look-wrong" class="level1">
 <h1>Colors look wrong</h1>
 <p>Your terminal’s palette may be hard to read with some books: <code>Space c</code> switches to the book’s colors, and <code>Space l</code> between light and dark. In a terminal without 24-bit color, tomes uses the nearest of 256 colors; set <code>COLORTERM=truecolor</code> if your terminal does have them.</p>
@@ -379,6 +385,10 @@ ul.task-list li input[type="checkbox"] {
 <section id="a-book-doesnt-open" class="level1">
 <h1>A book doesn’t open</h1>
 <p>tomes reads books made with Quarto, bookdown, Jupyter Book (version 1), and mdBook; anything else is read as a single page. <code>:info</code> shows which format tomes found. For a book on your computer, point tomes at the rendered output (<code>_book</code>, <code>_site</code>, <code>docs</code>, <code>_build/html</code>, <code>book</code>), not at the source files.</p>
+</section>
+<section id="an-epub-doesnt-open" class="level1">
+<h1>An EPUB doesn’t open</h1>
+<p>An EPUB with DRM (bought from most stores) can’t be read: tomes says so. Books without DRM, from Project Gutenberg, Standard Ebooks, or publishers that sell them that way, open with <code>tomes book.epub</code>.</p>
 </section>
 <section id="something-else" class="level1">
 <h1>Something else</h1>

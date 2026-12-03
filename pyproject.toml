@@ -6,12 +6,12 @@ build-backend = "maturin"
 
 [project]
 name = "tomes"
-description = "Read books made with Quarto, bookdown, Jupyter Book, or mdBook in your terminal"
+description = "Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
 authors = [{ name = "Jeroen Janssens" }]
-keywords = ["books", "quarto", "terminal", "tui", "reader", "data science"]
+keywords = ["books", "quarto", "epub", "man pages", "terminal", "tui", "reader", "data science"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",

@@ -393,11 +393,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>tomes reads books made with Quarto, bookdown, Jupyter Book, and mdBook (see <a href="../user-guide/formats.html">Supported formats</a>):</p>
+<p>tomes reads books made with Quarto, bookdown, Jupyter Book, and mdBook, EPUBs, Texinfo manuals, and man pages (see <a href="../user-guide/formats.html">Supported formats</a>):</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://r4ds.hadley.nz/     <span class="co"># on the web</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> ~/projects/mybook/_book     <span class="co"># the output on your computer</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> ~/projects/mybook           <span class="co"># the project: tomes finds _book, _site, …</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> page.html                   <span class="co"># a single page</span></span></code></pre></div>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> page.html                   <span class="co"># a single page</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> ~/Books/frankenstein.epub   <span class="co"># an EPUB</span></span></code></pre></div>
 <p><code>Space o</code> opens the library, also while you read (and <code>tomes library</code> from the command line; the first time, <code>tomes</code> opens it by itself). It has two parts, and <code>Tab</code> switches between them:</p>
 <ul>
 <li><strong>Your books</strong>: the ones you’ve read, newest first, with how far you are (<code>ch. 5 of 29</code>, and <code>✓</code> when you’ve reached the last chapter), and the ones in your own list and in the cache.</li>
@@ -568,7 +569,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  8  Strings and Regular Expres…  <span style="opacity:0.5">│</span> We will start with the most basic elements of programming and work our    <span style="opacity:0.5">│</span>
  9  Lists                        <span style="opacity:0.5">│</span> way up. In this chapter, we’ll see how Python represents numbers,         <span style="opacity:0.5">│</span>
  10  Dictionaries                <span style="opacity:0.5">│</span> letters, and words. And you’ll learn to perform arithmetic operations.    <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> 1  Programming as a way of thinking                                              </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  3/23  Top </span></code></pre>
+<span style="background:#3a3a3a"> Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search         </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  3/23  Top </span></code></pre>
 </div>
 
 <div class="term-chrome term-chrome-macos">
@@ -609,32 +610,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="the-list" class="level1">
 <h1>The list</h1>
-<p>Free books, with the publishers of their printed editions:</p>
-<p><strong>Quarto</strong></p>
-<ul>
-<li><em>Data Science at the Command Line</em>, <em>R for Data Science</em>, <em>Python for Data Analysis</em>, <em>R Packages</em> (O’Reilly)</li>
-<li><em>ggplot2: Elegant Graphics for Data Analysis</em> (Springer)</li>
-<li><em>Forecasting: Principles and Practice</em> (OTexts)</li>
-<li><em>Dive into Deep Learning</em> (Cambridge University Press)</li>
-<li><em>Feature Engineering and Selection</em>, <em>Telling Stories with Data</em>, <em>Introduction to Data Science</em>, <em>Applied Machine Learning Using mlr3 in R</em>, <em>Deep Learning and Scientific Computing with R torch</em>, <em>Geocomputation with Python</em> (CRC Press)</li>
-<li><em>Introduction to Modern Statistics</em> (OpenIntro)</li>
-<li><em>Data Visualization: A Practical Introduction</em> (Princeton University Press)</li>
-<li><em>Causal Inference in R</em>, <em>Feature Engineering A-Z</em>, <em>What They Forgot to Teach You About R</em>, <em>Tidy Design Principles</em></li>
-</ul>
-<p><strong>bookdown</strong></p>
-<ul>
-<li><em>Mastering Shiny</em>, <em>Tidy Modeling with R</em>, <em>Text Mining with R</em>, <em>R Graphics Cookbook</em>, <em>Fundamentals of Data Visualization</em>, <em>Efficient R Programming</em>, <em>Hands-On Programming with R</em> (O’Reilly)</li>
-<li><em>Advanced R</em>, <em>R Markdown: The Definitive Guide</em>, <em>Geocomputation with R</em>, <em>Supervised Machine Learning for Text Analysis in R</em>, <em>Bayes Rules!</em>, <em>ModernDive</em>, <em>Data Science: A First Introduction</em> (CRC Press)</li>
-<li><em>Happy Git and GitHub for the useR</em></li>
-</ul>
-<p><strong>Jupyter Book</strong></p>
-<ul>
-<li><em>Think Python</em>, <em>Think Stats</em>, <em>Think Bayes</em> (O’Reilly)</li>
-</ul>
-<p><strong>mdBook</strong></p>
-<ul>
-<li><em>The Rust Programming Language</em> (No Starch Press), <em>Rust by Example</em></li>
-</ul>
+<p>The library’s list has good books that are free to read online, from R and Python to Rust, statistics, and the command line, and the GNU manuals; the <a href="../books/index.html">Books</a> page shows them all, with their covers.</p>
 <p>Know a good one? The list is <a href="https://github.com/jeroenjanssens/tomes/blob/main/books.toml"><code>books.toml</code></a>: add it there (see <a href="https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md#adding-a-book">Adding a book</a>), or <a href="https://github.com/jeroenjanssens/tomes/issues">open an issue</a>.</p>
 <p>tomes has a copy of the list built in, and fetches the latest one from <code>https://tomes.jeroenjanssens.com/books.toml</code> at most once a week (with <code>cache_days</code>), so new books show up without a new release. That request sends nothing about you. <code>library_url = ""</code> in the configuration turns it off.</p>
 <section id="your-own-list" class="level2">

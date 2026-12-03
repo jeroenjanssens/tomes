@@ -1,12 +1,13 @@
 # Other books
 
-tomes reads books made with Quarto, bookdown, Jupyter Book, and mdBook (see [Supported formats](formats.md)):
+tomes reads books made with Quarto, bookdown, Jupyter Book, and mdBook, EPUBs, Texinfo manuals, and man pages (see [Supported formats](formats.md)):
 
 ``` bash
 tomes https://r4ds.hadley.nz/     # on the web
 tomes ~/projects/mybook/_book     # the output on your computer
 tomes ~/projects/mybook           # the project: tomes finds _book, _site, …
 tomes page.html                   # a single page
+tomes ~/Books/frankenstein.epub   # an EPUB
 ```
 
 `Space o` opens the library, also while you read (and `tomes library` from the command line; the first time, `tomes` opens it by itself). It has two parts, and `Tab` switches between them:
@@ -192,7 +193,7 @@ tomes
  8  Strings and Regular Expres…  │ We will start with the most basic elements of programming and work our    │
  9  Lists                        │ way up. In this chapter, we'll see how Python represents numbers,         │
  10  Dictionaries                │ letters, and words. And you'll learn to perform arithmetic operations.    │
- 1  Programming as a way of thinking                                              ▶ terminal  term  3/23  Top 
+ Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search         ▶ terminal  term  3/23  Top 
 ```
 
 tomes
@@ -232,32 +233,7 @@ tomes
 
 ## The list
 
-Free books, with the publishers of their printed editions:
-
-**Quarto**
-
-- *Data Science at the Command Line*, *R for Data Science*, *Python for Data Analysis*, *R Packages* (O'Reilly)
-- *ggplot2: Elegant Graphics for Data Analysis* (Springer)
-- *Forecasting: Principles and Practice* (OTexts)
-- *Dive into Deep Learning* (Cambridge University Press)
-- *Feature Engineering and Selection*, *Telling Stories with Data*, *Introduction to Data Science*, *Applied Machine Learning Using mlr3 in R*, *Deep Learning and Scientific Computing with R torch*, *Geocomputation with Python* (CRC Press)
-- *Introduction to Modern Statistics* (OpenIntro)
-- *Data Visualization: A Practical Introduction* (Princeton University Press)
-- *Causal Inference in R*, *Feature Engineering A-Z*, *What They Forgot to Teach You About R*, *Tidy Design Principles*
-
-**bookdown**
-
-- *Mastering Shiny*, *Tidy Modeling with R*, *Text Mining with R*, *R Graphics Cookbook*, *Fundamentals of Data Visualization*, *Efficient R Programming*, *Hands-On Programming with R* (O'Reilly)
-- *Advanced R*, *R Markdown: The Definitive Guide*, *Geocomputation with R*, *Supervised Machine Learning for Text Analysis in R*, *Bayes Rules!*, *ModernDive*, *Data Science: A First Introduction* (CRC Press)
-- *Happy Git and GitHub for the useR*
-
-**Jupyter Book**
-
-- *Think Python*, *Think Stats*, *Think Bayes* (O'Reilly)
-
-**mdBook**
-
-- *The Rust Programming Language* (No Starch Press), *Rust by Example*
+The library's list has good books that are free to read online, from R and Python to Rust, statistics, and the command line, and the GNU manuals; the [Books](../books/index.md) page shows them all, with their covers.
 
 Know a good one? The list is [`books.toml`](https://github.com/jeroenjanssens/tomes/blob/main/books.toml): add it there (see [Adding a book](https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md#adding-a-book)), or [open an issue](https://github.com/jeroenjanssens/tomes/issues).
 

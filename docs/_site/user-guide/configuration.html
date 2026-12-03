@@ -390,7 +390,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>tomes works without configuration. To change its defaults, write them to <code>~/.config/tomes/config.toml</code>; <code>tomes config --init</code> writes an example with every setting, and <code>tomes config --check</code> says what’s wrong with your configuration, if anything.</p>
+<p>tomes works without configuration. To change its defaults, write them to <code>~/.config/tomes/config.toml</code>; <code>tomes config --init</code> writes an example with every setting, and <code>tomes config --check</code> says what’s wrong with your configuration, if anything. How the text looks (<code>[style]</code>) is on <a href="../user-guide/styling.html">Styling</a>.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">colors</span> <span class="op">=</span> <span class="st">"book"</span>             <span class="co"># "terminal": yours; "scheme": a color scheme</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">dark_scheme</span> <span class="op">=</span> <span class="st">"nord"</span>        <span class="co"># the schemes for dark and light (tomes schemes)</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">light_scheme</span> <span class="op">=</span> <span class="st">"github-light"</span></span>
@@ -448,6 +448,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Colors</td>
 </tr>
 <tr class="odd">
+<td><code>:style minimal</code>, <code>:reload</code></td>
+<td>A style preset; read the style in <code>config.toml</code> again</td>
+</tr>
+<tr class="even">
+<td><code>:man jq</code>, <code>:refresh</code></td>
+<td>A man page; download the book again</td>
+</tr>
+<tr class="odd">
 <td><code>:width 100</code>, <code>:set fold=20</code>, <code>:set mouse=off</code></td>
 <td>Settings for now</td>
 </tr>
@@ -472,7 +480,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="what-tomes-remembers" class="level1">
 <h1>What tomes remembers</h1>
-<p><code>~/.local/state/tomes/state.json</code> keeps, for every book, where you were, your marks and bookmarks, and the chapters you’ve read; and your choices (colors, light or dark, the mouse, the outline). <code>tomes config</code> shows where both files are. <code>TOMES_HOME</code> puts them, and the cache, in another directory.</p>
+<p><code>~/.local/state/tomes/state.json</code> keeps, for every book, where you were, your marks and bookmarks, the chapters you’ve read, and how far you are; and your choices (colors, light or dark, the color schemes, the style preset, the mouse, the outline, and the library as a list or a grid). Your settings in <code>config.toml</code> win over these when tomes starts. <code>tomes config</code> shows where both files are. <code>TOMES_HOME</code> puts them, and the cache, in another directory.</p>
 </section>
 <section id="the-cache" class="level1">
 <h1>The cache</h1>

@@ -1,15 +1,15 @@
 ---
 name: tomes
 description: >-
-  Read books made with Quarto, bookdown, Jupyter Book, or mdBook in your
-  terminal.
+  Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU
+  manuals, and man pages.
 license: MIT
 compatibility: Requires Python >=3.8.
 ---
 
 # tomes
 
-Read books made with Quarto, bookdown, Jupyter Book, or mdBook in your terminal
+Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages
 
 ## Installation
 
@@ -19,10 +19,11 @@ pip install tomes
 
 ## Gotchas
 
-1. tomes reads books made with Quarto, bookdown (GitBook and bs4_book), Jupyter Book 1, and mdBook; other HTML is read as a single page.
-2. Inside tmux, real images need `set -g allow-passthrough on`; otherwise tomes draws them with half blocks.
-3. Press `?` in the reader for all keys; `:images` shows which image protocol was detected.
-4. Set `TOMES_NO_QUERY=1` when the terminal doesn't answer questions (scripts, recordings).
+1. tomes reads books made with Quarto, bookdown (GitBook and bs4_book), Jupyter Book 1, and mdBook, EPUB files, Texinfo manuals as HTML (the GNU manuals), and man pages (`tomes man NAME`); other HTML is read as a single page.
+2. Math is drawn as images only with the Kitty, iTerm2, or Sixel protocol; elsewhere it's Unicode or TeX.
+3. Inside tmux, real images need `set -g allow-passthrough on`; otherwise tomes draws them with half blocks.
+4. Press `?` in the reader for all keys; `:images` shows which image protocol was detected.
+5. Set `TOMES_NO_QUERY=1` when the terminal doesn't answer questions (scripts, recordings).
 
 ## Best practices
 

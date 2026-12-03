@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "tomes",
-      "description": "Read books made with Quarto, bookdown, Jupyter Book, or mdBook in your terminal.",
+      "description": "Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages.",
       "files": [
         "SKILL.md"
       ]

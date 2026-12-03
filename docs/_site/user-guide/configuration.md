@@ -1,6 +1,6 @@
 # Configuration
 
-tomes works without configuration. To change its defaults, write them to `~/.config/tomes/config.toml`; `tomes config --init` writes an example with every setting, and `tomes config --check` says what's wrong with your configuration, if anything.
+tomes works without configuration. To change its defaults, write them to `~/.config/tomes/config.toml`; `tomes config --init` writes an example with every setting, and `tomes config --check` says what's wrong with your configuration, if anything. How the text looks (`[style]`) is on [Styling](styling.md).
 
 ``` toml
 colors = "book"             # "terminal": yours; "scheme": a color scheme
@@ -44,6 +44,8 @@ cover_width = 20            # covers in the library's grid, in columns
 | `:open URL`, `:open path` | Open another book |
 | `:find text` | Search the whole book |
 | `:colors book`, `:scheme nord`, `:light`, `:dark`, `:code border` | Colors |
+| `:style minimal`, `:reload` | A style preset; read the style in `config.toml` again |
+| `:man jq`, `:refresh` | A man page; download the book again |
 | `:width 100`, `:set fold=20`, `:set mouse=off` | Settings for now |
 | `:target tmux` | Where commands go |
 | `:images` | Which image protocol tomes found |
@@ -52,7 +54,7 @@ cover_width = 20            # covers in the library's grid, in columns
 
 ## What tomes remembers
 
-`~/.local/state/tomes/state.json` keeps, for every book, where you were, your marks and bookmarks, and the chapters you've read; and your choices (colors, light or dark, the mouse, the outline). `tomes config` shows where both files are. `TOMES_HOME` puts them, and the cache, in another directory.
+`~/.local/state/tomes/state.json` keeps, for every book, where you were, your marks and bookmarks, the chapters you've read, and how far you are; and your choices (colors, light or dark, the color schemes, the style preset, the mouse, the outline, and the library as a list or a grid). Your settings in `config.toml` win over these when tomes starts. `tomes config` shows where both files are. `TOMES_HOME` puts them, and the cache, in another directory.
 
 ## The cache
 

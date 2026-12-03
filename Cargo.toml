@@ -3,13 +3,13 @@ name = "tomes"
 version = "0.2.0"
 edition = "2021"
 rust-version = "1.85"
-description = "Read books made with Quarto, bookdown, Jupyter Book, or mdBook in the terminal"
+description = "Read books in the terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages"
 license = "MIT"
 authors = ["Jeroen Janssens"]
 repository = "https://github.com/jeroenjanssens/tomes"
 documentation = "https://tomes.jeroenjanssens.com"
 readme = "README.md"
-keywords = ["quarto", "books", "terminal", "tui", "reader"]
+keywords = ["quarto", "books", "epub", "terminal", "reader"]
 categories = ["command-line-utilities", "text-processing"]
 exclude = ["tests/fixtures", "docs", ".github"]
 

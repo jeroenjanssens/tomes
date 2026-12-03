@@ -45,7 +45,7 @@ use crate::{config, images, keys, layout, library, model, schemes, search, sourc
 struct Cli {
     #[command(subcommand)]
     command: Option<Cmd>,
-    /// A book to read: a URL, a directory with Quarto's output, or an HTML file
+    /// A book to read: a URL, a directory with a book's output, an HTML file, or an EPUB
     location: Option<String>,
     /// Open this chapter (a number, a file name, or part of the title)
     #[arg(short, long, global = true)]
@@ -208,7 +208,7 @@ impl Profile {
     pub const TOMES: Profile = Profile {
         name: "tomes",
         version: env!("CARGO_PKG_VERSION"),
-        about: "Read books made with Quarto, bookdown, Jupyter Book, or mdBook in your terminal",
+        about: "Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages",
         examples: "Examples:\n  tomes                          Read where you left off (or pick a book)\n  tomes https://r4ds.hadley.nz/  Read R for Data Science\n  tomes ./_book                  Read a book on your computer\n  tomes -b ./_book toc           Print the outline\n  tomes -b ./_book cat 3         Print chapter 3\n  tomes -b ./_book search join   Search the book\n\nIn the reader, press ? for all keys and Space o for the library.\nMore at https://tomes.jeroenjanssens.com",
         companion: None,
     };
@@ -373,9 +373,9 @@ fn run(profile: &Profile) -> Result<()> {
         .version(profile.version)
         .about(profile.about)
         .long_about(if profile.companion.is_some() {
-            format!("{}, or another book made with Quarto, bookdown, Jupyter Book, or mdBook.", profile.about)
+            format!("{}, or another book: Quarto, bookdown, Jupyter Book, mdBook, EPUB, a GNU manual, or a man page.", profile.about)
         } else {
-            format!("{}: a book on the web, or one on your computer.", profile.about)
+            format!("{}, on the web or on your computer.", profile.about)
         })
         .after_help(profile.examples);
     let companion = profile.companion.as_ref();

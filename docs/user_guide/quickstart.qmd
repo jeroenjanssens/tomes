@@ -71,12 +71,14 @@ The essential keys:
 | Key | What |
 |---|---|
 | `j` `k` `Ctrl-d` `Ctrl-u` `gg` `G` | Scroll |
-| `>` `<` | Next and previous chapter |
+| `>` `<` | Next and previous chapter (or entry of the outline) |
 | `Space e` | Show or hide the outline |
-| `/` `Ctrl-p` | Search the page, the whole book |
+| `/` `Ctrl-p` `Space /` | Search the page, the whole book, all your books |
 | `Enter` `f` `Ctrl-o` | Follow a link, show labels for links, go back |
 | `yc` `s` | Copy the commands of a code block, send them to a terminal |
 | `Space o` | The library: your books and free books |
+| `Space c` `Space C` `Space S` | Colors, a color scheme, a style preset |
+| `gm` `Space M` | The man page of a command on the line, every man page |
 | `?` `q` | Help, quit |
 
 ```{term}

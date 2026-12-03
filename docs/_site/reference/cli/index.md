@@ -1,7 +1,7 @@
 # CLI Reference
 
 [tomes](tomes.md)  
-Read books made with Quarto, bookdown, Jupyter Book, or mdBook in your terminal: a book on the web, or one on your computer
+Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages, on the web or on your computer
 
 ## Commands
 
