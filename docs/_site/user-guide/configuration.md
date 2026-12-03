@@ -1,9 +1,11 @@
 # Configuration
 
-tomes works without configuration. To change its defaults, write them to `~/.config/tomes/config.toml`; `tomes config --init` writes an example with every setting.
+tomes works without configuration. To change its defaults, write them to `~/.config/tomes/config.toml`; `tomes config --init` writes an example with every setting, and `tomes config --check` says what's wrong with your configuration, if anything.
 
 ``` toml
-colors = "book"             # or "terminal": the book's palette or yours
+colors = "book"             # "terminal": yours; "scheme": a color scheme
+dark_scheme = "nord"        # the schemes for dark and light (tomes schemes)
+light_scheme = "github-light"
 dark = true                 # light or dark (default: what your terminal uses)
 width = 82                  # maximum width of the text
 code_blocks = "border"      # or "fill"
@@ -20,6 +22,8 @@ shell = "/bin/zsh"          # for the terminal in the reader
 scrolloff = 4
 smooth_scroll = false
 keys_preset = "vim"         # or "less"
+library_url = "https://tomes.jeroenjanssens.com/books.toml"  # the list of books ("": don't fetch it)
+cover_width = 20            # covers in the library's grid, in columns
 
 [keys]
 "ctrl-n" = "next-chapter"
@@ -39,7 +43,7 @@ keys_preset = "vim"         # or "less"
 | `:5`, `:chapter scrubbing` | Open a chapter |
 | `:open URL`, `:open path` | Open another book |
 | `:find text` | Search the whole book |
-| `:colors book`, `:light`, `:dark`, `:code border` | Colors |
+| `:colors book`, `:scheme nord`, `:light`, `:dark`, `:code border` | Colors |
 | `:width 100`, `:set fold=20`, `:set mouse=off` | Settings for now |
 | `:target tmux` | Where commands go |
 | `:images` | Which image protocol tomes found |

@@ -15,6 +15,9 @@ Full `--help` output
     Commands:
       open      Read another book or website: a directory, an HTML file, or a URL
       cat       Print a chapter (with colors when the output is a terminal)
+      library   Open the library: your books, and free books to read
+      styles    List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
+      schemes   List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)
       toc       Print the outline
       search    Search the book and print the matches
       commands  Print every command of a chapter (as a script you can follow)
@@ -31,9 +34,15 @@ Full `--help` output
               Open this chapter (a number, a file name, or part of the title)
 
           --colors <COLORS>
-              Colors: `terminal` (your palette) or `book` (the book's palette)
+              Colors: `terminal` (your palette), `book` (the book's palette), or `scheme`
               
-              [possible values: terminal, book]
+              [possible values: terminal, book, scheme]
+
+          --scheme <NAME>
+              Use a color scheme, e.g. `nord` (`schemes` lists them)
+
+          --style [<NAME>]
+              Use a style preset, e.g. `minimal` (`styles` lists them); with `config`, print it
 
           --light
               Use the book's light colors
@@ -73,7 +82,7 @@ Full `--help` output
       tomes -b ./_book cat 3         Print chapter 3
       tomes -b ./_book search join   Search the book
 
-    In the reader, press ? for all keys and Space o for other books.
+    In the reader, press ? for all keys and Space o for the library.
     More at https://tomes.jeroenjanssens.com
 
 ## Arguments
@@ -87,6 +96,9 @@ Optional.
  
 
 `--colors <COLORS>: colors`  
+ 
+
+`--scheme <NAME>: name`  
  
 
 `--light`  
@@ -126,6 +138,15 @@ Optional.
 
 `cat`  
 [Print a chapter (with colors when the output is a terminal)](cat.md)
+
+`library`  
+[Open the library: your books, and free books to read](library.md)
+
+`styles`  
+[List the style presets (for `--style`, `:style`, and `preset` in `[style]`)](styles.md)
+
+`schemes`  
+[List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)](schemes.md)
 
 `toc`  
 [Print the outline](toc.md)

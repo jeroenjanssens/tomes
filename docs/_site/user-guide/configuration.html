@@ -174,6 +174,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="../books/index.html"> 
+<span class="menu-text">Books</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="../reference/cli/index.html"> 
 <span class="menu-text">Reference</span></a>
   </li>  
@@ -259,6 +263,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Styling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../user-guide/images.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Images</span></a>
   </div>
@@ -323,6 +333,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../user-guide/related-tools.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Related tools</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../user-guide/troubleshooting.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Troubleshooting</span></a>
   </div>
@@ -374,28 +390,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>tomes works without configuration. To change its defaults, write them to <code>~/.config/tomes/config.toml</code>; <code>tomes config --init</code> writes an example with every setting.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">colors</span> <span class="op">=</span> <span class="st">"book"</span>             <span class="co"># or "terminal": the book's palette or yours</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">dark</span> <span class="op">=</span> <span class="cn">true</span>                 <span class="co"># light or dark (default: what your terminal uses)</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">width</span> <span class="op">=</span> <span class="dv">82</span>                  <span class="co"># maximum width of the text</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">code_blocks</span> <span class="op">=</span> <span class="st">"border"</span>      <span class="co"># or "fill"</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="dt">images</span> <span class="op">=</span> <span class="st">"auto"</span>             <span class="co"># kitty, iterm2, sixel, halfblocks, or none</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dt">max_image_rows</span> <span class="op">=</span> <span class="dv">30</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="dt">mouse</span> <span class="op">=</span> <span class="cn">true</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="dt">hyperlinks</span> <span class="op">=</span> <span class="cn">true</span>           <span class="co"># clickable links (OSC 8)</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="dt">sidebar</span> <span class="op">=</span> <span class="cn">true</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="dt">fold_output_after</span> <span class="op">=</span> <span class="dv">30</span>      <span class="co"># fold long output (0: never)</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">clipboard</span> <span class="op">=</span> <span class="st">"auto"</span>          <span class="co"># system, tmux, or osc52</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="dt">send</span> <span class="op">=</span> <span class="st">"auto"</span>               <span class="co"># where s sends commands: tmux, terminal, clipboard</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="dt">terminal_position</span> <span class="op">=</span> <span class="st">"auto"</span>  <span class="co"># bottom or right</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="dt">shell</span> <span class="op">=</span> <span class="st">"/bin/zsh"</span>          <span class="co"># for the terminal in the reader</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="dt">scrolloff</span> <span class="op">=</span> <span class="dv">4</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="dt">smooth_scroll</span> <span class="op">=</span> <span class="cn">false</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="dt">keys_preset</span> <span class="op">=</span> <span class="st">"vim"</span>         <span class="co"># or "less"</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="kw">[keys]</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="dt">"ctrl-n"</span> <span class="op">=</span> <span class="st">"next-chapter"</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="dt">"ctrl-p"</span> <span class="op">=</span> <span class="st">"prev-chapter"</span></span></code></pre></div>
+<p>tomes works without configuration. To change its defaults, write them to <code>~/.config/tomes/config.toml</code>; <code>tomes config --init</code> writes an example with every setting, and <code>tomes config --check</code> says what’s wrong with your configuration, if anything.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">colors</span> <span class="op">=</span> <span class="st">"book"</span>             <span class="co"># "terminal": yours; "scheme": a color scheme</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">dark_scheme</span> <span class="op">=</span> <span class="st">"nord"</span>        <span class="co"># the schemes for dark and light (tomes schemes)</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">light_scheme</span> <span class="op">=</span> <span class="st">"github-light"</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">dark</span> <span class="op">=</span> <span class="cn">true</span>                 <span class="co"># light or dark (default: what your terminal uses)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="dt">width</span> <span class="op">=</span> <span class="dv">82</span>                  <span class="co"># maximum width of the text</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dt">code_blocks</span> <span class="op">=</span> <span class="st">"border"</span>      <span class="co"># or "fill"</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="dt">images</span> <span class="op">=</span> <span class="st">"auto"</span>             <span class="co"># kitty, iterm2, sixel, halfblocks, or none</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="dt">max_image_rows</span> <span class="op">=</span> <span class="dv">30</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="dt">mouse</span> <span class="op">=</span> <span class="cn">true</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="dt">hyperlinks</span> <span class="op">=</span> <span class="cn">true</span>           <span class="co"># clickable links (OSC 8)</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">sidebar</span> <span class="op">=</span> <span class="cn">true</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="dt">fold_output_after</span> <span class="op">=</span> <span class="dv">30</span>      <span class="co"># fold long output (0: never)</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="dt">clipboard</span> <span class="op">=</span> <span class="st">"auto"</span>          <span class="co"># system, tmux, or osc52</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="dt">send</span> <span class="op">=</span> <span class="st">"auto"</span>               <span class="co"># where s sends commands: tmux, terminal, clipboard</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="dt">terminal_position</span> <span class="op">=</span> <span class="st">"auto"</span>  <span class="co"># bottom or right</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="dt">shell</span> <span class="op">=</span> <span class="st">"/bin/zsh"</span>          <span class="co"># for the terminal in the reader</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="dt">scrolloff</span> <span class="op">=</span> <span class="dv">4</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="dt">smooth_scroll</span> <span class="op">=</span> <span class="cn">false</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="dt">keys_preset</span> <span class="op">=</span> <span class="st">"vim"</span>         <span class="co"># or "less"</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="dt">library_url</span> <span class="op">=</span> <span class="st">"https://tomes.jeroenjanssens.com/books.toml"</span>  <span class="co"># the list of books ("": don't fetch it)</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="dt">cover_width</span> <span class="op">=</span> <span class="dv">20</span>            <span class="co"># covers in the library's grid, in columns</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="kw">[keys]</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="dt">"ctrl-n"</span> <span class="op">=</span> <span class="st">"next-chapter"</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="dt">"ctrl-p"</span> <span class="op">=</span> <span class="st">"prev-chapter"</span></span></code></pre></div>
 <section id="keys" class="level1">
 <h1>Keys</h1>
 <p><code>[keys]</code> binds keys to actions. A key is a character (<code>j</code>, <code>G</code>, <code>?</code>) or a name (<code>enter</code>, <code>tab</code>, <code>space</code>, <code>up</code>, <code>pagedown</code>, <code>f1</code>), with <code>ctrl-</code> or <code>alt-</code> in front; sequences are separated by spaces (<code>"g g"</code>, <code>"z a"</code>). <code>&lt;leader&gt;</code> is <code>Space</code> (or <code>,</code> with the <code>less</code> preset). The actions are the names in the help screen (<code>?</code>), like <code>next-chapter</code>, <code>find</code>, <code>send</code>, <code>toggle-colors</code>.</p>
@@ -424,7 +444,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Search the whole book</td>
 </tr>
 <tr class="even">
-<td><code>:colors book</code>, <code>:light</code>, <code>:dark</code>, <code>:code border</code></td>
+<td><code>:colors book</code>, <code>:scheme nord</code>, <code>:light</code>, <code>:dark</code>, <code>:code border</code></td>
 <td>Colors</td>
 </tr>
 <tr class="odd">

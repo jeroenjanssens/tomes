@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Your terminal’s palette or the book’s, light or dark">
+<meta name="description" content="Your terminal’s palette, the book’s, or a color scheme, light or dark">
 
 <title>Colors | tomes</title>
 <meta property="og:type" content="website">
@@ -40,7 +40,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../user-guide/images.html" rel="next">
+<link href="../user-guide/styling.html" rel="next">
 <link href="../user-guide/links-and-footnotes.html" rel="prev">
 <link href="../favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
@@ -104,10 +104,10 @@ ul.task-list li input[type="checkbox"] {
 
 
 <meta property="og:title" content="Colors | tomes">
-<meta property="og:description" content="Your terminal’s palette or the book’s, light or dark">
+<meta property="og:description" content="Your terminal’s palette, the book’s, or a color scheme, light or dark">
 <meta property="og:site_name" content="tomes">
 <meta name="twitter:title" content="Colors | tomes">
-<meta name="twitter:description" content="Your terminal’s palette or the book’s, light or dark">
+<meta name="twitter:description" content="Your terminal’s palette, the book’s, or a color scheme, light or dark">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -138,6 +138,10 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link active" href="../user-guide/installation.html" aria-current="page"> 
 <span class="menu-text">User Guide</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../books/index.html"> 
+<span class="menu-text">Books</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../reference/cli/index.html"> 
@@ -225,6 +229,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Styling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../user-guide/images.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Images</span></a>
   </div>
@@ -289,6 +299,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../user-guide/related-tools.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Related tools</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../user-guide/troubleshooting.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Troubleshooting</span></a>
   </div>
@@ -306,6 +322,7 @@ ul.task-list li input[type="checkbox"] {
    
   <ul class="collapse">
   <li><a href="#your-terminals-colors-or-the-books" id="toc-your-terminals-colors-or-the-books" class="nav-link active" data-scroll-target="#your-terminals-colors-or-the-books">Your terminal’s colors or the book’s</a></li>
+  <li><a href="#color-schemes-and-styles" id="toc-color-schemes-and-styles" class="nav-link" data-scroll-target="#color-schemes-and-styles">Color schemes and styles</a></li>
   <li><a href="#code-blocks" id="toc-code-blocks" class="nav-link" data-scroll-target="#code-blocks">Code blocks</a></li>
   <li><a href="#the-width-of-the-text" id="toc-the-width-of-the-text" class="nav-link" data-scroll-target="#the-width-of-the-text">The width of the text</a></li>
   </ul>
@@ -321,7 +338,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Your terminal’s palette or the book’s, light or dark
+    Your terminal’s palette, the book’s, or a color scheme, light or dark
   </div>
 </div>
 
@@ -341,7 +358,7 @@ ul.task-list li input[type="checkbox"] {
 <p>tomes reads the HTML that Quarto made, so code keeps its syntax colors, and the output of terminal sessions made with <a href="https://quarto-term.jeroenjanssens.com">quarto-term</a> keeps the colors it had in the terminal.</p>
 <section id="your-terminals-colors-or-the-books" class="level1">
 <h1>Your terminal’s colors or the book’s</h1>
-<p>By default, tomes uses your terminal’s own palette and background: the book looks like everything else in your terminal. <code>Space c</code> switches to the book’s palette (from quarto-term, or a default one), which also paints the background. <code>Space l</code> switches between the book’s light and dark colors:</p>
+<p>By default, tomes uses your terminal’s own palette and background: the book looks like everything else in your terminal. <code>Space c</code> switches to the book’s palette (when it has one, like books made with quarto-term), then to a color scheme, and back. The book’s palette and a scheme also paint the background. <code>Space l</code> switches between light and dark:</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes https://dsatcl.jeroenjanssens.com/ -c 5</code></pre>
@@ -447,10 +464,14 @@ ul.task-list li input[type="checkbox"] {
 <span style="color:#4c4f69;background:#eff1f5"> 7  Exploring Data               </span><span style="color:#9598a8;background:#eff1f5">│</span><span style="color:#4c4f69;background:#eff1f5"> </span><span style="color:#4c4f69;background:#e5e7ed"> -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                    </span><span style="color:#4c4f69;background:#eff1f5">  </span><span style="color:#9598a8;background:#eff1f5">│</span>
 <span style="color:#4c4f69;background:#eff1f5"> 8  Parallel Pipelines           </span><span style="color:#9598a8;background:#eff1f5">│</span><span style="color:#4c4f69;background:#eff1f5"> </span><span style="color:#4c4f69;background:#e5e7ed"> -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                 </span><span style="color:#4c4f69;background:#eff1f5">  </span><span style="color:#9598a8;background:#eff1f5">│</span>
 <span style="color:#4c4f69;background:#eff1f5"> 9  Modeling Data                </span><span style="color:#9598a8;background:#eff1f5">│</span><span style="color:#4c4f69;background:#eff1f5"> </span><span style="color:#4c4f69;background:#e5e7ed"> -rw-r--r-- 1 dst dst  129 Dec  2 15:41 names.csv                       </span><span style="color:#4c4f69;background:#eff1f5">  </span><span style="color:#9598a8;background:#eff1f5">│</span>
-<span style="color:#4c4f69;background:#d8dae1"> The book's light colors (Space c: your terminal's colors)                   </span><span style="color:#9598a8;background:#d8dae1">▶ terminal  book·light  8/17  3% </span></code></pre>
+<span style="color:#4c4f69;background:#d8dae1"> Colors: the book's light palette (Space c: the next colors)                 </span><span style="color:#9598a8;background:#d8dae1">▶ terminal  book·light  8/17  3% </span></code></pre>
 </div>
 
-<p>tomes remembers your choice. You can also start with <code>--colors book</code>, <code>--colors terminal</code>, <code>--light</code>, or <code>--dark</code>, or set <code>colors</code> and <code>dark</code> in the <a href="../user-guide/configuration.html">configuration</a>.</p>
+<p>tomes remembers your choice. You can also start with <code>--colors book</code>, <code>--colors terminal</code>, <code>--colors scheme</code>, <code>--light</code>, or <code>--dark</code>, or set <code>colors</code> and <code>dark</code> in the <a href="../user-guide/configuration.html">configuration</a>.</p>
+</section>
+<section id="color-schemes-and-styles" class="level1">
+<h1>Color schemes and styles</h1>
+<p>tomes comes with the 29 color schemes of quarto-term (<code>Space C</code> picks one, shown on the page as you move), and every element’s look can be changed: colors, rules, boxes, alignment, numbers. Presets like <code>minimal</code>, <code>classic</code>, and <code>boxed</code> are ready-made starting points (<code>Space S</code>). All of that is on <a href="../user-guide/styling.html">Styling</a>.</p>
 </section>
 <section id="code-blocks" class="level1">
 <h1>Code blocks</h1>
@@ -920,8 +941,8 @@ ul.task-list li input[type="checkbox"] {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../user-guide/images.html" class="pagination-link" aria-label="Images">
-        <span class="nav-page-text">Images</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../user-guide/styling.html" class="pagination-link" aria-label="Styling">
+        <span class="nav-page-text">Styling</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

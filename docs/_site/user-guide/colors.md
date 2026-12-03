@@ -4,7 +4,7 @@ tomes reads the HTML that Quarto made, so code keeps its syntax colors, and the 
 
 ## Your terminal's colors or the book's
 
-By default, tomes uses your terminal's own palette and background: the book looks like everything else in your terminal. `Space c` switches to the book's palette (from quarto-term, or a default one), which also paints the background. `Space l` switches between the book's light and dark colors:
+By default, tomes uses your terminal's own palette and background: the book looks like everything else in your terminal. `Space c` switches to the book's palette (when it has one, like books made with quarto-term), then to a color scheme, and back. The book's palette and a scheme also paint the background. `Space l` switches between light and dark:
 
 tomes
 
@@ -116,10 +116,14 @@ tomes
  7  Exploring Data               │  -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                      │
  8  Parallel Pipelines           │  -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                   │
  9  Modeling Data                │  -rw-r--r-- 1 dst dst  129 Dec  2 15:41 names.csv                         │
- The book's light colors (Space c: your terminal's colors)                   ▶ terminal  book·light  8/17  3% 
+ Colors: the book's light palette (Space c: the next colors)                 ▶ terminal  book·light  8/17  3% 
 ```
 
-tomes remembers your choice. You can also start with `--colors book`, `--colors terminal`, `--light`, or `--dark`, or set `colors` and `dark` in the [configuration](configuration.md).
+tomes remembers your choice. You can also start with `--colors book`, `--colors terminal`, `--colors scheme`, `--light`, or `--dark`, or set `colors` and `dark` in the [configuration](configuration.md).
+
+## Color schemes and styles
+
+tomes comes with the 29 color schemes of quarto-term (`Space C` picks one, shown on the page as you move), and every element's look can be changed: colors, rules, boxes, alignment, numbers. Presets like `minimal`, `classic`, and `boxed` are ready-made starting points (`Space S`). All of that is on [Styling](styling.md).
 
 ## Code blocks
 

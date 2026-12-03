@@ -9,7 +9,14 @@ tomes ~/projects/mybook           # the project: tomes finds _book, _site, …
 tomes page.html                   # a single page
 ```
 
-`Space o` opens another book while you read: the books you've read come first, then a list of free books. Type to filter the list, or type a URL or a path and press `Enter`.
+`Space o` opens the library, also while you read (and `tomes library` from the command line; the first time, `tomes` opens it by itself). It has two parts, and `Tab` switches between them:
+
+- **Your books**: the ones you've read, newest first, with how far you are (`ch. 5 of 29`, and `✓` when you've reached the last chapter), and the ones in your own list and in the cache.
+- **Discover**: the list of free books.
+
+`j` and `k` move, `Enter` opens a book, and `o` opens it in the browser. `/` filters by title, author, publisher, and topic as you type; `t` picks a topic, `F` a format, and `L` a language; `Esc` clears the filters. Type a URL or a path after `/` and press `Enter` to open any other book. `d` removes a book from your books (where you were in it); `D` also removes it from the cache.
+
+`v` switches between the list and a grid of covers (`h` `j` `k` `l` move), and tomes remembers which you chose. The covers come from the list, or from the book's start page; they're downloaded only when the grid shows them, and cached. A book without a cover gets one in a color of its own, with its title on it, and so does every book with `images = "none"`. `cover_width = 20` in the configuration sets the width of a cover, in columns.
 
 tomes
 
@@ -55,36 +62,36 @@ tomes
 tomes
 
 ``` term-screen
- R for Data Science (2e)         │                                                                           ┃
-▸W╭ Open a book (or type a URL or a path) ─────────────────────────────────────────────────────────────────╮ ┃
- P│ › ▏                                                                                                 38 │ ┃
- I│────────────────────────────────────────────────────────────────────────────────────────────────────────│ ┃
- W│ ◇ Data Science at the Command Line (2e)                                                                │ ┃
- 1│   Jeroen Janssens · O'Reilly · Quarto                                                                  │ ┃
- 2│ ◇ Python for Data Analysis (3e)                                                                        │ ┃
- 3│   Wes McKinney · O'Reilly · Quarto                                                                     │ ┃
- 4│ ◇ R Packages (2e)                                                                                      │ ┃
- 5│   Hadley Wickham and Jennifer Bryan · O'Reilly · Quarto                                                │ ┃
- 6│ ◇ ggplot2: Elegant Graphics for Data Analysis (3e)                                                     │ │
- 7│   Hadley Wickham, Danielle Navarro, and Thomas Lin Pedersen · Springer · Quarto                        │ │
- 8│ ◇ Forecasting: Principles and Practice (3e)                                                            │ │
- V│   Rob J Hyndman and George Athanasopoulos · OTexts · Quarto                                            │ │
- 9│ ◇ Feature Engineering and Selection                                                                    │ │
- 1│   Max Kuhn and Kjell Johnson · CRC Press · Quarto                                                      │ │
- 1│ ◇ Dive into Deep Learning                                                                              │ │
- T│   Aston Zhang, Zachary C. Lipton, Mu Li, and Alexander J. Smola · Cambridge University Press · Quarto  │ │
- 1│ ◇ Telling Stories with Data                                                                            │ │
- 1│   Rohan Alexander · CRC Press · Quarto                                                                 │ │
- 1│ ◇ Introduction to Data Science                                                                         │ │
- 1│   Rafael A. Irizarry · CRC Press · Quarto                                                              │ │
- 1│ ◇ Introduction to Modern Statistics (2e)                                                               │ │
- 1│   Mine Çetinkaya-Rundel and Johanna Hardin · OpenIntro · Quarto                                        │ │
- 1│ ◇ Causal Inference in R                                                                                │ │
- 1│   Malcolm Barrett, Lucy D'Agostino McGowan, and Travis Gerke · Quarto                                  │ │
- I╰────────────────────────────────────────────────────────────────────── ↑↓ choose · Enter go · Esc close ╯ │
- 20  Spreadsheets                │                      ▀▀▀▀▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄                           │
- 21  Databases                   │                ▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▀▄▄▄▀▀▀▀▀▀▀▄▄▄▄▄                           │
- Welcome                                                                          ▶ terminal  term  1/38  Top 
+ Library  Your books (1)   Discover (39)
+ / filter, or type a URL or a path · t topic · F format · L language
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ▶ R for Data Science (2e)                                                                        ch. 1 of 38 
+    Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund · O'Reilly · 2023                            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Enter open · o in the browser · Tab Discover · v grid · d remove · q back to the book                 1 of 1
 ```
 
 Every book remembers where you were. tomes without arguments opens the book you read last.
@@ -241,7 +248,27 @@ Free books, with the publishers of their printed editions:
 
 - *The Rust Programming Language* (No Starch Press), *Rust by Example*
 
-Know a good one? [Open an issue](https://github.com/jeroenjanssens/tomes/issues).
+Know a good one? The list is [`books.toml`](https://github.com/jeroenjanssens/tomes/blob/main/books.toml): add it there (see [Adding a book](https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md#adding-a-book)), or [open an issue](https://github.com/jeroenjanssens/tomes/issues).
+
+tomes has a copy of the list built in, and fetches the latest one from `https://tomes.jeroenjanssens.com/books.toml` at most once a week (with `cache_days`), so new books show up without a new release. That request sends nothing about you. `library_url = ""` in the configuration turns it off.
+
+### Your own list
+
+Put books of your own (private ones, books on your computer) in a `books.toml` next to your `config.toml`, in the same format:
+
+``` toml
+[[book]]
+title = "My Thesis"
+authors = ["Me"]
+url = "~/thesis/_book"
+
+[[book]]
+title = "The Team Handbook"
+authors = ["Our Team"]
+url = "https://handbook.example.com/"
+```
+
+They appear under "Your books" in the library. `tomes config --check` says what's wrong with the file, if anything.
 
 ## Books on the web
 

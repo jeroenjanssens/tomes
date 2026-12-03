@@ -175,6 +175,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="../books/index.html"> 
+<span class="menu-text">Books</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link" href="../reference/cli/index.html"> 
 <span class="menu-text">Reference</span></a>
   </li>  
@@ -260,6 +264,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Styling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../user-guide/images.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Images</span></a>
   </div>
@@ -324,6 +334,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../user-guide/related-tools.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Related tools</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../user-guide/troubleshooting.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Troubleshooting</span></a>
   </div>
@@ -341,7 +357,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul class="collapse">
   <li><a href="#books-made-with-other-tools" id="toc-books-made-with-other-tools" class="nav-link active" data-scroll-target="#books-made-with-other-tools">Books made with other tools</a></li>
-  <li><a href="#the-list" id="toc-the-list" class="nav-link" data-scroll-target="#the-list">The list</a></li>
+  <li><a href="#the-list" id="toc-the-list" class="nav-link" data-scroll-target="#the-list">The list</a>
+  <ul class="collapse">
+  <li><a href="#your-own-list" id="toc-your-own-list" class="nav-link" data-scroll-target="#your-own-list">Your own list</a></li>
+  </ul></li>
   <li><a href="#books-on-the-web" id="toc-books-on-the-web" class="nav-link" data-scroll-target="#books-on-the-web">Books on the web</a></li>
   </ul>
 </nav>
@@ -378,7 +397,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> ~/projects/mybook/_book     <span class="co"># the output on your computer</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> ~/projects/mybook           <span class="co"># the project: tomes finds _book, _site, …</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> page.html                   <span class="co"># a single page</span></span></code></pre></div>
-<p><code>Space o</code> opens another book while you read: the books you’ve read come first, then a list of free books. Type to filter the list, or type a URL or a path and press <code>Enter</code>.</p>
+<p><code>Space o</code> opens the library, also while you read (and <code>tomes library</code> from the command line; the first time, <code>tomes</code> opens it by itself). It has two parts, and <code>Tab</code> switches between them:</p>
+<ul>
+<li><strong>Your books</strong>: the ones you’ve read, newest first, with how far you are (<code>ch. 5 of 29</code>, and <code>✓</code> when you’ve reached the last chapter), and the ones in your own list and in the cache.</li>
+<li><strong>Discover</strong>: the list of free books.</li>
+</ul>
+<p><code>j</code> and <code>k</code> move, <code>Enter</code> opens a book, and <code>o</code> opens it in the browser. <code>/</code> filters by title, author, publisher, and topic as you type; <code>t</code> picks a topic, <code>F</code> a format, and <code>L</code> a language; <code>Esc</code> clears the filters. Type a URL or a path after <code>/</code> and press <code>Enter</code> to open any other book. <code>d</code> removes a book from your books (where you were in it); <code>D</code> also removes it from the cache.</p>
+<p><code>v</code> switches between the list and a grid of covers (<code>h</code> <code>j</code> <code>k</code> <code>l</code> move), and tomes remembers which you chose. The covers come from the list, or from the book’s start page; they’re downloaded only when the grid shows them, and cached. A book without a cover gets one in a color of its own, with its title on it, and so does every book with <code>images = "none"</code>. <code>cover_width = 20</code> in the configuration sets the width of a cover, in columns.</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes https://r4ds.hadley.nz/</code></pre>
@@ -420,36 +445,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
-<pre class="term-screen" style="font-size:0.6em"><code> <span style="font-weight:bold">R for Data Science (2e)</span>         <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>  <span style="color:var(--term-4)">┃</span>
-<span style="color:var(--term-4);font-weight:bold">▸W</span><span style="color:var(--term-4)">╭</span><span style="color:var(--term-4);font-weight:bold"> Open a book (or type a URL or a path) </span><span style="color:var(--term-4)">─────────────────────────────────────────────────────────────────╮</span> <span style="color:var(--term-4)">┃</span>
- P<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4);font-weight:bold">› </span><span style="color:var(--term-4)">▏</span>                                                                                                 <span style="opacity:0.5">38 </span><span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
- I<span style="color:var(--term-4)">│</span><span style="opacity:0.5">────────────────────────────────────────────────────────────────────────────────────────────────────────</span><span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
- W<span style="color:var(--term-4)">│</span><span style="background:#444444;font-weight:bold"> </span><span style="color:var(--term-4);background:#444444;font-weight:bold">◇</span><span style="background:#444444;font-weight:bold"> Data Science at the Command Line (2e)                                                                </span><span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
- 1<span style="color:var(--term-4)">│</span><span style="background:#444444;font-weight:bold">   </span><span style="background:#444444;opacity:0.5">Jeroen Janssens · O'Reilly · Quarto</span><span style="background:#444444;font-weight:bold">                                                                  </span><span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
- 2<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Python for Data Analysis (3e)                                                                        <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
- 3<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Wes McKinney · O'Reilly · Quarto</span>                                                                     <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
- 4<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> R Packages (2e)                                                                                      <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
- 5<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Hadley Wickham and Jennifer Bryan · O'Reilly · Quarto</span>                                                <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">┃</span>
- 6<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> ggplot2: Elegant Graphics for Data Analysis (3e)                                                     <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 7<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Hadley Wickham, Danielle Navarro, and Thomas Lin Pedersen · Springer · Quarto</span>                        <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 8<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Forecasting: Principles and Practice (3e)                                                            <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- V<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Rob J Hyndman and George Athanasopoulos · OTexts · Quarto</span>                                            <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 9<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Feature Engineering and Selection                                                                    <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Max Kuhn and Kjell Johnson · CRC Press · Quarto</span>                                                      <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Dive into Deep Learning                                                                              <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- T<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Aston Zhang, Zachary C. Lipton, Mu Li, and Alexander J. Smola · Cambridge University Press · Quarto</span>  <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Telling Stories with Data                                                                            <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Rohan Alexander · CRC Press · Quarto</span>                                                                 <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Introduction to Data Science                                                                         <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Rafael A. Irizarry · CRC Press · Quarto</span>                                                              <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Introduction to Modern Statistics (2e)                                                               <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Mine Çetinkaya-Rundel and Johanna Hardin · OpenIntro · Quarto</span>                                        <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">◇</span> Causal Inference in R                                                                                <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- 1<span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Malcolm Barrett, Lucy D'Agostino McGowan, and Travis Gerke · Quarto</span>                                  <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
- I<span style="color:var(--term-4)">╰──────────────────────────────────────────────────────────────────────</span><span style="opacity:0.5"> ↑↓ choose · Enter go · Esc close </span><span style="color:var(--term-4)">╯</span> <span style="opacity:0.5">│</span>
- 20  Spreadsheets                <span style="opacity:0.5">│</span>                <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff">     </span><span style="color:#ffffff;background:#f7f7f4">▀</span><span style="color:#cfceb9;background:#9b9a74">▀</span><span style="color:#7f7d44;background:#76723d">▀</span><span style="color:#6f6c3a;background:#6b6840">▀</span><span style="color:#c3c2b4;background:#737150">▄</span><span style="color:#fafaf9;background:#d8d7d1">▄</span><span style="color:#ffffff;background:#dddcdc">▀</span><span style="color:#f6f5f4;background:#9e9b93">▀</span><span style="color:#dcdbd6;background:#6b665b">▀</span><span style="color:#c4c1b8;background:#5e584e">▀</span><span style="color:#948c72;background:#544d43">▀</span><span style="color:#a5a194;background:#585348">▀</span><span style="color:#b7b5ac;background:#58534a">▀</span><span style="color:#9a958b;background:#5d574a">▀</span><span style="color:#736956;background:#504940">▀</span><span style="color:#7f7562;background:#3c3733">▀</span><span style="color:#8d887b;background:#413b36">▀</span><span style="color:#948e80;background:#4c453e">▀</span><span style="color:#7c776b;background:#554e46">▀</span><span style="color:#a29f9b;background:#5b554c">▀</span><span style="color:#b9b8b5;background:#5d564d">▀</span><span style="color:#a6a39f;background:#5a5048">▀</span><span style="color:#7a756e;background:#594f46">▀</span><span style="color:#60574e;background:#4e453d">▀</span><span style="color:#615a55;background:#504b46">▀</span><span style="color:#cfcecc;background:#c2c0bf">▄</span><span style="color:#ffffff;background:#ffffff">        </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
- 21  Databases                   <span style="opacity:0.5">│</span>                <span style="color:#fcfcfc;background:#f3f3f3">▀</span><span style="color:#ffffff;background:#cccbca">▀</span><span style="color:#fbfbfb;background:#8f8d8b">▀</span><span style="color:#ececec;background:#6d6a65">▀</span><span style="color:#d0d0cf;background:#5c5853">▀</span><span style="color:#a7a6a5;background:#4a4642">▀</span><span style="color:#89887e;background:#4a4734">▀</span><span style="color:#69683f;background:#5b5832">▀</span><span style="color:#625f37;background:#4a4634">▀</span><span style="color:#94927e;background:#524d4a">▀</span><span style="color:#d5d4d3;background:#56514e">▀</span><span style="color:#8f8d8c;background:#443d3a">▀</span><span style="color:#4f4c4a;background:#4a433e">▀</span><span style="color:#4f4843;background:#3f3a38">▄</span><span style="color:#504741;background:#413b39">▄</span><span style="color:#4c433d;background:#47413d">▄</span><span style="color:#433b37;background:#39342e">▀</span><span style="color:#3f3832;background:#3e3732">▄</span><span style="color:#423b32;background:#3c3530">▄</span><span style="color:#423b31;background:#3e3732">▄</span><span style="color:#4c443d;background:#403930">▀</span><span style="color:#5a5149;background:#413a33">▀</span><span style="color:#595049;background:#3d3730">▀</span><span style="color:#5a5148;background:#3d372f">▀</span><span style="color:#5b5249;background:#3f3730">▀</span><span style="color:#544b42;background:#3e3731">▀</span><span style="color:#4f463d;background:#45403a">▀</span><span style="color:#56534f;background:#4a4038">▄</span><span style="color:#8c8a88;background:#453e37">▄</span><span style="color:#d3d2d1;background:#4c4844">▄</span><span style="color:#fcfcfc;background:#b3b2b0">▄</span><span style="color:#ffffff;background:#fcfcfb">▄</span><span style="color:#ffffff;background:#ffffff">        </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> Welcome                                                                          </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  1/38  Top </span></code></pre>
+<pre class="term-screen" style="font-size:0.6em"><code> <span style="color:var(--term-4);font-weight:bold">Library  </span><span style="font-weight:bold;text-decoration:underline">Your books (1)</span>   <span style="opacity:0.5">Discover (39)</span>
+ <span style="opacity:0.5">/ filter, or type a URL or a path · t topic · F format · L language</span>
+<span style="opacity:0.5">──────────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
+<span style="background:#444444;font-weight:bold"> </span><span style="color:var(--term-4);background:#444444;font-weight:bold">▶</span><span style="background:#444444;font-weight:bold"> R for Data Science (2e)                                                                        </span><span style="background:#444444;opacity:0.5">ch. 1 of 38</span><span style="background:#444444;font-weight:bold"> </span>
+<span style="background:#444444;font-weight:bold">    </span><span style="background:#444444;opacity:0.5">Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund · O'Reilly · 2023</span><span style="background:#444444;font-weight:bold">                            </span>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ <span style="opacity:0.5">Enter open · o in the browser · Tab Discover · v grid · d remove · q back to the book</span>                 <span style="opacity:0.5">1 of 1</span></code></pre>
 </div>
 
 
@@ -602,7 +627,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li><em>The Rust Programming Language</em> (No Starch Press), <em>Rust by Example</em></li>
 </ul>
-<p>Know a good one? <a href="https://github.com/jeroenjanssens/tomes/issues">Open an issue</a>.</p>
+<p>Know a good one? The list is <a href="https://github.com/jeroenjanssens/tomes/blob/main/books.toml"><code>books.toml</code></a>: add it there (see <a href="https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md#adding-a-book">Adding a book</a>), or <a href="https://github.com/jeroenjanssens/tomes/issues">open an issue</a>.</p>
+<p>tomes has a copy of the list built in, and fetches the latest one from <code>https://tomes.jeroenjanssens.com/books.toml</code> at most once a week (with <code>cache_days</code>), so new books show up without a new release. That request sends nothing about you. <code>library_url = ""</code> in the configuration turns it off.</p>
+<section id="your-own-list" class="level2">
+<h2 class="anchored" data-anchor-id="your-own-list">Your own list</h2>
+<p>Put books of your own (private ones, books on your computer) in a <code>books.toml</code> next to your <code>config.toml</code>, in the same format:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"My Thesis"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Me"</span><span class="op">]</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"~/thesis/_book"</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"The Team Handbook"</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Our Team"</span><span class="op">]</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://handbook.example.com/"</span></span></code></pre></div>
+<p>They appear under “Your books” in the library. <code>tomes config --check</code> says what’s wrong with the file, if anything.</p>
+</section>
 </section>
 <section id="books-on-the-web" class="level1">
 <h1>Books on the web</h1>

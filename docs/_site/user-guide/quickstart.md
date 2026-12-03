@@ -131,5 +131,5 @@ The essential keys:
 | `/` `Ctrl-p` | Search the page, the whole book |
 | `Enter` `f` `Ctrl-o` | Follow a link, show labels for links, go back |
 | `yc` `s` | Copy the commands of a code block, send them to a terminal |
-| `Space o` | Open another book |
+| `Space o` | The library: your books and free books |
 | `?` `q` | Help, quit |

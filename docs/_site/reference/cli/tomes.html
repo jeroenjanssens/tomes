@@ -173,6 +173,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="../../books/index.html"> 
+<span class="menu-text">Books</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link active" href="../../reference/cli/index.html" aria-current="page"> 
 <span class="menu-text">Reference</span></a>
   </li>  
@@ -228,6 +232,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="../../reference/cli/cat.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes cat</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/library.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes library</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/styles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes styles</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/schemes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes schemes</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -315,6 +337,9 @@ Usage: tomes [OPTIONS] [LOCATION] [COMMAND]
 Commands:
   open      Read another book or website: a directory, an HTML file, or a URL
   cat       Print a chapter (with colors when the output is a terminal)
+  library   Open the library: your books, and free books to read
+  styles    List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
+  schemes   List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)
   toc       Print the outline
   search    Search the book and print the matches
   commands  Print every command of a chapter (as a script you can follow)
@@ -331,9 +356,15 @@ Options:
           Open this chapter (a number, a file name, or part of the title)
 
       --colors &lt;COLORS&gt;
-          Colors: `terminal` (your palette) or `book` (the book's palette)
+          Colors: `terminal` (your palette), `book` (the book's palette), or `scheme`
           
-          [possible values: terminal, book]
+          [possible values: terminal, book, scheme]
+
+      --scheme &lt;NAME&gt;
+          Use a color scheme, e.g. `nord` (`schemes` lists them)
+
+      --style [&lt;NAME&gt;]
+          Use a style preset, e.g. `minimal` (`styles` lists them); with `config`, print it
 
       --light
           Use the book's light colors
@@ -373,7 +404,7 @@ Examples:
   tomes -b ./_book cat 3         Print chapter 3
   tomes -b ./_book search join   Search the book
 
-In the reader, press ? for all keys and Space o for other books.
+In the reader, press ? for all keys and Space o for the library.
 More at https://tomes.jeroenjanssens.com</code></pre>
 </div>
 </div>
@@ -398,6 +429,10 @@ Optional.
 &nbsp;
 </dd>
 <dt><code><span class="doc-parameter-name">--colors &lt;COLORS&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">colors</span></code></dt>
+<dd>
+&nbsp;
+</dd>
+<dt><code><span class="doc-parameter-name">--scheme &lt;NAME&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">name</span></code></dt>
 <dd>
 &nbsp;
 </dd>
@@ -455,6 +490,18 @@ Optional.
 <dt><code><span class="doc-parameter-name">cat</span></code></dt>
 <dd>
 <a href="../../reference/cli/cat.html">Print a chapter (with colors when the output is a terminal)</a>
+</dd>
+<dt><code><span class="doc-parameter-name">library</span></code></dt>
+<dd>
+<a href="../../reference/cli/library.html">Open the library: your books, and free books to read</a>
+</dd>
+<dt><code><span class="doc-parameter-name">styles</span></code></dt>
+<dd>
+<a href="../../reference/cli/styles.html">List the style presets (for <code>--style</code>, <code>:style</code>, and <code>preset</code> in <code>[style]</code>)</a>
+</dd>
+<dt><code><span class="doc-parameter-name">schemes</span></code></dt>
+<dd>
+<a href="../../reference/cli/schemes.html">List the color schemes (for <code>--scheme</code>, <code>:scheme</code>, and <code>dark_scheme</code>)</a>
 </dd>
 <dt><code><span class="doc-parameter-name">toc</span></code></dt>
 <dd>

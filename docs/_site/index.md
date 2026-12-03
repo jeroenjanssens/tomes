@@ -18,12 +18,13 @@ When a book is about code, the terminal is where the code runs. With tomes the b
 
 ### What it does
 
-- **Colors as on the website.** Code keeps its syntax colors, and the output of terminal sessions made with [quarto-term](https://quarto-term.jeroenjanssens.com) keeps its colors. Use your terminal's palette, or the book's in light or dark.
+- **Colors as on the website.** Code keeps its syntax colors, and the output of terminal sessions made with [quarto-term](https://quarto-term.jeroenjanssens.com) keeps its colors. Use your terminal's palette, the book's, or one of 29 color schemes, in light or dark.
+- **Your style.** Change what any element looks like, or start from a preset like `minimal`, `classic`, or `boxed`. See [Styling](user-guide/styling.md).
 - **Getting around.** The outline follows you as you read. Fold sections, jump back with `Ctrl-o`, set marks and bookmarks.
 - **Search.** `/` on the page, `Ctrl-p` in the whole book, straight to the line.
 - **Links, cross-references, and footnotes** work, and `K` shows them in a popup.
 - **Images** with the Kitty, iTerm2, or Sixel protocol, and colored blocks everywhere else. **Tables** fit the width or scroll sideways.
-- **Books on the web or on your computer.** `Space o` lists free books, like *R for Data Science*, *Mastering Shiny*, *Think Python*, and *The Rust Programming Language*.
+- **A library.** `Space o` shows your books, with how far you are, and [free books](books/index.md) like *R for Data Science*, *Mastering Shiny*, *Think Python*, and *The Rust Programming Language*, as a list or as covers. Books on your computer work too.
 - **On the command line**, too: `cat`, `toc`, `search`, and `commands`.
 
 ### Install

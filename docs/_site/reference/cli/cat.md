@@ -17,7 +17,9 @@ Full `--help` output
 
     Options:
           --color <COLOR>    Colors: auto, always, or never [default: auto]
-          --colors <COLORS>  Colors: `terminal` (your palette) or `book` (the book's palette) [possible values: terminal, book]
+          --colors <COLORS>  Colors: `terminal` (your palette), `book` (the book's palette), or `scheme` [possible values: terminal, book, scheme]
+          --scheme <NAME>    Use a color scheme, e.g. `nord` (`schemes` lists them)
+          --style [<NAME>]   Use a style preset, e.g. `minimal` (`styles` lists them); with `config`, print it
           --light            Use the book's light colors
           --dark             Use the book's dark colors
           --images <IMAGES>  Images: auto, kitty, iterm2, sixel, halfblocks, or none
@@ -39,7 +41,10 @@ Optional.
 Colors: auto, always, or never
 
 `--colors <COLORS>: colors`  
-Colors: `terminal` (your palette) or `book` (the book's palette)
+Colors: `terminal` (your palette), `book` (the book's palette), or `scheme`
+
+`--scheme <NAME>: name`  
+Use a color scheme, e.g. `nord` (`schemes` lists them)
 
 `--light`  
 Use the book's light colors

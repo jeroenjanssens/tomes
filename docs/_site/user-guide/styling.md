@@ -1,0 +1,2928 @@
+# Styling
+
+How a book looks in tomes comes from three things:
+
+- **Where the colors come from**: your terminal's palette (the default), the book's own palette, or one of 29 **color schemes**. A scheme says what the colors are: color 4 is `#81a1c1`.
+- **A style** says which element gets which color, and how it looks: headings are color 4 and bold, with a line under them; code has a background; tables have square corners. Every part of it can be changed in `config.toml`.
+- **Presets** are ready-made styles to start from: `minimal`, `classic`, `boxed`, and more. A preset only says which element gets which palette color, so every preset works with every scheme.
+
+The same page with the default style in your terminal's colors, with the `nord` scheme, with `classic` in `solarized-light`, and with `boxed` in `dracula`:
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables                       │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search          ▶ terminal  term  3/3  Top 
+```
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables                       │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search          ▶ terminal  nord  3/3  Top 
+```
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │                            CHAPTER 1 · TABLES                             ┃
+ Part One                        │                            ══════════════════                             ┃
+▸1  Tables                       │                                                                           ┃
+   1.1 Math                      │                          Table 1.1: Some tools                            ┃
+   1.2 Wide                      │ ┌────────┬───────────────────────────────────────────────────┬─────────┐  ┃
+ 2  Code ✓                       │ │ Tool   │ Description                                       │ Version │  ┃
+                                 │ ╞════════╪═══════════════════════════════════════════════════╪═════════╡  ┃
+                                 │ │ jq     │ Command-line JSON processor                       │   1.8.1 │  ┃
+                                 │ ├────────┼───────────────────────────────────────────────────┼─────────┤  ┃
+                                 │ │ csvkit │ A suite of utilities for converting to and        │   2.0.1 │  ┃
+                                 │ │        │ working with CSV, the king of tabular file        │         │  ┃
+                                 │ │        │ formats                                           │         │  ┃
+                                 │ ├────────┼───────────────────────────────────────────────────┼─────────┤  ┃
+                                 │ │ xsv    │ Fast CSV toolkit                                  │  0.13.0 │  ┃
+                                 │ └────────┴───────────────────────────────────────────────────┴─────────┘  ┃
+                                 │                                                                           ┃
+                                 │ See Table 1.1.                                                            ┃
+                                 │                                                                           │
+                                 │ ┌────────────┬───────────┐                                                │
+                                 │ │ Grid       │ Table     │                                                │
+                                 │ ╞════════════╪═══════════╡                                                │
+                                 │ │ Multi line │ a list    │                                                │
+                                 │ │            │ in a cell │                                                │
+                                 │ └────────────┴───────────┘                                                │
+                                 │                                                                           │
+                                 │ ┌───────┬───┐                                                             │
+                                 │ │ Span  │ C │                                                             │
+                                 │ ╞═══╤═══╪═══╡                                                             │
+ 1  Tables                                                              ▶ terminal  solarized-light  2/3  Top 
+```
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │                              ╭───────────╮                                ┃
+ Part One                        │                              │  2  Code  │                                ┃
+ 1  Tables ✓                     │                              ╰───────────╯                                ┃
+▸2  Code                         │                                                                           ┃
+                                 │╭─python──────────────────────────────────────────────────────── ⧉ copy ─╮ ┃
+                                 ││ def hello(name: str) -> str:                                           │ ┃
+                                 ││     # Say hello                                                        │ ┃
+                                 ││     return f"Hello, {name}!"  # trailing                               │ ┃
+                                 │╰────────────────────────────────────────────────────────────────────────╯ ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │╭─r───────────────────────────────────────────────────────────── ⧉ copy ─╮ ┃
+                                 ││ x <- c(1, 2, 3)                                                        │ ┃
+                                 │╰────────────────────────────────────────────────────────────────────────╯ ┃
+                                 │                                                                           │
+                                 │ ▍ Python                                                                  │
+                                 │                                                                           │
+                                 │╭─python──────────────────────────────────────────────────────── ⧉ copy ─╮ │
+                                 ││ x = [1, 2, 3]                                                          │ │
+                                 │╰────────────────────────────────────────────────────────────────────────╯ │
+                                 │                                                                           │
+                                 │ ╭──────────────────────────────────────────────────────────────────────╮  │
+                                 │ │ ▸ ⚠ Collapsed warning                                                │  │
+                                 │ ╰──────────────────────────────────────────────────────────────────────╯  │
+                                 │                                                                           │
+                                 │ ╭──────────────────────────────────────────────────────────────────────╮  │
+                                 │ │ 💡 A tip                                                             │  │
+ 2  Code                                                                        ▶ terminal  dracula  3/3  Top 
+```
+
+## Quick start
+
+| Key | What |
+|----|----|
+| `Space c` | Colors: your terminal's, the book's (if it has its own), or a scheme |
+| `Space l` | Light or dark |
+| `Space C` | Pick a color scheme; each one shows on the page as you move |
+| `Space S` | Pick a style preset, also shown on the page as you move |
+| `Space k` | Code blocks with a border, or only a background |
+
+| Command | What |
+|----|----|
+| `:scheme nord` | Use a scheme (`Tab` completes the name) |
+| `:style minimal` | Use a preset |
+| `:reload` | Read the style in `config.toml` again, after you changed it |
+
+Most people need three lines of configuration, in `~/.config/tomes/config.toml`:
+
+``` toml
+colors = "scheme"              # "terminal" (default), "book", or "scheme"
+dark_scheme = "nord"           # and light_scheme, for Space l
+
+[style]
+preset = "minimal"             # a preset to start from
+```
+
+On the command line, `--scheme NAME` and `--style NAME` work for every command, also `cat`: `tomes -b URL cat 3 --scheme nord --style classic`. tomes remembers what you pick with `Space C` and `Space S`; the configuration wins over that when tomes starts.
+
+## Color schemes
+
+A scheme has 16 colors (8 normal ones and 8 bright ones), a text color, and a background. Whether it's dark or light comes from its background, and `Space l` switches between your `dark_scheme` (default: `github-dark`) and your `light_scheme` (default: `github-light`). The schemes are the ones of [quarto-term](https://quarto-term.jeroenjanssens.com), so a book made with quarto-term looks the same as on its website in that scheme, terminal output included. `tomes schemes` lists them, each in its own colors.
+
+### Dark schemes (22)
+
+#### ayu-dark
+
+ayu-dark
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                       ▶ terminal  ayu-dark  3/3  Top 
+```
+
+#### campbell
+
+campbell
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                       ▶ terminal  campbell  3/3  Top 
+```
+
+#### catppuccin-frappe
+
+catppuccin-frappe
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                              ▶ terminal  catppuccin-frappe  3/3  Top 
+```
+
+#### catppuccin-macchiato
+
+catppuccin-macchiato
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                           ▶ terminal  catppuccin-macchiato  3/3  Top 
+```
+
+#### catppuccin-mocha
+
+catppuccin-mocha
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                               ▶ terminal  catppuccin-mocha  3/3  Top 
+```
+
+#### dracula
+
+dracula
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                        ▶ terminal  dracula  3/3  Top 
+```
+
+#### everforest-dark
+
+everforest-dark
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                ▶ terminal  everforest-dark  3/3  Top 
+```
+
+#### github-dark
+
+github-dark
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                    ▶ terminal  github-dark  3/3  Top 
+```
+
+#### gruvbox-dark
+
+gruvbox-dark
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                   ▶ terminal  gruvbox-dark  3/3  Top 
+```
+
+#### iterm2
+
+iterm2
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                         ▶ terminal  iterm2  3/3  Top 
+```
+
+#### kanagawa
+
+kanagawa
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                       ▶ terminal  kanagawa  3/3  Top 
+```
+
+#### material-ocean
+
+material-ocean
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                 ▶ terminal  material-ocean  3/3  Top 
+```
+
+#### material-palenight
+
+material-palenight
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                             ▶ terminal  material-palenight  3/3  Top 
+```
+
+#### monokai
+
+monokai
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                        ▶ terminal  monokai  3/3  Top 
+```
+
+#### night-owl
+
+night-owl
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                      ▶ terminal  night-owl  3/3  Top 
+```
+
+#### nightfox
+
+nightfox
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                       ▶ terminal  nightfox  3/3  Top 
+```
+
+#### nord
+
+nord
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                           ▶ terminal  nord  3/3  Top 
+```
+
+#### one-dark
+
+one-dark
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                       ▶ terminal  one-dark  3/3  Top 
+```
+
+#### rose-pine
+
+rose-pine
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                      ▶ terminal  rose-pine  3/3  Top 
+```
+
+#### solarized-dark
+
+solarized-dark
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                 ▶ terminal  solarized-dark  3/3  Top 
+```
+
+#### tokyo-night
+
+tokyo-night
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                    ▶ terminal  tokyo-night  3/3  Top 
+```
+
+#### ubuntu
+
+ubuntu
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                         ▶ terminal  ubuntu  3/3  Top 
+```
+
+### Light schemes (7)
+
+#### ayu-light
+
+ayu-light
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                      ▶ terminal  ayu-light  3/3  Top 
+```
+
+#### catppuccin-latte
+
+catppuccin-latte
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                               ▶ terminal  catppuccin-latte  3/3  Top 
+```
+
+#### everforest-light
+
+everforest-light
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                               ▶ terminal  everforest-light  3/3  Top 
+```
+
+#### github-light
+
+github-light
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                   ▶ terminal  github-light  3/3  Top 
+```
+
+#### gruvbox-light
+
+gruvbox-light
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                  ▶ terminal  gruvbox-light  3/3  Top 
+```
+
+#### rose-pine-dawn
+
+rose-pine-dawn
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                 ▶ terminal  rose-pine-dawn  3/3  Top 
+```
+
+#### solarized-light
+
+solarized-light
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                ▶ terminal  solarized-light  3/3  Top 
+```
+
+### Your own schemes
+
+Put a scheme in `schemes/` next to your `config.toml`. The file name is its name (`:scheme mine`); one with the name of a built-in scheme replaces it. As TOML:
+
+``` toml
+# ~/.config/tomes/schemes/mine.toml
+fg = "#d8dee9"
+bg = "#2e3440"
+colors = ["#3b4252", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#88c0d0", "#e5e9f0",
+          "#4c566a", "#bf616a", "#a3be8c", "#ebcb8b", "#81a1c1", "#b48ead", "#8fbcbb", "#eceff4"]
+```
+
+Or as CSS, like quarto-term's (`mine.css`):
+
+``` css
+:root {
+  --term-fg: #d8dee9;
+  --term-bg: #2e3440;
+  --term-0: #3b4252;
+  /* … --term-1 to --term-15 */
+}
+```
+
+## Presets
+
+Each preset lists only what it changes from the default. `tomes styles` lists them; `tomes config --style NAME` prints one with everything filled in.
+
+### default
+
+What tomes looks like out of the box.
+
+What tomes looks like when you change nothing.
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                           ▶ terminal  term  3/3  Top 
+```
+
+### minimal
+
+A calm page: few colors, no rules, thin bars, light tables.
+
+``` toml
+description = "A calm page: few colors, no rules, thin bars, light tables"
+
+[style.heading.h1]
+color = "default"
+rule = ""
+
+[style.heading.h2]
+color = "default"
+rule = ""
+
+[style.link]
+color = "default"
+underline = true
+
+[style.light.link]
+color = "default"
+
+[style.book.link]
+color = "default"
+
+[style.scheme.link]
+color = "default"
+
+[style.callout]
+bar = "│"
+icon = ""
+
+[style.callout.title]
+bold = true
+
+[style.table]
+border = "minimal"
+header_rule = "square"
+
+[style.list.bullet]
+color = "default"
+
+[style.list.number]
+color = "default"
+
+[style.tabset.title]
+marker_color = "default"
+```
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │                                                                           ┃
+ 1  Tables ✓                     │  python                                                         ⧉ copy    ┃
+▸2  Code                         │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    ┃
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ │ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ │ A tip                                                                   │
+                                 │ │                                                                         │
+                                 │ │ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+                                 │                               ▀▀▀▀▀▀▀▀▀▀▀▀                                │
+ 2  Code                                                                           ▶ terminal  term  3/3  Top 
+```
+
+### high-contrast
+
+Low vision, bright rooms, projectors: no dim text, strong backgrounds, thick lines.
+
+``` toml
+description = "Low vision, bright rooms, projectors: no dim text, strong backgrounds, thick lines"
+
+[style.quote]
+dim = false
+
+[style.rule]
+dim = false
+rule = "━"
+
+[style.code_block]
+background = "mix:20"
+
+[style.code_block.label]
+dim = false
+bold = true
+
+[style.code_block.button]
+dim = false
+
+[style.code_block.hidden]
+dim = false
+italic = true
+
+[style.terminal_block]
+background = "mix:20"
+
+[style.terminal_block.prompt]
+dim = false
+bold = true
+
+[style.figure.placeholder]
+dim = false
+
+[style.table]
+dim = false
+border = "heavy"
+header_rule = "heavy"
+
+[style.footnotes]
+dim = false
+rule = "━"
+
+[style.heading.h2]
+rule = "━"
+
+[style.link]
+bold = true
+underline = true
+
+[style.footnote_ref]
+bold = true
+
+[style.callout]
+bar = "┃"
+
+[style.sidebar.part]
+dim = false
+
+[style.sidebar.section]
+dim = false
+
+[style.sidebar.chapter_read]
+dim = false
+
+[style.popup.detail]
+dim = false
+
+[style.cursor_line]
+background = "mix:20"
+
+[style.cursor_line.code]
+background = "mix:30"
+
+[style.selection]
+reverse = true
+background = "default"
+
+[style.search.match]
+reverse = true
+background = "default"
+color = "default"
+
+[style.status]
+background = "mix:25"
+```
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ┃ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ┃ A tip                                                                   │
+                                 │ ┃                                                                         │
+                                 │ ┃ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                           ▶ terminal  term  3/3  Top 
+```
+
+### classic
+
+Like a printed book: centered chapter titles, numbered chapters, few colors.
+
+``` toml
+description = "Like a printed book: centered chapter titles, numbered chapters, few colors"
+
+[style.heading.h1]
+align = "center"
+case = "upper"
+color = "default"
+rule = "═"
+rule_width = "text"
+margin_top = 2
+
+[style.heading.h1.number]
+format = "CHAPTER {n} · "
+
+[style.heading.h2]
+color = "default"
+rule = ""
+
+[style.heading.h2.number]
+format = "{n}. "
+
+[style.heading.h3.number]
+format = "{n}. "
+
+[style.figure.caption]
+align = "center"
+italic = true
+
+[style.table.caption]
+align = "center"
+
+[style.quote]
+bar = ""
+indent = 4
+dim = false
+
+[style.list.bullet]
+color = "default"
+
+[style.list.number]
+color = "default"
+
+[style.tabset.title]
+marker_color = "default"
+```
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │                             CHAPTER 2 · CODE                              ┃
+ Part One                        │                             ════════════════                              ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                           ▶ terminal  term  3/3  Top 
+```
+
+### boxed
+
+A bit of decoration: chapter titles in a box, callouts with icons and borders.
+
+``` toml
+description = "A bit of decoration: chapter titles in a box, callouts with icons and borders"
+
+[style.heading.h1]
+align = "center"
+border = "rounded"
+padding = [0, 2]
+rule = ""
+
+[style.callout]
+border = "rounded"
+
+[style.callout.note]
+icon = "ℹ"
+
+[style.callout.tip]
+icon = "💡"
+
+[style.callout.warning]
+icon = "⚠"
+
+[style.callout.important]
+icon = "❗"
+
+[style.callout.caution]
+icon = "🛑"
+
+[style.code_block]
+border = "rounded"
+
+[style.table]
+border = "rounded"
+```
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │                              ╭───────────╮                                ┃
+ Part One                        │                              │  2  Code  │                                ┃
+ 1  Tables ✓                     │                              ╰───────────╯                                ┃
+▸2  Code                         │                                                                           ┃
+                                 │╭─python──────────────────────────────────────────────────────── ⧉ copy ─╮ ┃
+                                 ││ def hello(name: str) -> str:                                           │ ┃
+                                 ││     # Say hello                                                        │ ┃
+                                 ││     return f"Hello, {name}!"  # trailing                               │ ┃
+                                 │╰────────────────────────────────────────────────────────────────────────╯ ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │╭─r───────────────────────────────────────────────────────────── ⧉ copy ─╮ ┃
+                                 ││ x <- c(1, 2, 3)                                                        │ ┃
+                                 │╰────────────────────────────────────────────────────────────────────────╯ ┃
+                                 │                                                                           │
+                                 │ ▍ Python                                                                  │
+                                 │                                                                           │
+                                 │╭─python──────────────────────────────────────────────────────── ⧉ copy ─╮ │
+                                 ││ x = [1, 2, 3]                                                          │ │
+                                 │╰────────────────────────────────────────────────────────────────────────╯ │
+                                 │                                                                           │
+                                 │ ╭──────────────────────────────────────────────────────────────────────╮  │
+                                 │ │ ▸ ⚠ Collapsed warning                                                │  │
+                                 │ ╰──────────────────────────────────────────────────────────────────────╯  │
+                                 │                                                                           │
+                                 │ ╭──────────────────────────────────────────────────────────────────────╮  │
+                                 │ │ 💡 A tip                                                             │  │
+ 2  Code                                                                           ▶ terminal  term  3/3  Top 
+```
+
+### compact
+
+Small terminals, splits, tmux panes: fewer blank lines and no rules.
+
+``` toml
+description = "Small terminals, splits, tmux panes: fewer blank lines and no rules"
+
+[style.heading]
+margin_bottom = 0
+
+[style.heading.h1]
+rule = ""
+
+[style.heading.h2]
+rule = ""
+
+[style.paragraph]
+margin_top = 0
+
+[style.list.bullet]
+margin_top = 0
+
+[style.list.number]
+margin_top = 0
+
+[style.heading.h1.number]
+format = "{n} "
+
+[style.sidebar.number]
+format = "{n} "
+
+[style.footnotes]
+rule_width = 10
+```
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2 Code                                                                    ┃
+ Part One                        │                                                                           ┃
+ 1 Tables ✓                      │  python                                                         ⧉ copy    ┃
+▸2 Code                          │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    ┃
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+                                 │                               ▀▀▀▀▀▀▀▀▀▀▀▀                                │
+ 2  Code                                                                           ▶ terminal  term  3/3  Top 
+```
+
+### markdown
+
+For people who think in Markdown: \# before headings, `code`, \> quotes, - bullets.
+
+``` toml
+description = "For people who think in Markdown: # before headings, `code`, > quotes, - bullets"
+
+[style.heading.h1]
+prefix = "# "
+rule = ""
+
+[style.heading.h2]
+prefix = "## "
+rule = ""
+
+[style.heading.h3]
+prefix = "### "
+
+[style.heading.h4]
+prefix = "#### "
+
+[style.heading.h5]
+prefix = "##### "
+
+[style.heading.h6]
+prefix = "###### "
+
+[style.code]
+prefix = "`"
+suffix = "`"
+
+[style.emphasis]
+prefix = "*"
+suffix = "*"
+
+[style.strong]
+prefix = "**"
+suffix = "**"
+
+[style.quote]
+bar = ">"
+
+[style.list.bullet]
+bullets = ["-", "-", "-", "-"]
+
+[style.rule]
+rule = "-"
+rule_width = 3
+
+[style.callout]
+bar = ">"
+
+[style.footnote_ref]
+superscript = false
+```
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ # 2  Code                                                                 ┃
+ Part One                        │                                                                           ┃
+ 1  Tables ✓                     │  python                                                         ⧉ copy    ┃
+▸2  Code                         │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    ┃
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ > ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ > A tip                                                                   │
+                                 │ >                                                                         │
+                                 │ > Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+                                 │                               ▀▀▀▀▀▀▀▀▀▀▀▀                                │
+ 2  Code                                                                           ▶ terminal  term  3/3  Top 
+```
+
+### no-color
+
+NO_COLOR, monochrome terminals, screen readers: bold, italic, and underline only.
+
+``` toml
+description = "NO_COLOR, monochrome terminals, screen readers: bold, italic, and underline only"
+monochrome = true
+
+[style.cursor_line]
+reverse = true
+
+[style.cursor_line.code]
+reverse = true
+
+[style.search.match]
+reverse = true
+underline = true
+
+[style.hint]
+reverse = true
+
+[style.status]
+reverse = true
+
+[style.popup.selected]
+reverse = true
+
+[style.sidebar.chapter_current]
+underline = true
+
+[style.sidebar.section_current]
+underline = true
+
+[style.link]
+underline = true
+```
+
+tomes
+
+``` term-screen
+ Fixture Book                    │                                                                           ┃
+ Preface                         │ 2  Code                                                                   ┃
+ Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 1  Tables ✓                     │                                                                           ┃
+▸2  Code                         │  python                                                         ⧉ copy    ┃
+                                 │  def hello(name: str) -> str:                                             ┃
+                                 │      # Say hello                                                          ┃
+                                 │      return f"Hello, {name}!"  # trailing                                 ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ R                                                                       ┃
+                                 │                                                                           ┃
+                                 │  r                                                              ⧉ copy    ┃
+                                 │  x <- c(1, 2, 3)                                                          ┃
+                                 │                                                                           ┃
+                                 │                                                                           ┃
+                                 │ ▍ Python                                                                  ┃
+                                 │                                                                           ┃
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+                                 │                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                           ▶ terminal  term  3/3  Top 
+```
+
+### ascii
+
+Fonts and terminals without box-drawing characters: +, -, \|, and \*.
+
+``` toml
+description = "Fonts and terminals without box-drawing characters: +, -, |, and *"
+
+[style.heading.h1]
+rule = "="
+
+[style.heading.h2]
+rule = "-"
+
+[style.quote]
+bar = "|"
+
+[style.list.bullet]
+bullets = ["*", "-", "+", "*"]
+
+[style.rule]
+rule = "-"
+
+[style.tabset.title]
+marker = ">"
+
+[style.callout]
+bar = "|"
+collapsed_marker = ">"
+
+[style.code_block]
+border = "none"
+
+[style.table]
+border = "ascii"
+header_rule = "ascii"
+
+[style.footnotes]
+rule = "-"
+
+[style.footnote_ref]
+superscript = false
+
+[style.figure.placeholder]
+mark = "#"
+
+[style.code_block.hidden]
+mark = "..."
+
+[style.sidebar]
+border = "ascii"
+
+[style.sidebar.chapter_read]
+mark = "*"
+
+[style.sidebar.current_marker]
+mark = ">"
+
+[style.popup]
+border = "ascii"
+
+[style.terminal_pane]
+border = "ascii"
+
+[style.library.selected]
+border = "ascii"
+```
+
+tomes
+
+``` term-screen
+ Fixture Book                    |                                                                           ┃
+ Preface                         | 2  Code                                                                   ┃
+ Part One                        | ========================================================================  ┃
+ 1  Tables *                     |                                                                           ┃
+>2  Code                         |  python                                                         ⧉ copy    ┃
+                                 |  def hello(name: str) -> str:                                             ┃
+                                 |      # Say hello                                                          ┃
+                                 |      return f"Hello, {name}!"  # trailing                                 ┃
+                                 |                                                                           ┃
+                                 |                                                                           ┃
+                                 | > R                                                                       ┃
+                                 |                                                                           ┃
+                                 |  r                                                              ⧉ copy    ┃
+                                 |  x <- c(1, 2, 3)                                                          ┃
+                                 |                                                                           ┃
+                                 |                                                                           ┃
+                                 | > Python                                                                  ┃
+                                 |                                                                           ┃
+                                 |  python                                                         ⧉ copy    │
+                                 |  x = [1, 2, 3]                                                            │
+                                 |                                                                           │
+                                 |                                                                           │
+                                 | | > Collapsed warning                                                     │
+                                 |                                                                           │
+                                 | | A tip                                                                   │
+                                 | |                                                                         │
+                                 | | Shown body.                                                             │
+                                 |                                                                           │
+                                 |                                  ▀▀▀▀▀▀                                   │
+ 2  Code                                                                           ▶ terminal  term  3/3  Top 
+```
+
+### Your own presets
+
+A preset is a TOML file in `styles/` next to your `config.toml`, with `[style.…]` tables like the ones above. `extends` builds on another preset, so yours only says what's different:
+
+``` toml
+# ~/.config/tomes/styles/mine.toml
+description = "Minimal, with boxed chapter titles"
+extends = "minimal"
+
+[style.heading.h1]
+border = "rounded"
+align = "center"
+```
+
+Use it with `preset = "mine"`, `:style mine`, or `--style mine`. To share a style, share the file; `preset` can also be a path, like `preset = "~/Downloads/their-style.toml"`.
+
+## Changing a style
+
+`[style]` in `config.toml` changes any element, on top of the preset (or the default). There are three layers, each only saying what it changes: the default, then the preset (and what it extends), then your `[style]`.
+
+**Inheritance**: `[style.heading]` is for every heading, and `[style.heading.h1]` for chapter titles only; what `h1` doesn't set comes from `heading`. The same for callouts (`[style.callout]`, `[style.callout.warning]`), code (`[style.syntax]`, `[style.syntax.comment]`), and the outline (`[style.sidebar]`).
+
+**Modes**: `[style.light.…]` and `[style.dark.…]` apply in light or dark mode only; `[style.terminal.…]`, `[style.book.…]`, and `[style.scheme.…]` with your terminal's colors, the book's, or a scheme; and `[style.book.light.…]` both. The default uses these for links (bright blue in a dark terminal, blue in a light one).
+
+A few examples, each on the same page.
+
+A chapter title in a rounded box, centered:
+
+``` toml
+[style.heading.h1]
+border = "rounded"
+align = "center"
+rule = ""                      # no line under it
+```
+
+tomes
+
+``` term-output
+tomes -b "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" cat tables.html --width 70 --color always | hea
+d -n 14
+
+                            ╭───────────╮
+                            │ 1  Tables │
+                            ╰───────────╯
+
+Table 1.1: Some tools
+┌────────┬─────────────────────────────────────────────────┬─────────┐
+│ Tool   │ Description                                     │ Version │
+╞════════╪═════════════════════════════════════════════════╪═════════╡
+│ jq     │ Command-line JSON processor                     │   1.8.1 │
+├────────┼─────────────────────────────────────────────────┼─────────┤
+│ csvkit │ A suite of utilities for converting to and      │   2.0.1 │
+│        │ working with CSV, the king of tabular file      │         │
+│        │ formats                                         │         │
+```
+
+Section numbers as `1)`, and chapters as `Chapter 1:`:
+
+``` toml
+[style.heading.h1.number]
+format = "Chapter {n}: "
+
+[style.heading.h2.number]
+format = "{last}) "            # {n} is 1.1, {last} 1, {chapter} 1
+```
+
+tomes
+
+``` term-output
+tomes -b "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" cat tables.html --width 70 --color always | hea
+d -n 4; tomes -b "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" cat tables.html --width 70 --color always
+ | grep -A 1 'Math'
+
+Chapter 1: Tables
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1) Math
+───────
+```
+
+Captions centered and italic, and comments in code gray and not italic:
+
+``` toml
+[style.figure.caption]
+align = "center"
+italic = true
+
+[style.syntax.comment]
+color = "bright-black"
+italic = false
+```
+
+tomes
+
+``` term-output
+tomes -b "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" cat code.html --width 70 --color always | head
+-n 8; tomes -b "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" cat code.html --width 70 --color always | g
+rep -B 1 'Figure 2.1:'
+
+2  Code
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+                                                                      
+ def hello(name: str) -> str:                                         
+     # Say hello                                                      
+     return f"Hello, {name}!"  # trailing                             
+▣ Image: circle.svg  (Enter to view)
+                         Figure 2.1: A circle
+```
+
+Only chapter titles underlined, without the line under them, and no colors for headings:
+
+``` toml
+[style.heading]
+color = "default"
+
+[style.heading.h1]
+underline = true
+rule = ""
+
+[style.heading.h2]
+rule = ""
+```
+
+tomes
+
+``` term-output
+tomes -b "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" cat tables.html --width 70 --color always | hea
+d -n 22
+
+1  Tables
+
+Table 1.1: Some tools
+┌────────┬─────────────────────────────────────────────────┬─────────┐
+│ Tool   │ Description                                     │ Version │
+╞════════╪═════════════════════════════════════════════════╪═════════╡
+│ jq     │ Command-line JSON processor                     │   1.8.1 │
+├────────┼─────────────────────────────────────────────────┼─────────┤
+│ csvkit │ A suite of utilities for converting to and      │   2.0.1 │
+│        │ working with CSV, the king of tabular file      │         │
+│        │ formats                                         │         │
+├────────┼─────────────────────────────────────────────────┼─────────┤
+│ xsv    │ Fast CSV toolkit                                │  0.13.0 │
+└────────┴─────────────────────────────────────────────────┴─────────┘
+
+See Table 1.1.
+
+┌────────────┬───────────┐
+│ Grid       │ Table     │
+╞════════════╪═══════════╡
+│ Multi line │ a list    │
+```
+
+## Values
+
+Every property takes one kind of value.
+
+**Color**
+
+| Value | What |
+|----|----|
+| `"black"` | Palette color 0 (also `0`) |
+| `"red"` | Palette color 1 (also `1`) |
+| `"green"` | Palette color 2 (also `2`) |
+| `"yellow"` | Palette color 3 (also `3`) |
+| `"blue"` | Palette color 4 (also `4`) |
+| `"magenta"` | Palette color 5 (also `5`) |
+| `"cyan"` | Palette color 6 (also `6`) |
+| `"white"` | Palette color 7 (also `7`) |
+| `"bright-black"` | Palette color 8 (also `8`) |
+| `"bright-red"` | Palette color 9 (also `9`) |
+| `"bright-green"` | Palette color 10 (also `10`) |
+| `"bright-yellow"` | Palette color 11 (also `11`) |
+| `"bright-blue"` | Palette color 12 (also `12`) |
+| `"bright-magenta"` | Palette color 13 (also `13`) |
+| `"bright-cyan"` | Palette color 14 (also `14`) |
+| `"bright-white"` | Palette color 15 (also `15`) |
+| `"#88c0d0"` | An exact color (with your terminal's colors: the nearest xterm color) |
+| `16-255` | An xterm color, like `236` |
+| `"mix:6"` | 6% of the way from the background to the text color: subtle backgrounds |
+| `"blend:4:35"` | 35% of the way from the background to palette color 4 (or `blend:blue:35`) |
+| `"dim"` | Dimmed text |
+| `"text"` | The text color |
+| `"background"` | The background color |
+| `"default"` | Your terminal's own text color or background |
+
+**True or false**
+
+| Value   | What                                                     |
+|---------|----------------------------------------------------------|
+| `true`  | On                                                       |
+| `false` | Off (also to turn off what a parent or preset turned on) |
+
+**Underline**
+
+| Value    | What          |
+|----------|---------------|
+| `false`  | No underline  |
+| `true`   | A single line |
+| `double` | Two lines     |
+| `curly`  | A wavy line   |
+| `dotted` | Dots          |
+| `dashed` | Dashes        |
+
+**Alignment**
+
+| Value    | What          |
+|----------|---------------|
+| `left`   | At the left   |
+| `center` | In the middle |
+| `right`  | At the right  |
+
+**Lines**
+
+| Value        | What        |
+|--------------|-------------|
+| `0, 1, 2, …` | Blank lines |
+
+**Columns**
+
+| Value        | What    |
+|--------------|---------|
+| `0, 1, 2, …` | Columns |
+
+**Case**
+
+| Value   | What               |
+|---------|--------------------|
+| `upper` | UPPER CASE         |
+| `lower` | lower case         |
+| `title` | Title Case         |
+| `as-is` | As the book has it |
+
+**Text**
+
+| Value | What                  |
+|-------|-----------------------|
+| `"…"` | Any text; "" for none |
+
+**Rule width**
+
+| Value    | What                   |
+|----------|------------------------|
+| `"full"` | The whole text column  |
+| `"text"` | As wide as the heading |
+| `20`     | A number of columns    |
+
+**Border**
+
+| Value     | What                                 |
+|-----------|--------------------------------------|
+| `none`    | No border                            |
+| `rounded` | ╭─╮ rounded corners                  |
+| `square`  | ┌─┐ square corners                   |
+| `heavy`   | ┏━┓ thick lines                      |
+| `double`  | ╔═╗ double lines                     |
+| `ascii`   | +-+ ASCII only                       |
+| `minimal` | Tables: only a line under the header |
+
+**Padding**
+
+| Value    | What                                             |
+|----------|--------------------------------------------------|
+| `1`      | Columns on both sides                            |
+| `[1, 2]` | Lines above and below, and columns on both sides |
+
+**Box width**
+
+| Value  | What                       |
+|--------|----------------------------|
+| `text` | As wide as what's in it    |
+| `full` | As wide as the text column |
+
+**List of bullets**
+
+| Value        | What                                      |
+|--------------|-------------------------------------------|
+| `["•", "◦"]` | One per level of a list; the last repeats |
+
+**True, false, or "chapters"**
+
+| Value        | What                 |
+|--------------|----------------------|
+| `true`       | Show numbers         |
+| `false`      | Hide them            |
+| `"chapters"` | Only chapter numbers |
+
+**Number format**
+
+| Value                   | What                                |
+|-------------------------|-------------------------------------|
+| `"{n} "`                | `{n}` is the whole number (`5.1`)   |
+| `"{last}) "`            | `{last}` is its last part (`1`)     |
+| `"Chapter {chapter}: "` | `{chapter}` is its first part (`5`) |
+
+**False or a color**
+
+| Value     | What                                        |
+|-----------|---------------------------------------------|
+| `false`   | No stripes                                  |
+| `"mix:4"` | A background (any color) on every other row |
+
+## Reference: properties
+
+Every property, the values it takes, and which elements it's for. "Elements with lines of their own" are the blocks (headings, paragraphs, quotes, callouts, code, figures, tables, …) and the parts around the text (the outline, popups, the terminal pane), not the text inside a paragraph.
+
+| Property | Kind | What | For |
+|----|----|----|----|
+| `color` | color | The text color | every element |
+| `background` | color | The background | every element |
+| `bold` | true or false | Bold text | every element |
+| `italic` | true or false | Italic text | every element |
+| `dim` | true or false | Dimmed text | every element |
+| `reverse` | true or false | Text and background swapped | every element |
+| `strikethrough` | true or false | A line through the text | every element |
+| `underline` | underline | A line under the text | every element |
+| `underline_color` | color | The color of the underline | every element |
+| `superscript` | true or false | Footnote marks as ¹ (false: \[1\]) | footnote_ref |
+| `align` | alignment | Where the block goes, and its text | elements with lines of their own |
+| `text_align` | alignment | The text inside a box, when it differs from `align` | elements with lines of their own |
+| `margin_top` | lines | Blank lines above | elements with lines of their own |
+| `margin_bottom` | lines | Blank lines below | elements with lines of their own |
+| `indent` | columns | Columns of space on the left | elements with lines of their own |
+| `case` | case | Upper case, lower case, or title case | elements with lines of their own |
+| `prefix` | text | Text before it, like "§" | elements with lines of their own, and code, emphasis, strong, strikethrough |
+| `suffix` | text | Text after it | elements with lines of their own, and code, emphasis, strong, strikethrough |
+| `rule` | text | The character of the line under it ("": none) | heading, heading.h1, heading.h2, heading.h3, heading.h4, heading.h5, heading.h6, rule, footnotes |
+| `rule_width` | rule width | How wide that line is | heading, heading.h1, heading.h2, heading.h3, heading.h4, heading.h5, heading.h6, rule, footnotes |
+| `rule_color` | color | The color of that line (default: the text color) | heading, heading.h1, heading.h2, heading.h3, heading.h4, heading.h5, heading.h6 |
+| `border` | border | A border around it | elements with lines of their own |
+| `border_color` | color | The color of the border | elements with lines of their own |
+| `padding` | padding | Space inside the border: columns, or \[lines, columns\] | elements with lines of their own |
+| `box_width` | box width | How wide the box is | elements with lines of their own |
+| `bar` | text | The character on the left | quote, callout |
+| `icon` | text | A symbol before the title, like "ℹ" | callout, callout.note, callout.tip, callout.warning, callout.important, callout.caution, callout.details |
+| `marker` | text | The character before a tab's title | tabset.title |
+| `marker_color` | color | The color of that character | tabset.title |
+| `collapsed_marker` | text | The mark before the title of a callout that unfolds | callout |
+| `bullets` | list of bullets | One bullet per level | list.bullet |
+| `mark` | text | A symbol in the outline | sidebar.chapter_read, sidebar.current_marker, figure.placeholder, code_block.hidden |
+| `show` | true, false, or "chapters" | Whether numbers are shown | heading.number, heading.h1.number, heading.h2.number, heading.h3.number, heading.h4.number, heading.h5.number, heading.h6.number, sidebar.number, list.number |
+| `format` | number format | How a number is written | heading.number, heading.h1.number, heading.h2.number, heading.h3.number, heading.h4.number, heading.h5.number, heading.h6.number, sidebar.number, list.number |
+| `title` | text | The title above the footnotes | footnotes |
+| `header_rule` | border | The line under a table's header | table |
+| `stripes` | false or a color | A background on every other row | table |
+
+## Reference: elements
+
+Every element, as written in TOML, what it inherits from, what it is on the screen, and its default. With the book's colors, a scheme, or in light mode, a few elements have other defaults; they're in the complete default below.
+
+### Text
+
+[TABLE]
+
+### Headings
+
+[TABLE]
+
+### Blocks
+
+[TABLE]
+
+### Code
+
+[TABLE]
+
+### Syntax
+
+[TABLE]
+
+### Figures and tables
+
+[TABLE]
+
+### Footnotes
+
+[TABLE]
+
+### The outline
+
+[TABLE]
+
+### Around the text
+
+[TABLE]
+
+## The complete default
+
+`tomes config --style` prints it; copy from it what you want to change.
+
+``` toml
+# The default style of tomes: what every element looks like.
+#
+# `tomes config --style` prints this file. Copy what you want to change into
+# [style] in your config.toml; everything else stays as it is here.
+#
+# Colors are palette colors ("blue" is color 4, "bright-blue" 12, or the
+# numbers 0-15), so they follow your terminal, the book, or the scheme. Also:
+# "#88c0d0", an xterm color (16-255), "mix:6" (6% from the background to the
+# text color), "blend:4:35" (35% from the background to color 4), "dim",
+# "text", "background", and "default".
+#
+# [style.light.…] and [style.dark.…] apply in light or dark mode only;
+# [style.terminal.…], [style.book.…], and [style.scheme.…] with your
+# terminal's colors, the book's, or a scheme; [style.book.light.…] both.
+
+# ── Text ────────────────────────────────────────────────────────────────
+
+[style.text]
+# color, background          # any color (see above)
+# bold, italic, dim, reverse, strikethrough = true or false
+# underline = true           # or "double", "curly", "dotted", "dashed" (where the terminal can)
+# underline_color = "red"    # the color of the underline (default: the text's)
+
+[style.emphasis]
+italic = true
+
+[style.strong]
+bold = true
+
+[style.strikethrough]
+strikethrough = true
+
+[style.code]
+color = "cyan"
+
+[style.link]
+color = "bright-blue"
+underline = true
+
+[style.footnote_ref]
+color = "bright-blue"
+superscript = true            # ¹; false: [1]
+
+[style.math]
+color = "magenta"
+
+# ── Headings ────────────────────────────────────────────────────────────
+
+[style.heading]
+bold = true
+margin_top = 1                # blank lines above
+margin_bottom = 1
+align = "left"                # "center", "right"
+indent = 0
+case = "as-is"                # "upper", "lower", "title"
+prefix = ""                   # e.g. "§ "
+suffix = ""
+border = "none"               # "rounded", "square", "heavy", "double", "ascii"
+box_width = "text"            # with a border: "text" fits the title, "full" the column
+# text_align = "left"         # the text inside the box, when it differs from align
+padding = 1                   # inside the border: columns, or [lines, columns]
+rule = ""                     # the line under it: a character, or "" for none
+
+[style.heading.h1]
+color = "blue"
+rule = "━"
+rule_width = "full"           # "full", "text", or columns
+# rule_color = "blue"         # default: the heading's color
+
+[style.heading.h2]
+color = "blue"
+rule = "─"
+rule_width = "text"
+
+[style.heading.h3]
+
+[style.heading.h4]
+italic = true
+
+[style.heading.h5]
+italic = true
+
+[style.heading.h6]
+italic = true
+
+[style.heading.number]
+show = true                   # false, or "chapters" (only chapter numbers)
+format = "{n} "               # {n} is 5.1, {last} 1, {chapter} 5
+
+[style.heading.h1.number]
+format = "{n}\u00a0 "         # a space that doesn't break, and a space
+
+[style.heading.h2.number]
+[style.heading.h3.number]
+[style.heading.h4.number]
+[style.heading.h5.number]
+[style.heading.h6.number]
+
+# ── Blocks ──────────────────────────────────────────────────────────────
+
+[style.paragraph]
+margin_bottom = 1
+
+[style.quote]
+dim = true
+italic = true
+bar = "│"
+
+[style.list]
+
+[style.list.bullet]
+color = "blue"
+bullets = ["•", "◦", "▪", "‣"]   # per level
+
+[style.list.number]
+color = "blue"
+format = "{n}."
+
+[style.definition]
+
+[style.definition.term]
+bold = true
+
+[style.definition.body]
+indent = 4
+
+[style.rule]
+dim = true
+rule = "─"
+rule_width = "full"
+
+[style.tabset]
+
+[style.tabset.title]
+bold = true
+italic = true
+marker = "▍"
+marker_color = "blue"
+
+[style.callout]
+bar = "▌"
+icon = ""                     # e.g. "ℹ"
+collapsed_marker = "▸"
+
+[style.callout.title]
+bold = true
+
+[style.callout.body]
+
+[style.callout.note]
+color = "blue"
+
+[style.callout.tip]
+color = "green"
+
+[style.callout.warning]
+color = "yellow"
+
+[style.callout.important]
+color = "red"
+
+[style.callout.caution]
+color = "magenta"
+
+[style.callout.details]
+color = "bright-black"
+
+# ── Code ────────────────────────────────────────────────────────────────
+
+[style.code_block]
+background = "mix:6"
+border = "none"               # "rounded": also a border (Space k, code_blocks = "border")
+
+[style.code_block.label]
+dim = true
+
+[style.code_block.button]
+dim = true
+
+[style.code_block.hidden]
+dim = true
+mark = "…"                    # before "12 more lines (za to show)"
+
+[style.terminal_block]
+background = "mix:6"
+
+[style.terminal_block.prompt]
+dim = true
+
+[style.terminal_block.command]
+
+[style.terminal_block.output]
+
+[style.terminal_block.callout_marker]
+color = "yellow"
+bold = true
+
+[style.syntax]
+
+[style.syntax.keyword]
+color = "blue"
+bold = true
+
+[style.syntax.string]
+color = "green"
+
+[style.syntax.number]
+color = "yellow"
+
+[style.syntax.constant]
+color = "yellow"
+
+[style.syntax.comment]
+color = "bright-black"
+italic = true
+
+[style.syntax.function]
+color = "magenta"
+
+[style.syntax.type]
+color = "cyan"
+
+[style.syntax.variable]
+color = "cyan"
+
+[style.syntax.builtin]
+color = "cyan"
+
+[style.syntax.operator]
+
+[style.syntax.error]
+color = "red"
+bold = true
+
+# ── Figures and tables ──────────────────────────────────────────────────
+
+[style.figure]
+align = "center"
+
+[style.figure.caption]
+italic = true
+
+[style.figure.placeholder]
+dim = true
+
+[style.math_display]
+color = "magenta"
+indent = 4
+
+[style.table]
+dim = true                    # the border
+border = "square"             # "rounded", "heavy", "double", "ascii", "minimal", "none"
+header_rule = "double"        # the line under the header: also "square", "heavy", "none"
+stripes = false               # or a color for every other row, like "mix:4"
+
+[style.table.header]
+bold = true
+
+[style.table.caption]
+italic = true
+
+# ── Footnotes ───────────────────────────────────────────────────────────
+
+[style.footnotes]
+dim = true                    # the rule
+rule = "─"
+rule_width = 20
+title = "Footnotes"
+
+[style.footnotes.label]
+color = "blue"
+
+[style.footnotes.text]
+
+# ── The outline ─────────────────────────────────────────────────────────
+
+[style.sidebar]
+border_color = "dim"
+
+[style.sidebar.title]
+bold = true
+
+[style.sidebar.part]
+dim = true
+bold = true
+
+[style.sidebar.chapter]
+
+[style.sidebar.chapter_current]
+color = "blue"
+bold = true
+
+[style.sidebar.chapter_read]
+dim = true
+mark = "✓"
+
+[style.sidebar.section]
+dim = true
+
+[style.sidebar.section_current]
+color = "blue"
+dim = false
+
+[style.sidebar.current_marker]
+mark = "▸"
+
+[style.sidebar.selected]
+reverse = true
+
+[style.sidebar.number]
+show = true
+format = "{n}  "
+
+# ── Around the text ─────────────────────────────────────────────────────
+
+[style.cursor_line]
+background = "mix:10"
+
+[style.cursor_line.code]
+background = "mix:16"
+
+[style.selection]
+reverse = true
+
+[style.search]
+
+[style.search.match]
+background = "yellow"
+color = "black"
+
+[style.search.current]
+
+[style.hint]
+background = "yellow"
+color = "black"
+bold = true
+
+[style.status]
+color = "text"
+background = "mix:14"
+
+[style.status.target]
+
+[style.command_line]
+
+[style.toast]
+
+[style.popup]
+border = "rounded"
+border_color = "blue"
+
+[style.popup.selected]
+background = "mix:18"
+bold = true
+
+[style.popup.match]
+color = "blue"
+bold = true
+
+[style.popup.detail]
+dim = true
+
+[style.terminal_pane]
+border = "rounded"
+border_color = "dim"
+
+[style.terminal_pane.focused]
+border_color = "blue"
+
+[style.library]
+
+[style.library.cover]
+
+[style.library.title]
+bold = true
+
+[style.library.selected]
+border = "rounded"
+border_color = "blue"
+
+# ── With the book's colors or a scheme ──────────────────────────────────
+
+[style.light.link]
+color = "blue"
+
+[style.light.footnote_ref]
+color = "blue"
+
+[style.book.code]
+color = "magenta"
+
+[style.book.link]
+color = "blue"
+
+[style.book.footnote_ref]
+color = "blue"
+
+[style.book.selection]
+reverse = false
+background = "blend:4:35"
+
+[style.book.sidebar.selected]
+reverse = false
+background = "mix:20"
+
+[style.book.search.match]
+color = "background"
+
+[style.book.popup.selected]
+bold = false
+
+[style.scheme.code]
+color = "magenta"
+
+[style.scheme.link]
+color = "blue"
+
+[style.scheme.footnote_ref]
+color = "blue"
+
+[style.scheme.selection]
+reverse = false
+background = "blend:4:35"
+
+[style.scheme.sidebar.selected]
+reverse = false
+background = "mix:20"
+
+[style.scheme.search.match]
+color = "background"
+
+[style.scheme.popup.selected]
+bold = false
+
+[style.book.dark.hint]
+color = "background"
+
+[style.scheme.dark.hint]
+color = "background"
+```
+
+## Checking and troubleshooting
+
+- `tomes config --check` lists what's wrong with your configuration: an element or a property that doesn't exist, a property that isn't for that element, or a value of the wrong kind, each with its line. The rest of your style still applies. The first problem is also shown when tomes starts.
+- After you change `config.toml`, `:reload` in the reader reads the style again.
+- **`NO_COLOR`**: when it's set, tomes uses the `no-color` preset, unless you chose one yourself. Bold, italic, and underline still work.
+- **Underline kinds** (`"curly"`, `"dotted"`, …) and `underline_color` need a terminal that supports them (Kitty, WezTerm, iTerm2, foot, …); elsewhere they're a plain underline.
+- **Box-drawing characters** (`┌─┐`) look wrong in some fonts; the `ascii` preset uses `+`, `-`, and `|` instead.
+- `tomes config --reference` prints every element and property as JSON (`--reference markdown` as tables): what this page is made from.

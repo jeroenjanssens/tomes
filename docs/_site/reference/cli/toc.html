@@ -173,6 +173,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">User Guide</span></a>
   </li>  
   <li class="nav-item">
+    <a class="nav-link" href="../../books/index.html"> 
+<span class="menu-text">Books</span></a>
+  </li>  
+  <li class="nav-item">
     <a class="nav-link active" href="../../reference/cli/index.html" aria-current="page"> 
 <span class="menu-text">Reference</span></a>
   </li>  
@@ -228,6 +232,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="../../reference/cli/cat.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes cat</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/library.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes library</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/styles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes styles</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/schemes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes schemes</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -312,7 +334,9 @@ Usage: tomes toc [OPTIONS]
 
 Options:
   -c, --chapter &lt;CHAPTER&gt;  Open this chapter (a number, a file name, or part of the title)
-      --colors &lt;COLORS&gt;    Colors: `terminal` (your palette) or `book` (the book's palette) [possible values: terminal, book]
+      --colors &lt;COLORS&gt;    Colors: `terminal` (your palette), `book` (the book's palette), or `scheme` [possible values: terminal, book, scheme]
+      --scheme &lt;NAME&gt;      Use a color scheme, e.g. `nord` (`schemes` lists them)
+      --style [&lt;NAME&gt;]     Use a style preset, e.g. `minimal` (`styles` lists them); with `config`, print it
       --light              Use the book's light colors
       --dark               Use the book's dark colors
       --images &lt;IMAGES&gt;    Images: auto, kitty, iterm2, sixel, halfblocks, or none
@@ -335,7 +359,11 @@ Open this chapter (a number, a file name, or part of the title)
 </dd>
 <dt><code><span class="doc-parameter-name">--colors &lt;COLORS&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">colors</span></code></dt>
 <dd>
-Colors: <code>terminal</code> (your palette) or <code>book</code> (the book’s palette)
+Colors: <code>terminal</code> (your palette), <code>book</code> (the book’s palette), or <code>scheme</code>
+</dd>
+<dt><code><span class="doc-parameter-name">--scheme &lt;NAME&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">name</span></code></dt>
+<dd>
+Use a color scheme, e.g.&nbsp;<code>nord</code> (<code>schemes</code> lists them)
 </dd>
 <dt><code><span class="doc-parameter-name">--light</span></code></dt>
 <dd>

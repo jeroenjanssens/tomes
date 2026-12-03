@@ -878,3 +878,16 @@ Each step ends with tests passing and a commit; a release after each group.
   bottom right, so the page they preview shows. Not done: a narrower
   outline in `compact` (the outline's width isn't part of the style).
   Snapshot identical.
+- **Step 9** (the website for 0.3.0): "Books" is a section of its own
+  (`docs/books/`, in the navbar after the user guide). The gallery and the
+  generated parts of the styling page are filled in by `gd_prerender.py`
+  from `books.toml` and from the binary (`tomes config --reference`,
+  `tomes schemes --json`, `tomes styles --json`), at placeholders like
+  `<!-- tomes:schemes -->`. `docs/build.sh` copies `books.toml` to the
+  site's root. The "Colors" page stays (code blocks, width, light and
+  dark) and links to "Styling" for schemes and styles. The captures use
+  the Quarto fixture's `code.html` (headings, code, a tabset, callouts, a
+  figure); no fixture page has all of a table, a figure, and a footnote.
+  Worked examples are captures of `tomes cat`, with the style written to
+  the capture's config first. The capture cache depends on `Cargo.toml`
+  only, so it was cleared to make every capture again with the new binary.

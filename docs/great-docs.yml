@@ -56,6 +56,7 @@ user_guide:
       - searching.qmd
       - links-and-footnotes.qmd
       - colors.qmd
+      - styling.qmd
       - images.qmd
       - tables.qmd
   - section: Code
@@ -68,7 +69,14 @@ user_guide:
       - command-line.qmd
       - configuration.qmd
       - formats.qmd
+      - related-tools.qmd
       - troubleshooting.qmd
+
+# The gallery of free books (made from books.toml by gd_prerender.py)
+sections:
+  - title: Books
+    dir: books
+    navbar_after: User Guide
 
 # The CLI reference, from `tomes --help`
 rust_cli:
@@ -99,4 +107,6 @@ skill:
     - need: "Search a book"
       use: "tomes -b BOOK search 'left join'"
     - need: "Pick a free book"
-      use: "tomes, then Space o"
+      use: "tomes, then Space o (or tomes library)"
+    - need: "Change how it looks"
+      use: "Space C (color schemes), Space S (style presets), [style] in config.toml"

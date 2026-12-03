@@ -1,0 +1,52 @@
+---
+title: "Books"
+description: "Free books to read in tomes, from the library's list"
+---
+
+These are the books in tomes' library (`Space o`, then `Tab` to
+*Discover*): good books that are free to read online. Each opens with the
+command under it. Pick a topic or a format to see fewer.
+
+<!-- tomes:books -->
+
+## Adding your book
+
+The list is [`books.toml`](https://github.com/jeroenjanssens/tomes/blob/main/books.toml)
+in the tomes repository, and tomes fetches it from this website once a
+week, so a new book shows up without a new release. A good entry:
+
+- is **free to read online**, in full (not a preview, no login);
+- is made with a tool that tomes reads: Quarto, bookdown, Jupyter Book, or
+  mdBook;
+- **reads well in tomes**: the outline is complete, and the text, code, and
+  tables look right;
+- has a **cover**, if the book has one: an image on the book's own site.
+
+```toml
+[[book]]
+title = "R for Data Science"      # required
+edition = "2e"
+authors = ["Hadley Wickham", "Mine Çetinkaya-Rundel", "Garrett Grolemund"]  # required
+publisher = "O'Reilly"            # of the printed edition, if there is one
+year = 2023
+url = "https://r4ds.hadley.nz/"   # required: the start page
+format = "quarto"                 # quarto, bookdown, jupyter-book, mdbook
+topics = ["r", "data-science"]    # from the list at the top of books.toml
+cover = "https://r4ds.hadley.nz/cover.jpg"
+description = "Import, tidy, transform, visualize, and model data with R."
+```
+
+Check it before you open a pull request:
+
+```bash
+tomes -b https://r4ds.hadley.nz/ toc      # the outline: complete?
+tomes -b https://r4ds.hadley.nz/ cat 3    # a chapter: does it read well?
+tomes https://r4ds.hadley.nz/             # and a look in the reader
+```
+
+A weekly check opens every book in the list and opens an issue when one
+moved or broke. More in
+[CONTRIBUTING.md](https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md#adding-a-book).
+
+Books that aren't for everyone go in your own `books.toml`, next to your
+`config.toml`; see [Other books](../user-guide/other-books.qmd#your-own-list).
