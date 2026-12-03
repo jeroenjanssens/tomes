@@ -41,7 +41,7 @@ impl Format for GitBook {
             if has_class(el, "part") || has_class(el, "appendix") {
                 let title = squash(&text_of(*li));
                 if !title.is_empty() {
-                    info.chapters.push(Chapter { href: String::new(), number: None, title, is_part: true, depth: 0 });
+                    info.chapters.push(Chapter { href: String::new(), number: None, title, is_part: true, depth: 0, anchor: None });
                 }
                 continue;
             }
@@ -62,7 +62,7 @@ impl Format for GitBook {
                 .filter(|n| n.value().as_element().is_some_and(|e| e.name() == "ul"))
                 .count()
                 .saturating_sub(1) as u8;
-            info.chapters.push(Chapter { href: page, number, title, is_part: false, depth });
+            info.chapters.push(Chapter { href: page, number, title, is_part: false, depth, anchor: None });
         }
         info.site_url = og_site_url(doc);
         info
@@ -107,7 +107,7 @@ impl Format for Bs4Book {
             if has_class(li.value(), "book-part") {
                 let title = squash(&text_of(*li));
                 if !title.is_empty() {
-                    info.chapters.push(Chapter { href: String::new(), number: None, title, is_part: true, depth: 0 });
+                    info.chapters.push(Chapter { href: String::new(), number: None, title, is_part: true, depth: 0, anchor: None });
                 }
                 continue;
             }
@@ -126,7 +126,7 @@ impl Format for Bs4Book {
                 .map(|n| squash(&text_of(*n)))
                 .filter(|n| !n.is_empty());
             let title = squash(&text_without(*a, "span.header-section-number"));
-            info.chapters.push(Chapter { href: page, number, title, is_part: false, depth: 0 });
+            info.chapters.push(Chapter { href: page, number, title, is_part: false, depth: 0, anchor: None });
         }
         info.site_url = og_site_url(doc);
         info

@@ -45,7 +45,8 @@ pub enum Focus {
 #[derive(Clone, Debug)]
 pub enum PickAction {
     Goto { page: String, unit: u32, query: Option<String> },
-    Page(String),
+    /// An outline entry: a page, and where on it
+    Entry(String, Option<String>),
     Location(Location),
     SendTo(SendTo),
     Pane(String),
@@ -169,6 +170,8 @@ pub struct SidebarItem {
     pub depth: u8,
     pub label: String,
     pub href: Option<String>,
+    /// Where on its page an outline entry starts
+    pub anchor: Option<String>,
     pub heading_line: Option<usize>,
     pub is_part: bool,
     pub current: bool,
@@ -703,18 +706,44 @@ impl App {
         self.goto_location(&loc, false);
     }
 
+    /// The outline entry the cursor is in: the last one on this page that
+    /// starts at or above it
+    fn current_entry(&self) -> Option<usize> {
+        let entries = self.book.entries();
+        let mut best = None;
+        for (i, e) in entries.iter().enumerate() {
+            if e.href != self.page.href {
+                continue;
+            }
+            let line = match &e.anchor {
+                None => 0,
+                Some(a) => match self.layout.anchors.get(a) {
+                    Some(l) => *l,
+                    None => continue,
+                },
+            };
+            if best.is_none() || line <= self.cursor {
+                best = Some(i);
+            }
+        }
+        best
+    }
+
+    /// `>` and `<`: the next or previous outline entry, which can be on the
+    /// same page
     fn chapter_step(&mut self, delta: isize) {
-        let idx = self.book.index_of(&self.page.href);
-        let next = match idx {
+        let next = match self.current_entry() {
             Some(i) => i as isize + delta,
             None => 0,
         };
-        if next < 0 || next as usize >= self.book.order.len() {
+        let entries = self.book.entries();
+        if next < 0 || next as usize >= entries.len() {
             self.toast(if delta > 0 { "This is the last chapter" } else { "This is the first chapter" });
             return;
         }
-        let href = self.book.order[next as usize].clone();
-        self.goto(&href, None, true);
+        let e = entries[next as usize];
+        let (href, anchor) = (e.href.clone(), e.anchor.clone());
+        self.goto(&href, anchor.as_deref(), true);
     }
 
     pub fn follow(&mut self, link: &Link) {
@@ -1771,7 +1800,7 @@ impl App {
                     None => c.title.clone(),
                 },
                 detail: String::new(),
-                action: PickAction::Page(c.href.clone()),
+                action: PickAction::Entry(c.href.clone(), c.anchor.clone()),
             })
             .collect::<Vec<_>>();
         let selected = items.iter().position(|i| i.icon == "▸").unwrap_or(0);
@@ -1907,7 +1936,7 @@ impl App {
                     self.clamp();
                 }
             }
-            PickAction::Page(href) => self.goto(&href, None, true),
+            PickAction::Entry(href, anchor) => self.goto(&href, anchor.as_deref(), true),
             PickAction::Location(loc) => self.goto_location(&loc, true),
             PickAction::SendTo(s) => {
                 self.send_to = Some(s);
@@ -2124,6 +2153,7 @@ impl App {
         for c in &self.book.info.chapters {
             if c.is_part {
                 items.push(SidebarItem {
+                    anchor: None,
                     depth: 0,
                     label: c.title.clone(),
                     href: None,
@@ -2133,7 +2163,15 @@ impl App {
                 });
                 continue;
             }
-            let current = c.href == self.page.href;
+            // Several entries on this page: the first is the current one, the
+            // others are marked by where the cursor is (like sections)
+            let on_page = self.book.entries().iter().filter(|e| e.href == c.href).count();
+            let first_on_page = !items.iter().any(|i: &SidebarItem| i.href.as_ref() == Some(&c.href) && !i.is_part);
+            let current = c.href == self.page.href && first_on_page;
+            let heading_line = match &c.anchor {
+                Some(a) if c.href == self.page.href => self.layout.anchors.get(a).copied(),
+                _ => None,
+            };
             let indent = "  ".repeat(c.depth as usize);
             let np = self.theme.props(crate::style::Element::SidebarNumber);
             let show = match np.show.unwrap_or(crate::style::Show::Yes) {
@@ -2153,14 +2191,15 @@ impl App {
                 _ => format!("{indent}{}", c.title),
             };
             items.push(SidebarItem {
+                anchor: c.anchor.clone(),
                 depth: 0,
                 label,
                 href: Some(c.href.clone()),
-                heading_line: None,
+                heading_line,
                 is_part: false,
                 current,
             });
-            if current {
+            if current && on_page == 1 {
                 for (i, h) in self.layout.headings.iter().enumerate() {
                     if h.level < 2 || h.level > 3 || (i <= 1 && h.title == c.title) {
                         continue;
@@ -2170,6 +2209,7 @@ impl App {
                         None => h.title.clone(),
                     };
                     items.push(SidebarItem {
+                        anchor: None,
                         depth: h.level - 1 + c.depth,
                         label: if h.folded { format!("{label} ▸") } else { label },
                         href: Some(c.href.clone()),
@@ -2182,6 +2222,7 @@ impl App {
         }
         if !items.iter().any(|i| i.current) {
             items.push(SidebarItem {
+                anchor: None,
                 depth: 0,
                 label: self.page.title.clone(),
                 href: Some(self.page.href.clone()),
@@ -2215,13 +2256,13 @@ impl App {
     fn sidebar_open(&mut self, i: usize) {
         let Some(it) = self.sidebar_items.get(i).cloned() else { return };
         let Some(href) = it.href else { return };
-        if let Some(l) = it.heading_line {
+        if let (Some(l), true) = (it.heading_line, href == self.page.href) {
             self.push_jump();
             self.cursor = l;
             self.top = l.saturating_sub(1);
             self.clamp();
         } else {
-            self.goto(&href, None, true);
+            self.goto(&href, it.anchor.as_deref(), true);
         }
     }
 

@@ -284,4 +284,7 @@ pub struct Chapter {
     pub is_part: bool,
     /// How deep in other chapters (mdBook's are pages too)
     pub depth: u8,
+    /// Where on the page the entry starts, when it isn't the top (EPUBs
+    /// with several chapters in one file, `chapter.xhtml#sec-2`)
+    pub anchor: Option<String>,
 }

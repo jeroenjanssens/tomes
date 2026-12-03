@@ -57,9 +57,16 @@ impl Book {
                 title: info.title.clone(),
                 is_part: false,
                 depth: 0,
+                anchor: None,
             }];
         }
-        let order: Vec<String> = info.chapters.iter().filter(|c| !c.is_part).map(|c| c.href.clone()).collect();
+        // The pages in reading order, each once (entries can share a page)
+        let mut order: Vec<String> = Vec::new();
+        for c in info.chapters.iter().filter(|c| !c.is_part) {
+            if !order.contains(&c.href) {
+                order.push(c.href.clone());
+            }
+        }
         let page = formats::parse_page(&start, &html, format);
         let mut book = Book { source, start: start.clone(), format, info, order, parsed: HashMap::new() };
         book.add_palettes(&page);
@@ -114,6 +121,12 @@ impl Book {
         for h in self.order.clone() {
             self.page(&h);
         }
+    }
+
+    /// The outline in reading order, without parts: entries can be on the
+    /// same page (with an anchor)
+    pub fn entries(&self) -> Vec<&Chapter> {
+        self.info.chapters.iter().filter(|c| !c.is_part).collect()
     }
 
     pub fn chapter(&self, href: &str) -> Option<&Chapter> {
