@@ -1,0 +1,87 @@
+# tomes
+
+A terminal reader, in Rust (ratatui), for books made with Quarto, bookdown,
+Jupyter Book, and mdBook: on the web (cached) or on disk. Distributed on PyPI
+(`uvx tomes`, maturin `bindings = "bin"`), crates.io, and GitHub releases.
+Website: https://tomes.jeroenjanssens.com (Great Docs, in `docs/`).
+
+## Current work
+
+**[PLAN.md](PLAN.md)** is the plan for 0.3.0–0.5.0 (a library with
+`books.toml`, color schemes, styles and presets, EPUB, search across books,
+man pages, Texinfo, math). Work through its steps in order (section "1.
+Steps"); step 1 is `books.toml`. Update the plan's status line, and note
+there what turned out differently, as `notes/plan-0.2-formats.md` does.
+
+- `notes/default-config.toml`: the complete default configuration with
+  every planned style key; its `[style]` becomes `assets/style.toml`.
+- `notes/related-tools.md`: how tomes differs from epy, glow, w3m, info,
+  Dash, …; becomes a page on the website (PLAN.md, J).
+- quarto-term (whose 29 color schemes tomes will use) is at
+  `~/repos/mine/quarto-term`; the schemes are
+  `_extensions/term/themes/*.css`.
+- dsatcl (tomes with *Data Science at the Command Line* built in) is in
+  `~/repos/mine/data-science-at-the-command-line/dsatcl`; it depends on
+  tomes by git tag. Changes to the library API (`tomes::main`,
+  `Profile`, `Companion`) must keep it building.
+
+## Layout
+
+- `src/formats/`: one module per book format (`quarto`, `bookdown`,
+  `jupyterbook`, `mdbook`, `generic`), the `Format` trait (`mod.rs`), the
+  shared HTML converter (`html.rs`), code colors (`highlight.rs`: Pandoc,
+  Pygments, syntect), CSS colors (`css.rs`).
+- `model.rs` (the document model), `layout.rs` (model → lines), `ui.rs`
+  (drawing), `app.rs` (state and keys), `theme.rs` (colors), `book.rs`,
+  `source.rs` (directories, the web with its cache, the built-in book),
+  `library.rs` (the list of free books), `cli.rs`, `config.rs`, `search.rs`,
+  `images.rs`, `termpane.rs` (the terminal inside the reader), `tests.rs`.
+- `tests/fixtures/`: a copy of DSatCL's HTML, and one small book per format
+  (`src/` plus the rendered HTML, committed). `tests/fixtures/render.sh`
+  renders them again (needs quarto; R with bookdown; `uvx --from
+  'jupyter-book<2'`; mdbook); the tests don't need those tools.
+
+## Commands
+
+```bash
+cargo build --release
+cargo test                     # all tests, against the fixtures
+cargo fmt && cargo clippy --all-targets
+scripts/snapshot.sh /tmp/before            # every fixture page, as tomes shows it
+scripts/snapshot.sh /tmp/after && diff -r /tmp/before /tmp/after
+scripts/snapshot.sh /tmp/before "$(scripts/build-at.sh REF)"   # as it was at a commit
+docs/build.sh                  # the website, into docs/_site (commit it)
+```
+
+## Rules
+
+- **Behavior that shouldn't change, doesn't**: for refactors (like the
+  styles' steps in PLAN.md, F.5), take a snapshot before and after; they must
+  be identical. Say so in the commit message.
+- **Test and commit early and often**: each step of the plan ends with
+  `cargo test`, `cargo fmt`, clippy clean for new code, and a commit. Try new
+  formats on real books too (`tomes -b URL toc`, `tomes -b URL cat N`).
+- **tmux**: never touch the tmux server Jeroen works in. Use
+  `scripts/tmux-test.sh` (its own server, `-L tomes-test`) to run the reader
+  and capture its screen, and kill that server when done.
+- **Keep your runs out of Jeroen's files**: run tomes with
+  `TOMES_HOME=$(mktemp -d)` (configuration, state, and cache go there), and
+  `TOMES_NO_QUERY=1` in tmux and in captures. When a test copies (`yc`, the
+  docs captures), put `clipboard = "osc52"` in `$TOMES_HOME/config.toml`, so
+  Jeroen's clipboard isn't overwritten.
+- **Python**: only through `uv` / `uvx`, never `pip`.
+- **Commits, PRs, issues**: Jeroen Janssens is the only author. No
+  `Co-Authored-By` lines, and no mention of Claude or AI anywhere.
+  Messages: a short plain-English subject ("Read mdBook books"), and a body
+  that says what and why.
+- **Pushing**: pushing `main` after a step is fine. Tags and releases (a
+  `vX.Y.Z` tag runs `.github/workflows/release.yml`: PyPI, crates.io, GitHub)
+  only when Jeroen asks. `Cargo.toml` is at 0.2.0, which isn't released;
+  put new changes in an `## Unreleased` section at the top of CHANGELOG.md.
+- **The website**: `docs/build.sh` runs the `{term}` captures (quarto-term)
+  with the release binary, and keeps their cache in `docs/demos/term-cache`
+  (commit new entries). `docs/_site` is committed and published as is.
+  Great Docs is pinned to a development commit in `docs/build.sh`.
+- **Writing** (docs, help texts, messages): plain, short sentences, concrete
+  examples, the reader's point of view; like the existing user guide. No
+  marketing language.
