@@ -103,6 +103,12 @@ enum Cmd {
     },
     /// Open the library: your books, and free books to read
     Library,
+    /// Read a man page: `tomes man jq`, `tomes man 1 printf`
+    Man {
+        /// The page, after its section if you like
+        #[arg(required = true, num_args = 1..=2)]
+        page: Vec<String>,
+    },
     /// List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
     Styles {
         /// As JSON, with each preset's TOML
@@ -216,8 +222,19 @@ pub fn companion() -> Option<&'static Companion> {
 }
 
 fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Source>> {
+    let man;
     let location = match &cli.command {
         Some(Cmd::Open { location }) => Some(location.as_str()),
+        Some(Cmd::Man { page }) => {
+            man = match page.as_slice() {
+                [section, name] if section.chars().next().is_some_and(|c| c.is_ascii_digit()) => {
+                    format!("{}{name}.{section}", crate::man::PREFIX)
+                }
+                [name] => format!("{}{name}", crate::man::PREFIX),
+                _ => bail!("which page? `{0} man NAME` or `{0} man SECTION NAME`", profile.name),
+            };
+            Some(man.as_str())
+        }
         _ => cli.location.as_deref().or(cli.book.as_deref()),
     };
     match location {

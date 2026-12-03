@@ -60,6 +60,8 @@ pub enum PickAction {
     RunIn(RunIn),
     Scheme(String),
     Style(String),
+    /// A man page: `grep.1`
+    Man(String),
     /// A result in one of your books: (location, key, page, unit, query)
     BookGoto {
         location: String,
@@ -217,6 +219,8 @@ pub struct App {
     pub lib_done: usize,
     /// Where to go once the book that's opening is open
     pub pending_goto: Option<PickAction>,
+    /// The books we came from (a man page from a book): `Ctrl-o` goes back
+    pub book_back: Vec<String>,
     pub index: Index,
     pub tx: Sender<Msg>,
 
@@ -337,6 +341,7 @@ impl App {
             lib_total: None,
             lib_done: 0,
             pending_goto: None,
+            book_back: Vec::new(),
             index: Index::default(),
             tx,
             page,
@@ -711,6 +716,11 @@ impl App {
 
     fn back(&mut self) {
         if self.jump_idx == 0 {
+            // Back to the book we came from (it opens where we were)
+            if let Some(location) = self.book_back.pop() {
+                self.open_book(&location);
+                return;
+            }
             self.toast("Nothing to go back to");
             return;
         }
@@ -1624,6 +1634,68 @@ impl App {
         });
     }
 
+    /// A man page, as a switch from this book (`Ctrl-o` comes back)
+    fn open_man(&mut self, spec: &str) {
+        if crate::man::find(&crate::man::parse_spec(spec).0, crate::man::parse_spec(spec).1.as_deref()).is_none() {
+            self.toast(format!("No man page for {spec}"));
+            return;
+        }
+        self.remember_book();
+        self.open_book(&format!("{}{spec}", crate::man::PREFIX));
+    }
+
+    /// `gm`: the man page of a word on this line (a tool's name)
+    fn man_at_cursor(&mut self) {
+        let text = self.layout.lines.get(self.cursor).map(|l| l.text()).unwrap_or_default();
+        let words: Vec<String> = text
+            .split(|c: char| !c.is_alphanumeric() && c != '-' && c != '_' && c != '.')
+            .map(|w| w.trim_matches('.').to_string())
+            .filter(|w| w.chars().count() > 1 && w.chars().next().is_some_and(|c| c.is_alphabetic()))
+            .take(6)
+            .collect();
+        match words.iter().find(|w| crate::man::find(w, None).is_some()) {
+            Some(w) => self.open_man(&w.clone()),
+            None => self.toast("No man page for a word on this line"),
+        }
+    }
+
+    /// Where we are, for `Ctrl-o` after a switch to another book
+    fn remember_book(&mut self) {
+        let key = self.book.source.key();
+        if key == crate::source::NO_BOOK {
+            return;
+        }
+        self.save_state();
+        if let Some(location) = self.state.books.get(&key).and_then(|b| b.location.clone()) {
+            self.book_back.push(location);
+        }
+    }
+
+    /// `Space M`: every man page there is (from `apropos`)
+    fn open_mans(&mut self) {
+        let items: Vec<PickItem> = crate::man::list()
+            .into_iter()
+            .map(|(name, desc)| PickItem {
+                icon: " ".into(),
+                action: PickAction::Man(name.replace('(', ".").trim_end_matches(')').to_string()),
+                text: name,
+                detail: desc,
+            })
+            .collect();
+        if items.is_empty() {
+            self.toast("No man pages found (is man installed?)");
+            return;
+        }
+        self.mode = Mode::Picker(Picker {
+            kind: PickerKind::Chapters,
+            title: " Man pages ".into(),
+            input: String::new(),
+            items,
+            selected: 0,
+            scroll: 0,
+        });
+    }
+
     /// `Space /`: search all your books
     pub fn open_find_all(&mut self) {
         self.start_lib_index();
@@ -2037,6 +2109,7 @@ impl App {
                 self.tmux_pane = Some(id.clone());
                 self.toast(format!("Commands go to tmux pane {id}"));
             }
+            PickAction::Man(spec) => self.open_man(&spec),
             PickAction::BookGoto { location, key, page, unit, query } => {
                 let goto = PickAction::Goto { page, unit, query: Some(query) };
                 if key == self.book.source.key() {
@@ -3055,6 +3128,8 @@ impl App {
             Action::PickScheme => self.open_schemes(),
             Action::PickStyle => self.open_styles(),
             Action::FindAll => self.open_find_all(),
+            Action::ManPage => self.man_at_cursor(),
+            Action::ManPages => self.open_mans(),
             Action::ToggleMouse => {
                 self.mouse = !self.mouse;
                 self.mouse_changed = true;
@@ -3408,8 +3483,22 @@ impl App {
                 Some(h) => self.goto(&h, None, true),
                 None => self.toast(format!("No chapter {arg:?}")),
             },
+            "man" if !arg.is_empty() => {
+                let spec = arg.split_whitespace().rev().collect::<Vec<_>>();
+                let spec = match spec.as_slice() {
+                    [name, section] => format!("{name}.{section}"),
+                    _ => arg.to_string(),
+                };
+                self.open_man(&spec);
+            }
+            "man" => self.open_mans(),
             "tool" => match self.book.tool(arg) {
-                Some((href, anchor)) => self.goto(&href, Some(&anchor), true),
+                Some((href, anchor)) => {
+                    self.goto(&href, Some(&anchor), true);
+                    if crate::man::find(arg.trim(), None).is_some() {
+                        self.toast(format!("{} · gm opens its man page", arg.trim()));
+                    }
+                }
                 None => self.toast(format!("No tool {arg:?} in this book")),
             },
             "find" | "search" | "s" => {
@@ -3904,6 +3993,7 @@ const COMMANDS: &[&str] = &[
     "toc",
     "chapter",
     "tool",
+    "man",
     "find",
     "colors",
     "scheme",

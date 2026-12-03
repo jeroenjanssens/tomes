@@ -92,6 +92,23 @@ q #! enter: false
 Every book remembers where you were. tomes without arguments opens the book
 you read last.
 
+## Man pages
+
+tomes reads man pages too, as one book: `SEE ALSO` links open the other
+page, `Ctrl-o` comes back, and search, copying, and the outline (the page's
+sections) work as in a book.
+
+```bash
+tomes man jq                 # or: tomes man 1 printf
+tomes -b man:jq cat          # print it
+```
+
+In the reader, `:man jq` opens a page, `Space M` lists every man page there
+is (type to filter), and `gm` opens the man page of a command on the line
+you're on, like a tool's name in *Data Science at the Command Line*;
+`Ctrl-o` goes back to the book. tomes uses `mandoc` (macOS, BSD) or `groff`
+to render the page, and reads what `man` prints when neither is there.
+
 ## Books made with other tools
 
 A book made with bookdown, like *Mastering Shiny*:

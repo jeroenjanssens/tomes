@@ -38,6 +38,7 @@ mod layout;
 mod libpage;
 mod library;
 mod libsearch;
+mod man;
 mod model;
 mod schemes;
 mod search;

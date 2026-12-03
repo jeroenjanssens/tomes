@@ -967,8 +967,11 @@ impl App {
                     Action::SearchPrev,
                     Action::SearchWord,
                     Action::Find,
+                    Action::FindAll,
                     Action::Chapters,
                     Action::OpenBook,
+                    Action::ManPage,
+                    Action::ManPages,
                 ],
             ),
             (

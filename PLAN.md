@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–9, 11–13 (10, the release, is up to Jeroen). How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–9, 11–14 (10, the release, is up to Jeroen). How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -915,3 +915,16 @@ Each step ends with tests passing and a commit; a release after each group.
   from its cache only (`UrlSource::cached_only`, which doesn't use up a
   `--refresh`). `Space /` was a second key for searching the book; now it
   searches all your books, as planned (`Ctrl-p` is still the book).
+- **Step 14** (man pages): mandoc writes `h2.Sh` (not `h1.Sh`), a table
+  per form of the command in SYNOPSIS (`table.Nm`, made into lines), and
+  one-line examples as `div.Bd > code.Li` (made into code blocks, so `yc`
+  copies them). A man page's key is `man:` and its page (`man:grep.1`), so
+  each page remembers where you were; following `SEE ALSO` stays in the
+  book. groff and `man`'s text don't make links: tomes turns `<b>name</b>(N)`
+  (and, in SEE ALSO, any `name(N)`) into links. `gm` takes the first word
+  on the line that has a man page. `Ctrl-o` after a switch to a man page
+  goes back to the book (a stack of books you came from). The groff
+  fixture is written by hand in groff's shape (groff isn't installed
+  here). Not checked by hand: Linux with and without groff, and the dsatcl
+  Docker image (that needs a Linux build); the text parser is tested on
+  macOS's `man` output.

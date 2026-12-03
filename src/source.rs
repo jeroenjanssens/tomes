@@ -408,6 +408,9 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
     if location.starts_with("http://") || location.starts_with("https://") {
         return Ok(std::sync::Arc::new(UrlSource::new(location)));
     }
+    if let Some(spec) = location.strip_prefix(crate::man::PREFIX) {
+        return Ok(std::sync::Arc::new(crate::man::ManSource::new(spec)?));
+    }
     let expanded = match location.strip_prefix("~/") {
         Some(rest) => dirs::home_dir().map(|h| h.join(rest)).unwrap_or_else(|| PathBuf::from(location)),
         None => PathBuf::from(location),

@@ -476,7 +476,8 @@ fn formats_are_detected() {
 fn library_formats_exist() {
     for f in crate::formats::all() {
         let kind = crate::library::Kind::of_format(f.name());
-        assert_eq!(kind.is_none(), f.name() == "HTML", "{}", f.name());
+        // Plain HTML and man pages aren't in books.toml
+        assert_eq!(kind.is_none(), matches!(f.name(), "HTML" | "man page"), "{}", f.name());
     }
 }
 
@@ -944,4 +945,70 @@ fn search_across_books() {
     assert_eq!(crate::libsearch::short_title("R for Data Science (2e)"), "R for Data Science");
     // Nothing from the web: a URL that isn't cached can't be searched
     assert!(crate::libsearch::offline_source("https://example.com/not-cached-by-tomes/").is_none());
+}
+
+// ---------------------------------------------------------------- man pages
+
+#[test]
+fn man_pages_from_mandoc() {
+    let mut book = open(&root().join("tests/fixtures/man/mandoc/grep.1.html"));
+    assert_eq!(book.format.name(), "man page");
+    assert_eq!(book.info.title, "grep(1)");
+    let page = book.page("grep.1.html").unwrap();
+    let l = lay(&page, 80);
+    let sections: Vec<&str> = l.headings.iter().map(|h| h.title.as_str()).collect();
+    assert!(sections.starts_with(&["NAME", "SYNOPSIS", "DESCRIPTION"]), "{sections:?}");
+    assert!(sections.contains(&"SEE ALSO"));
+    // Options as a definition list, examples as code
+    let blocks = blocks_of(&book, "grep.1.html");
+    assert!(blocks.iter().any(|b| matches!(b, Block::DefList(items)
+        if items.iter().any(|(t, _)| crate::model::runs_text(t).starts_with("-c")))));
+    assert!(blocks.iter().any(|b| matches!(b, Block::Code { lines, .. }
+        if crate::model::runs_text(&lines[0]).starts_with("$ grep 'patricia'"))));
+    // SEE ALSO: a link to sed(1), a page of the same book
+    assert!(page.links.iter().any(|l| matches!(&l.target, Target::Internal { page, .. } if page == "sed.1.html")));
+    let sed = book.page("sed.1.html").unwrap();
+    assert_eq!(sed.title, "sed(1)");
+    let missing = unresolved(&book);
+    assert!(missing.is_empty() || missing.iter().all(|m| !m.contains("sed.1")), "{missing:?}");
+}
+
+#[test]
+fn man_pages_from_groff() {
+    let book = open(&root().join("tests/fixtures/man/groff/jq.1.html"));
+    assert_eq!(book.format.name(), "man page");
+    let page = book.parsed["jq.1.html"].clone();
+    let l = lay(&page, 80);
+    let sections: Vec<&str> = l.headings.iter().map(|h| h.title.as_str()).collect();
+    assert_eq!(sections, ["NAME", "SYNOPSIS", "OPTIONS", "EXAMPLES", "SEE ALSO"]);
+    let text: Vec<String> = l.lines.iter().map(|l| l.text()).collect();
+    assert!(!text.iter().any(|t| t.trim() == "JQ"), "groff's title and its list of sections are left out");
+    let blocks = &page.blocks;
+    assert!(blocks.iter().any(|b| matches!(b, Block::DefList(items) if items.len() == 2)));
+    assert!(blocks.iter().any(|b| matches!(b, Block::Code { .. })));
+    // tomes turns groff's `name(N)` into links when it renders a page
+    let html =
+        crate::man::link_refs(&std::fs::read_to_string(root().join("tests/fixtures/man/groff/jq.1.html")).unwrap());
+    assert!(html.contains(r#"href="sed.1.html""#));
+}
+
+#[test]
+fn man_pages_from_text() {
+    let text = std::fs::read_to_string(root().join("tests/fixtures/man/text/sed.1.txt")).unwrap();
+    let html = crate::man::text_to_html(&text, "SED(1)");
+    let page =
+        crate::formats::parse_page("sed.1.html", &html, crate::formats::detect(&scraper::Html::parse_document(&html)));
+    let l = lay(&page, 80);
+    let sections: Vec<&str> = l.headings.iter().map(|h| h.title.as_str()).collect();
+    assert!(sections.starts_with(&["NAME", "SYNOPSIS", "DESCRIPTION"]), "{sections:?}");
+    assert!(sections.contains(&"SEE ALSO"), "{sections:?}");
+    // Options are terms with their text
+    assert!(
+        page.blocks.iter().any(|b| matches!(b, Block::DefList(items)
+        if items.iter().any(|(t, _)| crate::model::runs_text(t).trim() == "-E"))),
+        "{:#?}",
+        &page.blocks[..6]
+    );
+    // SEE ALSO: links
+    assert!(page.links.iter().any(|l| matches!(&l.target, Target::Internal { page, .. } if page == "awk.1.html")));
 }

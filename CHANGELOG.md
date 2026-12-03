@@ -44,6 +44,10 @@
   searches every book that opens without downloading, and opens the book at
   the result; `tomes search --all QUERY` on the command line. `Space /` used
   to search the current book, like `Ctrl-p` still does.
+- **Man pages**: `tomes man jq`, `:man jq`, `Space M` (a list of every
+  man page), and `gm` (the man page of a command on the line). `SEE ALSO`
+  links open the other page; `Ctrl-o` goes back to the book you came from.
+  Rendered with mandoc or groff, or read from `man`'s output.
 - **Your own list**: a `books.toml` next to `config.toml` adds private
   books and books on your computer to `Space o`.
 - `tomes config --check` reports problems in the configuration, the keys,

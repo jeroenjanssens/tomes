@@ -9,6 +9,7 @@ mod generic;
 pub mod highlight;
 pub mod html;
 mod jupyterbook;
+mod man;
 mod mdbook;
 pub mod quarto;
 
@@ -132,6 +133,7 @@ pub fn all() -> &'static [&'static dyn Format] {
         &bookdown::Bs4Book,
         &jupyterbook::JupyterBook,
         &mdbook::MdBook,
+        &man::Man,
         &generic::Generic,
     ]
 }

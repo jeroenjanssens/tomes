@@ -56,6 +56,8 @@ actions! {
     SearchWord => "search-word", "Search the word under the cursor";
     Find => "find", "Search the whole book";
     FindAll => "find-all", "Search all your books (the ones that open offline)";
+    ManPage => "man-page", "The man page of a command on this line";
+    ManPages => "man-pages", "Pick a man page";
     Chapters => "chapters", "Pick a chapter";
     OpenBook => "open-book", "The library: your books, free books, or a URL or a path";
     LinkHints => "link-hints", "Open a link (with labels)";
@@ -243,6 +245,8 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> C", Action::PickScheme),
     ("<leader> S", Action::PickStyle),
     ("<leader> /", Action::FindAll),
+    ("g m", Action::ManPage),
+    ("<leader> M", Action::ManPages),
     ("<leader> m", Action::ToggleMouse),
     ("<leader> i", Action::ToggleImages),
     ("<leader> k", Action::ToggleCodeStyle),
