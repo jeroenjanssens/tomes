@@ -13,7 +13,7 @@ formats: bookdown, Jupyter Book, mdBook) is in
 | C | **EPUB** | Free ebooks (Project Gutenberg, Standard Ebooks), DRM-free books people bought, and the EPUBs that Quarto and bookdown make |
 | D | **Search across the library** | Find something in any book you've read |
 | E | **Color schemes**: the 29 from quarto-term | The same look as quarto-term's pages, in any terminal |
-| F | **Styles**: what every element looks like (colors, bold, alignment, rules, borders, numbers), in `config.toml` | Make tomes look the way you like |
+| F | **Styles and presets**: what every element looks like (colors, bold, alignment, rules, borders, numbers), in `config.toml`, starting from a preset | Make tomes look the way you like, without starting from scratch |
 | G | **Man pages** | The manuals of the tools that books about the command line are about |
 | H | **Texinfo manuals** (as HTML) | The GNU manuals: Bash, coreutils, gawk, Make, sed, … |
 | I | **Math as images** (Typst + MiTeX), and inline math as Unicode | Statistics and machine learning books are full of equations |
@@ -30,7 +30,10 @@ formats: bookdown, Jupyter Book, mdBook) is in
 - **dsatcl** uses the same library, with its own book at the top.
 - **Math:** Typst as a library with MiTeX first; measure the binary size,
   and fall back to an external `typst` if it's too big.
-- **Styles** are as configurable as possible, in `config.toml`.
+- **Styles** are as configurable as possible, in `config.toml`, with
+  presets as starting points.
+- **One page on the website** explains styling, color schemes, and presets,
+  from an overview down to a complete reference of every element and value.
 
 ### Not in this plan
 
@@ -38,8 +41,6 @@ formats: bookdown, Jupyter Book, mdBook) is in
   product. If ever, devdocs.io's JSON is the easier source.
 - **Local `.info` files**: the Texinfo manuals as HTML come first.
 - **Plain Markdown files**, **PDF**, **Jupyter Book 2**: later, if people ask.
-- **Named built-in styles** (`minimal`, `high-contrast`): the mechanism comes
-  now, a gallery of styles later.
 
 ## A. `books.toml`: the curated list
 
@@ -467,6 +468,64 @@ In three steps, each with no visible change until the last:
   applies.
 - `tomes config --style` parses back into the same style.
 
+### F.7 Presets
+
+Most people pick a starting point and change two or three things.
+
+```toml
+style = "minimal"             # a preset (default: "default"), or a path to a file
+
+[style.heading.h1]            # your changes on top of it
+underline = true
+```
+
+- **Layers**, each only listing what it changes: the built-in default →
+  the preset (and what it `extends`) → `[style]` in `config.toml`.
+- **Built-in presets** are TOML files in `assets/styles/`, compiled in.
+  **Your own** go in `~/.config/tomes/styles/<name>.toml`; `extends =
+  "minimal"` builds on another preset (loops are an error with a message);
+  sharing a style is sharing one file. `style = "~/path.toml"` still works.
+- **Presets don't choose colors**, only which element gets which (palette)
+  color, so every preset works with every scheme.
+- `:style NAME` switches (with `Tab` completion); `Space S`: a picker that
+  previews each preset on the page as you move (like `Space C` for
+  schemes); `tomes styles` lists them; `tomes config --style NAME` prints a
+  preset with everything filled in; `tomes cat --style NAME` prints in it.
+
+| Preset | For | What it changes |
+|---|---|---|
+| `default` | Most people | Nothing: what tomes looks like today |
+| `minimal` | A calm page | No rules under headings; headings bold, not colored; thin `│` bars; tables `"minimal"`; no icons; links underlined in the text color |
+| `high-contrast` | Low vision, bright rooms, projectors | No dim text; stronger backgrounds (`mix:20`) for code and the cursor line; links bold and underlined; selection and search in reverse video; thick bars and rules (`┃`, `━`) |
+| `classic` | Like a printed book | Chapter titles centered, uppercase, with a double rule; numbers `Chapter {n}` and `{n}.`; captions centered and italic; quotes indented without a bar; few colors |
+| `boxed` | A bit of decoration | Chapter titles in a centered rounded box; callouts with icons (ℹ 💡 ⚠ ❗ 🛑) and rounded borders; code blocks and tables rounded |
+| `compact` | Small terminals, splits, tmux panes | No blank line between a heading and its text, no rules, less padding, a narrower outline |
+| `markdown` | People who think in Markdown | `#`, `##` before headings, `` ` `` around inline code, `>` for quotes, `-` bullets |
+| `no-color` | `NO_COLOR`, monochrome terminals, screen readers | Bold, italic, and underline only; chosen automatically when `NO_COLOR` is set (unless `style` is set) |
+| `ascii` | Fonts and terminals without box-drawing characters | `+-|` for borders and rules, `*` `-` bullets, `>` for the current item |
+
+Tests: every preset lays out every fixture page; `no-color` writes no color
+codes; `ascii` writes nothing outside ASCII except the book's own text; a
+user preset with `extends` gets its base's keys; an `extends` loop gives a
+warning, not a hang.
+
+### F.8 One source for the reference
+
+So that the website's reference (J) can't drift from the code:
+
+- **Every element** is registered in `src/style.rs` with its name, its
+  parent, a one-line description, and where it appears ("the line under an
+  h1"); **every property** with its type, its allowed values (each with a
+  description), its default, and which elements it applies to.
+- `tomes config --reference` prints that registry as JSON (and
+  `--reference=markdown` as tables); the website is generated from it, and
+  so is the help of `tomes config --check`.
+- **Tests**: every `Element` and property is in the registry, has a
+  description, and has a default in `assets/style.toml`; every key in
+  `assets/style.toml` and in every preset is in the registry; every
+  allowed value is described. A new element without documentation fails
+  the build.
+
 ## G. Man pages
 
 ### G.1 How
@@ -594,11 +653,52 @@ formula. Then:
 - **Adding your book**: the "Adding a book" part of CONTRIBUTING, on the
   website.
 - **Related tools**: from `notes/related-tools.md`.
-- **Color schemes**: every scheme, with a capture of the same page in it
-  (quarto-term captures with `tomes … --scheme NAME`), dark and light.
-- **Styles**: what a style is (scheme vs style), examples (a boxed centered
-  heading, numbered `1)`, centered captions), and the reference of every
-  key, generated from `assets/style.toml`.
+- **Styling** (`user_guide/styling.qmd`, one page, also in the outline of
+  the user guide; the old "Colors" page becomes its first section or
+  links to it). From the overview down to every key, so that nothing has to
+  be guessed:
+  1. **Overview**: the three concepts and how they combine: *where colors
+     come from* (your terminal, the book, or a scheme), *a style* (which
+     element gets which color and how it looks), and *presets* (ready-made
+     styles to start from). One picture: the same page in two schemes and
+     two presets.
+  2. **Quick start**: the keys (`Space c`, `Space l`, `Space C`, `Space S`,
+     `Space k`), the commands (`:scheme`, `:style`, `:reload`), and the
+     three lines of configuration most people need (`colors`,
+     `dark_scheme`/`light_scheme`, `style`).
+  3. **Color schemes**: how they work (16 colors plus text and background,
+     dark and light); **every scheme** with its name, its 18 colors as
+     swatches, and a capture of the same page; how to add your own (CSS
+     and TOML, with a complete example).
+  4. **Presets**: **every preset**, what it's for, the TOML it consists of,
+     and a capture; how to make your own with `extends`, and share it.
+  5. **Changing a style**: the layers (default → preset → yours),
+     inheritance (`heading` → `h1`), modes (`[style.light…]`,
+     `[style.book…]`), and worked examples (a boxed centered heading,
+     numbers as `1)`, centered italic captions, underlined headings only
+     at the top level, gray comments), each with the TOML and a capture.
+  6. **Values**: every kind of value (palette colors by name and number,
+     hex, xterm, `mix:N`, `blend:C:N`, `dim`, `default`; alignment; border
+     kinds, drawn; underline kinds; number placeholders), with what each
+     does.
+  7. **Reference: properties**: every property: type, allowed values,
+     default, which elements it applies to.
+  8. **Reference: elements**: every element, grouped (text, headings,
+     blocks, code, syntax, figures and tables, footnotes, the outline,
+     around the text): its name as written in TOML, its parent, what it is
+     on screen, the properties that apply, and its default (from
+     `assets/style.toml`).
+  9. **The complete default**: `tomes config --style` as one TOML block,
+     to copy from.
+  10. **Checking and troubleshooting**: `tomes config --check`, warnings,
+      `:reload`, `NO_COLOR`, what terminals don't support (underline kinds,
+      and so on).
+
+  Sections 3, 4, 7, 8, and 9 are generated by `docs/gd_prerender.py` from
+  `tomes config --reference` (F.8), `tomes schemes --json`, and `tomes
+  styles --json`, so the page lists exactly what the binary supports.
+  Captures: one page of a fixture book (headings, code, a callout, a table,
+  a figure, a footnote) with `tomes … --scheme NAME` and `--style NAME`.
 - **Supported formats**: EPUB, man pages, Texinfo added to the table.
 - Rebuild with `docs/build.sh`, commit `docs/_site`.
 
@@ -620,24 +720,26 @@ Each step ends with tests passing and a commit; a release after each group.
    from the style. Snapshot unchanged.
 7. **Styles, step 3** (F.5): the layout from the style, boxes, number
    formats. Snapshot unchanged; the property tests.
-8. **The website for 0.3.0** (J: books, schemes, styles, related tools).
-9. **Release 0.3.0**; dsatcl follows.
+8. **Presets** (F.7) and **the reference** (F.8): `tomes styles`,
+   `tomes config --reference`, the presets tuned by looking at them.
+9. **The website for 0.3.0** (J: books, the styling page, related tools).
+10. **Release 0.3.0**; dsatcl follows.
 
 **0.4.0: more to read**
 
-10. **Outline entries inside a page** (C.3).
-11. **EPUB** (C).
-12. **Search across the library** (D).
-13. **Man pages** (G), then dsatcl's `tool` + man page.
-14. **Texinfo manuals** (H), and the GNU manuals in `books.toml`.
-15. **The website for 0.4.0**; **release 0.4.0**.
+11. **Outline entries inside a page** (C.3).
+12. **EPUB** (C).
+13. **Search across the library** (D).
+14. **Man pages** (G), then dsatcl's `tool` + man page.
+15. **Texinfo manuals** (H), and the GNU manuals in `books.toml`.
+16. **The website for 0.4.0**; **release 0.4.0**.
 
 **0.5.0: math**
 
-16. **Measure** Typst + MiTeX (I.3), decide built in or external.
-17. **Display math as images** (I.1).
-18. **Inline math as Unicode** (I.2).
-19. **The website** (math in the formats table, a capture); **release 0.5.0**.
+17. **Measure** Typst + MiTeX (I.3), decide built in or external.
+18. **Display math as images** (I.1).
+19. **Inline math as Unicode** (I.2).
+20. **The website** (math in the formats table, a capture); **release 0.5.0**.
 
 ## 2. Risks and open questions
 
