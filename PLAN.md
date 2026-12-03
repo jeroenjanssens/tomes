@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: step 1. How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–2. How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -782,3 +782,10 @@ Each step ends with tests passing and a commit; a release after each group.
   where the printed edition's year is clear. `tomes config --check` is new
   (it also checks the configuration and the keys) and exits with 1 when
   something's wrong.
+- **Step 2** (the weekly check): the check is a hidden command, `tomes
+  check-books [FILE] [--markdown]`, so it uses the same parser and the same
+  code that opens books (no shell script parsing TOML). An outline means at
+  least two chapters. It exits with 1 for errors (a book or its cover
+  doesn't load) and 2 for warnings only (a format mismatch, a cover over 8
+  MB): both open or update the issue, only errors fail the run. The issue is
+  found by its title, so no label is needed.

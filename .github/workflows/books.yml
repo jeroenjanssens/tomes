@@ -1,0 +1,67 @@
+name: Books
+
+# Every week (and when books.toml changes), open every book in books.toml:
+# does it open, with an outline, in the listed format, with its cover? When
+# something's wrong, open an issue, or update the one that's already open;
+# close it when everything works again.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "books.toml"
+      - ".github/workflows/books.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: books
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      TITLE: "Books in books.toml that don't work"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+      - name: Check every book
+        id: check
+        shell: bash
+        run: |
+          export TOMES_HOME="$(mktemp -d)"
+          set +e
+          target/release/tomes check-books books.toml --markdown > report.md
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat report.md
+      - name: Open, update, or close the issue
+        shell: bash
+        run: |
+          issue=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title \
+            --jq ".[] | select(.title == \"$TITLE\") | .number" | head -n 1)
+          if [ "${{ steps.check.outputs.status }}" != "0" ]; then
+            {
+              cat report.md
+              echo
+              echo "From [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+              echo "❌ is an error (the book is broken in tomes), ⚠️ a warning."
+            } > body.md
+            if [ -n "$issue" ]; then
+              gh issue edit "$issue" --body-file body.md
+            else
+              gh issue create --title "$TITLE" --body-file body.md
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "Every book works again."
+          fi
+      - name: Fail on errors
+        if: steps.check.outputs.status == '1'
+        run: exit 1

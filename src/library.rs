@@ -35,7 +35,6 @@ pub enum Kind {
     Texinfo,
 }
 
-#[allow(dead_code)]
 impl Kind {
     pub fn label(self) -> &'static str {
         match self {
@@ -244,6 +243,46 @@ pub fn refresh_in_background(url: &str, days: u64) {
         }
     });
 }
+
+/// What's wrong with a book in the list: it doesn't open, has no outline,
+/// is made differently than listed, or its cover doesn't load. Errors
+/// first, then warnings (`false`).
+pub fn check(e: &Entry) -> Vec<(bool, String)> {
+    let mut problems = Vec::new();
+    match crate::source::open_location(&e.location()).and_then(crate::book::Book::open) {
+        Err(err) => problems.push((true, format!("doesn't open: {err}"))),
+        Ok(book) => {
+            let chapters = book.info.chapters.iter().filter(|c| !c.is_part).count();
+            if chapters < 2 {
+                problems.push((true, format!("no outline ({chapters} chapter)")));
+            }
+            let found = Kind::of_format(book.format.name());
+            if e.format.is_some() && found != e.format {
+                let listed = e.format.map(Kind::label).unwrap_or("-");
+                problems.push((false, format!("listed as {listed}, but tomes reads it as {}", book.format.name())));
+            }
+        }
+    }
+    if let Some(cover) = &e.cover {
+        match crate::source::http_get(cover) {
+            Err(err) => problems.push((true, format!("the cover doesn't load: {err}"))),
+            Ok(data) if image::guess_format(&data).is_err() => problems.push((true, "the cover isn't an image".into())),
+            Ok(data) if data.len() > COVER_LIMIT => problems.push((
+                false,
+                format!(
+                    "the cover is {:.1} MB (more than {} MB isn't shown)",
+                    data.len() as f64 / 1e6,
+                    COVER_LIMIT / 1_000_000
+                ),
+            )),
+            Ok(_) => {}
+        }
+    }
+    problems
+}
+
+/// Covers larger than this aren't shown
+pub const COVER_LIMIT: usize = 8_000_000;
 
 #[cfg(test)]
 mod tests {

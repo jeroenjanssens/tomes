@@ -124,6 +124,15 @@ enum Cmd {
         #[arg(long)]
         clear: bool,
     },
+    /// Check every book in a list (default: the built-in books.toml): does
+    /// it open, with an outline, in the listed format, with its cover?
+    #[command(hide = true)]
+    CheckBooks {
+        file: Option<PathBuf>,
+        /// Print a Markdown report (for an issue)
+        #[arg(long)]
+        markdown: bool,
+    },
     /// Show where the configuration lives, or create it
     Config {
         /// Write an example configuration file if there is none
@@ -362,6 +371,58 @@ fn run(profile: &Profile) -> Result<()> {
                 say!("{:>8.1} MB  {:<14} {}", size as f64 / 1e6, age, e.file_name().to_string_lossy());
             }
             return Ok(());
+        }
+        Some(Cmd::CheckBooks { file, markdown }) => {
+            let text = match file {
+                Some(f) => std::fs::read_to_string(f).with_context(|| format!("can't read {}", f.display()))?,
+                None => library::BUILT_IN.to_string(),
+            };
+            let list = library::parse(&text, "books.toml");
+            source::set_cache_days(0);
+            let results: Vec<_> = std::thread::scope(|s| {
+                let handles: Vec<_> = list
+                    .books
+                    .chunks(list.books.len().div_ceil(8).max(1))
+                    .map(|chunk| s.spawn(move || chunk.iter().map(|e| (e, library::check(e))).collect::<Vec<_>>()))
+                    .collect();
+                handles.into_iter().flat_map(|h| h.join().unwrap_or_default()).collect()
+            });
+            let broken: Vec<_> = results.iter().filter(|(_, p)| !p.is_empty()).collect();
+            let errors = list.warnings.len() + broken.iter().filter(|(_, p)| p.iter().any(|(e, _)| *e)).count();
+            if *markdown {
+                say!(
+                    "Checked {} books in books.toml: {} with problems.\n",
+                    list.books.len(),
+                    broken.len() + list.warnings.len()
+                );
+                for w in &list.warnings {
+                    say!("- **books.toml**: {w}");
+                }
+                for (e, problems) in &broken {
+                    for (error, p) in problems {
+                        say!("- {} [{}]({}): {p}", if *error { "❌" } else { "⚠️" }, e.full_title(), e.url);
+                    }
+                }
+            } else {
+                for w in &list.warnings {
+                    say!("books.toml: {w}");
+                }
+                for (e, problems) in &results {
+                    if problems.is_empty() {
+                        say!("ok    {}", e.full_title());
+                    }
+                    for (error, p) in problems {
+                        say!("{} {}: {p}", if *error { "error" } else { "warn " }, e.full_title());
+                    }
+                }
+            }
+            std::process::exit(if errors > 0 {
+                1
+            } else if broken.is_empty() {
+                0
+            } else {
+                2
+            });
         }
         Some(Cmd::Config { check: true, .. }) => {
             let mut problems = Vec::new();
