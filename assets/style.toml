@@ -29,14 +29,9 @@ strikethrough = true
 [style.code]
 color = "cyan"
 
-[style.kbd]
-color = "cyan"
-
 [style.link]
 color = "bright-blue"
 underline = true
-
-[style.link_visited]
 
 [style.footnote_ref]
 color = "bright-blue"
@@ -48,12 +43,27 @@ color = "magenta"
 
 [style.heading]
 bold = true
+margin_top = 1                # blank lines above
+margin_bottom = 1
+align = "left"                # "center", "right"
+indent = 0
+case = "as-is"                # "upper", "lower", "title"
+prefix = ""                   # e.g. "§ "
+suffix = ""
+border = "none"               # "rounded", "square", "heavy", "double", "ascii"
+box_width = "text"            # with a border: "text" fits the title, "full" the column
+padding = 1                   # inside the border: columns, or [lines, columns]
+rule = ""                     # the line under it: a character, or "" for none
 
 [style.heading.h1]
 color = "blue"
+rule = "━"
+rule_width = "full"           # "full", "text", or columns
 
 [style.heading.h2]
 color = "blue"
+rule = "─"
+rule_width = "text"
 
 [style.heading.h3]
 
@@ -67,40 +77,63 @@ italic = true
 italic = true
 
 [style.heading.number]
+show = true                   # false, or "chapters" (only chapter numbers)
+format = "{n} "               # {n} is 5.1, {last} 1, {chapter} 5
+
+[style.heading.h1.number]
+format = "{n}\u00a0 "         # a space that doesn't break, and a space
+
+[style.heading.h2.number]
+[style.heading.h3.number]
+[style.heading.h4.number]
+[style.heading.h5.number]
+[style.heading.h6.number]
 
 # ── Blocks ──────────────────────────────────────────────────────────────
 
 [style.paragraph]
+margin_bottom = 1
 
 [style.quote]
 dim = true
 italic = true
+bar = "│"
 
 [style.list]
 
 [style.list.bullet]
 color = "blue"
+bullets = ["•", "◦", "▪", "‣"]   # per level
 
 [style.list.number]
 color = "blue"
+format = "{n}."
 
 [style.definition]
 
 [style.definition.term]
+bold = true
 
 [style.definition.body]
+indent = 4
 
 [style.rule]
 dim = true
+rule = "─"
+rule_width = "full"
 
 [style.tabset]
 
 [style.tabset.title]
 bold = true
 italic = true
+marker = "▍"
 marker_color = "blue"
 
 [style.callout]
+bar = "▌"
+icon = ""                     # e.g. "ℹ"
+collapsed_marker = "▸"
 
 [style.callout.title]
 bold = true
@@ -129,6 +162,7 @@ color = "bright-black"
 
 [style.code_block]
 background = "mix:6"
+border = "none"               # "rounded": also a border (Space k, code_blocks = "border")
 
 [style.code_block.label]
 dim = true
@@ -193,6 +227,7 @@ bold = true
 # ── Figures and tables ──────────────────────────────────────────────────
 
 [style.figure]
+align = "center"
 
 [style.figure.caption]
 italic = true
@@ -202,9 +237,13 @@ dim = true
 
 [style.math_display]
 color = "magenta"
+indent = 4
 
 [style.table]
-dim = true
+dim = true                    # the border
+border = "square"             # "rounded", "heavy", "double", "ascii", "minimal", "none"
+header_rule = "double"        # the line under the header: also "square", "heavy", "none"
+stripes = false               # or a color for every other row, like "mix:4"
 
 [style.table.header]
 bold = true
@@ -215,7 +254,10 @@ italic = true
 # ── Footnotes ───────────────────────────────────────────────────────────
 
 [style.footnotes]
-dim = true
+dim = true                    # the rule
+rule = "─"
+rule_width = 20
+title = "Footnotes"
 
 [style.footnotes.label]
 color = "blue"
@@ -242,6 +284,7 @@ bold = true
 
 [style.sidebar.chapter_read]
 dim = true
+mark = "✓"
 
 [style.sidebar.section]
 dim = true
@@ -251,11 +294,14 @@ color = "blue"
 dim = false
 
 [style.sidebar.current_marker]
+mark = "▸"
 
 [style.sidebar.selected]
 reverse = true
 
 [style.sidebar.number]
+show = true
+format = "{n}  "
 
 # ── Around the text ─────────────────────────────────────────────────────
 

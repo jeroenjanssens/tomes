@@ -33,6 +33,10 @@ pub struct Style {
     pub note: bool,
     /// A kind of token in colored code (its color comes from the style)
     pub token: Option<crate::style::Token>,
+    /// The number of a heading (styled with `heading.number`)
+    pub number: bool,
+    /// A striped row of a table
+    pub stripe: bool,
 }
 
 /// A piece of text with one style, maybe part of a link

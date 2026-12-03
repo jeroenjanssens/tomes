@@ -81,6 +81,8 @@ pub struct Config {
     pub library_url: String,
     /// The width of a cover in the library's grid, in columns
     pub cover_width: u16,
+    /// What every element looks like, on top of the default (and a preset)
+    pub style: toml::Table,
 }
 
 impl Default for Config {
@@ -111,6 +113,7 @@ impl Default for Config {
             cache_days: 7,
             library_url: crate::library::DEFAULT_URL.into(),
             cover_width: 20,
+            style: toml::Table::new(),
         }
     }
 }
@@ -159,6 +162,13 @@ pub fn state_path() -> Option<PathBuf> {
 }
 
 impl Config {
+    /// The style: the default with `[style]` on top, and what's wrong with it
+    pub fn style_sheet(&self) -> (crate::style::StyleSheet, Vec<crate::style::Warning>) {
+        let path = config_path().map(|p| p.display().to_string()).unwrap_or_else(|| "config.toml".into());
+        let text = config_path().and_then(|p| std::fs::read_to_string(p).ok()).unwrap_or_default();
+        crate::style::load(&self.style, &text, &path)
+    }
+
     pub fn load() -> (Config, Option<String>) {
         let Some(path) = config_path() else { return (Config::default(), None) };
         match std::fs::read_to_string(&path) {

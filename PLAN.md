@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–6. How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–7. How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -841,3 +841,21 @@ Each step ends with tests passing and a commit; a release after each group.
   `cat` in book colors and two schemes, light and dark, on every fixture
   page, and the reader's screens (text, outline, picker, hints) in all
   three modes, byte for byte against the previous build.
+- **Step 7** (styles, step 3): the layout reads the style through the
+  theme (`Options::theme`), so a property can differ per mode; switching
+  colors lays the page out again. Margins: between two blocks, the larger
+  of the first's `margin_bottom` and the second's `margin_top` (default 1
+  each), so `0` on both makes a heading stick to its text. Boxes (headings,
+  callouts) are drawn as text in the layout, not as a new kind of line
+  decoration, so `cat` shows them too; a callout's box closes at the right
+  edge of the text column. A heading's number gets a segment of its own
+  only when `heading.number` has text properties (otherwise the bytes of
+  the snapshot would change). Code blocks: `code_block.border` sets the
+  default of `Space k` (the saved choice and `code_blocks` still win); the
+  code's padding stays fixed. Not done yet, and left out of the registry
+  until they are: `superscript` (footnote marks are always ¹), drawing
+  `link_visited` differently. **`style = "…"` and `[style]` can't both be
+  in `config.toml`** (TOML doesn't allow a key to be text and a table), so
+  the preset goes inside the table: `[style]` with `preset = "minimal"`.
+  Snapshot identical; so are `cat` in book colors (light and dark) and two
+  schemes, and the reader's screens in all three modes.

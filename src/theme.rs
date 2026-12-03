@@ -52,6 +52,9 @@ pub enum Role {
     TabsetTitle,
     /// mdBook's hidden lines, and folded output
     Hidden,
+    DefinitionTerm,
+    /// The border of a box around an element
+    Border(Element),
 }
 
 pub fn callout_kind(kind: &str) -> u8 {
@@ -165,6 +168,12 @@ impl Theme {
             code_border: false,
             sheet: crate::style::default_arc(),
         }
+    }
+
+    /// Terminal colors, dark, and the default style (for tests and the index)
+    pub fn default_ref() -> &'static Theme {
+        static T: std::sync::OnceLock<Theme> = std::sync::OnceLock::new();
+        T.get_or_init(|| Theme::new(ColorMode::Terminal, true, true, &[]))
     }
 
     /// The book's own palettes (or the defaults)
@@ -361,6 +370,9 @@ impl Theme {
         if let Some(c) = p.background {
             t = t.bg(self.color(c));
         }
+        if let Some(c) = p.underline_color {
+            t = t.underline_color(self.color(c));
+        }
         let mut flag = |on: Option<bool>, m: Modifier| match on {
             Some(true) => t = t.add_modifier(m),
             Some(false) => t = t.remove_modifier(m),
@@ -415,12 +427,27 @@ impl Theme {
             Role::Hidden => self.el(Element::CodeBlockHidden),
             Role::Button => self.el(Element::CodeBlockButton),
             Role::Math => self.el(Element::MathDisplay),
+            Role::DefinitionTerm => self.el(Element::DefinitionTerm),
+            Role::Border(e) => {
+                let p = self.props(e);
+                self.line_style(p.border_color.or(p.color))
+            }
         }
     }
 
     /// Resolve a piece of text
     pub fn style(&self, role: Role, s: &Style, link: bool) -> TStyle {
         let mut t = self.role_style(role);
+        if s.number {
+            if let Role::Heading(l) = role {
+                t = t.patch(self.el(Element::heading_number(l)));
+            }
+        }
+        if s.stripe {
+            if let Some(Some(c)) = self.props(Element::Table).stripes {
+                t = t.bg(self.color(c));
+            }
+        }
         if let Some(tok) = s.token {
             t = t.patch(self.el(Element::of_token(tok)));
         }

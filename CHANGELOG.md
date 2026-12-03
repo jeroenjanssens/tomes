@@ -19,6 +19,13 @@
   `dark_scheme` / `light_scheme` in the configuration. `tomes schemes`
   lists them. A book without its own palette now goes straight from the
   terminal's colors to a scheme.
+- **Styles**: `[style]` in `config.toml` changes what any element looks
+  like: colors and text attributes, alignment, margins, indents, case,
+  prefixes, rules under headings, boxes around headings and callouts,
+  table borders and stripes, bullets, bars, and number formats
+  (`"Chapter {n}: "`). The default is `assets/style.toml`; `tomes config
+  --check` says what's wrong with yours, with the line. `:reload` reads it
+  again (`:refresh` still downloads the book again).
 - **Your own list**: a `books.toml` next to `config.toml` adds private
   books and books on your computer to `Space o`.
 - `tomes config --check` reports problems in the configuration, the keys,

@@ -88,10 +88,8 @@ elements! {
     Emphasis => "emphasis", None, Text, "Emphasized text (`*text*`, `<em>`)";
     Strong => "strong", None, Text, "Strong text (`**text**`, `<strong>`), and bold terminal output";
     Strikethrough => "strikethrough", None, Text, "Struck-through text (`~~text~~`)";
-    Code => "code", None, Text, "Inline code";
-    Kbd => "kbd", None, Text, "Keys (`<kbd>`)";
+    Code => "code", None, Text, "Inline code, and keys (`<kbd>`)";
     Link => "link", None, Text, "A link";
-    LinkVisited => "link_visited", Some(E::Link), Text, "A link to a page you've read";
     FootnoteRef => "footnote_ref", None, Text, "The mark of a footnote in the text";
     Math => "math", None, Text, "Inline math";
 
@@ -440,7 +438,6 @@ pub struct Props {
     pub strikethrough: Option<bool>,
     pub underline: Option<Underline>,
     pub underline_color: Option<ColorSpec>,
-    pub superscript: Option<bool>,
     pub align: Option<Align>,
     pub text_align: Option<Align>,
     pub margin_top: Option<u16>,
@@ -555,12 +552,6 @@ pub const PROPERTIES: &[Property] = &[
     Property { name: "strikethrough", kind: Kind::Bool, about: "A line through the text", applies: Applies::All },
     Property { name: "underline", kind: Kind::Underline, about: "A line under the text", applies: Applies::All },
     Property { name: "underline_color", kind: Kind::Color, about: "The color of the underline", applies: Applies::All },
-    Property {
-        name: "superscript",
-        kind: Kind::Bool,
-        about: "Footnote marks as ¹ instead of [1]",
-        applies: Applies::Only(&[E::FootnoteRef]),
-    },
     Property {
         name: "align",
         kind: Kind::Align,
@@ -740,7 +731,6 @@ impl Props {
             "dim" => self.dim = Some(as_bool(v)?),
             "reverse" => self.reverse = Some(as_bool(v)?),
             "strikethrough" => self.strikethrough = Some(as_bool(v)?),
-            "superscript" => self.superscript = Some(as_bool(v)?),
             "underline" => self.underline = Some(as_choice(v, Underline::parse, Underline::VALUES)?),
             "align" => self.align = Some(as_choice(v, Align::parse, Align::VALUES)?),
             "text_align" => self.text_align = Some(as_choice(v, Align::parse, Align::VALUES)?),
@@ -824,7 +814,6 @@ impl Props {
             strikethrough,
             underline,
             underline_color,
-            superscript,
             align,
             text_align,
             margin_top,
@@ -907,8 +896,12 @@ impl std::fmt::Display for Warning {
 
 /// The line of `[style.a.b]` (or `[a.b]`) and of `key` under it
 fn find_line(text: &str, path: &[&str], key: Option<&str>) -> Option<usize> {
-    let headers = [format!("[style.{}]", path.join(".")), format!("[{}]", path.join("."))];
-    let mut in_table = path.is_empty();
+    let headers = if path.is_empty() {
+        vec!["[style]".to_string()]
+    } else {
+        vec![format!("[style.{}]", path.join(".")), format!("[{}]", path.join("."))]
+    };
+    let mut in_table = false;
     for (i, l) in text.lines().enumerate() {
         let t = l.trim();
         if t.starts_with('[') {
@@ -1100,6 +1093,26 @@ impl StyleSheet {
     pub fn own(&self, el: Element, layer: Layer) -> Option<&Props> {
         self.layers.get(&layer).and_then(|l| l.get(&el))
     }
+}
+
+/// The default style with a `[style]` table (from `config.toml`) on top
+pub fn load(table: &toml::Table, text: &str, file: &str) -> (StyleSheet, Vec<Warning>) {
+    let mut sheet = StyleSheet::default();
+    sheet.add_toml(DEFAULT, "assets/style.toml");
+    let mut warnings = Vec::new();
+    let mut table = table.clone();
+    if let Some(p) = table.remove("preset") {
+        warnings.push(Warning {
+            file: file.into(),
+            line: find_line(text, &[], Some("preset")),
+            message: format!("there are no presets yet ({p})"),
+        });
+    }
+    let mut mine = StyleSheet::default();
+    mine.add_table(&table, text, file, &mut warnings);
+    sheet.merge(&mine);
+    sheet.resolve();
+    (sheet, warnings)
 }
 
 #[cfg(test)]

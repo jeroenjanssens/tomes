@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use crate::book::Book;
 use crate::layout::{self, Options, TargetKind};
-use crate::model::{Block, Page, Target, TermLineKind};
+use crate::model::{Block, Page, Run, Target, TermLineKind};
 use crate::search::{self, Index, Kind};
 use crate::source::DirSource;
 
@@ -46,6 +46,7 @@ fn lay(page: &Page, width: usize) -> layout::Layout {
         cell_aspect: 2.0,
         max_image_rows: 20,
         buttons: true,
+        theme: crate::theme::Theme::default_ref(),
     };
     layout::layout(page, &opts)
 }
@@ -269,6 +270,7 @@ fn folding_keeps_units_stable() {
         cell_aspect: 2.0,
         max_image_rows: 20,
         buttons: true,
+        theme: crate::theme::Theme::default_ref(),
     };
     let l = layout::layout(p, &opts);
     assert!(l.lines.len() < lay(p, 80).lines.len());
@@ -498,4 +500,236 @@ fn a_scheme_gives_its_colors() {
     let out = crate::ui::ansi(&l, &theme, true);
     // Headings are color 4: Nord's #81a1c1
     assert!(out.contains("38;2;129;161;193"), "{out}");
+}
+
+// ---------------------------------------------------------------- styles
+
+/// A theme with a style on top of the default
+fn styled(style: &str) -> crate::theme::Theme {
+    let t: toml::Table = toml::from_str(style).unwrap();
+    let table = t.get("style").and_then(|s| s.as_table()).cloned().unwrap_or_default();
+    let (sheet, w) = crate::style::load(&table, style, "test");
+    assert!(w.is_empty(), "{w:?}");
+    let mut theme = crate::theme::Theme::new(crate::theme::ColorMode::Terminal, true, true, &[]);
+    theme.sheet = Arc::new(sheet);
+    theme
+}
+
+fn lay_styled(page: &Page, width: usize, theme: &crate::theme::Theme) -> layout::Layout {
+    let none = HashSet::new();
+    let size = |_: &str| None;
+    let opts = Options {
+        width,
+        folded: &none,
+        toggled: &none,
+        fold_output_after: 30,
+        images: false,
+        image_size: &size,
+        cell_aspect: 2.0,
+        max_image_rows: 20,
+        buttons: false,
+        theme,
+    };
+    layout::layout(page, &opts)
+}
+
+fn styled_lines(href: &str, style: &str) -> Vec<String> {
+    let mut book = fixture();
+    let page = book.page(href).unwrap();
+    lay_styled(&page, 60, &styled(style)).lines.iter().map(|l| l.text().replace('\u{a0}', " ")).collect()
+}
+
+fn small_page(blocks: Vec<Block>) -> Page {
+    Page { href: "x.html".into(), blocks, ..Default::default() }
+}
+
+#[test]
+fn style_centers_headings() {
+    let l = styled_lines("tables.html", "[style.heading.h1]\nalign = \"center\"\nrule_width = \"text\"\n");
+    let i = l.iter().position(|t| t.trim() == "1  Tables").unwrap();
+    assert_eq!(l[i], format!("{}1  Tables", " ".repeat((60 - 9) / 2)));
+    assert_eq!(l[i + 1], format!("{}{}", " ".repeat((60 - 9) / 2), "━".repeat(9)));
+}
+
+#[test]
+fn style_boxes_headings() {
+    let l = styled_lines("tables.html", "[style.heading.h1]\nborder = \"rounded\"\nrule = \"\"\n");
+    let i = l.iter().position(|t| t.contains("1  Tables")).unwrap();
+    assert_eq!(l[i - 1], format!("╭{}╮", "─".repeat(11)));
+    assert_eq!(l[i], "│ 1  Tables │");
+    assert_eq!(l[i + 1], format!("╰{}╯", "─".repeat(11)));
+    // As wide as the column, centered, with padding
+    let l = styled_lines(
+        "tables.html",
+        "[style.heading.h1]\nborder = \"double\"\nbox_width = \"full\"\nalign = \"center\"\npadding = [1, 2]\nrule = \"\"\n",
+    );
+    let i = l.iter().position(|t| t.contains("1  Tables")).unwrap();
+    assert_eq!(l[i - 2], format!("╔{}╗", "═".repeat(58)));
+    assert_eq!(l[i - 1], format!("║{}║", " ".repeat(58)));
+    assert_eq!(l[i].chars().count(), 60);
+    assert_eq!(l[i].trim_matches('║').trim(), "1  Tables");
+}
+
+#[test]
+fn style_case_prefix_and_numbers() {
+    let l = styled_lines(
+        "tables.html",
+        r#"
+[style.heading.h1]
+case = "upper"
+[style.heading.h1.number]
+format = "Chapter {n}: "
+[style.heading.h2]
+prefix = "§ "
+[style.heading.h2.number]
+format = "{last}) "
+"#,
+    );
+    assert!(l.contains(&"Chapter 1: TABLES".to_string()), "{l:?}");
+    assert!(l.contains(&"§ 1) Math".to_string()), "{l:?}");
+    let l = styled_lines("tables.html", "[style.heading.number]\nshow = false\n");
+    assert!(l.contains(&"Tables".to_string()) && l.contains(&"Math".to_string()), "{l:?}");
+    let l = styled_lines("tables.html", "[style.heading.number]\nshow = \"chapters\"\n");
+    assert!(l.contains(&"1  Tables".to_string()) && l.contains(&"Math".to_string()), "{l:?}");
+}
+
+#[test]
+fn style_bullets_bars_and_margins() {
+    let page = small_page(vec![
+        Block::Heading { level: 2, number: None, runs: vec![Run::plain("Title")], id: None },
+        Block::Para(vec![Run::plain("Text.")]),
+        Block::List {
+            ordered: false,
+            start: 1,
+            markers: None,
+            items: vec![vec![Block::Para(vec![Run::plain("one")])], vec![Block::Para(vec![Run::plain("two")])]],
+        },
+        Block::List {
+            ordered: true,
+            start: 1,
+            markers: None,
+            items: vec![vec![Block::Para(vec![Run::plain("first")])]],
+        },
+        Block::Quote(vec![Block::Para(vec![Run::plain("A quote.")])]),
+    ]);
+    let theme = styled(
+        r#"
+[style.heading]
+margin_bottom = 0
+[style.heading.h2]
+rule = ""
+[style.paragraph]
+margin_top = 0
+[style.list.bullet]
+bullets = ["-"]
+[style.list.number]
+format = "{n})"
+[style.quote]
+bar = "┃"
+indent = 2
+"#,
+    );
+    let l: Vec<String> = lay_styled(&page, 40, &theme).lines.iter().map(|l| l.text()).collect();
+    let i = l.iter().position(|t| t == "Title").unwrap();
+    assert_eq!(l[i + 1], "Text.", "{l:?}");
+    assert!(l.contains(&"- one".to_string()) && l.contains(&"- two".to_string()), "{l:?}");
+    assert!(l.contains(&"1) first".to_string()), "{l:?}");
+    assert!(l.contains(&"  ┃ A quote.".to_string()), "{l:?}");
+}
+
+#[test]
+fn style_table_borders_and_stripes() {
+    let first = |style: &str| {
+        let l = styled_lines("tables.html", style);
+        l.into_iter().skip_while(|t| !t.starts_with("Table 1.1")).skip(1).take(4).collect::<Vec<_>>()
+    };
+    assert!(first("[style.table]\nborder = \"rounded\"\n")[0].starts_with('╭'));
+    let ascii = first("[style.table]\nborder = \"ascii\"\n");
+    assert!(ascii[0].starts_with("+-") && ascii[1].starts_with("| Tool") && ascii[2].starts_with("+="), "{ascii:?}");
+    let minimal = first("[style.table]\nborder = \"minimal\"\nheader_rule = \"square\"\n");
+    assert!(minimal[0].trim_start().starts_with("Tool") && minimal[1].starts_with("────"), "{minimal:?}");
+    assert!(first("[style.table]\nheader_rule = \"heavy\"\n")[2].starts_with('┝'));
+    // Stripes: every other row of the body
+    let theme = styled("[style.table]\nstripes = \"mix:8\"\n");
+    let mut book = fixture();
+    let page = book.page("tables.html").unwrap();
+    let lay = lay_styled(&page, 60, &theme);
+    let striped: Vec<String> =
+        lay.lines.iter().filter(|l| l.segs.iter().any(|s| s.style.stripe)).map(|l| l.text()).collect();
+    assert!(striped.iter().any(|t| t.contains("csvkit")), "{striped:?}");
+    assert!(!striped.iter().any(|t| t.contains("jq ") || t.contains("xsv")), "{striped:?}");
+    let ansi = crate::ui::ansi(&lay, &theme, true);
+    assert!(ansi.contains("48;5;236"), "the stripe's background");
+}
+
+#[test]
+fn style_centers_captions() {
+    let l = styled_lines("code.html", "[style.figure.caption]\nalign = \"center\"\n");
+    let c = l.iter().find(|t| t.contains("Figure 2.1: A circle")).unwrap();
+    assert_eq!(c.len() - c.trim_start().len(), (60 - "Figure 2.1: A circle".len()) / 2);
+}
+
+#[test]
+fn style_boxes_callouts() {
+    let l = styled_lines("code.html", "[style.callout]\nborder = \"rounded\"\nicon = \"ℹ\"\n");
+    let i = l.iter().position(|t| t.contains("A tip")).unwrap();
+    assert!(l[i - 1].starts_with('╭') && l[i - 1].ends_with('╮'), "{:?}", &l[i - 1..i + 4]);
+    assert!(l[i].starts_with("│ ℹ A tip") && l[i].ends_with('│'), "{:?}", l[i]);
+    assert_eq!(l[i].chars().count(), 60);
+    assert!(l[i + 3].starts_with('╰'), "{:?}", &l[i..i + 4]);
+}
+
+#[test]
+fn random_styles_never_panic() {
+    let books = [
+        "tests/fixtures/quarto-book/_book",
+        "tests/fixtures/dsatcl",
+        "tests/fixtures/bookdown/_book-gitbook",
+        "tests/fixtures/jupyterbook/html",
+        "tests/fixtures/mdbook/book",
+    ];
+    let values: &[(&str, &[&str])] = &[
+        ("align", &["\"left\"", "\"center\"", "\"right\""]),
+        ("border", &["\"none\"", "\"rounded\"", "\"double\"", "\"ascii\"", "\"minimal\""]),
+        ("padding", &["0", "5", "[3, 40]", "[200, 200]"]),
+        ("indent", &["0", "7", "200"]),
+        ("margin_top", &["0", "3"]),
+        ("prefix", &["\"\"", "\"§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§§ \""]),
+        ("case", &["\"upper\"", "\"title\""]),
+        ("box_width", &["\"text\"", "\"full\""]),
+        ("rule_width", &["\"full\"", "\"text\"", "0", "500"]),
+        ("rule", &["\"\"", "\"═\"", "\"ab\""]),
+    ];
+    let elements = ["heading", "heading.h1", "heading.h2", "paragraph", "callout", "quote", "table", "figure.caption"];
+    let mut seed = 42u64;
+    let mut rand = |n: usize| {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (seed >> 33) as usize % n
+    };
+    for round in 0..12 {
+        let mut style = String::new();
+        for e in elements {
+            style.push_str(&format!("[style.{e}]\n"));
+            for (k, vs) in values {
+                let p = crate::style::Property::get(k).unwrap();
+                if rand(2) == 0 && p.applies_to(crate::style::Element::from_name(e).unwrap()) {
+                    style.push_str(&format!("{k} = {}\n", vs[rand(vs.len())]));
+                }
+            }
+        }
+        let t: toml::Table = toml::from_str(&style).unwrap();
+        let (sheet, _) = crate::style::load(t["style"].as_table().unwrap(), &style, "random");
+        let mut theme = crate::theme::Theme::new(crate::theme::ColorMode::Terminal, true, true, &[]);
+        theme.sheet = Arc::new(sheet);
+        for b in books {
+            let mut book = open(&root().join(b));
+            book.load_all_now();
+            for href in book.order.clone() {
+                let page = book.page(&href).unwrap();
+                for width in [20, 81] {
+                    let _ = lay_styled(&page, width + round, &theme);
+                }
+            }
+        }
+    }
 }

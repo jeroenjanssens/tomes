@@ -445,6 +445,7 @@ impl App {
             cell_aspect: images.cell_aspect(),
             max_image_rows: self.config.max_image_rows.min(self.view_h().saturating_sub(2)).max(4),
             buttons: true,
+            theme: &self.theme,
         };
         let had = !self.layout.lines.is_empty() && self.layout.width > 0;
         self.layout = layout::layout(&self.page, &opts);
@@ -1310,6 +1311,7 @@ impl App {
             cell_aspect: 2.0,
             max_image_rows: 1,
             buttons: false,
+            theme: &self.theme,
         };
         layout::layout(page, &opts)
     }
@@ -1562,6 +1564,30 @@ impl App {
         self.theme.mode = mode;
         self.state.colors = Some(mode);
         self.needs_clear = true;
+        // A style can lay things out differently per mode
+        self.layout_dirty = true;
+    }
+
+    /// `:reload`: read the style in config.toml again
+    fn reload_config(&mut self) {
+        let (config, error) = Config::load();
+        if let Some(e) = error {
+            self.toast(format!("Config error: {e}"));
+            return;
+        }
+        let (sheet, warnings) = config.style_sheet();
+        self.config.style = config.style;
+        self.theme.sheet = std::sync::Arc::new(sheet);
+        self.layout_dirty = true;
+        self.needs_clear = true;
+        self.build_sidebar();
+        match warnings.first() {
+            Some(w) if warnings.len() > 1 => {
+                self.toast(format!("Style: {w} (and {} more: tomes config --check)", warnings.len() - 1))
+            }
+            Some(w) => self.toast(format!("Style: {w}")),
+            None => self.toast("Reloaded the style from config.toml"),
+        }
     }
 
     /// Light or dark. With the terminal's colors the terminal decides the
@@ -1574,6 +1600,7 @@ impl App {
         self.theme.dark = dark;
         self.state.dark = Some(dark);
         self.needs_clear = true;
+        self.layout_dirty = true;
     }
 
     fn colors_message(&self) -> String {
@@ -1647,6 +1674,7 @@ impl App {
             self.theme.mode = ColorMode::Scheme;
             self.theme.dark = s.dark();
             self.needs_clear = true;
+            self.layout_dirty = true;
         }
     }
 
@@ -1656,6 +1684,7 @@ impl App {
             if let Some(t) = self.before_preview.take() {
                 self.theme = t;
                 self.needs_clear = true;
+                self.layout_dirty = true;
             }
         }
     }
@@ -2034,9 +2063,22 @@ impl App {
             }
             let current = c.href == self.page.href;
             let indent = "  ".repeat(c.depth as usize);
+            let np = self.theme.props(crate::style::Element::SidebarNumber);
+            let show = match np.show.unwrap_or(crate::style::Show::Yes) {
+                crate::style::Show::Yes => true,
+                crate::style::Show::No => false,
+                crate::style::Show::Chapters => c.depth == 0,
+            };
             let label = match &c.number {
-                Some(n) => format!("{indent}{n}  {}", c.title),
-                None => format!("{indent}{}", c.title),
+                Some(n) if show => {
+                    let f = np.format.as_deref().unwrap_or("{n}  ");
+                    let num = f
+                        .replace("{n}", n)
+                        .replace("{last}", n.rsplit('.').next().unwrap_or(n))
+                        .replace("{chapter}", n.split('.').next().unwrap_or(n));
+                    format!("{indent}{num}{}", c.title)
+                }
+                _ => format!("{indent}{}", c.title),
             };
             items.push(SidebarItem {
                 depth: 0,
@@ -3106,7 +3148,8 @@ impl App {
         match cmd {
             "q" | "quit" | "q!" | "wq" | "x" => self.quit = true,
             "toc" | "chapters" => self.open_chapters(),
-            "refresh" | "reload" => self.refresh_book(),
+            "refresh" => self.refresh_book(),
+            "reload" => self.reload_config(),
             "info" => {
                 let b = &self.book;
                 let pages = b.order.len();
@@ -3622,6 +3665,7 @@ const COMMANDS: &[&str] = &[
     "images",
     "info",
     "refresh",
+    "reload",
     "target",
     "run",
     "terminal",

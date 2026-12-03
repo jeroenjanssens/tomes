@@ -284,6 +284,7 @@ fn make_theme(cli: &Cli, config: &Config, state: &State, book: &Book, detect: bo
         config.dark.or(state.dark).or_else(|| if detect { detect_dark() } else { None }).unwrap_or(true)
     };
     let mut theme = Theme::new(mode, dark, truecolor(), &book.info.palettes);
+    theme.sheet = std::sync::Arc::new(config.style_sheet().0);
     theme.dark_scheme =
         schemes::palette_or_default(config.dark_scheme.as_deref().or(state.dark_scheme.as_deref()), true);
     theme.light_scheme =
@@ -291,7 +292,10 @@ fn make_theme(cli: &Cli, config: &Config, state: &State, book: &Book, detect: bo
     if let Some(s) = &scheme {
         theme.set_scheme(&s.name, s.palette);
     }
-    theme.code_border = config.code_blocks.as_deref().or(state.code_blocks.as_deref()) == Some("border");
+    theme.code_border = match config.code_blocks.as_deref().or(state.code_blocks.as_deref()) {
+        Some(v) => v == "border",
+        None => theme.props(crate::style::Element::CodeBlock).border.is_some_and(|b| b != crate::style::Border::None),
+    };
     theme
 }
 
@@ -505,6 +509,7 @@ fn run(profile: &Profile) -> Result<()> {
             problems.extend(keys::Keymap::new(&config.keys_preset, &config.keys).1);
             problems.extend(library::books().1);
             problems.extend(schemes::warnings());
+            problems.extend(config.style_sheet().1.iter().map(|w| w.to_string()));
             for name in [&config.dark_scheme, &config.light_scheme].into_iter().flatten() {
                 if schemes::get(name).is_none() {
                     problems.push(format!("No scheme {name:?} (`{} schemes` lists them)", profile.name));
@@ -688,6 +693,7 @@ fn run(profile: &Profile) -> Result<()> {
                 cell_aspect: 2.0,
                 max_image_rows: 1,
                 buttons: false,
+                theme: &theme,
             };
             let lay = layout::layout(&page, &opts);
             let text = ui::ansi(&lay, &theme, color);
@@ -712,6 +718,7 @@ fn run(profile: &Profile) -> Result<()> {
     }
 
     library::refresh_in_background(&config.library_url, config.cache_days);
+    let config_style_warning = config.style_sheet().1.first().map(|w| w.to_string());
     let (keymap, key_errors) = keys::Keymap::new(&config.keys_preset, &config.keys);
     if cli.no_mouse {
         config.mouse = Some(false);
@@ -765,6 +772,8 @@ fn run(profile: &Profile) -> Result<()> {
         app.toast(format!("Config error: {e}"));
     } else if let Some(e) = key_errors.first() {
         app.toast(format!("Config: {e}"));
+    } else if let Some(w) = config_style_warning {
+        app.toast(format!("Style: {w}"));
     } else if let Some(e) = library::books().1.first() {
         app.toast(e.clone());
     } else if no_book {

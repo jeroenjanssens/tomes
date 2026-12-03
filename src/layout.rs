@@ -7,6 +7,7 @@ use std::collections::{HashMap, HashSet};
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 use crate::model::*;
+use crate::style::{Align as BlockAlign, Border, BoxWidth, Case, Element, Props, RuleWidth, Show};
 use crate::theme::{callout_kind, Role};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -172,6 +173,8 @@ pub struct Options<'a> {
     pub cell_aspect: f32,
     pub max_image_rows: usize,
     pub buttons: bool,
+    /// The style: alignment, margins, rules, borders, …
+    pub theme: &'a crate::theme::Theme,
 }
 
 #[derive(Clone)]
@@ -227,8 +230,16 @@ pub fn layout(page: &Page, opts: &Options) -> Layout {
         b.blank(&ctx);
         b.cur_unit = b.next_seq();
         b.out.footnotes_start = Some(b.out.lines.len());
-        b.emit(&mut ctx, vec![Seg::new("─".repeat(opts.width.min(20)), Role::FootnoteRule)], LineOpts::default());
-        b.emit(&mut ctx, vec![Seg::new("Footnotes", Role::Heading(3))], LineOpts::default());
+        let fp = opts.theme.props(Element::Footnotes).clone();
+        let rule = fp.rule.as_deref().unwrap_or("─");
+        if !rule.is_empty() {
+            let w = rule_width(fp.rule_width.unwrap_or(RuleWidth::Cols(20)), opts.width, opts.width);
+            b.emit(&mut ctx, vec![Seg::new(repeat_to(rule, w), Role::FootnoteRule)], LineOpts::default());
+        }
+        let title = fp.title.as_deref().unwrap_or("Footnotes");
+        if !title.is_empty() {
+            b.emit(&mut ctx, vec![Seg::new(title, Role::Heading(3))], LineOpts::default());
+        }
         b.blank(&ctx);
         let label_w = page.footnotes.iter().map(|f| f.label.width()).max().unwrap_or(1) + 2;
         for f in &page.footnotes {
@@ -299,18 +310,24 @@ impl<'a> Builder<'a> {
         idx
     }
 
-    fn blank(&mut self, ctx: &Ctx) {
-        let mut segs = ctx.rest.clone();
-        // Trim trailing spaces of the prefix
-        while let Some(last) = segs.last_mut() {
-            let t = last.text.trim_end().to_string();
-            if t.is_empty() {
-                segs.pop();
-            } else {
-                last.text = t;
-                break;
-            }
+    fn props(&self, e: Element) -> Props {
+        self.opts.theme.props(e).clone()
+    }
+
+    /// `n` blank lines between blocks
+    fn gap(&mut self, ctx: &Ctx, n: u16) {
+        if n == 0 {
+            return;
         }
+        self.blank(ctx);
+        for _ in 1..n {
+            let segs = blank_segs(ctx);
+            self.out.lines.push(Line { segs, unit: self.cur_unit, target: None, ..Default::default() });
+        }
+    }
+
+    fn blank(&mut self, ctx: &Ctx) {
+        let segs = blank_segs(ctx);
         if self.out.lines.last().is_some_and(|l| l.text().trim().is_empty() && l.fill.is_none() && l.image.is_none())
             && segs.is_empty()
         {
@@ -325,7 +342,7 @@ impl<'a> Builder<'a> {
     }
 
     fn blocks(&mut self, blocks: &[Block], ctx: &mut Ctx, tight: bool, top: bool) {
-        let mut first = true;
+        let mut prev: Option<Element> = None;
         let mut i = 0;
         while i < blocks.len() {
             let b = &blocks[i];
@@ -334,10 +351,15 @@ impl<'a> Builder<'a> {
                 i += 1;
                 continue;
             }
-            if !first && !tight {
-                self.blank(ctx);
+            let el = element_of(b);
+            if let Some(p) = prev {
+                if !tight {
+                    let below = self.opts.theme.props(p).margin_bottom.unwrap_or(1);
+                    let above = self.opts.theme.props(el).margin_top.unwrap_or(1);
+                    self.gap(ctx, below.max(above));
+                }
             }
-            first = false;
+            prev = Some(el);
             if top {
                 if let Block::Heading { level, .. } = b {
                     let unit = self.seq + 1;
@@ -384,15 +406,29 @@ impl<'a> Builder<'a> {
         self.cur_target = None;
     }
 
-    fn para(&mut self, runs: &[Run], ctx: &mut Ctx, role: Role) {
+    /// A paragraph (or a caption, a term) as its element says: indent,
+    /// case, prefix and suffix, and alignment
+    fn para(&mut self, runs: &[Run], ctx: &mut Ctx, role: Role, el: Element) {
+        let p = self.props(el);
+        let indent = p.indent.unwrap_or(0) as usize;
+        let mut child;
+        let ctx = if indent > 0 {
+            child = ctx
+                .child(vec![Seg::new(" ".repeat(indent), Role::Text)], vec![Seg::new(" ".repeat(indent), Role::Text)]);
+            &mut child
+        } else {
+            ctx
+        };
+        let runs = decorate(runs, &p);
         let width = ctx.avail();
-        for mut line in wrap(runs, width) {
+        let align = p.align.unwrap_or(BlockAlign::Left);
+        for mut line in wrap(&runs, width) {
             for s in &mut line {
                 if s.role == Role::Text {
                     s.role = role;
                 }
             }
-            self.emit(ctx, line, LineOpts::default());
+            self.emit(ctx, aligned(line, width, align), LineOpts::default());
         }
     }
 
@@ -403,6 +439,8 @@ impl<'a> Builder<'a> {
             Block::Anchor(_) => {}
             Block::Heading { level, number, runs, id } => {
                 let level = *level;
+                let hp = self.props(Element::heading(level));
+                let np = self.props(Element::heading_number(level));
                 if let Some(id) = id {
                     self.pending_anchors.push(id.clone());
                 }
@@ -410,10 +448,23 @@ impl<'a> Builder<'a> {
                 if folded {
                     head_runs.push(Run::plain("▸ "));
                 }
-                if let Some(n) = number {
-                    head_runs.push(Run::plain(format!("{n}{}", if level == 1 { "\u{a0} " } else { " " })));
+                if let Some(p) = hp.prefix.as_deref().filter(|p| !p.is_empty()) {
+                    head_runs.push(Run::plain(p));
                 }
-                head_runs.extend(runs.iter().cloned());
+                let show = match np.show.unwrap_or(Show::Yes) {
+                    Show::Yes => true,
+                    Show::No => false,
+                    Show::Chapters => level == 1,
+                };
+                if let (Some(n), true) = (number, show) {
+                    let mut r = Run::plain(number_text(np.format.as_deref().unwrap_or("{n} "), n));
+                    r.style.number = has_text(&np);
+                    head_runs.push(r);
+                }
+                head_runs.extend(with_case(runs, hp.case));
+                if let Some(p) = hp.suffix.as_deref().filter(|p| !p.is_empty()) {
+                    head_runs.push(Run::plain(p));
+                }
                 if folded {
                     head_runs.push(Run::styled(" …", Style { dim: true, ..Default::default() }));
                 }
@@ -429,36 +480,93 @@ impl<'a> Builder<'a> {
                 });
                 let t = self.add_target(TargetKind::Heading, self.out.lines.len());
                 self.cur_target = Some(t);
+                let indent = hp.indent.unwrap_or(0) as usize;
+                let mut child;
+                let ctx = if indent > 0 {
+                    child = ctx.child(
+                        vec![Seg::new(" ".repeat(indent), Role::Text)],
+                        vec![Seg::new(" ".repeat(indent), Role::Text)],
+                    );
+                    &mut child
+                } else {
+                    ctx
+                };
                 let width = ctx.avail();
-                let mut first = true;
-                let mut max_w = 0;
-                for mut line in wrap(&head_runs, width) {
-                    for s in &mut line {
+                let align = hp.align.unwrap_or(BlockAlign::Left);
+                let chars = hp.border.and_then(box_chars);
+                let (pad_lines, pad_cols) = hp.padding.unwrap_or((0, if chars.is_some() { 1 } else { 0 }));
+                let (pad_lines, pad_cols) = (pad_lines as usize, pad_cols as usize);
+                let inner = if chars.is_some() { width.saturating_sub(2 + 2 * pad_cols).max(1) } else { width };
+                let mut lines = wrap(&head_runs, inner);
+                for line in &mut lines {
+                    for s in line.iter_mut() {
                         s.role = Role::Heading(level);
                     }
-                    max_w = max_w.max(line.iter().map(|s| s.width()).sum::<usize>());
+                }
+                let max_w = lines.iter().map(|l| line_w(l)).max().unwrap_or(0);
+                let mut first = true;
+                let mut emit = |b: &mut Self, ctx: &mut Ctx, segs: Vec<Seg>| {
                     let o = LineOpts { heading: if first { Some(hidx) } else { None }, ..Default::default() };
                     first = false;
-                    self.emit(ctx, line, o);
+                    b.emit(ctx, aligned(segs, width, align), o);
+                };
+                let mut box_w = max_w;
+                if let Some(c) = chars {
+                    let content = match hp.box_width.unwrap_or(BoxWidth::Text) {
+                        BoxWidth::Text => max_w,
+                        BoxWidth::Full => inner,
+                    }
+                    .min(inner);
+                    box_w = content + 2 * pad_cols + 2;
+                    let edge = Role::Border(Element::heading(level));
+                    let text_align = hp.text_align.or(hp.align).unwrap_or(BlockAlign::Left);
+                    let side = |segs: Vec<Seg>| {
+                        let body = aligned(segs, content, text_align);
+                        let fill = content.saturating_sub(line_w(&body)) + pad_cols;
+                        let mut v = vec![Seg::new(c.v, edge), Seg::new(" ".repeat(pad_cols), Role::Text)];
+                        v.extend(body);
+                        v.push(Seg::new(" ".repeat(fill), Role::Text));
+                        v.push(Seg::new(c.v, edge));
+                        v
+                    };
+                    emit(self, ctx, vec![Seg::new(format!("{}{}{}", c.tl, repeat_to(c.h, box_w - 2), c.tr), edge)]);
+                    for _ in 0..pad_lines {
+                        emit(self, ctx, side(Vec::new()));
+                    }
+                    for line in lines {
+                        emit(self, ctx, side(line));
+                    }
+                    for _ in 0..pad_lines {
+                        emit(self, ctx, side(Vec::new()));
+                    }
+                    emit(self, ctx, vec![Seg::new(format!("{}{}{}", c.bl, repeat_to(c.h, box_w - 2), c.br), edge)]);
+                } else {
+                    for line in lines {
+                        emit(self, ctx, line);
+                    }
                 }
-                if level <= 2 && !folded {
-                    let ch = if level == 1 { "━" } else { "─" };
-                    let w = if level == 1 { width } else { max_w };
-                    self.emit(ctx, vec![Seg::new(ch.repeat(w), Role::HeadingRule(level))], LineOpts::default());
+                let rule = hp.rule.as_deref().unwrap_or("");
+                if !rule.is_empty() && !folded {
+                    let w = rule_width(hp.rule_width.unwrap_or(RuleWidth::Text), width, box_w);
+                    let segs = vec![Seg::new(repeat_to(rule, w), Role::HeadingRule(level))];
+                    self.emit(ctx, aligned(segs, width, align), LineOpts::default());
                 }
                 self.close_target(t);
             }
             Block::Para(runs) => {
                 let role = ctx.text_role;
-                self.para(runs, ctx, role);
+                self.para(runs, ctx, role, Element::Paragraph);
             }
             Block::List { ordered, start, markers, items } => {
                 let n = items.len();
+                let bullets = self.props(Element::ListBullet).bullets.unwrap_or_default();
+                let number = self.props(Element::ListNumber).format.unwrap_or_else(|| "{n}.".into());
                 let labels: Vec<String> = (0..n)
                     .map(|i| match markers {
                         Some(m) => m.get(i).cloned().unwrap_or_else(|| format!("{}.", i + 1)),
-                        None if *ordered => format!("{}.", *start as usize + i),
-                        None => ["•", "◦", "▪", "‣"][ctx.list_depth % 4].to_string(),
+                        None if *ordered => number_text(&number, &(*start as usize + i).to_string()),
+                        None if bullets.is_empty() => "•".to_string(),
+                        None => bullets[ctx.list_depth % bullets.len()].clone(),
                     })
                     .collect();
                 let mw = labels.iter().map(|l| l.width()).max().unwrap_or(1) + 1;
@@ -486,17 +594,21 @@ impl<'a> Builder<'a> {
                     if i > 0 {
                         self.blank(ctx);
                     }
-                    let mut runs = term.clone();
-                    for r in &mut runs {
-                        r.style.bold = true;
-                    }
-                    self.para(&runs, ctx, Role::Text);
-                    let mut child = ctx.child(vec![Seg::new("    ", Role::Text)], vec![Seg::new("    ", Role::Text)]);
+                    self.para(term, ctx, Role::DefinitionTerm, Element::DefinitionTerm);
+                    let indent = " ".repeat(self.props(Element::DefinitionBody).indent.unwrap_or(4) as usize);
+                    let mut child =
+                        ctx.child(vec![Seg::new(indent.clone(), Role::Text)], vec![Seg::new(indent, Role::Text)]);
                     self.blocks(defs, &mut child, false, false);
                 }
             }
             Block::Quote(blocks) => {
-                let mut child = ctx.child(vec![Seg::new("│ ", Role::Quote)], vec![Seg::new("│ ", Role::Quote)]);
+                let qp = self.props(Element::Quote);
+                let mut pre = " ".repeat(qp.indent.unwrap_or(0) as usize);
+                if let Some(bar) = qp.bar.as_deref().filter(|b| !b.is_empty()) {
+                    pre.push_str(bar);
+                    pre.push(' ');
+                }
+                let mut child = ctx.child(vec![Seg::new(pre.clone(), Role::Quote)], vec![Seg::new(pre, Role::Quote)]);
                 child.text_role = Role::Quote;
                 self.blocks(blocks, &mut child, false, false);
             }
@@ -505,27 +617,63 @@ impl<'a> Builder<'a> {
                 let collapsed = *collapsed ^ self.opts.toggled.contains(&unit);
                 let t = self.add_target(TargetKind::Callout, self.out.lines.len());
                 self.cur_target = Some(t);
-                let mut head = vec![Seg::new("▌ ", Role::CalloutBar(k))];
+                let cp = self.props(Element::callout(k));
+                let chars = cp.border.and_then(box_chars);
+                let bar = match chars {
+                    Some(c) => format!("{} ", c.v),
+                    None => cp.bar.as_deref().filter(|b| !b.is_empty()).map(|b| format!("{b} ")).unwrap_or_default(),
+                };
+                let first_line = self.out.lines.len();
+                // The box's right edge is at the end of the text column
+                let right = ctx.width.saturating_sub(1);
+                if let Some(c) = chars {
+                    let w = ctx.avail().saturating_sub(2);
+                    let edge = vec![Seg::new(format!("{}{}{}", c.tl, repeat_to(c.h, w), c.tr), Role::CalloutBar(k))];
+                    self.emit(ctx, edge, LineOpts::default());
+                }
+                let mut head = vec![Seg::new(bar.clone(), Role::CalloutBar(k))];
                 if collapsed {
-                    head.push(Seg::new("▸ ", Role::CalloutTitle(k)));
+                    let m = cp.collapsed_marker.as_deref().unwrap_or("▸");
+                    head.push(Seg::new(format!("{m} "), Role::CalloutTitle(k)));
+                }
+                if let Some(icon) = cp.icon.as_deref().filter(|i| !i.is_empty()) {
+                    head.push(Seg::new(format!("{icon} "), Role::CalloutTitle(k)));
                 }
                 let width = ctx.avail().saturating_sub(4);
                 for (i, mut line) in wrap(title, width).into_iter().enumerate() {
                     for s in &mut line {
                         s.role = Role::CalloutTitle(k);
                     }
-                    let mut segs = if i == 0 { head.clone() } else { vec![Seg::new("▌ ", Role::CalloutBar(k))] };
+                    let mut segs = if i == 0 { head.clone() } else { vec![Seg::new(bar.clone(), Role::CalloutBar(k))] };
                     segs.extend(line);
                     self.emit(ctx, segs, LineOpts::default());
                 }
-                let mut child =
-                    ctx.child(vec![Seg::new("▌ ", Role::CalloutBar(k))], vec![Seg::new("▌ ", Role::CalloutBar(k))]);
+                let mut child = ctx.child(
+                    vec![Seg::new(bar.clone(), Role::CalloutBar(k))],
+                    vec![Seg::new(bar.clone(), Role::CalloutBar(k))],
+                );
                 self.close_target(t);
                 if collapsed {
                     self.seq += body.iter().map(count_units).sum::<u32>();
                 } else {
                     self.blank(&child);
                     self.blocks(body, &mut child, false, false);
+                }
+                if let Some(c) = chars {
+                    // Close the box: the right edge, and the bottom
+                    let start = first_line + 1;
+                    for line in &mut self.out.lines[start..] {
+                        let w = line.width();
+                        if w < right {
+                            line.segs.push(Seg::new(" ".repeat(right - w), Role::Text));
+                        }
+                        if w <= right {
+                            line.segs.push(Seg::new(c.v, Role::CalloutBar(k)));
+                        }
+                    }
+                    let w = ctx.avail().saturating_sub(2);
+                    let edge = vec![Seg::new(format!("{}{}{}", c.bl, repeat_to(c.h, w), c.br), Role::CalloutBar(k))];
+                    self.emit(ctx, edge, LineOpts::default());
                 }
             }
             Block::Term(tb) => self.term(tb, ctx, unit),
@@ -582,7 +730,11 @@ impl<'a> Builder<'a> {
                                 as usize;
                             cols = cols.min(avail);
                         }
-                        let col = (avail - cols) / 2;
+                        let col = match self.props(Element::Figure).align.unwrap_or(BlockAlign::Center) {
+                            BlockAlign::Left => 0,
+                            BlockAlign::Center => (avail - cols) / 2,
+                            BlockAlign::Right => avail - cols,
+                        };
                         let slot = self.out.images.len();
                         let first = self.out.lines.len();
                         self.out.images.push(ImageSlot { line: first, rows, cols, col, src: src.clone() });
@@ -617,16 +769,17 @@ impl<'a> Builder<'a> {
                     }
                 }
                 if !caption.is_empty() {
-                    self.para(caption, ctx, Role::Caption);
+                    self.para(caption, ctx, Role::Caption, Element::FigureCaption);
                 }
                 self.close_target(t);
             }
             Block::Table(table) => self.table(table, ctx),
             Block::Math(tex) => {
+                let indent = " ".repeat(self.props(Element::MathDisplay).indent.unwrap_or(4) as usize);
                 for l in tex.lines() {
                     self.emit(
                         ctx,
-                        vec![Seg::new(format!("    {}", l.trim()), Role::Math)],
+                        vec![Seg::new(format!("{indent}{}", l.trim()), Role::Math)],
                         LineOpts { nowrap: true, ..Default::default() },
                     );
                 }
@@ -637,18 +790,30 @@ impl<'a> Builder<'a> {
                         self.blank(ctx);
                     }
                     let title = titles.get(i).cloned().unwrap_or_default();
-                    self.emit(
-                        ctx,
-                        vec![Seg::new("▍", Role::TabsetMarker), Seg::new(format!(" {title}"), Role::TabsetTitle)],
-                        LineOpts::default(),
-                    );
+                    let marker = self.props(Element::TabsetTitle).marker.unwrap_or_else(|| "▍".into());
+                    let segs = if marker.is_empty() {
+                        vec![Seg::new(title, Role::TabsetTitle)]
+                    } else {
+                        vec![Seg::new(marker, Role::TabsetMarker), Seg::new(format!(" {title}"), Role::TabsetTitle)]
+                    };
+                    self.emit(ctx, segs, LineOpts::default());
                     self.blank(ctx);
                     self.blocks(pane, ctx, false, false);
                 }
             }
             Block::Rule => {
-                let w = ctx.avail();
-                self.emit(ctx, vec![Seg::new("─".repeat(w), Role::Rule)], LineOpts::default());
+                let rp = self.props(Element::Rule);
+                let w = rule_width(rp.rule_width.unwrap_or(RuleWidth::Full), ctx.avail(), ctx.avail());
+                let rule = rp.rule.unwrap_or_else(|| "─".into());
+                if !rule.is_empty() {
+                    let align = rp.align.unwrap_or(BlockAlign::Left);
+                    let avail = ctx.avail();
+                    self.emit(
+                        ctx,
+                        aligned(vec![Seg::new(repeat_to(&rule, w), Role::Rule)], avail, align),
+                        LineOpts::default(),
+                    );
+                }
             }
             Block::Unsupported(what) => {
                 self.emit(
@@ -785,7 +950,7 @@ impl<'a> Builder<'a> {
         let t = self.add_target(TargetKind::Table { tsv: table.to_tsv() }, start);
         self.cur_target = Some(t);
         if !table.caption.is_empty() {
-            self.para(&table.caption, ctx, Role::TableCaption);
+            self.para(&table.caption, ctx, Role::TableCaption, Element::TableCaption);
         }
         let n = table.columns();
         if n == 0 {
@@ -877,30 +1042,34 @@ impl<'a> Builder<'a> {
             })
             .collect();
         let none = vec![false; n + 1];
-        let border = |above: &[bool], below: &[bool], double: bool, first: &str, last: &str| -> Vec<Seg> {
-            let line = if double { "═" } else { "─" };
-            let mut s = String::from(first);
+        let tp = self.props(Element::Table);
+        let kind = tp.border.unwrap_or(Border::Square);
+        let tc = table_chars(kind);
+        let hc = rule_chars(kind, tp.header_rule.unwrap_or(Border::Double));
+        let stripes = matches!(tp.stripes, Some(Some(_)));
+        // A horizontal line: (line, left, right, cross, up, down)
+        let border = |above: &[bool], below: &[bool], c: &RuleChars| -> Vec<Seg> {
+            let mut s = String::from(c.left);
             for (i, w) in widths.iter().enumerate() {
-                s.push_str(&line.repeat(w + 2));
+                s.push_str(&c.line.repeat(w + 2));
                 if i + 1 == widths.len() {
-                    s.push_str(last);
+                    s.push_str(c.right);
                 } else {
                     let (u, d) = (above[i + 1], below[i + 1]);
-                    s.push_str(match (u, d, double) {
-                        (true, true, false) => "┼",
-                        (true, false, false) => "┴",
-                        (false, true, false) => "┬",
-                        (true, true, true) => "╪",
-                        (true, false, true) => "╧",
-                        (false, true, true) => "╤",
-                        (false, false, _) => line,
+                    s.push_str(match (u, d) {
+                        (true, true) => c.cross,
+                        (true, false) => c.up,
+                        (false, true) => c.down,
+                        (false, false) => c.line,
                     });
                 }
             }
             vec![Seg::new(s, Role::TableBorder)]
         };
         let first_edges = edges.first().cloned().unwrap_or(none.clone());
-        self.emit(ctx, border(&none, &first_edges, false, "┌", "┐"), o);
+        if tc.outer {
+            self.emit(ctx, border(&none, &first_edges, &tc.top), o);
+        }
         let multiline = table.rows.iter().any(|r| {
             let mut c = 0;
             r.iter().any(|cell| {
@@ -940,10 +1109,12 @@ impl<'a> Builder<'a> {
                 c += 1;
             }
             let height = cells.iter().map(|c| c.1.len()).max().unwrap_or(1).max(1);
+            // Every other row of the body
+            let striped = stripes && ri >= table.header_rows && (ri - table.header_rows) % 2 == 1;
             for li in 0..height {
-                let mut segs = vec![Seg::new("│", Role::TableBorder)];
+                let mut segs = vec![Seg::new(tc.v, Role::TableBorder)];
                 for (w, lines, align, _) in &cells {
-                    let content = lines.get(li).cloned().unwrap_or_default();
+                    let mut content = lines.get(li).cloned().unwrap_or_default();
                     let cw: usize = content.iter().map(|s| s.width()).sum();
                     let pad = w.saturating_sub(cw);
                     let (lp, rp) = match align {
@@ -951,10 +1122,20 @@ impl<'a> Builder<'a> {
                         Align::Right => (pad, 0),
                         Align::Center => (pad / 2, pad - pad / 2),
                     };
-                    segs.push(Seg::new(" ".repeat(lp + 1), Role::Text));
+                    let space = |n: usize| {
+                        let mut s = Seg::new(" ".repeat(n), Role::Text);
+                        s.style.stripe = striped;
+                        s
+                    };
+                    segs.push(space(lp + 1));
+                    if striped {
+                        for s in &mut content {
+                            s.style.stripe = true;
+                        }
+                    }
                     segs.extend(content);
-                    segs.push(Seg::new(" ".repeat(rp + 1), Role::Text));
-                    segs.push(Seg::new("│", Role::TableBorder));
+                    segs.push(space(rp + 1));
+                    segs.push(Seg::new(tc.v, Role::TableBorder));
                 }
                 self.emit(ctx, segs, o);
             }
@@ -962,15 +1143,273 @@ impl<'a> Builder<'a> {
             if !last {
                 let (a, b) = (&edges[ri], &edges[ri + 1]);
                 if table.header_rows > 0 && ri + 1 == table.header_rows {
-                    self.emit(ctx, border(a, b, true, "╞", "╡"), o);
-                } else if multiline {
-                    self.emit(ctx, border(a, b, false, "├", "┤"), o);
+                    if let Some(hc) = &hc {
+                        self.emit(ctx, border(a, b, hc), o);
+                    }
+                } else if multiline && tc.outer {
+                    self.emit(ctx, border(a, b, &tc.mid), o);
                 }
             }
         }
         let last_edges = edges.last().cloned().unwrap_or(none.clone());
-        self.emit(ctx, border(&last_edges, &none, false, "└", "┘"), o);
+        if tc.outer {
+            self.emit(ctx, border(&last_edges, &none, &tc.bottom), o);
+        }
         self.close_target(t);
+    }
+}
+
+/// The element whose margins a block has
+fn element_of(b: &Block) -> Element {
+    match b {
+        Block::Heading { level, .. } => Element::heading(*level),
+        Block::List { ordered: true, .. } => Element::ListNumber,
+        Block::List { .. } => Element::ListBullet,
+        Block::DefList(_) => Element::Definition,
+        Block::Quote(_) => Element::Quote,
+        Block::Callout { kind, .. } => Element::callout(callout_kind(kind)),
+        Block::Term(_) => Element::TerminalBlock,
+        Block::Code { .. } => Element::CodeBlock,
+        Block::Figure { .. } => Element::Figure,
+        Block::Table(_) => Element::Table,
+        Block::Math(_) => Element::MathDisplay,
+        Block::Tabset { .. } => Element::Tabset,
+        Block::Rule => Element::Rule,
+        _ => Element::Paragraph,
+    }
+}
+
+/// The prefix of a blank line: the bars of quotes and callouts, without
+/// trailing spaces
+fn blank_segs(ctx: &Ctx) -> Vec<Seg> {
+    let mut segs = ctx.rest.clone();
+    while let Some(last) = segs.last_mut() {
+        let t = last.text.trim_end().to_string();
+        if t.is_empty() {
+            segs.pop();
+        } else {
+            last.text = t;
+            break;
+        }
+    }
+    segs
+}
+
+fn line_w(segs: &[Seg]) -> usize {
+    segs.iter().map(|s| s.width()).sum()
+}
+
+/// Spaces in front, for a line that's centered or at the right
+fn aligned(segs: Vec<Seg>, width: usize, align: BlockAlign) -> Vec<Seg> {
+    let pad = width.saturating_sub(line_w(&segs));
+    let left = match align {
+        BlockAlign::Left => return segs,
+        BlockAlign::Center => pad / 2,
+        BlockAlign::Right => pad,
+    };
+    if left == 0 {
+        return segs;
+    }
+    let mut v = vec![Seg::new(" ".repeat(left), Role::Text)];
+    v.extend(segs);
+    v
+}
+
+/// A character repeated to fill `w` columns
+fn repeat_to(s: &str, w: usize) -> String {
+    let cw = s.width().max(1);
+    s.repeat(w / cw)
+}
+
+fn rule_width(rw: RuleWidth, full: usize, text: usize) -> usize {
+    match rw {
+        RuleWidth::Full => full,
+        RuleWidth::Text => text,
+        RuleWidth::Cols(n) => (n as usize).min(full),
+    }
+}
+
+/// `{n}` is the whole number (`5.1`), `{last}` its last part, `{chapter}` its first
+fn number_text(format: &str, n: &str) -> String {
+    let last = n.rsplit('.').next().unwrap_or(n);
+    let chapter = n.split('.').next().unwrap_or(n);
+    format.replace("{n}", n).replace("{last}", last).replace("{chapter}", chapter)
+}
+
+/// Whether properties change how text looks (so it needs a segment of its own)
+fn has_text(p: &Props) -> bool {
+    p.color.is_some()
+        || p.background.is_some()
+        || p.bold.is_some()
+        || p.italic.is_some()
+        || p.dim.is_some()
+        || p.reverse.is_some()
+        || p.strikethrough.is_some()
+        || p.underline.is_some()
+}
+
+fn with_case(runs: &[Run], case: Option<Case>) -> Vec<Run> {
+    let mut start = true;
+    runs.iter()
+        .map(|r| {
+            let text = match case {
+                None | Some(Case::AsIs) => r.text.clone(),
+                Some(Case::Upper) => r.text.to_uppercase(),
+                Some(Case::Lower) => r.text.to_lowercase(),
+                Some(Case::Title) => r
+                    .text
+                    .chars()
+                    .map(|c| {
+                        let up = start && c.is_alphabetic();
+                        start = c.is_whitespace();
+                        if up {
+                            c.to_uppercase().collect::<String>()
+                        } else {
+                            c.to_string()
+                        }
+                    })
+                    .collect(),
+            };
+            Run { text, ..r.clone() }
+        })
+        .collect()
+}
+
+/// Case, prefix, and suffix
+fn decorate(runs: &[Run], p: &Props) -> Vec<Run> {
+    let mut v = Vec::new();
+    if let Some(pre) = p.prefix.as_deref().filter(|s| !s.is_empty()) {
+        v.push(Run::plain(pre));
+    }
+    if p.case.is_some() {
+        v.extend(with_case(runs, p.case));
+    } else {
+        v.extend(runs.iter().cloned());
+    }
+    if let Some(suf) = p.suffix.as_deref().filter(|s| !s.is_empty()) {
+        v.push(Run::plain(suf));
+    }
+    v
+}
+
+#[derive(Clone, Copy)]
+struct BoxChars {
+    tl: &'static str,
+    tr: &'static str,
+    bl: &'static str,
+    br: &'static str,
+    h: &'static str,
+    v: &'static str,
+}
+
+/// The characters of a box (`none` and `minimal`: no box)
+fn box_chars(b: Border) -> Option<BoxChars> {
+    let c = |tl, tr, bl, br, h, v| Some(BoxChars { tl, tr, bl, br, h, v });
+    match b {
+        Border::Rounded => c("╭", "╮", "╰", "╯", "─", "│"),
+        Border::Square => c("┌", "┐", "└", "┘", "─", "│"),
+        Border::Heavy => c("┏", "┓", "┗", "┛", "━", "┃"),
+        Border::Double => c("╔", "╗", "╚", "╝", "═", "║"),
+        Border::Ascii => c("+", "+", "+", "+", "-", "|"),
+        Border::None | Border::Minimal => None,
+    }
+}
+
+/// A horizontal line of a table
+struct RuleChars {
+    line: &'static str,
+    left: &'static str,
+    right: &'static str,
+    cross: &'static str,
+    up: &'static str,
+    down: &'static str,
+}
+
+struct TableChars {
+    top: RuleChars,
+    mid: RuleChars,
+    bottom: RuleChars,
+    v: &'static str,
+    /// Lines around the table (not for `minimal` and `none`)
+    outer: bool,
+}
+
+fn table_chars(b: Border) -> TableChars {
+    let r = |line, left, right, cross, up, down| RuleChars { line, left, right, cross, up, down };
+    match b {
+        Border::Heavy => TableChars {
+            top: r("━", "┏", "┓", "╋", "┻", "┳"),
+            mid: r("━", "┣", "┫", "╋", "┻", "┳"),
+            bottom: r("━", "┗", "┛", "╋", "┻", "┳"),
+            v: "┃",
+            outer: true,
+        },
+        Border::Double => TableChars {
+            top: r("═", "╔", "╗", "╬", "╩", "╦"),
+            mid: r("═", "╠", "╣", "╬", "╩", "╦"),
+            bottom: r("═", "╚", "╝", "╬", "╩", "╦"),
+            v: "║",
+            outer: true,
+        },
+        Border::Ascii => TableChars {
+            top: r("-", "+", "+", "+", "+", "+"),
+            mid: r("-", "+", "+", "+", "+", "+"),
+            bottom: r("-", "+", "+", "+", "+", "+"),
+            v: "|",
+            outer: true,
+        },
+        Border::Minimal | Border::None => TableChars {
+            top: r(" ", " ", " ", " ", " ", " "),
+            mid: r(" ", " ", " ", " ", " ", " "),
+            bottom: r(" ", " ", " ", " ", " ", " "),
+            v: " ",
+            outer: false,
+        },
+        Border::Rounded => TableChars {
+            top: r("─", "╭", "╮", "┼", "┴", "┬"),
+            mid: r("─", "├", "┤", "┼", "┴", "┬"),
+            bottom: r("─", "╰", "╯", "┼", "┴", "┬"),
+            v: "│",
+            outer: true,
+        },
+        Border::Square => TableChars {
+            top: r("─", "┌", "┐", "┼", "┴", "┬"),
+            mid: r("─", "├", "┤", "┼", "┴", "┬"),
+            bottom: r("─", "└", "┘", "┼", "┴", "┬"),
+            v: "│",
+            outer: true,
+        },
+    }
+}
+
+/// The line under a table's header (`none`: no line)
+fn rule_chars(table: Border, header: Border) -> Option<RuleChars> {
+    let r = |line, left, right, cross, up, down| Some(RuleChars { line, left, right, cross, up, down });
+    let plain = matches!(table, Border::Minimal | Border::None);
+    match header {
+        Border::None => None,
+        _ if plain => {
+            let line = match header {
+                Border::Double => "═",
+                Border::Heavy => "━",
+                Border::Ascii => "-",
+                _ => "─",
+            };
+            r(line, line, line, line, line, line)
+        }
+        Border::Double => match table {
+            Border::Double => r("═", "╠", "╣", "╬", "╩", "╦"),
+            Border::Ascii => r("=", "+", "+", "+", "+", "+"),
+            _ => r("═", "╞", "╡", "╪", "╧", "╤"),
+        },
+        Border::Heavy => r("━", "┝", "┥", "┿", "┷", "┯"),
+        Border::Ascii => r("-", "+", "+", "+", "+", "+"),
+        _ => match table {
+            Border::Heavy => r("━", "┣", "┫", "╋", "┻", "┳"),
+            Border::Double => r("═", "╠", "╣", "╬", "╩", "╦"),
+            Border::Ascii => r("-", "+", "+", "+", "+", "+"),
+            _ => r("─", "├", "┤", "┼", "┴", "┬"),
+        },
     }
 }
 
