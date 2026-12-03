@@ -31,6 +31,8 @@ pub enum Msg {
     /// Another book, opened on a background thread: (location, book)
     BookOpened(String, Result<Book, String>),
     Pty(PtyMsg),
+    /// A cover for the library: (key, image)
+    Cover(String, Option<image::DynamicImage>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -180,6 +182,7 @@ pub struct App {
     pub theme: Theme,
     pub keymap: Keymap,
     pub images: Images,
+    pub covers: crate::images::Covers,
     pub index: Index,
     pub tx: Sender<Msg>,
 
@@ -293,6 +296,7 @@ impl App {
             theme,
             keymap,
             images,
+            covers: Default::default(),
             index: Index::default(),
             tx,
             page,
@@ -1839,7 +1843,14 @@ impl App {
     fn library_outcome(&mut self, lib: Box<crate::libpage::Library>, out: crate::libpage::Outcome) {
         use crate::libpage::Outcome;
         match out {
-            Outcome::Stay => self.mode = Mode::Library(lib),
+            Outcome::Stay => {
+                let view = if lib.view == crate::libpage::View::Grid { "grid" } else { "list" };
+                if self.state.library_view.as_deref().unwrap_or("list") != view {
+                    self.state.library_view = Some(view.into());
+                    self.state.save();
+                }
+                self.mode = Mode::Library(lib);
+            }
             Outcome::Close => self.needs_clear = true,
             Outcome::Quit => self.quit = true,
             Outcome::Open(location) => {
@@ -2021,6 +2032,7 @@ impl App {
                     self.update_find();
                 }
             }
+            Msg::Cover(key, img) => self.covers.on_fetched(key, img),
             Msg::Image(ImageMsg::Decoded(gen, src, img)) => {
                 self.images.on_decoded(gen, src, img);
             }

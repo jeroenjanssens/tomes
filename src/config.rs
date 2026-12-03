@@ -76,6 +76,8 @@ pub struct Config {
     /// Where the list of books in the library comes from (`""`: only the
     /// copy built into the program, and yours)
     pub library_url: String,
+    /// The width of a cover in the library's grid, in columns
+    pub cover_width: u16,
 }
 
 impl Default for Config {
@@ -103,6 +105,7 @@ impl Default for Config {
             keys: HashMap::new(),
             cache_days: 7,
             library_url: crate::library::DEFAULT_URL.into(),
+            cover_width: 20,
         }
     }
 }
@@ -249,6 +252,7 @@ pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are
 # fold_output_after = 30     # fold long output (0: never)
 # cache_days = 7             # read books from the web from the cache for 7 days (0: always check the web)
 # library_url = "https://tomes.jeroenjanssens.com/books.toml"  # the list of books ("": don't fetch it)
+# cover_width = 20           # covers in the library's grid (v), in columns
 # clipboard = "auto"         # system, tmux, or osc52
 # send = "auto"              # where `s` sends commands: tmux, terminal, or clipboard
 # terminal_position = "auto" # bottom or right

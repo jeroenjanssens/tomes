@@ -56,6 +56,14 @@ URL or a path after `/` and press `Enter` to open any other book. `d`
 removes a book from your books (where you were in it); `D` also removes it
 from the cache.
 
+`v` switches between the list and a grid of covers (`h` `j` `k` `l` move),
+and tomes remembers which you chose. The covers come from the list, or from
+the book's start page; they're downloaded only when the grid shows them,
+and cached. A book without a cover gets one in a color of its own, with its
+title on it, and so does every book with `images = "none"`.
+`cover_width = 20` in the configuration sets the width of a cover, in
+columns.
+
 ```{term}
 tomes https://r4ds.hadley.nz/ #! enter: false
 ```

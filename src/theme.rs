@@ -160,7 +160,8 @@ impl Theme {
         }
     }
 
-    fn ansi(&self, n: u8) -> TColor {
+    /// Color `n` (0–15) of the palette in use
+    pub fn ansi(&self, n: u8) -> TColor {
         match self.mode {
             ColorMode::Terminal => TColor::Indexed(n),
             ColorMode::Book => self.rgb(self.palette().colors[n as usize % 16]),

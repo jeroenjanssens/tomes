@@ -13,6 +13,10 @@ pub fn set_cache_days(days: u64) {
     CACHE_DAYS.store(days, Ordering::Relaxed);
 }
 
+pub fn cache_days() -> u64 {
+    CACHE_DAYS.load(Ordering::Relaxed)
+}
+
 /// Download the next book from the web again, instead of reading the cache
 static REFRESH: AtomicBool = AtomicBool::new(false);
 

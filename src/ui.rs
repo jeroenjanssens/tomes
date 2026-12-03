@@ -224,7 +224,25 @@ impl App {
                 Some((t, at)) if at.elapsed() < Duration::from_millis(3500) => Some(t.as_str()),
                 _ => None,
             };
-            lib.draw(buf, area, &self.theme, toast);
+            let grid = crate::libpage::Grid {
+                covers: &mut self.covers,
+                picker: if self.images_on { self.images.picker.as_ref() } else { None },
+                aspect: self.images.cell_aspect(),
+                cover_width: self.config.cover_width,
+                tx: self.tx.clone(),
+            };
+            lib.draw(buf, area, &self.theme, toast, Some(grid));
+            if std::mem::take(&mut lib.moved) {
+                let pixels = self.images.picker.as_ref().is_some_and(|p| {
+                    matches!(
+                        p.protocol_type(),
+                        ratatui_image::picker::ProtocolType::Sixel | ratatui_image::picker::ProtocolType::Iterm2
+                    )
+                });
+                if pixels {
+                    self.needs_clear = true;
+                }
+            }
             return;
         }
         self.draw_text(buf);

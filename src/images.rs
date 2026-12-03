@@ -212,3 +212,187 @@ impl Images {
         self.protocols.get(&key)
     }
 }
+
+/// Book covers for the library's grid: fetched on a few threads, cached in
+/// `cache/covers/`, and kept apart from the figures so neither evicts the
+/// other.
+#[derive(Default)]
+pub struct Covers {
+    /// By key (the cover's URL, or the book's location when the cover comes
+    /// from its start page): the image, or `None` when there's none
+    decoded: HashMap<String, Option<Arc<DynamicImage>>>,
+    pending: HashSet<String>,
+    protocols: HashMap<(String, u16, u16), ratatui_image::protocol::Protocol>,
+    order: VecDeque<(String, u16, u16)>,
+    jobs: Option<std::sync::mpsc::Sender<CoverJob>>,
+}
+
+struct CoverJob {
+    key: String,
+    cover: Option<String>,
+    location: String,
+    done: Box<dyn Fn(String, Option<DynamicImage>) + Send>,
+}
+
+/// Covers bigger than this aren't downloaded
+const COVER_LIMIT: usize = crate::library::COVER_LIMIT;
+
+fn fnv(s: &str) -> u64 {
+    let mut h: u64 = 0xcbf29ce484222325;
+    for b in s.bytes() {
+        h ^= b as u64;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    h
+}
+
+/// Read a cover: from the cache when it's fresh, else from where it is
+/// (falling back to the cache)
+fn fetch_cover(key: &str, cover: Option<&str>, location: &str) -> Option<Vec<u8>> {
+    let file = crate::config::cache_dir().map(|d| d.join("covers").join(format!("{:016x}", fnv(key))));
+    let cached = || file.as_ref().and_then(|f| std::fs::read(f).ok());
+    let days = crate::source::cache_days();
+    let fresh =
+        file.as_ref().and_then(|f| std::fs::metadata(f).ok()).and_then(|m| m.modified().ok()).is_some_and(|t| {
+            t.elapsed().is_ok_and(|age| days > 0 && age < std::time::Duration::from_secs(days * 86400))
+        });
+    if fresh {
+        return cached();
+    }
+    let read = |src: &str, source: Option<&dyn Source>, base: &str| -> Option<Vec<u8>> {
+        if src.starts_with("http://") || src.starts_with("https://") {
+            return crate::source::http_get(src).ok();
+        }
+        if let Some(s) = source {
+            return s.read(&crate::formats::html::resolve_path(base, src));
+        }
+        let path = match src.strip_prefix("~/") {
+            Some(rest) => dirs::home_dir()?.join(rest),
+            None => std::path::PathBuf::from(src.strip_prefix("file://").unwrap_or(src)),
+        };
+        std::fs::read(path).ok()
+    };
+    let data = match cover {
+        Some(c) => read(c, None, ""),
+        None => {
+            // What the book's start page says
+            let source = crate::source::open_location(location).ok()?;
+            let start = source.start();
+            let html = String::from_utf8_lossy(&source.read(&start)?).to_string();
+            let src = crate::formats::cover_image(&scraper::Html::parse_document(&html))?;
+            read(&src, Some(source.as_ref()), &start)
+        }
+    };
+    match data {
+        Some(d) if d.len() <= COVER_LIMIT && (image::guess_format(&d).is_ok() || is_svg("", &d)) => {
+            if let Some(f) = &file {
+                if let Some(dir) = f.parent() {
+                    let _ = std::fs::create_dir_all(dir);
+                }
+                let _ = std::fs::write(f, &d);
+            }
+            Some(d)
+        }
+        _ => cached(),
+    }
+}
+
+impl Covers {
+    /// The key a book's cover is known by
+    pub fn key(cover: Option<&str>, location: &str) -> String {
+        match cover {
+            Some(c) => c.to_string(),
+            None => format!("page:{location}"),
+        }
+    }
+
+    /// Start fetching a cover (if it isn't known or on its way)
+    pub fn request(
+        &mut self,
+        cover: Option<&str>,
+        location: &str,
+        done: impl Fn(String, Option<DynamicImage>) + Send + 'static,
+    ) {
+        let key = Self::key(cover, location);
+        if self.decoded.contains_key(&key) || self.pending.contains(&key) {
+            return;
+        }
+        let jobs = self.jobs.get_or_insert_with(|| {
+            let (tx, rx) = std::sync::mpsc::channel::<CoverJob>();
+            let rx = Arc::new(std::sync::Mutex::new(rx));
+            for _ in 0..4 {
+                let rx = rx.clone();
+                std::thread::spawn(move || loop {
+                    let job = match rx.lock() {
+                        Ok(r) => match r.recv() {
+                            Ok(j) => j,
+                            Err(_) => return,
+                        },
+                        Err(_) => return,
+                    };
+                    let img = fetch_cover(&job.key, job.cover.as_deref(), &job.location)
+                        .and_then(|d| decode(job.cover.as_deref().unwrap_or(""), &d))
+                        // Covers are small on screen
+                        .map(|i| {
+                            if i.height() > 900 {
+                                i.resize(900, 900, image::imageops::FilterType::Triangle)
+                            } else {
+                                i
+                            }
+                        });
+                    (job.done)(job.key, img);
+                });
+            }
+            tx
+        });
+        self.pending.insert(key.clone());
+        let _ = jobs.send(CoverJob {
+            key,
+            cover: cover.map(String::from),
+            location: location.to_string(),
+            done: Box::new(done),
+        });
+    }
+
+    pub fn on_fetched(&mut self, key: String, img: Option<DynamicImage>) {
+        self.pending.remove(&key);
+        self.decoded.insert(key, img.map(Arc::new));
+    }
+
+    /// `None`: not fetched yet; `Some(None)`: there's no cover
+    pub fn get(&self, key: &str) -> Option<Option<Arc<DynamicImage>>> {
+        self.decoded.get(key).cloned()
+    }
+
+    /// The cover scaled to fit in `cols` × `rows` cells (keeping its shape),
+    /// and its size in cells
+    pub fn protocol(
+        &mut self,
+        picker: &Picker,
+        key: &str,
+        cols: u16,
+        rows: u16,
+    ) -> Option<(&ratatui_image::protocol::Protocol, u16, u16)> {
+        let img = self.decoded.get(key)?.clone()?;
+        let fs = picker.font_size();
+        let (cw, ch) = (fs.width.max(1) as f32, fs.height.max(1) as f32);
+        let scale = (cols as f32 * cw / img.width().max(1) as f32).min(rows as f32 * ch / img.height().max(1) as f32);
+        let fc = ((img.width() as f32 * scale / cw).round() as u16).clamp(1, cols);
+        let fr = ((img.height() as f32 * scale / ch).round() as u16).clamp(1, rows);
+        let k = (key.to_string(), fc, fr);
+        if !self.protocols.contains_key(&k) {
+            let w = fc as u32 * fs.width as u32;
+            let h = fr as u32 * fs.height as u32;
+            let resized = img.resize_exact(w.max(1), h.max(1), image::imageops::FilterType::Triangle);
+            let proto = picker.new_protocol(resized, Size::new(fc, fr), ratatui_image::Resize::Fit(None)).ok()?;
+            self.protocols.insert(k.clone(), proto);
+            self.order.push_back(k.clone());
+            while self.order.len() > 96 {
+                if let Some(old) = self.order.pop_front() {
+                    self.protocols.remove(&old);
+                }
+            }
+        }
+        self.protocols.get(&k).map(|p| (p, fc, fr))
+    }
+}

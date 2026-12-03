@@ -21,6 +21,26 @@ use crate::source::Source;
 use highlight::Highlighting;
 use html::{clean_blocks, sel, squash, text_of};
 
+/// The cover a book's start page points to: Quarto's cover image, an
+/// `img.cover` (bookdown's bs4_book), `og:image`, or a logo (Jupyter Book)
+pub fn cover_image(doc: &Html) -> Option<String> {
+    for (s, attr) in [
+        ("img.quarto-cover-image", "src"),
+        ("img.cover", "src"),
+        ("meta[property='og:image']", "content"),
+        ("meta[name='og:image']", "content"),
+        ("img.logo", "src"),
+        ("img.sidebar-logo", "src"),
+    ] {
+        if let Some(v) = doc.select(&sel(s)).next().and_then(|e| e.value().attr(attr)) {
+            if !v.trim().is_empty() {
+                return Some(v.trim().to_string());
+            }
+        }
+    }
+    None
+}
+
 /// What's the same for every page of a book
 #[derive(Clone, Debug, Default)]
 pub struct BookInfo {

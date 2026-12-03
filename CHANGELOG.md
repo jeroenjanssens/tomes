@@ -6,6 +6,12 @@
   the latest version from the website once a week (in the background), so
   new books don't need a release. `library_url` points elsewhere, or `""`
   turns that off. Covers, topics, and descriptions are in the list too.
+- **A library page** replaces the welcome page and the `Space o` picker.
+  It shows your books (with how far you are, and `✓` for finished ones)
+  and the list of free books, filtered as you type after `/`, or by topic
+  (`t`), format (`F`), and language (`L`). `v` switches to a grid of
+  covers (`cover_width`), fetched in the background and cached; books
+  without a cover get a generated one. `tomes library` opens it.
 - **Your own list**: a `books.toml` next to `config.toml` adds private
   books and books on your computer to `Space o`.
 - `tomes config --check` reports problems in the configuration, the keys,

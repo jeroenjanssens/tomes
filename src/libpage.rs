@@ -62,7 +62,6 @@ pub struct Chooser {
 
 pub struct Library {
     pub section: Section,
-    #[allow(dead_code)]
     pub view: View,
     pub yours: Vec<Item>,
     pub discover: Vec<Item>,
@@ -83,6 +82,14 @@ pub struct Library {
     /// Set when drawn: where the first book is, and how many fit
     list_top: u16,
     fits: usize,
+    /// The grid, when drawn: columns, where it starts, a cell's size
+    cols: usize,
+    grid_x: u16,
+    cell: (u16, u16),
+    /// Where covers were drawn, and whether that changed (Sixel and iTerm2
+    /// images stay on screen until it's cleared)
+    spots: Vec<(String, u16, u16)>,
+    pub moved: bool,
 }
 
 /// What the app should do after a key or a click
@@ -215,6 +222,11 @@ impl Library {
             no_book,
             list_top: 0,
             fits: 1,
+            cols: 1,
+            grid_x: 0,
+            cell: (1, 1),
+            spots: Vec::new(),
+            moved: false,
         }
     }
 
@@ -438,8 +450,15 @@ impl Library {
             KeyCode::Char('b') if ctrl => self.move_by(-(self.fits as isize)),
             KeyCode::PageDown => self.move_by(self.fits as isize),
             KeyCode::PageUp => self.move_by(-(self.fits as isize)),
-            KeyCode::Down | KeyCode::Char('j') => self.move_by(1),
-            KeyCode::Up | KeyCode::Char('k') => self.move_by(-1),
+            KeyCode::Down | KeyCode::Char('j') => self.move_by(self.cols as isize),
+            KeyCode::Up | KeyCode::Char('k') => self.move_by(-(self.cols as isize)),
+            KeyCode::Right | KeyCode::Char('l') if self.view == View::Grid => self.move_by(1),
+            KeyCode::Left | KeyCode::Char('h') if self.view == View::Grid => self.move_by(-1),
+            KeyCode::Char('v') => {
+                self.view = if self.view == View::List { View::Grid } else { View::List };
+                self.scroll = 0;
+                self.moved = true;
+            }
             KeyCode::Char('g') if g => self.selected = 0,
             KeyCode::Char('g') => self.pending_g = true,
             KeyCode::Home => self.selected = 0,
@@ -464,8 +483,8 @@ impl Library {
     pub fn mouse(&mut self, m: crossterm::event::MouseEvent) -> Outcome {
         use crossterm::event::{MouseButton, MouseEventKind};
         match m.kind {
-            MouseEventKind::ScrollDown => self.move_by(1),
-            MouseEventKind::ScrollUp => self.move_by(-1),
+            MouseEventKind::ScrollDown => self.move_by(self.cols as isize),
+            MouseEventKind::ScrollUp => self.move_by(-(self.cols as isize)),
             MouseEventKind::Down(MouseButton::Left) => {
                 if self.chooser.is_some() {
                     self.chooser = None;
@@ -474,8 +493,20 @@ impl Library {
                 if m.row < self.list_top {
                     return Outcome::Stay;
                 }
-                let row = self.scroll + ((m.row - self.list_top) / 2) as usize;
-                if row >= self.visible().len() || (m.row - self.list_top) as usize / 2 >= self.fits {
+                let row = if self.cols > 1 || self.view == View::Grid && self.cell.0 > 1 {
+                    let (cw, ch) = self.cell;
+                    if m.column < self.grid_x || (m.column - self.grid_x) / cw >= self.cols as u16 {
+                        return Outcome::Stay;
+                    }
+                    let (c, r) = ((m.column - self.grid_x) / cw, (m.row - self.list_top) / ch);
+                    (self.scroll + r as usize) * self.cols + c as usize
+                } else {
+                    if (m.row - self.list_top) as usize / 2 >= self.fits {
+                        return Outcome::Stay;
+                    }
+                    self.scroll + ((m.row - self.list_top) / 2) as usize
+                };
+                if row >= self.visible().len() {
                     return Outcome::Stay;
                 }
                 let double = self.last_click.is_some_and(|(t, r)| r == row && t.elapsed().as_millis() < 400);
@@ -491,7 +522,7 @@ impl Library {
     }
 
     /// Draw the page over the whole screen
-    pub fn draw(&mut self, buf: &mut Buffer, area: Rect, theme: &Theme, toast: Option<&str>) {
+    pub fn draw(&mut self, buf: &mut Buffer, area: Rect, theme: &Theme, toast: Option<&str>, grid: Option<Grid>) {
         let base = theme.base();
         let dim = base.patch(theme.dim());
         let accent = base.fg(theme.accent());
@@ -541,6 +572,37 @@ impl Library {
 
         // The books
         let visible = self.visible();
+        let top = area.y + 3;
+        let bottom = area.y + area.height - 1;
+        let grid = grid.filter(|g| self.view == View::Grid && w >= g.cover_width.max(8) + 2);
+        if let Some(g) = grid {
+            self.draw_grid(buf, theme, Rect { x: x0, y: top, width: w, height: bottom - top }, &visible, g);
+        } else {
+            self.cols = 1;
+            self.draw_list(buf, area, theme, &visible);
+        }
+        if visible.is_empty() {
+            let msg = if looks_like_location(self.query.trim()) {
+                "Enter opens it".to_string()
+            } else if self.filtering() {
+                "No books match. Esc clears the filters.".to_string()
+            } else if self.section == Section::Yours {
+                "No books yet. Tab shows the list of free books; / and a URL or a path opens any book.".to_string()
+            } else {
+                "No books in the list.".to_string()
+            };
+            put(buf, x0 + 2, top + 1, w.saturating_sub(2), &msg, dim);
+        }
+        self.draw_footer(buf, area, theme, toast, visible.len());
+        if let Some(c) = &self.chooser {
+            draw_chooser(buf, area, theme, c);
+        }
+    }
+
+    fn draw_list(&mut self, buf: &mut Buffer, area: Rect, theme: &Theme, visible: &[usize]) {
+        let base = theme.base();
+        let x0 = area.x + 1;
+        let w = area.width.saturating_sub(2);
         let top = area.y + 3;
         let bottom = area.y + area.height - 1;
         self.list_top = top;
@@ -608,42 +670,185 @@ impl Library {
             let dw = w.saturating_sub(3) as usize;
             put(buf, x0 + 3, y + 1, dw as u16, &truncate(&detail.join(" · "), dw), st.patch(theme.dim()));
         }
-        if visible.is_empty() {
-            let msg = if looks_like_location(self.query.trim()) {
-                "Enter opens it".to_string()
-            } else if self.filtering() {
-                "No books match. Esc clears the filters.".to_string()
-            } else if self.section == Section::Yours {
-                "No books yet. Tab shows the list of free books; / and a URL or a path opens any book.".to_string()
-            } else {
-                "No books in the list.".to_string()
-            };
-            put(buf, x0 + 2, top + 1, w.saturating_sub(2), &msg, dim);
-        }
+    }
 
-        // The keys, or a message
+    fn draw_footer(&self, buf: &mut Buffer, area: Rect, theme: &Theme, toast: Option<&str>, shown: usize) {
+        let dim = theme.base().patch(theme.dim());
+        let x0 = area.x + 1;
+        let w = area.width.saturating_sub(2);
+        let bottom = area.y + area.height - 1;
         let footer = match toast {
             Some(t) => t.to_string(),
             None => {
                 let close = if self.no_book { "q quit" } else { "q back to the book" };
                 let remove = if self.section == Section::Yours { " · d remove" } else { "" };
-                format!(
-                    "Enter open · o in the browser · Tab {}{remove} · {close}",
-                    match self.section {
-                        Section::Yours => "Discover",
-                        Section::Discover => "Your books",
-                    }
-                )
+                let other = match self.section {
+                    Section::Yours => "Discover",
+                    Section::Discover => "Your books",
+                };
+                let view = if self.view == View::List { "grid" } else { "list" };
+                format!("Enter open · o in the browser · Tab {other} · v {view}{remove} · {close}")
             }
         };
-        let count = format!("{} of {}", visible.len(), items.len());
+        let count = format!("{shown} of {}", self.items().len());
         put(buf, x0, bottom, w.saturating_sub(count.width() as u16 + 2), &footer, dim);
         put(buf, (x0 + w).saturating_sub(count.width() as u16), bottom, count.width() as u16, &count, dim);
+    }
 
-        if let Some(c) = &self.chooser {
-            draw_chooser(buf, area, theme, c);
+    fn draw_grid(&mut self, buf: &mut Buffer, theme: &Theme, area: Rect, visible: &[usize], g: Grid) {
+        let base = theme.base();
+        let cw = g.cover_width.max(8).min(area.width.saturating_sub(2));
+        let cover_rows = ((cw as f32 * 1.5 / g.aspect.max(0.5)).round() as u16).max(4);
+        let (cell_w, cell_h) = (cw + 2, cover_rows + 4);
+        let cols = (area.width / cell_w).max(1);
+        let rows = (area.height / cell_h).max(1);
+        let gx = area.x + (area.width - cols * cell_w) / 2;
+        self.cols = cols as usize;
+        self.fits = (rows * cols) as usize;
+        self.list_top = area.y;
+        self.grid_x = gx;
+        self.cell = (cell_w, cell_h);
+        // Scroll by rows
+        let sel_row = self.selected / self.cols;
+        if sel_row < self.scroll {
+            self.scroll = sel_row;
+        }
+        if sel_row >= self.scroll + rows as usize {
+            self.scroll = sel_row + 1 - rows as usize;
+        }
+        if self.selected >= visible.len() {
+            self.selected = visible.len().saturating_sub(1);
+        }
+        let first = self.scroll * self.cols;
+        let items = self.items().to_vec();
+        let mut spots = Vec::new();
+        let covers = g.covers;
+        for (n, i) in visible.iter().enumerate().skip(first).take(self.fits + self.fits) {
+            let it = &items[*i];
+            let key = crate::images::Covers::key(it.entry.cover.as_deref(), &it.location);
+            if g.picker.is_some() && covers.get(&key).is_none() {
+                let tx = g.tx.clone();
+                covers.request(it.entry.cover.as_deref(), &it.location, move |k, img| {
+                    let _ = tx.send(crate::app::Msg::Cover(k, img));
+                });
+            }
+            // Only the ones on the screen are drawn; the next screen is fetched
+            if n >= first + self.fits {
+                continue;
+            }
+            let pos = (n - first) as u16;
+            let x = gx + (pos % cols) * cell_w;
+            let y = area.y + (pos / cols) * cell_h;
+            let cover = Rect { x: x + 1, y: y + 1, width: cw, height: cover_rows };
+            let mut drawn = false;
+            if let (Some(picker), Some(Some(_))) = (g.picker, covers.get(&key)) {
+                if let Some((proto, fc, fr)) = covers.protocol(picker, &key, cw, cover_rows) {
+                    let r = Rect { x: cover.x + (cw - fc) / 2, y: cover.y + (cover_rows - fr), width: fc, height: fr };
+                    ratatui::widgets::Widget::render(ratatui_image::Image::new(proto), r, buf);
+                    spots.push((key.clone(), r.x, r.y));
+                    drawn = true;
+                }
+            }
+            if !drawn {
+                generated_cover(buf, cover, theme, &it.entry);
+            }
+            let sel = first + pos as usize == self.selected;
+            let tst = if sel {
+                base.fg(theme.accent()).add_modifier(Modifier::BOLD)
+            } else {
+                base.add_modifier(Modifier::BOLD)
+            };
+            let title = truncate(&it.entry.full_title(), cw as usize);
+            put(buf, x + 1, y + 1 + cover_rows, cw, &title, tst);
+            let below = if it.built_in {
+                "in this program".to_string()
+            } else if let Some(p) = &it.progress {
+                if it.finished {
+                    format!("✓ {p}")
+                } else {
+                    p.clone()
+                }
+            } else {
+                it.entry.authors_text()
+            };
+            put(buf, x + 1, y + 2 + cover_rows, cw, &truncate(&below, cw as usize), base.patch(theme.dim()));
+            if sel {
+                use ratatui::widgets::{Block, BorderType, Borders, Widget};
+                let r = Rect { x, y, width: cell_w, height: cell_h.min(area.y + area.height - y) };
+                Block::default()
+                    .borders(Borders::ALL)
+                    .border_type(BorderType::Rounded)
+                    .border_style(base.fg(theme.accent()))
+                    .render(r, buf);
+            }
+        }
+        if spots != self.spots {
+            self.spots = spots;
+            self.moved = true;
         }
     }
+}
+
+/// A cover for a book without one: a box in a color from its title, with
+/// the title and the authors
+fn generated_cover(buf: &mut Buffer, r: Rect, theme: &Theme, e: &Entry) {
+    let colors = [1u8, 2, 3, 4, 5, 6];
+    let h = e.title.bytes().fold(0u32, |h, b| h.wrapping_mul(31).wrapping_add(b as u32));
+    let bg = theme.ansi(colors[(h % colors.len() as u32) as usize]);
+    let fg = if theme.dark { theme.ansi(0) } else { theme.ansi(15) };
+    let st = TStyle::default().bg(bg).fg(fg);
+    for y in r.y..r.y + r.height {
+        put(buf, r.x, y, r.width, &" ".repeat(r.width as usize), st);
+    }
+    let inner = r.width.saturating_sub(2) as usize;
+    let title = wrap(&e.full_title(), inner);
+    let authors = wrap(&e.authors_text(), inner);
+    let mut y = r.y + r.height / 4;
+    for l in title.iter().take((r.height / 2) as usize) {
+        let pad = (r.width as usize - l.width()) / 2;
+        put(buf, r.x + pad as u16, y, r.width, l, st.add_modifier(Modifier::BOLD));
+        y += 1;
+    }
+    y += 1;
+    for l in authors.iter() {
+        if y >= r.y + r.height - 1 {
+            break;
+        }
+        let pad = (r.width as usize - l.width()) / 2;
+        put(buf, r.x + pad as u16, y, r.width, l, st);
+        y += 1;
+    }
+}
+
+/// Words in lines of at most `w` columns
+fn wrap(s: &str, w: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    let mut line = String::new();
+    for word in s.split_whitespace() {
+        let word = truncate(word, w);
+        if !line.is_empty() && line.width() + 1 + word.width() > w {
+            lines.push(std::mem::take(&mut line));
+        }
+        if !line.is_empty() {
+            line.push(' ');
+        }
+        line.push_str(&word);
+    }
+    if !line.is_empty() {
+        lines.push(line);
+    }
+    lines
+}
+
+/// What the grid needs to draw covers
+pub struct Grid<'a> {
+    pub covers: &'a mut crate::images::Covers,
+    /// `None`: no images (generated covers)
+    pub picker: Option<&'a ratatui_image::picker::Picker>,
+    /// Height of a cell divided by its width
+    pub aspect: f32,
+    pub cover_width: u16,
+    pub tx: std::sync::mpsc::Sender<crate::app::Msg>,
 }
 
 fn draw_chooser(buf: &mut Buffer, area: Rect, theme: &Theme, c: &Chooser) {
@@ -756,6 +961,26 @@ mod tests {
         key(&mut lib, KeyCode::Esc);
         assert_eq!(lib.visible().len(), all);
         assert!(matches!(key(&mut lib, KeyCode::Esc), Outcome::Quit));
+    }
+
+    #[test]
+    fn the_grid_has_3_columns_at_80_and_7_at_160() {
+        let theme = Theme::new(ColorMode::Terminal, true, true, &[]);
+        let (tx, _rx) = std::sync::mpsc::channel();
+        for (width, cols) in [(80u16, 3usize), (160, 7)] {
+            let mut lib = Library::new(&State::default(), "", true);
+            lib.view = View::Grid;
+            let mut covers = crate::images::Covers::default();
+            let area = Rect::new(0, 0, width, 50);
+            let mut buf = Buffer::empty(area);
+            let grid = Grid { covers: &mut covers, picker: None, aspect: 2.0, cover_width: 20, tx: tx.clone() };
+            lib.draw(&mut buf, area, &theme, None, Some(grid));
+            assert_eq!(lib.cols, cols);
+            // A generated cover has the title in it
+            let text: String =
+                (0..50).flat_map(|y| (0..width).map(move |x| (x, y))).map(|p| buf[p].symbol().to_string()).collect();
+            assert!(text.contains("Data Science at"), "{text}");
+        }
     }
 
     #[test]

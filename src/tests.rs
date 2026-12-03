@@ -474,3 +474,12 @@ fn library_formats_exist() {
         assert_eq!(kind.is_none(), f.name() == "HTML", "{}", f.name());
     }
 }
+
+#[test]
+fn covers_are_found_on_the_start_page() {
+    let html = std::fs::read_to_string(root().join("tests/fixtures/dsatcl/index.html")).unwrap();
+    let doc = scraper::Html::parse_document(&html);
+    assert_eq!(crate::formats::cover_image(&doc).as_deref(), Some("images/cover-small.png"));
+    let doc = scraper::Html::parse_document("<html><body><p>No cover</p></body></html>");
+    assert_eq!(crate::formats::cover_image(&doc), None);
+}

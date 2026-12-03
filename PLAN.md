@@ -1,6 +1,6 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
-Status: **in progress** (2026-12-03). Done: steps 1–3. How it turned out is in
+Status: **in progress** (2026-12-03). Done: steps 1–4. How it turned out is in
 "3. What turned out differently" at the end. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
@@ -802,3 +802,13 @@ Each step ends with tests passing and a commit; a release after each group.
   after `/`, since plain letters are keys. `Space o` pressed again on the
   page does nothing (instead of `o` opening the browser). `Ctrl-p` comes
   with step 13.
+- **Step 4** (covers and the grid): a cell is `cover_width` columns plus a
+  column on each side for the border of the selected book, so the "gap" is
+  those two columns: 3 cells at 80 columns, 7 at 160, as planned. A cover
+  keeps its shape (fitted into the cell, at the bottom) instead of being
+  stretched to 2:3. From the start page, an explicit cover
+  (`img.quarto-cover-image`, `img.cover`) comes before `og:image`, since
+  `og:image` is sometimes a wide social card. Covers are fetched by 4
+  threads and scaled to at most 900 pixels high; the size limit is 8 MB
+  instead of 2 MB, because real covers in the list are up to 4.3 MB
+  (`library::COVER_LIMIT`, also used by the weekly check).
