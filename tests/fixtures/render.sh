@@ -6,7 +6,7 @@
 # temporary library); uv (for Jupyter Book 1); mdbook; python3 (for the
 # EPUB 2, zipped from epub/epub2).
 #
-#   tests/fixtures/render.sh [quarto|bookdown|jupyterbook|mdbook|epub|texinfo]...
+#   tests/fixtures/render.sh [quarto|bookdown|jupyterbook|mdbook|epub|texinfo|man]...
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -68,15 +68,28 @@ with zipfile.ZipFile(out, "w") as z:
 PY
 }
 
-# A Texinfo manual, split by node and as one page. The committed HTML was
-# written by hand in the shape of makeinfo 7's (makeinfo wasn't installed)
+# A Texinfo manual, split by node and as one page (Homebrew's texinfo is
+# keg-only: its makeinfo isn't on the PATH)
 texinfo() {
+    local makeinfo
+    makeinfo=$(command -v makeinfo || echo /opt/homebrew/opt/texinfo/bin/makeinfo)
     rm -rf texinfo/html texinfo/mono
-    makeinfo --html -o texinfo/html texinfo/src/fixture.texi
+    "$makeinfo" --html -o texinfo/html texinfo/src/fixture.texi
     mkdir -p texinfo/mono
-    makeinfo --html --no-split -o texinfo/mono/fixture.html texinfo/src/fixture.texi
+    "$makeinfo" --html --no-split -o texinfo/mono/fixture.html texinfo/src/fixture.texi
 }
 
-for f in "${@:-quarto bookdown jupyterbook mdbook epub texinfo}"; do
+# Man pages: mandoc's HTML of grep(1) and sed(1) (one links the other),
+# groff's of sed(1), and man's text of sed(1)
+man() {
+    mkdir -p man/mandoc man/groff man/text
+    mandoc -T html -O man=%N.%S.html "$(command man -w grep)" > man/mandoc/grep.1.html
+    mandoc -T html -O man=%N.%S.html "$(command man -w sed)" > man/mandoc/sed.1.html
+    rm -f man/groff/*.html
+    groff -mandoc -Thtml "$(command man -w sed)" > man/groff/sed.1.html
+    MANWIDTH=80 MANPAGER=cat command man sed > man/text/sed.1.txt
+}
+
+for f in "${@:-quarto bookdown jupyterbook mdbook epub texinfo man}"; do
     for g in $f; do "$g"; done
 done

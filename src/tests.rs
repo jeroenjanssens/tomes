@@ -984,21 +984,27 @@ fn man_pages_from_mandoc() {
 
 #[test]
 fn man_pages_from_groff() {
-    let book = open(&root().join("tests/fixtures/man/groff/jq.1.html"));
-    assert_eq!(book.format.name(), "man page");
-    let page = book.parsed["jq.1.html"].clone();
+    // groff's HTML of sed(1) (an mdoc page), tidied as the reader does
+    let raw = std::fs::read_to_string(root().join("tests/fixtures/man/groff/sed.1.html")).unwrap();
+    let html = crate::man::tidy_groff(&raw, "");
+    let doc = scraper::Html::parse_document(&html);
+    assert_eq!(crate::formats::detect(&doc).name(), "man page");
+    let page = crate::formats::parse_page("sed.1.html", &html, crate::formats::detect(&doc));
+    assert_eq!(page.title, "sed(1)");
     let l = lay(&page, 80);
     let sections: Vec<&str> = l.headings.iter().map(|h| h.title.as_str()).collect();
-    assert_eq!(sections, ["NAME", "SYNOPSIS", "OPTIONS", "EXAMPLES", "SEE ALSO"]);
+    assert!(sections.starts_with(&["NAME", "SYNOPSIS", "DESCRIPTION"]), "{sections:?}");
+    assert!(sections.contains(&"SEE ALSO"), "{sections:?}");
     let text: Vec<String> = l.lines.iter().map(|l| l.text()).collect();
-    assert!(!text.iter().any(|t| t.trim() == "JQ"), "groff's title and its list of sections are left out");
-    let blocks = &page.blocks;
-    assert!(blocks.iter().any(|b| matches!(b, Block::DefList(items) if items.len() == 2)));
-    assert!(blocks.iter().any(|b| matches!(b, Block::Code { .. })));
-    // tomes turns groff's `name(N)` into links when it renders a page
-    let html =
-        crate::man::link_refs(&std::fs::read_to_string(root().join("tests/fixtures/man/groff/jq.1.html")).unwrap());
-    assert!(html.contains(r#"href="sed.1.html""#));
+    assert!(!text.iter().any(|t| t.contains("General Commands Manual")), "the header is left out");
+    assert!(!text.iter().any(|t| t.contains("December 17, 2024")), "and the footer");
+    // Options as terms with their text, and links to other pages
+    assert!(page.blocks.iter().any(|b| matches!(b, Block::DefList(items)
+        if items.iter().any(|(t, _)| crate::model::runs_text(t).trim() == "-E"))));
+    assert!(page
+        .links
+        .iter()
+        .any(|l| matches!(&l.target, Target::Internal { page, .. } if page == "re_format.7.html")));
 }
 
 #[test]

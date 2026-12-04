@@ -80,10 +80,105 @@ fn run(cmd: &mut Command, input: &[u8]) -> Option<Vec<u8>> {
 }
 
 /// `<b>sed</b>(1)` → a link to `sed.1.html` (groff and `man`'s text don't
-/// make links)
+/// make links), and groff's `man:re_format(7)` links → `re_format.7.html`
 pub fn link_refs(html: &str) -> String {
     let re = regex::Regex::new(r"<b>([A-Za-z0-9_.+\-]+)</b>\(([0-9][a-z]*|n)\)").expect("a regex");
-    re.replace_all(html, r#"<a class="Xr" href="$1.$2.html">$1($2)</a>"#).to_string()
+    let html = re.replace_all(html, r#"<a class="Xr" href="$1.$2.html">$1($2)</a>"#);
+    let man = regex::Regex::new(r#"href="man:([A-Za-z0-9_.+\-]+)\(([0-9][a-z]*|n)\)""#).expect("a regex");
+    man.replace_all(&html, r#"href="$1.$2.html""#).to_string()
+}
+
+/// groff's HTML of an mdoc page (BSD's, like macOS's) has no headings or
+/// lists: a heading is a paragraph of bold capitals, an option a bold
+/// paragraph followed by indented ones. Make those headings and definition
+/// lists, and leave out the page's header and footer.
+pub fn tidy_groff(html: &str, name: &str) -> String {
+    use scraper::{Html, Node, Selector};
+    let doc = Html::parse_document(html);
+    let Some(body) = doc.select(&Selector::parse("body").expect("a selector")).next() else { return html.to_string() };
+    let margin = |e: &scraper::node::Element| -> u32 {
+        e.attr("style")
+            .and_then(|s| s.split("margin-left:").nth(1))
+            .and_then(|s| s.split('%').next())
+            .and_then(|n| n.trim().parse().ok())
+            .unwrap_or(0)
+    };
+    let kids: Vec<scraper::ElementRef> = body.children().filter_map(scraper::ElementRef::wrap).collect();
+    let mut out = String::new();
+    let mut title = String::new();
+    let mut seen_heading = false;
+    let mut i = 0;
+    let bold_only = |e: &scraper::ElementRef| {
+        e.children().all(|c| match c.value() {
+            Node::Text(t) => t.trim().is_empty(),
+            Node::Element(x) => x.name() == "b",
+            _ => true,
+        }) && e.children().any(|c| c.value().as_element().is_some())
+    };
+    while i < kids.len() {
+        let k = kids[i];
+        let el = k.value();
+        let text = k.text().collect::<String>().trim().to_string();
+        // Rules, and groff's links to the sections at the top of man(7) pages
+        let toc_link = el.name() == "a" && el.attr("href").is_some_and(|h| h.starts_with('#'));
+        if el.name() == "hr" || el.name() == "br" || (!seen_heading && toc_link) || el.name() == "h1" {
+            i += 1;
+            continue;
+        }
+        if el.name() != "p" {
+            if matches!(el.name(), "h1" | "h2" | "h3") {
+                seen_heading = true;
+            }
+            out.push_str(&k.html());
+            i += 1;
+            continue;
+        }
+        // The header: `SED(1) General Commands Manual SED(1)`
+        if !seen_heading && margin(el) == 0 && !bold_only(&k) {
+            if title.is_empty() {
+                title = text.split_whitespace().next().unwrap_or("").to_string();
+            }
+            i += 1;
+            continue;
+        }
+        // `NAME`, `SEE ALSO` (not an option like `-E`)
+        let heading = text.chars().next().is_some_and(|c| c.is_alphabetic())
+            && text.chars().filter(|c| c.is_alphabetic()).count() >= 2
+            && text == text.to_uppercase();
+        if margin(el) == 0 && bold_only(&k) && heading {
+            seen_heading = true;
+            out.push_str(&format!("<h2>{}</h2>\n", k.inner_html()));
+            i += 1;
+            continue;
+        }
+        // A term (no indent) and the indented paragraphs after it
+        let next_indented = kids.get(i + 1).is_some_and(|n| n.value().name() == "p" && margin(n.value()) > 6);
+        if margin(el) == 0 && next_indented {
+            out.push_str(&format!("<dl><dt>{}</dt><dd>", k.inner_html()));
+            let indent = margin(kids[i + 1].value());
+            i += 1;
+            while i < kids.len() && kids[i].value().name() == "p" && margin(kids[i].value()) >= indent {
+                out.push_str(&format!("<p>{}</p>", kids[i].inner_html()));
+                i += 1;
+            }
+            out.push_str("</dd></dl>\n");
+            continue;
+        }
+        out.push_str(&k.html());
+        i += 1;
+    }
+    // The footer ends the last paragraph: `GNU December 17, 2024 <i>SED</i>(1)`
+    let footer = regex::Regex::new(r"\s+\S+ [A-Z][a-z]+ \d{1,2}, \d{4}\s*<i>[A-Z0-9_.+\-]+</i>\(\d[a-z]*\)(</p>)?\s*$")
+        .expect("a regex");
+    let out = footer.replace(out.trim_end(), "$1").to_string();
+    if !name.is_empty() {
+        title = name.to_string();
+    }
+    format!(
+        "<html><head><meta name=\"generator\" content=\"groff -Thtml\"><title>{}</title></head><body>\n{}</body></html>",
+        escape(&title),
+        link_refs(&out)
+    )
 }
 
 fn escape(s: &str) -> String {
@@ -267,8 +362,9 @@ pub fn render(path: &Path, name: &str, section: &str) -> Option<String> {
         }
     }
     if has("groff") {
-        if let Some(out) = run(Command::new("groff").args(["-man", "-Thtml"]), &src) {
-            return Some(link_refs(&String::from_utf8_lossy(&out)));
+        // `-mandoc` reads both man(7) and mdoc(7) pages (BSD's are mdoc)
+        if let Some(out) = run(Command::new("groff").args(["-mandoc", "-Thtml"]), &src) {
+            return Some(tidy_groff(&String::from_utf8_lossy(&out), &format!("{}({section})", name.to_uppercase())));
         }
     }
     // What `man` prints, at a fixed width

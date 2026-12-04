@@ -1,0 +1,687 @@
+<!-- Creator     : groff version 1.25.0 -->
+<!-- CreationDate: Fri Dec  4 11:43:27 2026 -->
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta name="generator" content="groff -Thtml, see www.gnu.org">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="Content-Style" content="text/css">
+<style type="text/css">
+       p       { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       pre     { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       table   { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       h1      { text-align: center }
+       body    { max-width: 80ch; margin-left: auto; margin-right: auto; padding: 1em; }
+       img     { max-width: 100%; height: auto; }
+         .code-display { display: block; font-family: monospace; }
+         .code-display p { margin-top: 0; margin-bottom: 0; }
+</style>
+<title></title>
+</head>
+<body>
+
+<hr>
+
+
+<p><i>SED</i>(1) General Commands Manual <i>SED</i>(1)</p>
+
+<p style="margin-top: 1em"><b>NAME</b></p>
+
+<p style="margin-left:6%;"><b>sed</b> &mdash; stream
+editor</p>
+
+<p style="margin-top: 1em"><b>SYNOPSIS</b></p>
+
+<p style="margin-left:11%;"><b>sed</b> [<b>-EHalnru</b>]
+<i>command</i> [<b>-I&nbsp;</b><i>extension</i>]
+[<b>-i&nbsp;</b><i>extension</i>] [<i>file&nbsp;</i>...]
+<b><br>
+sed</b> [<b>-EHalnru</b>] [<b>-e&nbsp;</b><i>command</i>]
+[<b>-f&nbsp;</b><i>command_file</i>]
+[<b>-I&nbsp;</b><i>extension</i>]
+[<b>-i&nbsp;</b><i>extension</i>] [<i>file&nbsp;</i>...]</p>
+
+<p style="margin-top: 1em"><b>DESCRIPTION</b></p>
+
+<p style="margin-left:6%;">The <b>sed</b> utility reads the
+specified files, or the standard input if no files are
+specified, modifying the input as specified by a list of
+commands. The input is then written to the standard
+output.</p>
+
+<p style="margin-left:6%; margin-top: 1em">A single command
+may be specified as the first argument to <b>sed</b>.
+Multiple commands may be specified by using the <b>-e</b> or
+<b>-f</b> options. All commands are applied to the input in
+the order they are specified regardless of their origin.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The following
+options are available:</p>
+
+<p style="margin-top: 1em"><b>-E</b></p>
+
+<p style="margin-left:16%; margin-top: 1em">Interpret
+regular expressions as extended (modern) regular expressions
+rather than basic regular expressions (BRE&rsquo;s). The
+<a href="man:re_format(7)"><i>re_format</i>(7)</a> manual
+page fully describes both formats.</p>
+
+<p style="margin-top: 1em"><b>-a</b></p>
+
+<p style="margin-left:16%; margin-top: 1em">The files
+listed as parameters for the &ldquo;w&rdquo; functions are
+created (or truncated) before any processing begins, by
+default. The <b>-a</b> option causes <b>sed</b> to delay
+opening each file until a command containing the related
+&ldquo;w&rdquo; function is applied to a line of input.</p>
+
+<p style="margin-top: 1em"><b>-e</b> <i>command</i></p>
+
+<p style="margin-left:16%;">Append the editing commands
+specified by the <i>command</i> argument to the list of
+commands.</p>
+
+<p style="margin-top: 1em"><b>-f</b>
+<i>command_file</i></p>
+
+<p style="margin-left:16%;">Append the editing commands
+found in the file <i>command_file</i> to the list of
+commands. The editing commands should each be listed on a
+separate line. The commands are read from the standard input
+if <i>command_file</i> is &ldquo;<b>-</b>&rdquo;.</p>
+
+<p style="margin-top: 1em"><b>-H</b></p>
+
+<p style="margin-left:16%; margin-top: 1em">Enable enhanced
+features in the regular expression syntax. Note that this
+option is independent of the <b>-E</b> option. See
+<a href="man:re_format(7)"><i>re_format</i>(7)</a> for
+details.</p>
+
+<p style="margin-top: 1em"><b>-I</b> <i>extension</i></p>
+
+<p style="margin-left:16%;">Edit files in-place, saving
+backups with the specified <i>extension</i>. If a
+zero-length <i>extension</i> is given, no backup will be
+saved. It is not recommended to give a zero-length
+<i>extension</i> when in-place editing files, as you risk
+corruption or partial content in situations where disk space
+is exhausted, etc.</p>
+
+<p style="margin-left:16%; margin-top: 1em">Note that
+in-place editing with <b>-I</b> still takes place in a
+single continuous line address space covering all files,
+although each file preserves its individuality instead of
+forming one output stream. The line counter is never reset
+between files, address ranges can span file boundaries, and
+the &ldquo;$&rdquo; address matches only the last line of
+the last file. (See &ldquo;Sed Addresses&rdquo;.) That can
+lead to unexpected results in many cases of in-place
+editing, where using <b>-i</b> is desired.</p>
+
+<p style="margin-top: 1em"><b>-i</b> <i>extension</i></p>
+
+<p style="margin-left:16%;">Edit files in-place similarly
+to <b>-I</b>, but treat each file independently from other
+files. In particular, line numbers in each file start at 1,
+the &ldquo;$&rdquo; address matches the last line of the
+current file, and address ranges are limited to the current
+file. (See &ldquo;Sed Addresses&rdquo;.) The net result is
+as though each file were edited by a separate <b>sed</b>
+instance.</p>
+
+<p style="margin-top: 1em"><b>-l</b></p>
+
+<p style="margin-left:16%; margin-top: 1em">Make output
+line buffered.</p>
+
+<p style="margin-top: 1em"><b>-n</b></p>
+
+<p style="margin-left:16%; margin-top: 1em">By default,
+each line of input is echoed to the standard output after
+all of the commands have been applied to it. The <b>-n</b>
+option suppresses this behavior.</p>
+
+<p style="margin-top: 1em"><b>-r</b></p>
+
+<p style="margin-left:16%; margin-top: 1em">Same as
+<b>-E</b> for compatibility with GNU sed.</p>
+
+<p style="margin-top: 1em"><b>-u</b></p>
+
+<p style="margin-left:16%; margin-top: 1em">Make output
+unbuffered.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The form of a
+<b>sed</b> command is as follows:</p>
+
+
+<p style="margin-left:14%; margin-top: 1em"><b>[address[,address]]function[arguments]</b></p>
+
+<p style="margin-left:6%; margin-top: 1em">Whitespace may
+be inserted before the first address and the function
+portions of the command.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Normally,
+<b>sed</b> cyclically copies a line of input, not including
+its terminating newline character, into a <i>pattern
+space</i>, (unless there is something left after a
+&ldquo;D&rdquo; function), applies all of the commands with
+addresses that select that pattern space, copies the pattern
+space to the standard output, appending a newline, and
+deletes the pattern space.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Some of the
+functions use a <i>hold space</i> to save all or part of the
+pattern space for subsequent retrieval.</p>
+
+<p style="margin-top: 1em"><b>Sed Addresses</b></p>
+
+<p style="margin-left:6%;">An address is not required, but
+if specified must have one of the following formats:</p>
+
+<p style="margin-top: 1em"><b>&bull;</b></p>
+
+<p style="margin-left:19%;">a number that counts input
+lines cumulatively across input files (or in each file
+independently if a <b>-i</b> option is in effect);</p>
+
+<p style="margin-top: 1em"><b>&bull;</b></p>
+
+<p style="margin-left:19%;">a dollar (&ldquo;$&rdquo;)
+character that addresses the last line of input (or the last
+line of the current file if a <b>-i</b> option was
+specified);</p>
+
+<p style="margin-top: 1em"><b>&bull;</b></p>
+
+<p style="margin-left:19%;">a context address that consists
+of a regular expression preceded and followed by a
+delimiter. The closing delimiter can also optionally be
+followed by the &ldquo;I&rdquo; character, to indicate that
+the regular expression is to be matched in a
+case-insensitive way.</p>
+
+<p style="margin-left:6%; margin-top: 1em">A command line
+with no addresses selects every pattern space.</p>
+
+<p style="margin-left:6%; margin-top: 1em">A command line
+with one address selects all of the pattern spaces that
+match the address.</p>
+
+<p style="margin-left:6%; margin-top: 1em">A command line
+with two addresses selects an inclusive range. This range
+starts with the first pattern space that matches the first
+address. The end of the range is the next following pattern
+space that matches the second address. If the second address
+is a number less than or equal to the line number first
+selected, only that line is selected. The number in the
+second address may be prefixed with a (&ldquo;+&rdquo;) to
+specify the number of lines to match after the first
+pattern. In the case when the second address is a context
+address, <b>sed</b> does not re-match the second address
+against the pattern space that matched the first address.
+Starting at the first line following the selected range,
+<b>sed</b> starts looking again for the first address.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Editing commands
+can be applied to non-selected pattern spaces by use of the
+exclamation character (&ldquo;!&rdquo;) function.</p>
+
+<p style="margin-top: 1em"><b>Sed Regular
+Expressions</b></p>
+
+<p style="margin-left:6%;">The regular expressions used in
+<b>sed</b>, by default, are basic regular expressions (BREs,
+see <a href="man:re_format(7)"><i>re_format</i>(7)</a> for
+more information), but extended (modern) regular expressions
+can be used instead if the <b>-E</b> flag is given. In
+addition, <b>sed</b> has the following two additions to
+regular expressions:</p>
+
+<p style="margin-top: 1em">1.</p>
+
+<p style="margin-left:13%;">In a context address, any
+character other than a backslash (&ldquo;\&rdquo;) or
+newline character may be used to delimit the regular
+expression. The opening delimiter needs to be preceded by a
+backslash unless it is a slash. For example, the context
+address <b>\xabcx</b> is equivalent to <b>/abc/</b>. Also,
+putting a backslash character before the delimiting
+character within the regular expression causes the character
+to be treated literally. For example, in the context address
+<b>\xabc\xdefx</b>, the RE delimiter is an &ldquo;x&rdquo;
+and the second &ldquo;x&rdquo; stands for itself, so that
+the regular expression is &ldquo;abcxdef&rdquo;.</p>
+
+<p style="margin-top: 1em">2.</p>
+
+<p style="margin-left:13%;">The escape sequence \n matches
+a newline character embedded in the pattern space. You
+cannot, however, use a literal newline character in an
+address or in the substitute command.</p>
+
+<p style="margin-left:6%; margin-top: 1em">One special
+feature of <b>sed</b> regular expressions is that they can
+default to the last regular expression used. If a regular
+expression is empty, i.e., just the delimiter characters are
+specified, the last regular expression encountered is used
+instead. The last regular expression is defined as the last
+regular expression used as part of an address or substitute
+command, and at run-time, not compile-time. For example, the
+command &ldquo;/abc/s//XXX/&rdquo; will substitute
+&ldquo;XXX&rdquo; for the pattern &ldquo;abc&rdquo;.</p>
+
+<p style="margin-top: 1em"><b>Sed Functions</b></p>
+
+<p style="margin-left:6%;">In the following list of
+commands, the maximum number of permissible addresses for
+each command is indicated by [0addr], [1addr], or [2addr],
+representing zero, one, or two addresses.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The argument
+<i>text</i> consists of one or more lines. To embed a
+newline in the text, precede it with a backslash. Other
+backslashes in text are deleted and the following character
+taken literally.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The
+&ldquo;r&rdquo; and &ldquo;w&rdquo; functions take an
+optional file parameter, which should be separated from the
+function letter by white space. Each file given as an
+argument to <b>sed</b> is created (or its contents
+truncated) before any input processing begins.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The
+&ldquo;b&rdquo;, &ldquo;r&rdquo;, &ldquo;s&rdquo;,
+&ldquo;t&rdquo;, &ldquo;w&rdquo;, &ldquo;y&rdquo;,
+&ldquo;!&rdquo;, and &ldquo;:&rdquo; functions all accept
+additional arguments. The following synopses indicate which
+arguments have to be separated from the function letters by
+white space characters.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Two of the
+functions take a function-list. This is a list of <b>sed</b>
+functions separated by newlines, as follows:</p>
+
+<p style="margin-left:14%; margin-top: 1em">{ function <br>
+function <br>
+... <br>
+function <br>
+}</p>
+
+<p style="margin-left:6%; margin-top: 1em">The
+&ldquo;{&rdquo; can be preceded by white space and can be
+followed by white space. The function can be preceded by
+white space. The terminating &ldquo;}&rdquo; must be
+preceded by a newline, and may also be preceded by white
+space.</p>
+
+<p style="margin-top: 1em">[2addr] function-list</p>
+
+<p style="margin-left:16%;">Execute function-list only when
+the pattern space is selected.</p>
+
+<p style="margin-top: 1em">[1addr]a\ <br>
+text</p>
+
+<p style="margin-left:16%; margin-top: 1em">Write
+<i>text</i> to standard output immediately before each
+attempt to read a line of input, whether by executing the
+&ldquo;N&rdquo; function or by beginning a new cycle.</p>
+
+<p style="margin-top: 1em">[2addr]b[label]</p>
+
+<p style="margin-left:16%;">Branch to the &ldquo;:&rdquo;
+function with the specified label. If the label is not
+specified, branch to the end of the script.</p>
+
+<p style="margin-top: 1em">[2addr]c\ <br>
+text</p>
+
+<p style="margin-left:16%; margin-top: 1em">Delete the
+pattern space and start the next cycle. With 0 or 1 address
+or at the end of a 2-address range, <i>text</i> is written
+to the standard output.</p>
+
+<p style="margin-top: 1em">[2addr]d</p>
+
+<p style="margin-left:16%;">Delete the pattern space and
+start the next cycle.</p>
+
+<p style="margin-top: 1em">[2addr]D</p>
+
+<p style="margin-left:16%;">Delete the initial segment of
+the pattern space through the first newline character and
+start the next cycle.</p>
+
+<p style="margin-top: 1em">[2addr]g</p>
+
+<p style="margin-left:16%;">Replace the contents of the
+pattern space with the contents of the hold space.</p>
+
+<p style="margin-top: 1em">[2addr]G</p>
+
+<p style="margin-left:16%;">Append a newline character
+followed by the contents of the hold space to the pattern
+space.</p>
+
+<p style="margin-top: 1em">[2addr]h</p>
+
+<p style="margin-left:16%;">Replace the contents of the
+hold space with the contents of the pattern space.</p>
+
+<p style="margin-top: 1em">[2addr]H</p>
+
+<p style="margin-left:16%;">Append a newline character
+followed by the contents of the pattern space to the hold
+space.</p>
+
+<p style="margin-top: 1em">[1addr]i\ <br>
+text</p>
+
+<p style="margin-left:16%; margin-top: 1em">Write
+<i>text</i> to the standard output.</p>
+
+<p style="margin-top: 1em">[2addr]l</p>
+
+<p style="margin-left:16%;">(The letter ell.) Write the
+pattern space to the standard output in a visually
+unambiguous form. This form is as follows:</p>
+
+<p style="margin-top: 1em">backslash</p>
+
+<p style="margin-left:48%; margin-top: 1em">\\</p>
+
+<p>alert</p>
+
+<p style="margin-left:48%; margin-top: 1em">\a</p>
+
+<p>form-feed</p>
+
+<p style="margin-left:48%; margin-top: 1em">\f</p>
+
+<p>carriage-return</p>
+
+<p style="margin-left:48%; margin-top: 1em">\r</p>
+
+<p>tab</p>
+
+<p style="margin-left:48%; margin-top: 1em">\t</p>
+
+<p>vertical tab</p>
+
+<p style="margin-left:48%; margin-top: 1em">\v</p>
+
+<p style="margin-left:16%; margin-top: 1em">Nonprintable
+characters are written as three-digit octal numbers (with a
+preceding backslash) for each byte in the character (most
+significant byte first). Long lines are folded, with the
+point of folding indicated by displaying a backslash
+followed by a newline. The end of each line is marked with a
+&ldquo;$&rdquo;.</p>
+
+<p style="margin-top: 1em">[2addr]n</p>
+
+<p style="margin-left:16%;">Write the pattern space to the
+standard output if the default output has not been
+suppressed, and replace the pattern space with the next line
+of input.</p>
+
+<p style="margin-top: 1em">[2addr]N</p>
+
+<p style="margin-left:16%;">Append the next line of input
+to the pattern space, using an embedded newline character to
+separate the appended material from the original contents.
+Note that the current line number changes.</p>
+
+<p style="margin-top: 1em">[2addr]p</p>
+
+<p style="margin-left:16%;">Write the pattern space to
+standard output.</p>
+
+<p style="margin-top: 1em">[2addr]P</p>
+
+<p style="margin-left:16%;">Write the pattern space, up to
+the first newline character to the standard output.</p>
+
+<p style="margin-top: 1em">[1addr]q</p>
+
+<p style="margin-left:16%;">Branch to the end of the script
+and quit without starting a new cycle.</p>
+
+<p style="margin-top: 1em">[1addr]r file</p>
+
+<p style="margin-left:16%;">Copy the contents of
+<i>file</i> to the standard output immediately before the
+next attempt to read a line of input. If <i>file</i> cannot
+be read for any reason, it is silently ignored and no error
+condition is set.</p>
+
+<p style="margin-top: 1em">[2addr]s/regular
+expression/replacement/flags</p>
+
+<p style="margin-left:16%;">Substitute the replacement
+string for the first instance of the regular expression in
+the pattern space. Any character other than backslash or
+newline can be used instead of a slash to delimit the RE and
+the replacement. Within the RE and the replacement, the RE
+delimiter itself can be used as a literal character if it is
+preceded by a backslash.</p>
+
+<p style="margin-left:16%; margin-top: 1em">An ampersand
+(&ldquo;&amp;&rdquo;) appearing in the replacement is
+replaced by the string matching the RE. The special meaning
+of &ldquo;&amp;&rdquo; in this context can be suppressed by
+preceding it by a backslash. The string &ldquo;\#&rdquo;,
+where &ldquo;#&rdquo; is a digit, is replaced by the text
+matched by the corresponding backreference expression (see
+<a href="man:re_format(7)"><i>re_format</i>(7)</a>).</p>
+
+<p style="margin-left:16%; margin-top: 1em">A line can be
+split by substituting a newline character into it. To
+specify a newline character in the replacement string,
+precede it with a backslash.</p>
+
+<p style="margin-left:16%; margin-top: 1em">The value of
+<i>flags</i> in the substitute function is zero or more of
+the following:</p>
+
+<p style="margin-top: 1em"><i>N</i></p>
+
+<p style="margin-left:34%; margin-top: 1em">Make the
+substitution only for the <i>N</i>&rsquo;th occurrence of
+the regular expression in the pattern space.</p>
+
+<p style="margin-top: 1em">g</p>
+
+<p style="margin-left:34%; margin-top: 1em">Make the
+substitution for all non-overlapping matches of the regular
+expression, not just the first one.</p>
+
+<p style="margin-top: 1em">p</p>
+
+<p style="margin-left:34%; margin-top: 1em">Write the
+pattern space to standard output if a replacement was made.
+If the replacement string is identical to that which it
+replaces, it is still considered to have been a
+replacement.</p>
+
+<p style="margin-top: 1em">w <i>file</i></p>
+
+<p style="margin-left:34%; margin-top: 1em">Append the
+pattern space to <i>file</i> if a replacement was made. If
+the replacement string is identical to that which it
+replaces, it is still considered to have been a
+replacement.</p>
+
+<p style="margin-top: 1em">i or I</p>
+
+<p style="margin-left:34%; margin-top: 1em">Match the
+regular expression in a case-insensitive way.</p>
+
+<p style="margin-top: 1em">[2addr]t [label]</p>
+
+<p style="margin-left:16%;">Branch to the &ldquo;:&rdquo;
+function bearing the label if any substitutions have been
+made since the most recent reading of an input line or
+execution of a &ldquo;t&rdquo; function. If no label is
+specified, branch to the end of the script.</p>
+
+<p style="margin-top: 1em">[2addr]w <i>file</i></p>
+
+<p style="margin-left:16%;">Append the pattern space to the
+<i>file</i>.</p>
+
+<p style="margin-top: 1em">[2addr]x</p>
+
+<p style="margin-left:16%;">Swap the contents of the
+pattern and hold spaces.</p>
+
+<p style="margin-top: 1em">[2addr]y/string1/string2/</p>
+
+<p style="margin-left:16%;">Replace all occurrences of
+characters in <i>string1</i> in the pattern space with the
+corresponding characters from <i>string2</i>. Any character
+other than a backslash or newline can be used instead of a
+slash to delimit the strings. Within <i>string1</i> and
+<i>string2</i>, a backslash followed by any character other
+than a newline is that literal character, and a backslash
+followed by an &lsquo;&lsquo;n&rsquo;&rsquo; is replaced by
+a newline character.</p>
+
+<p style="margin-top: 1em">[2addr]!function <br>
+[2addr]!function-list</p>
+
+<p style="margin-left:16%;">Apply the function or
+function-list only to the lines that are <i>not</i> selected
+by the address(es).</p>
+
+<p style="margin-top: 1em">[0addr]:label</p>
+
+<p style="margin-left:16%;">This function does nothing; it
+bears a label to which the &ldquo;b&rdquo; and
+&ldquo;t&rdquo; commands may branch.</p>
+
+<p style="margin-top: 1em">[1addr]=</p>
+
+<p style="margin-left:16%;">Write the line number to the
+standard output followed by a newline character.</p>
+
+<p style="margin-top: 1em">[0addr]</p>
+
+<p style="margin-left:16%;">Empty lines are ignored.</p>
+
+<p style="margin-top: 1em">[0addr]#</p>
+
+<p style="margin-left:16%;">The &ldquo;#&rdquo; and the
+remainder of the line are ignored (treated as a comment),
+with the single exception that if the first two characters
+in the file are &ldquo;#n&rdquo;, the default output is
+suppressed. This is the same as specifying the <b>-n</b>
+option on the command line.</p>
+
+<p style="margin-top: 1em"><b>ENVIRONMENT</b></p>
+
+<p style="margin-left:6%;">The <i>COLUMNS</i>, <i>LANG</i>,
+<i>LC_ALL</i>, <i>LC_CTYPE</i> and <i>LC_COLLATE</i>
+environment variables affect the execution of <b>sed</b> as
+described in
+<a href="man:environ(7)"><i>environ</i>(7)</a>.</p>
+
+<p style="margin-top: 1em"><b>EXIT STATUS</b></p>
+
+<p style="margin-left:6%;">The <b>sed</b> utility
+exits&nbsp;0 on success, and&nbsp;&gt;0 if an error
+occurs.</p>
+
+<p style="margin-top: 1em"><b>EXAMPLES</b></p>
+
+<p style="margin-left:6%;">Replace &lsquo;bar&rsquo; with
+&lsquo;baz&rsquo; when piped from another command:</p>
+
+<p style="margin-left:14%; margin-top: 1em">echo &quot;An
+alternate word, like bar, is sometimes used in
+examples.&quot; | sed &rsquo;s/bar/baz/&rsquo;</p>
+
+<p style="margin-left:6%; margin-top: 1em">Using backlashes
+can sometimes be hard to read and follow:</p>
+
+<p style="margin-left:14%; margin-top: 1em">echo
+&quot;/home/example&quot; | sed
+&rsquo;s/\/home\/example/\/usr\/local\/example/&rsquo;</p>
+
+<p style="margin-left:6%; margin-top: 1em">Using a
+different separator can be handy when working with
+paths:</p>
+
+<p style="margin-left:14%; margin-top: 1em">echo
+&quot;/home/example&quot; | sed
+&rsquo;s#/home/example#/usr/local/example#&rsquo;</p>
+
+<p style="margin-left:6%; margin-top: 1em">Replace all
+occurrences of &lsquo;foo&rsquo; with &lsquo;bar&rsquo; in
+the file <i>test.txt</i>, without creating a backup of the
+file:</p>
+
+<p style="margin-left:14%; margin-top: 1em">sed -i
+&rsquo;&rsquo; -e &rsquo;s/foo/bar/g&rsquo; test.txt</p>
+
+<p style="margin-top: 1em"><b>SEE ALSO</b></p>
+
+
+<p style="margin-left:6%;"><a href="man:awk(1)"><i>awk</i>(1)</a>,
+<a href="man:ed(1)"><i>ed</i>(1)</a>,
+<a href="man:grep(1)"><i>grep</i>(1)</a>,
+<a href="man:regex(3)"><i>regex</i>(3)</a>,
+<a href="man:re_format(7)"><i>re_format</i>(7)</a></p>
+
+<p style="margin-top: 1em">Lee E. McMahon</p>
+
+<p style="margin-left:6%;">,</p>
+
+<p><i>SED &mdash; A Non-interactive Text Editor</i> ,
+<i><br>
+AT&amp;T Bell Laboratories</i> , <br>
+Computing Science Technical Report , <br>
+77 , <br>
+January 1979 .</p>
+
+<p style="margin-top: 1em"><b>STANDARDS</b></p>
+
+<p style="margin-left:6%;">The <b>sed</b> utility is
+expected to be a superset of the IEEE Std 1003.2
+(&ldquo;POSIX.2&rdquo;) specification.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The <b>-E</b>,
+<b>-I</b>, <b>-a</b> and <b>-i</b> options, the special
+meaning of <b>-f -</b>, the prefixing &ldquo;+&rdquo; in the
+second member of an address range, as well as the
+&ldquo;I&rdquo; flag to the address regular expression and
+substitution command are non-standard FreeBSD extensions and
+may not be available on other operating systems.</p>
+
+<p style="margin-top: 1em"><b>HISTORY</b></p>
+
+<p style="margin-left:6%;">A <b>sed</b> command, written by
+L. E. McMahon, appeared in Version&nbsp;7 AT&amp;T UNIX.</p>
+
+<p style="margin-top: 1em"><b>AUTHORS</b></p>
+
+<p style="margin-left:6%;">Diomidis D. Spinellis
+&lt;<a href="mailto:dds@FreeBSD.org">dds@FreeBSD.org</a>&gt;</p>
+
+<p style="margin-top: 1em"><b>BUGS</b></p>
+
+<p style="margin-left:6%;">Multibyte characters containing
+a byte with value 0x5C (ASCII &lsquo;\&rsquo;) may be
+incorrectly treated as line continuation characters in
+arguments to the &ldquo;a&rdquo;, &ldquo;c&rdquo; and
+&ldquo;i&rdquo; commands. Multibyte characters cannot be
+used as delimiters with the &ldquo;s&rdquo; and
+&ldquo;y&rdquo; commands. GNU December 17, 2024
+<i>SED</i>(1)</p>
+<hr>
+</body>
+</html>

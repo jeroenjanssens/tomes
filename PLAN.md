@@ -983,3 +983,13 @@ Each step ends with tests passing and a commit; a release after each group.
 - Leftovers done: a page's TeX macros for MathJax and Unicode;
   fixed-layout EPUBs say so; `link_visited` (by default like any link);
   `sidebar.width` in a style (`compact`: 26), below a width you dragged.
+- The groff and Texinfo fixtures are now made with the real tools
+  (Homebrew's groff 1.25 and texinfo 7.3; `render.sh man texinfo`), which
+  showed what the hand-written ones got wrong: groff writes an mdoc page
+  (BSD's, like macOS's) with no headings or lists, so tomes now tidies
+  groff's HTML (`man::tidy_groff`: bold capitals become headings, a bold
+  paragraph and the indented ones after it a definition list, groff's
+  `man:name(N)` links links within the book), and renders with
+  `groff -mandoc` (which reads mdoc and man pages; `-man` read only man
+  pages). makeinfo writes a table of contents only with `@contents`;
+  without one, the outline is the top page's list of chapters.

@@ -65,7 +65,12 @@ impl Format for Texinfo {
             })
             .unwrap_or_else(|| self.title(doc));
         let mut info = BookInfo { title, ..Default::default() };
-        let Some(toc) = doc.select(&sel("div.contents > ul")).next() else { return info };
+        // The table of contents; without one (no `@contents`), the top
+        // page's list of chapters
+        let Some(toc) = doc.select(&sel("div.contents > ul")).next().or_else(|| doc.select(&sel("ul.mini-toc")).next())
+        else {
+            return info;
+        };
         let start_page = href.to_string();
         info.chapters.push(Chapter {
             href: start_page.clone(),

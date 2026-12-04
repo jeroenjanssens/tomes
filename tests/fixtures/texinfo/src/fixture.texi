@@ -2,6 +2,8 @@
 @setfilename fixture.info
 @settitle The Fixture Manual
 
+@contents
+
 @node Top
 @top The Fixture Manual
 
