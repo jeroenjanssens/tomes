@@ -49,6 +49,7 @@ mod source;
 mod style;
 mod termpane;
 mod theme;
+mod tldr;
 mod ui;
 mod unimath;
 

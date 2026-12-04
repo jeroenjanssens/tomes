@@ -89,7 +89,7 @@ changelog:
 skill:
   enabled: true
   gotchas:
-    - "tomes reads books made with Quarto, bookdown (GitBook and bs4_book), Jupyter Book 1, and mdBook, EPUB files, Texinfo manuals as HTML (the GNU manuals), and man pages (`tomes man NAME`); other HTML is read as a single page."
+    - "tomes reads books made with Quarto, bookdown (GitBook and bs4_book), Jupyter Book 1, and mdBook, EPUB files, Texinfo manuals as HTML (the GNU manuals), man pages (`tomes man NAME`), info files (`tomes info NAME`), tldr pages (`tomes tldr NAME`), and Markdown files; other HTML is read as a single page."
     - "Math is drawn as images only with the Kitty, iTerm2, or Sixel protocol; elsewhere it's Unicode or TeX."
     - "Inside tmux, real images need `set -g allow-passthrough on`; otherwise tomes draws them with half blocks."
     - "Press `?` in the reader for all keys; `:images` shows which image protocol was detected."

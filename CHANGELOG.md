@@ -75,6 +75,10 @@
   manuals that `info` and Emacs read, also split ones, with their
   outline, menus and cross-references as links, examples, tables, and
   footnotes.
+- **tldr pages**: `tomes tldr tar`, `:tldr tar`, and `ge` (the tldr page
+  of a command on the line), from tealdeer's cache or else from
+  tldr-pages on the web. The commands are code blocks, ready for `yc` and
+  `s`.
 - **Markdown files**: `tomes notes.md`, or a directory of Markdown files
   as a book (a page per file).
 - **Your own list**: a `books.toml` next to `config.toml` adds private

@@ -78,7 +78,8 @@ manual's chapters and sections, and menus and cross-references are links;
 
 ## Man pages
 
-`tomes man jq` reads a man page; see [Other books](other-books.qmd#man-pages).
+`tomes man jq` reads a man page, and `tomes tldr tar` a tldr page; see
+[Other books](other-books.qmd#man-pages).
 
 In a project directory, tomes looks for the output in `_book` (Quarto,
 bookdown), `_site`, `docs`, `_build/html` (Jupyter Book), and `book`

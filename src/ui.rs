@@ -1106,6 +1106,7 @@ impl App {
                     Action::OpenBook,
                     Action::ManPage,
                     Action::ManPages,
+                    Action::Tldr,
                 ],
             ),
             (

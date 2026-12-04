@@ -105,6 +105,12 @@ enum Cmd {
     Library,
     /// Read an info manual: `tomes info sed` (or a file, `tomes info sed.info`)
     Info { manual: String },
+    /// Read a command's tldr page: `tomes tldr tar` (from tealdeer's cache, or
+    /// the web)
+    Tldr {
+        #[arg(required = true, num_args = 1..)]
+        name: Vec<String>,
+    },
     /// Read a man page: `tomes man jq`, `tomes man 1 printf`
     Man {
         /// The page, after its section if you like
@@ -210,7 +216,7 @@ impl Profile {
     pub const TOMES: Profile = Profile {
         name: "tomes",
         version: env!("CARGO_PKG_VERSION"),
-        about: "Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages",
+        about: "Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, man pages, info files, tldr pages, and Markdown",
         examples: "Examples:\n  tomes                          Read where you left off (or pick a book)\n  tomes https://r4ds.hadley.nz/  Read R for Data Science\n  tomes ./_book                  Read a book on your computer\n  tomes -b ./_book toc           Print the outline\n  tomes -b ./_book cat 3         Print chapter 3\n  tomes -b ./_book search join   Search the book\n\nIn the reader, press ? for all keys and Space o for the library.\nMore at https://tomes.jeroenjanssens.com",
         companion: None,
     };
@@ -229,6 +235,10 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
         Some(Cmd::Open { location }) => Some(location.as_str()),
         Some(Cmd::Info { manual }) => {
             man = format!("{}{manual}", crate::info::PREFIX);
+            Some(man.as_str())
+        }
+        Some(Cmd::Tldr { name }) => {
+            man = format!("{}{}", crate::tldr::PREFIX, crate::tldr::normalize(&name.join(" ")));
             Some(man.as_str())
         }
         Some(Cmd::Man { page }) => {

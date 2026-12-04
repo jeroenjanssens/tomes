@@ -993,3 +993,12 @@ Each step ends with tests passing and a commit; a release after each group.
   `groff -mandoc` (which reads mdoc and man pages; `-man` read only man
   pages). makeinfo writes a table of contents only with `@contents`;
   without one, the outline is the top page's list of chapters.
+- Local info files (`tomes info NAME`, `.info`, `.info.gz`, split ones)
+  and plain Markdown files (one, or a directory as a book) read as books.
+- tldr pages (`tomes tldr NAME`, `:tldr`, `ge`): from tealdeer's cache and
+  custom pages (its `config.toml` says where), the C and Node clients'
+  caches, or else fetched from tldr-pages on GitHub (`common`, then this
+  platform, then the others) into tomes' cache. A page is Markdown with
+  each command as a `bash` code block; `{{ }}` go, and `{{[-C|--dir]}}`
+  becomes the long option, so `yc` copies a command you only have to fill
+  in. `ge` was free, and "e" for examples.

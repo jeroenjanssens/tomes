@@ -1759,6 +1759,32 @@ impl App {
         }
     }
 
+    /// A tldr page, as a switch from this book (`Ctrl-o` comes back)
+    fn open_tldr(&mut self, name: &str) {
+        if crate::tldr::find(name).is_none() && crate::tldr::fetch(name).is_none() {
+            self.toast(format!("No tldr page for {name}"));
+            return;
+        }
+        self.remember_book();
+        self.open_book(&format!("{}{}", crate::tldr::PREFIX, crate::tldr::normalize(name)));
+    }
+
+    /// `ge`: the tldr page of a command on this line (from the web if no
+    /// cache has one)
+    fn tldr_at_cursor(&mut self) {
+        let text = self.layout.lines.get(self.cursor).map(|l| l.text()).unwrap_or_default();
+        let words: Vec<String> = text
+            .split(|c: char| !c.is_alphanumeric() && c != '-' && c != '_' && c != '.')
+            .map(|w| w.trim_matches('.').to_string())
+            .filter(|w| w.chars().count() > 1 && w.chars().next().is_some_and(|c| c.is_alphabetic()))
+            .take(6)
+            .collect();
+        match words.iter().find(|w| crate::tldr::find(w).is_some()).or_else(|| words.first()) {
+            Some(w) => self.open_tldr(&w.clone()),
+            None => self.toast("No command on this line"),
+        }
+    }
+
     /// Where we are, for `Ctrl-o` after a switch to another book
     fn remember_book(&mut self) {
         let key = self.book.source.key();
@@ -3285,6 +3311,7 @@ impl App {
             Action::FindAll => self.open_find_all(),
             Action::ManPage => self.man_at_cursor(),
             Action::ManPages => self.open_mans(),
+            Action::Tldr => self.tldr_at_cursor(),
             Action::ToggleMouse => {
                 self.mouse = !self.mouse;
                 self.mouse_changed = true;
@@ -3682,6 +3709,7 @@ impl App {
                 self.open_man(&spec);
             }
             "man" => self.open_mans(),
+            "tldr" if !arg.is_empty() => self.open_tldr(arg),
             "tool" => match self.book.tool(arg) {
                 Some((href, anchor)) => {
                     self.goto(&href, Some(&anchor), true);
@@ -4199,6 +4227,7 @@ const COMMANDS: &[&str] = &[
     "chapter",
     "tool",
     "man",
+    "tldr",
     "find",
     "colors",
     "scheme",

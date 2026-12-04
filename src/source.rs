@@ -503,6 +503,9 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
     if let Some(spec) = location.strip_prefix(crate::man::PREFIX) {
         return Ok(std::sync::Arc::new(crate::man::ManSource::new(spec)?));
     }
+    if let Some(name) = location.strip_prefix(crate::tldr::PREFIX) {
+        return Ok(std::sync::Arc::new(crate::tldr::TldrSource::new(name)?));
+    }
     if let Some(spec) = location.strip_prefix(crate::info::PREFIX) {
         return Ok(std::sync::Arc::new(crate::info::InfoSource::new(spec)?));
     }

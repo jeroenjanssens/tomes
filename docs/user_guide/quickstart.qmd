@@ -79,6 +79,7 @@ The essential keys:
 | `Space o` | The library: your books and free books |
 | `Space c` `Space C` `Space S` | Colors, a color scheme, a style preset |
 | `gm` `Space M` | The man page of a command on the line, every man page |
+| `ge` | The tldr page of a command on the line: its common uses |
 | `Space T` | Settings to switch on and off |
 | `?` `q` | Help, quit |
 
