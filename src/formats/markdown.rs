@@ -186,7 +186,8 @@ fn split_number(t: &str) -> (Option<String>, String) {
 }
 
 /// The outline from `nav#tomes-files`: a link per page, with its depth
-fn book_info(doc: &Html, href: &str) -> BookInfo {
+/// Also for man pages and tldr pages as one book
+pub(crate) fn book_info(doc: &Html, href: &str) -> BookInfo {
     {
         let mut info = BookInfo::default();
         for a in doc.select(&sel("nav#tomes-files a")) {

@@ -6,6 +6,13 @@
   page, by platform in the outline, and `Ctrl-p` searches them all;
   `tomes tldr tar` opens it at tar. Without a tldr client, tomes
   downloads the pages once.
+- **All man pages as one book**: `tomes man` (or `:man`) has every man
+  page on your computer, by section in the outline; `Ctrl-p` searches the
+  text of the commands, file formats, overviews, and administration pages.
+  Rendered pages are cached, so that's quick after the first time.
+  `tomes man jq` opens the book at jq.
+- Books with a very long outline (like the man pages) open quickly: the
+  outline was slow to build for 29,000 entries.
 - When you jump to a page that's out of view in the outline, the outline
   puts it in the middle.
 

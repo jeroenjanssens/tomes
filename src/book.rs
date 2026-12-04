@@ -71,9 +71,10 @@ impl Book {
         // The pages in reading order, each once (entries can share a page);
         // an EPUB's spine has them all, also those without an entry
         let mut order: Vec<String> = Vec::new();
+        let mut seen = std::collections::HashSet::new();
         let outline = info.chapters.iter().filter(|c| !c.is_part).map(|c| &c.href);
         for href in info.pages.iter().chain(outline) {
-            if !order.contains(href) {
+            if seen.insert(href.clone()) {
                 order.push(href.clone());
             }
         }
@@ -112,7 +113,8 @@ impl Book {
     }
 
     pub fn load_all<T: Send + 'static>(&self, tx: Sender<T>, wrap: impl Fn(Arc<Page>) -> T + Send + 'static) {
-        let todo: Vec<String> = self.order.iter().filter(|h| !self.parsed.contains_key(*h)).cloned().collect();
+        let todo: Vec<String> =
+            self.order.iter().filter(|h| !self.parsed.contains_key(*h) && self.source.preload(h)).cloned().collect();
         let source = self.source.clone();
         let format = self.format;
         std::thread::spawn(move || {
@@ -129,7 +131,9 @@ impl Book {
 
     pub fn load_all_now(&mut self) {
         for h in self.order.clone() {
-            self.page(&h);
+            if self.source.preload(&h) {
+                self.page(&h);
+            }
         }
     }
 

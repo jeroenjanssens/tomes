@@ -111,10 +111,11 @@ enum Cmd {
         #[arg(num_args = 0..)]
         name: Vec<String>,
     },
-    /// Read a man page: `tomes man jq`, `tomes man 1 printf`
+    /// Read the man pages: all of them (`tomes man`), or one (`tomes man jq`,
+    /// `tomes man 1 printf`)
     Man {
-        /// The page, after its section if you like
-        #[arg(required = true, num_args = 1..=2)]
+        /// The page, after its section if you like; without one, all of them
+        #[arg(num_args = 0..=2)]
         page: Vec<String>,
     },
     /// List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
@@ -247,6 +248,7 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
                     format!("{}{name}.{section}", crate::man::PREFIX)
                 }
                 [name] => format!("{}{name}", crate::man::PREFIX),
+                [] => crate::man::PREFIX.to_string(),
                 _ => bail!("which page? `{0} man NAME` or `{0} man SECTION NAME`", profile.name),
             };
             Some(man.as_str())
@@ -734,7 +736,8 @@ fn run(profile: &Profile) -> Result<()> {
                 }
                 // A page with several entries: they are its sections
                 let shared = book.entries().iter().filter(|e| e.href == c.href).count() > 1;
-                if let Some(p) = book.page(&c.href).filter(|_| !shared) {
+                // (Only the pages that loaded: not every man page)
+                if let Some(p) = book.parsed.get(&c.href).cloned().filter(|_| !shared) {
                     let lay = search::flat_layout(&p);
                     // A page's first heading can be its title again
                     let sections = lay

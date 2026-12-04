@@ -3,6 +3,7 @@
 //! links within the book), or groff, or, without either, from what `man`
 //! prints. `man -w` finds the files; `.gz` files are unpacked here.
 
+use std::collections::{BTreeMap, HashMap};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -51,7 +52,21 @@ fn section_of(path: &Path) -> String {
     name.rsplit_once('.').map(|(_, s)| s.to_string()).unwrap_or_else(|| "1".into())
 }
 
+/// Whether a tool is installed (asked once: rendering every man page asks)
 fn has(tool: &str) -> bool {
+    static KNOWN: std::sync::Mutex<Option<HashMap<String, bool>>> = std::sync::Mutex::new(None);
+    let known = KNOWN.lock().ok().and_then(|k| k.as_ref().and_then(|m| m.get(tool).copied()));
+    if let Some(known) = known {
+        return known;
+    }
+    let found = installed(tool);
+    if let Ok(mut k) = KNOWN.lock() {
+        k.get_or_insert_with(HashMap::new).insert(tool.to_string(), found);
+    }
+    found
+}
+
+fn installed(tool: &str) -> bool {
     Command::new(tool).arg("--version").stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok()
         || Command::new("which").arg(tool).stdout(Stdio::null()).status().is_ok_and(|s| s.success())
 }
@@ -381,34 +396,270 @@ pub fn render(path: &Path, name: &str, section: &str) -> Option<String> {
     (!text.trim().is_empty()).then(|| text_to_html(&text, &format!("{}({section})", name.to_uppercase())))
 }
 
-/// All man pages, as a book that starts at one of them
+/// Where man pages are: `manpath` (or `man -w`), else the usual places
+fn manpath() -> Vec<PathBuf> {
+    let from = |out: Option<std::process::Output>| {
+        out.filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+            .filter(|s| !s.is_empty())
+    };
+    let path = std::env::var("MANPATH")
+        .ok()
+        .filter(|p| !p.is_empty() && !p.starts_with(':') && !p.ends_with(':'))
+        .or_else(|| from(Command::new("manpath").stderr(Stdio::null()).output().ok()))
+        .or_else(|| from(Command::new("man").arg("-w").stderr(Stdio::null()).output().ok()))
+        .unwrap_or_else(|| "/usr/local/share/man:/usr/share/man".into());
+    path.split(':').filter(|d| !d.is_empty()).map(PathBuf::from).collect()
+}
+
+/// Every man page file: `name.section` → path, the first in the man path
+/// winning (as `man` does)
+fn index(dirs: &[PathBuf]) -> BTreeMap<(String, String), PathBuf> {
+    let mut pages = BTreeMap::new();
+    let mut seen = std::collections::HashSet::new();
+    for dir in dirs {
+        let Ok(subs) = std::fs::read_dir(dir) else { continue };
+        for sub in subs.flatten() {
+            let s = sub.file_name().to_string_lossy().to_string();
+            if !s.starts_with("man") || !sub.path().is_dir() {
+                continue;
+            }
+            let Ok(files) = std::fs::read_dir(sub.path()) else { continue };
+            for f in files.flatten() {
+                let n = f.file_name().to_string_lossy().to_string();
+                let n = n.strip_suffix(".gz").unwrap_or(&n);
+                let Some((name, section)) = n.rsplit_once('.') else { continue };
+                if name.is_empty() || !section.starts_with(|c: char| c.is_ascii_digit() || c == 'n') {
+                    continue;
+                }
+                if seen.insert((name.to_string(), section.to_string())) {
+                    pages.insert((section_key(section), name.to_string()), f.path());
+                }
+            }
+        }
+    }
+    pages
+}
+
+/// Sections in order: 1, 1ssl, 2, 3, 3pm, …, n
+fn section_key(section: &str) -> String {
+    let main = section.chars().next().unwrap_or('9');
+    let main = if main == 'n' { 'z' } else { main };
+    format!("{main}{section}")
+}
+
+fn section_name(section: &str) -> String {
+    let (main, rest) = section.split_at(1);
+    let name = match main {
+        "1" => "Commands",
+        "2" => "System calls",
+        "3" => "Library functions",
+        "4" => "Devices",
+        "5" => "File formats",
+        "6" => "Games",
+        "7" => "Overviews and conventions",
+        "8" => "System administration",
+        "9" => "Kernel",
+        "n" => "Tcl and Tk",
+        _ => "Other",
+    };
+    if rest.is_empty() {
+        name.to_string()
+    } else {
+        format!("{name} ({rest})")
+    }
+}
+
+/// The descriptions of man pages (`man -k`, 3 seconds), cached for a week
+fn descriptions() -> &'static HashMap<String, String> {
+    static D: std::sync::OnceLock<HashMap<String, String>> = std::sync::OnceLock::new();
+    D.get_or_init(|| {
+        let file = crate::config::cache_dir().map(|d| d.join("man/whatis.tsv"));
+        let fresh = file
+            .as_ref()
+            .and_then(|f| f.metadata().ok()?.modified().ok()?.elapsed().ok())
+            .is_some_and(|age| age.as_secs() < 7 * 24 * 3600);
+        let text = match file.as_ref().filter(|_| fresh).and_then(|f| std::fs::read_to_string(f).ok()) {
+            Some(t) => t,
+            None => {
+                let t: String = list().into_iter().map(|(n, d)| format!("{n}\t{d}\n")).collect();
+                if let Some(f) = &file {
+                    let _ = std::fs::create_dir_all(f.parent().unwrap_or(Path::new(".")));
+                    let _ = std::fs::write(f, &t);
+                }
+                t
+            }
+        };
+        text.lines().filter_map(|l| l.split_once('\t')).map(|(n, d)| (n.to_string(), d.to_string())).collect()
+    })
+}
+
+/// A rendered page from the cache (by the file's path, size, and time)
+fn cached_render(path: &Path, name: &str, section: &str) -> Option<String> {
+    let meta = path.metadata().ok()?;
+    let stamp = meta.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs());
+    // FNV-1a: the same name on every run
+    let mut h: u64 = 0xcbf29ce484222325;
+    for b in format!("{}|{}|{stamp:?}", path.display(), meta.len()).bytes() {
+        h = (h ^ b as u64).wrapping_mul(0x100000001b3);
+    }
+    // Compressed: a page is 26 KB of HTML, 5 KB packed
+    let file = crate::config::cache_dir().map(|d| d.join(format!("man/pages/{h:016x}.html.gz")));
+    if let Some(data) = file.as_ref().and_then(|f| std::fs::read(f).ok()) {
+        let mut html = String::new();
+        if flate2::read::GzDecoder::new(&data[..]).read_to_string(&mut html).is_ok() {
+            return Some(html);
+        }
+    }
+    let html = render(path, name, section)?;
+    if let Some(f) = &file {
+        let _ = std::fs::create_dir_all(f.parent().unwrap_or(Path::new(".")));
+        let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+        if std::io::Write::write_all(&mut gz, html.as_bytes()).is_ok() {
+            if let Ok(data) = gz.finish() {
+                let _ = std::fs::write(f, data);
+            }
+        }
+    }
+    Some(html)
+}
+
+/// All man pages, as one book: a page per man page (`grep.1.html`), and one
+/// per section listing its pages
 pub struct ManSource {
-    start: String,
+    /// (section, name, file), in the outline's order
+    pages: Vec<(String, String, PathBuf)>,
+    by_page: HashMap<String, PathBuf>,
+    wanted: Option<String>,
 }
 
 impl ManSource {
-    /// `jq`, `printf.1`, `printf(1)`
+    /// All pages, opened at `jq`, `printf.1`, or `printf(1)` if asked
     pub fn new(spec: &str) -> anyhow::Result<Self> {
-        let (name, section) = parse_spec(spec);
-        let Some(path) = find(&name, section.as_deref()) else {
-            anyhow::bail!("no man page for {spec}");
-        };
-        Ok(ManSource { start: format!("{name}.{}.html", section_of(&path)) })
+        Self::from_dirs(&manpath(), spec)
+    }
+
+    /// The pages in these directories (each with `man1/`, `man5/`, …)
+    pub fn from_dirs(dirs: &[PathBuf], spec: &str) -> anyhow::Result<Self> {
+        let index = index(dirs);
+        let mut pages: Vec<(String, String, PathBuf)> =
+            index.into_iter().map(|((key, name), path)| (key[1..].to_string(), name, path)).collect();
+        let mut wanted = None;
+        if !spec.trim().is_empty() {
+            let (name, section) = parse_spec(spec);
+            // In the index (the first section that has it, as `man` does), or
+            // wherever `man` finds it
+            let known = pages
+                .iter()
+                .filter(|(s, n, _)| *n == name && section.as_ref().is_none_or(|want| want == s))
+                .min_by_key(|(s, _, _)| section_key(s))
+                .map(|(s, _, _)| s.clone());
+            let section = match known {
+                Some(s) => s,
+                None => {
+                    let Some(path) = find(&name, section.as_deref()) else {
+                        anyhow::bail!("no man page for {spec}");
+                    };
+                    let section = section_of(&path);
+                    pages.push((section.clone(), name.clone(), path));
+                    section
+                }
+            };
+            wanted = Some(format!("{name}.{section}.html"));
+        }
+        if pages.is_empty() {
+            anyhow::bail!("no man pages found (is man installed?)");
+        }
+        let by_page = pages.iter().map(|(s, n, p)| (format!("{n}.{s}.html"), p.clone())).collect();
+        Ok(ManSource { pages, by_page, wanted })
+    }
+
+    fn sections(&self) -> Vec<&str> {
+        let mut v: Vec<&str> = Vec::new();
+        for (s, _, _) in &self.pages {
+            if !v.contains(&s.as_str()) {
+                v.push(s);
+            }
+        }
+        v
+    }
+
+    fn page(title: &str, body: &str, nav: &str) -> Vec<u8> {
+        format!(
+            "<html><head><meta name=\"generator\" content=\"tomes man\"><title>{}</title></head><body>{nav}<main class=\"manual-text\">{body}</main></body></html>",
+            escape(title)
+        )
+        .into_bytes()
     }
 }
 
 impl Source for ManSource {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
+        if path == "index.html" {
+            let mut nav = String::from("<nav id=\"tomes-files\"><ul>");
+            nav.push_str("<li data-depth=\"0\"><a href=\"index.html\">Man pages</a></li>");
+            let mut body = format!(
+                "<h2>Man pages</h2><p>The {} man pages on this computer, by section.</p><ul>",
+                self.pages.len()
+            );
+            for s in self.sections() {
+                let n = self.pages.iter().filter(|(x, _, _)| x == s).count();
+                nav.push_str(&format!(
+                    "<li data-depth=\"0\"><a href=\"section-{s}.html\">{s} {}</a></li>",
+                    escape(&section_name(s))
+                ));
+                body.push_str(&format!(
+                    "<li><a href=\"section-{s}.html\">{s} {}</a>: {n} pages</li>",
+                    escape(&section_name(s))
+                ));
+                for (_, name, _) in self.pages.iter().filter(|(x, _, _)| x == s) {
+                    nav.push_str(&format!(
+                        "<li data-depth=\"1\"><a href=\"{}.{s}.html\">{}</a></li>",
+                        escape(name),
+                        escape(name)
+                    ));
+                }
+            }
+            nav.push_str("</ul></nav>");
+            body.push_str("</ul>");
+            return Some(Self::page("Man pages", &body, &nav));
+        }
+        if let Some(s) = path.strip_prefix("section-").and_then(|p| p.strip_suffix(".html")) {
+            let desc = descriptions();
+            let mut body = format!("<h2>{s} {}</h2><ul>", escape(&section_name(s)));
+            for (_, name, _) in self.pages.iter().filter(|(x, _, _)| x == s) {
+                let d = desc.get(&format!("{name}({s})")).map(|d| format!(": {}", escape(d))).unwrap_or_default();
+                body.push_str(&format!(
+                    "<li><a href=\"{}.{s}.html\"><b>{}</b></a>{d}</li>",
+                    escape(name),
+                    escape(name)
+                ));
+            }
+            body.push_str("</ul>");
+            return Some(Self::page(&format!("{s} {}", section_name(s)), &body, ""));
+        }
         let (name, section) = parse_spec(path);
-        let file = find(&name, section.as_deref())?;
+        let file = match self.by_page.get(path) {
+            Some(f) => f.clone(),
+            None => find(&name, section.as_deref())?,
+        };
         let section = section.unwrap_or_else(|| section_of(&file));
-        render(&file, &name, &section).map(String::into_bytes)
+        cached_render(&file, &name, &section).map(String::into_bytes)
     }
     fn key(&self) -> String {
-        format!("{PREFIX}{}", self.start.trim_end_matches(".html"))
+        PREFIX.to_string()
     }
     fn start(&self) -> String {
-        self.start.clone()
+        "index.html".to_string()
+    }
+    fn wanted(&self) -> Option<String> {
+        self.wanted.clone()
+    }
+    fn preload(&self, path: &str) -> bool {
+        // Commands, file formats, overviews, and administration: what you
+        // read (and search); not the library functions
+        let (_, section) = parse_spec(path);
+        section.is_some_and(|s| s.starts_with(['1', '5', '7', '8']))
     }
 }
 

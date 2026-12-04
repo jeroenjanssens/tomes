@@ -1351,3 +1351,38 @@ fn tldr_pages_as_one_book() {
     assert!(common.links.iter().any(|l| l.href.ends_with("%25.md")), "{:?}", common.links);
     assert!(book.page("common/%25.md").is_some());
 }
+
+#[test]
+fn man_pages_as_one_book() {
+    let dirs = [root().join("tests/fixtures/man/manpath")];
+    let source = crate::man::ManSource::from_dirs(&dirs, "hello").unwrap();
+    use crate::source::Source;
+    assert_eq!(source.wanted().as_deref(), Some("hello.1.html"));
+    assert_eq!(source.key(), "man:");
+    // Only commands, file formats, overviews, and administration load in
+    // the background
+    assert!(source.preload("hello.1.html") && source.preload("hello.conf.5.html"));
+    assert!(!source.preload("hello_lib.3.html") && !source.preload("index.html"));
+    assert_eq!(
+        crate::man::ManSource::from_dirs(&dirs, "hello.conf").unwrap().wanted().as_deref(),
+        Some("hello.conf.5.html")
+    );
+    let book = Book::open(Arc::new(source)).unwrap();
+    assert_eq!(book.format.name(), "man page");
+    assert_eq!(book.info.title, "Man pages");
+    let outline: Vec<(Option<&str>, &str, u8)> =
+        book.entries().iter().map(|c| (c.number.as_deref(), c.title.as_str(), c.depth)).collect();
+    assert_eq!(
+        outline,
+        [
+            (None, "Man pages", 0),
+            (Some("1"), "Commands", 0),
+            (None, "greet", 1),
+            (None, "hello", 1),
+            (Some("3"), "Library functions", 0),
+            (None, "hello_lib", 1),
+            (Some("5"), "File formats", 0),
+            (None, "hello.conf", 1),
+        ]
+    );
+}

@@ -61,6 +61,11 @@ pub trait Source: Send + Sync {
     fn wanted(&self) -> Option<String> {
         None
     }
+    /// Whether a page loads in the background (for `Ctrl-p`): not the
+    /// 20,000 library functions among the man pages
+    fn preload(&self, _path: &str) -> bool {
+        true
+    }
     /// The URL of a page on the web, if known
     fn web_url(&self, _path: &str) -> Option<String> {
         None

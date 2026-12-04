@@ -43,6 +43,10 @@ impl Format for Man {
     }
 
     fn book_info(&self, doc: &Html, href: &str, _source: &dyn Source) -> BookInfo {
+        // All man pages: the start page lists them
+        if doc.select(&sel("nav#tomes-files")).next().is_some() {
+            return super::markdown::book_info(doc, href);
+        }
         let title = page_title(doc);
         BookInfo {
             title: title.clone(),

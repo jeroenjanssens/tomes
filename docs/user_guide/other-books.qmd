@@ -95,17 +95,23 @@ you read last.
 
 ## Man pages
 
-tomes reads man pages too, as one book: `SEE ALSO` links open the other
-page, `Ctrl-o` comes back, and search, copying, and the outline (the page's
-sections) work as in a book.
+tomes reads the man pages on your computer as one book: the outline lists
+them by section (commands, file formats, …), `SEE ALSO` links open the
+other page, and `Ctrl-o` comes back. `Ctrl-p` searches the text of the
+commands, file formats, overviews, and administration pages (sections 1,
+5, 7, and 8), which load in the background; the first time takes a minute,
+after that they come from the cache. The 20,000 or so library functions
+(sections 2, 3, …) are in the outline, but not searched.
 
 ```bash
-tomes man jq                 # or: tomes man 1 printf
-tomes -b man:jq cat          # print it
+tomes man                    # all man pages
+tomes man jq                 # the book, open at jq (or: tomes man 1 printf)
+tomes -b man:jq cat          # print a page
 ```
 
-In the reader, `:man jq` opens a page, `Space M` lists every man page there
-is (type to filter), and `gm` opens the man page of a command on the line
+In the reader, `:man jq` opens a page (`:man` all of them), `Space M` lists
+every man page there is (type to filter), and `gm` opens the man page of a
+command on the line
 you're on, like a tool's name in *Data Science at the Command Line*;
 `Ctrl-o` goes back to the book. tomes uses `mandoc` (macOS, BSD) or `groff`
 to render the page, and reads what `man` prints when neither is there.

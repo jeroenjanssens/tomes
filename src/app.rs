@@ -1740,7 +1740,9 @@ impl App {
             self.toast(format!("No man page for {spec}"));
             return;
         }
-        self.remember_book();
+        if self.book.source.key() != crate::man::PREFIX {
+            self.remember_book();
+        }
         self.open_book(&format!("{}{spec}", crate::man::PREFIX));
     }
 
@@ -2516,6 +2518,14 @@ impl App {
 
     pub fn build_sidebar(&mut self) {
         let mut items = Vec::new();
+        // How many entries each page has, and the pages with an item so far
+        // (counted once: man pages have 29,000 entries)
+        let mut per_page: HashMap<&str, usize> = HashMap::new();
+        for e in self.book.entries() {
+            *per_page.entry(e.href.as_str()).or_default() += 1;
+        }
+        let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+        let np = self.theme.props(crate::style::Element::SidebarNumber);
         for c in &self.book.info.chapters {
             if c.is_part {
                 items.push(SidebarItem {
@@ -2531,15 +2541,14 @@ impl App {
             }
             // Several entries on this page: the first is the current one, the
             // others are marked by where the cursor is (like sections)
-            let on_page = self.book.entries().iter().filter(|e| e.href == c.href).count();
-            let first_on_page = !items.iter().any(|i: &SidebarItem| i.href.as_ref() == Some(&c.href) && !i.is_part);
+            let on_page = per_page.get(c.href.as_str()).copied().unwrap_or(0);
+            let first_on_page = seen.insert(c.href.clone());
             let current = c.href == self.page.href && first_on_page;
             let heading_line = match &c.anchor {
                 Some(a) if c.href == self.page.href => self.layout.anchors.get(a).copied(),
                 _ => None,
             };
             let indent = "  ".repeat(c.depth as usize);
-            let np = self.theme.props(crate::style::Element::SidebarNumber);
             let show = match np.show.unwrap_or(crate::style::Show::Yes) {
                 crate::style::Show::Yes => true,
                 crate::style::Show::No => false,
@@ -3716,7 +3725,12 @@ impl App {
                 };
                 self.open_man(&spec);
             }
-            "man" => self.open_mans(),
+            "man" => {
+                if self.book.source.key() != crate::man::PREFIX {
+                    self.remember_book();
+                }
+                self.open_book(crate::man::PREFIX);
+            }
             "tldr" if !arg.is_empty() => self.open_tldr(arg),
             "tldr" => {
                 self.remember_book();
