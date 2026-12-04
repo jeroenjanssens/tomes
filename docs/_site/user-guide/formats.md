@@ -19,6 +19,14 @@ Man pages are read too, as one book of all of them (see [below](#man-pages)).
 
 tomes finds out the format by itself; `:info` shows which one it found. A page made with something else is read as a single page.
 
+## Web articles
+
+A web page that isn't a book, like a blog post or a news article, is read in reader mode: only the article, with its title, who wrote it, and when, and without the menus, sidebars, share buttons, comments, and footers around it. tomes follows a page that redirects to another address.
+
+``` bash
+tomes https://jvns.ca/blog/2023/08/03/behind--hello-world/
+```
+
 ## EPUB
 
 `tomes book.epub` opens an EPUB: free ebooks (Project Gutenberg, Standard Ebooks), books you bought without DRM, and the EPUBs that Quarto and bookdown make. A directory with one EPUB in it works too.
@@ -46,7 +54,7 @@ The outline is the manual's table of contents, with its numbers; the navigation 
 
 ## Info files
 
-The manuals that `info` and Emacs read are on your computer too, as `.info` files (also split in parts, or `.gz`). `tomes info bash` finds the manual in `INFOPATH` and the usual places (Homebrew's too), and `tomes sed.info` reads a file. Every node is a page, the outline follows the manual's chapters and sections, and menus and cross-references are links; `:info bash` opens one while you read.
+The manuals that `info` and Emacs read are on your computer too, as `.info` files (also split in parts, or `.gz`). `tomes info` reads all of them as one book, from `INFOPATH` and the usual places (Homebrew's too): the outline lists the manuals with their chapters and sections, `Ctrl-p` searches all of them, and a reference to another manual is a link to it. `tomes info bash` opens the book at the Bash manual, and `tomes sed.info` reads a file on its own. Every node is a page, and menus and cross-references are links; `:info bash` opens one while you read.
 
 ## Man pages
 

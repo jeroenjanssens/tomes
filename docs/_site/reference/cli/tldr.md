@@ -1,19 +1,19 @@
 # tomes tldr
 
-Read a command's tldr page: `tomes tldr tar` (from tealdeer's cache, or the web)
+Read the tldr pages, the common uses of commands: all of them (`tomes tldr`), or one (`tomes tldr tar`); from tealdeer's cache, or the web
 
 ``` bash
-tomes tldr [OPTIONS] NAME
+tomes tldr [OPTIONS] [NAME]
 ```
 
 Full `--help` output
 
-    Read a command's tldr page: `tomes tldr tar` (from tealdeer's cache, or the web)
+    Read the tldr pages, the common uses of commands: all of them (`tomes tldr`), or one (`tomes tldr tar`); from tealdeer's cache, or the web
 
-    Usage: tomes tldr [OPTIONS] <NAME>...
+    Usage: tomes tldr [OPTIONS] [NAME]...
 
     Arguments:
-      <NAME>...  
+      [NAME]...  
 
     Options:
       -c, --chapter <CHAPTER>  Open this chapter (a number, a file name, or part of the title)
@@ -33,7 +33,7 @@ Full `--help` output
 ## Arguments
 
 `NAME`  
-Required.
+Optional.
 
 ## Options
 

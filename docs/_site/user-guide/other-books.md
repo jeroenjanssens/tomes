@@ -10,10 +10,12 @@ tomes page.html                   # a single page
 tomes ~/Books/frankenstein.epub   # an EPUB
 ```
 
-`Space o` opens the library, also while you read (and `tomes library` from the command line; the first time, `tomes` opens it by itself). It has two parts, and `Tab` switches between them:
+`Space o` opens the library, also while you read (and `tomes library` from the command line; the first time, `tomes` opens it by itself). It has four parts, and `Tab` goes to the next one (`Shift-Tab` back):
 
 - **Your books**: the ones you've read, newest first, with how far you are (`ch. 5 of 29`, and `✓` when you've reached the last chapter), and the ones in your own list and in the cache.
-- **Discover**: the list of free books.
+- **Feeds**: the feeds in your list and the ones you opened, with how many items you haven't read (see [Feeds](#feeds)).
+- **On this computer**: the man pages, the tldr pages, and the info manuals, each one book, with the page you were on (`at jq(1)`).
+- **Discover**: the list of free books. Type a title or an author after `/` and press `Enter` when nothing in the list matches (or `S` when something does) to also search [Project Gutenberg](https://www.gutenberg.org) and [Standard Ebooks](https://standardebooks.org); `Enter` on one of their books downloads its EPUB into the cache and opens it.
 
 `j` and `k` move, `Enter` opens a book, and `o` opens it in the browser. `/` filters by title, author, publisher, and topic as you type; `t` picks a topic, `F` a format, and `L` a language; `Esc` clears the filters. Type a URL or a path after `/` and press `Enter` to open any other book. `d` removes a book from your books (where you were in it); `D` also removes it from the cache.
 
@@ -99,24 +101,65 @@ Every book remembers where you were. tomes without arguments opens the book you 
 
 ## Man pages
 
-tomes reads man pages too, as one book: `SEE ALSO` links open the other page, `Ctrl-o` comes back, and search, copying, and the outline (the page's sections) work as in a book.
+tomes reads the man pages on your computer as one book: the outline lists them by section (commands, file formats, …), `SEE ALSO` links open the other page, and `Ctrl-o` comes back. `Ctrl-p` searches the text of the commands, file formats, overviews, and administration pages (sections 1, 5, 7, and 8), which load in the background; the first time takes a minute, after that they come from the cache. The 20,000 or so library functions (sections 2, 3, …) are in the outline, but not searched.
 
 ``` bash
-tomes man jq                 # or: tomes man 1 printf
-tomes -b man:jq cat          # print it
+tomes man                    # all man pages
+tomes man jq                 # the book, open at jq (or: tomes man 1 printf)
+tomes -b man:jq cat          # print a page
 ```
 
-In the reader, `:man jq` opens a page, `Space M` lists every man page there is (type to filter), and `gm` opens the man page of a command on the line you're on, like a tool's name in *Data Science at the Command Line*; `Ctrl-o` goes back to the book. tomes uses `mandoc` (macOS, BSD) or `groff` to render the page, and reads what `man` prints when neither is there.
+In the reader, `:man jq` opens a page (`:man` all of them), `Space M` lists every man page there is (type to filter), and `gm` opens the man page of a command on the line you're on, like a tool's name in *Data Science at the Command Line*; `Ctrl-o` goes back to the book. tomes uses `mandoc` (macOS, BSD) or `groff` to render the page, and reads what `man` prints when neither is there.
 
 ## tldr pages
 
-[tldr pages](https://tldr.sh) show a command's common uses in a few examples. tomes reads them from the cache of [tealdeer](https://github.com/tealdeer-rs/tealdeer) (and its custom pages) or another tldr client, and otherwise fetches them from tldr-pages and keeps them in its own cache, so they open offline the next time.
+[tldr pages](https://tldr.sh) show a command's common uses in a few examples. tomes reads all of them as one book: the outline lists the commands by platform (the common ones first, then your computer's), and `Ctrl-p` searches every page.
 
 ``` bash
-tomes tldr tar               # or: tomes tldr git commit
+tomes tldr                   # all pages
+tomes tldr tar               # the book, open at tar (or: tomes tldr git commit)
 ```
 
-Each example's command is a code block without the `{ }` around its placeholders, so `yc` copies it and `s` sends it to a terminal, where you fill in the paths. In the reader, `:tldr tar` opens a page, and `ge` opens the tldr page of a command on the line you're on; `Ctrl-o` goes back.
+The pages come from the cache of [tealdeer](https://github.com/tealdeer-rs/tealdeer) (with your custom pages) or another tldr client. Without one, tomes downloads all pages once (3.5 MB), and fetches a page that's newer than that from tldr-pages; both stay in its cache, so they open offline.
+
+Each example's command is a code block without the `{ }` around its placeholders, so `yc` copies it and `s` sends it to a terminal, where you fill in the paths. In the reader, `:tldr tar` opens a page (`:tldr` all of them), and `ge` opens the tldr page of a command on the line you're on; `Ctrl-o` goes back.
+
+## GitHub repos
+
+`tomes github.com/user/repo` reads a repo's docs as a book: the README first, then the other Markdown files at the top (the changelog last), then the ones in `docs/` (or `doc/`, `documentation/`, `guide/`), nested by folder. Links between them work, and images show.
+
+``` bash
+tomes github.com/BurntSushi/ripgrep
+```
+
+tomes asks GitHub for the list of files and reads the files themselves; everything is cached, so the repo opens offline later. Only public repos work.
+
+## Feeds
+
+RSS and Atom feeds and JSON Feeds read like a book: the outline lists the items, newest first, and `✓` marks the ones you've opened. An item's page is the text that the feed has of it, with who wrote it and when; `gf` fetches the full article from the web and shows it in reader mode (`gf` again goes back).
+
+``` bash
+tomes https://jvns.ca/atom.xml        # a feed, by its address
+tomes feeds                           # your feeds, with what you haven't read
+tomes feeds --import subscriptions.opml
+```
+
+Keep your feeds in your own `books.toml` (next to `config.toml`), and the library shows them under "Feeds", with how many items you haven't read. `tomes feeds --import` adds the feeds of an OPML file, which other feed readers export.
+
+``` toml
+[[book]]
+title = "Julia Evans"
+url = "https://jvns.ca/atom.xml"
+format = "feed"
+
+[[book]]
+title = "The Guardian: Science"
+url = "https://www.theguardian.com/science/rss"
+format = "feed"
+full_text = true        # items open as their full article
+```
+
+tomes fetches a feed again when it's more than an hour old (`:refresh` does it now), and keeps the items it has seen, also after they drop out of the feed.
 
 ## Books made with other tools
 
@@ -265,7 +308,7 @@ authors = ["Our Team"]
 url = "https://handbook.example.com/"
 ```
 
-They appear under "Your books" in the library. `tomes config --check` says what's wrong with the file, if anything.
+They appear under "Your books" in the library, and feeds (`format = "feed"`, see [Feeds](#feeds)) under "Feeds". `tomes config --check` says what's wrong with the file, if anything.
 
 ## Books on the web
 

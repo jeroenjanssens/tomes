@@ -1,19 +1,19 @@
 # tomes man
 
-Read a man page: `tomes man jq`, `tomes man 1 printf`
+Read the man pages: all of them (`tomes man`), or one (`tomes man jq`, `tomes man 1 printf`)
 
 ``` bash
-tomes man [OPTIONS] PAGE
+tomes man [OPTIONS] [PAGE]
 ```
 
 Full `--help` output
 
-    Read a man page: `tomes man jq`, `tomes man 1 printf`
+    Read the man pages: all of them (`tomes man`), or one (`tomes man jq`, `tomes man 1 printf`)
 
-    Usage: tomes man [OPTIONS] <PAGE>...
+    Usage: tomes man [OPTIONS] [PAGE]...
 
     Arguments:
-      <PAGE>...  The page, after its section if you like
+      [PAGE]...  The page, after its section if you like; without one, all of them
 
     Options:
       -c, --chapter <CHAPTER>  Open this chapter (a number, a file name, or part of the title)
@@ -33,7 +33,7 @@ Full `--help` output
 ## Arguments
 
 `PAGE`  
-Required. The page, after its section if you like
+Optional. The page, after its section if you like; without one, all of them
 
 ## Options
 

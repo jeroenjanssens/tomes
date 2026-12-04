@@ -15,13 +15,19 @@ Print a chapter (with colors when the output is a terminal)
 Open the library: your books, and free books to read
 
 [tomes info](info.md)  
-Read an info manual: `tomes info sed` (or a file, `tomes info sed.info`)
+Read the info manuals: all of them (`tomes info`), or one (`tomes info sed`, or a file: `tomes info sed.info`)
 
 [tomes tldr](tldr.md)  
-Read a command's tldr page: `tomes tldr tar` (from tealdeer's cache, or the web)
+Read the tldr pages, the common uses of commands: all of them (`tomes tldr`), or one (`tomes tldr tar`); from tealdeer's cache, or the web
 
 [tomes man](man.md)  
-Read a man page: `tomes man jq`, `tomes man 1 printf`
+Read the man pages: all of them (`tomes man`), or one (`tomes man jq`, `tomes man 1 printf`)
+
+[tomes notes](notes.md)  
+Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books
+
+[tomes feeds](feeds.md)  
+List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list
 
 [tomes styles](styles.md)  
 List the style presets (for `--style`, `:style`, and `preset` in `[style]`)

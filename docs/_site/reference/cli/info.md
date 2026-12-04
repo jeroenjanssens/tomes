@@ -1,19 +1,19 @@
 # tomes info
 
-Read an info manual: `tomes info sed` (or a file, `tomes info sed.info`)
+Read the info manuals: all of them (`tomes info`), or one (`tomes info sed`, or a file: `tomes info sed.info`)
 
 ``` bash
-tomes info [OPTIONS] MANUAL
+tomes info [OPTIONS] [MANUAL]
 ```
 
 Full `--help` output
 
-    Read an info manual: `tomes info sed` (or a file, `tomes info sed.info`)
+    Read the info manuals: all of them (`tomes info`), or one (`tomes info sed`, or a file: `tomes info sed.info`)
 
-    Usage: tomes info [OPTIONS] <MANUAL>
+    Usage: tomes info [OPTIONS] [MANUAL]
 
     Arguments:
-      <MANUAL>  
+      [MANUAL]  
 
     Options:
       -c, --chapter <CHAPTER>  Open this chapter (a number, a file name, or part of the title)
@@ -33,7 +33,7 @@ Full `--help` output
 ## Arguments
 
 `MANUAL`  
-Required.
+Optional.
 
 ## Options
 

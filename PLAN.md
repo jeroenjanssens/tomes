@@ -1,7 +1,10 @@
 # Plan: a library, EPUB, man pages, color schemes, styles, and math
 
 Status: **done** (2026-12-03), apart from the releases. Done: steps 1–20 (10, and the releases in 16 and 20, are up to Jeroen). How it turned out is in
-"3. What turned out differently" at the end. The previous plan (the
+"3. What turned out differently" at the end. Released as 0.2.0 (2026-12-04).
+Section 5 (collections, feeds, reader mode, GitHub repos, ebook catalogs,
+highlights): **done** (2026-12-04), not released yet (CHANGELOG
+"Unreleased"); Gutenberg's search still to check against the real site. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
 

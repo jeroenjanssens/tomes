@@ -260,6 +260,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/notes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes notes</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/feeds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes feeds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../reference/cli/styles.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes styles</span></span></a>
   </div>
@@ -356,9 +368,11 @@ Commands:
   open      Read another book or website: a directory, an HTML file, or a URL
   cat       Print a chapter (with colors when the output is a terminal)
   library   Open the library: your books, and free books to read
-  info      Read an info manual: `tomes info sed` (or a file, `tomes info sed.info`)
-  tldr      Read a command's tldr page: `tomes tldr tar` (from tealdeer's cache, or the web)
-  man       Read a man page: `tomes man jq`, `tomes man 1 printf`
+  info      Read the info manuals: all of them (`tomes info`), or one (`tomes info sed`, or a file: `tomes info sed.info`)
+  tldr      Read the tldr pages, the common uses of commands: all of them (`tomes tldr`), or one (`tomes tldr tar`); from tealdeer's cache, or the web
+  man       Read the man pages: all of them (`tomes man`), or one (`tomes man jq`, `tomes man 1 printf`)
+  notes     Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books
+  feeds     List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list
   styles    List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
   schemes   List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)
   toc       Print the outline
@@ -518,15 +532,23 @@ Optional.
 </dd>
 <dt><code><span class="doc-parameter-name">info</span></code></dt>
 <dd>
-<a href="../../reference/cli/info.html">Read an info manual: <code>tomes info sed</code> (or a file, <code>tomes info sed.info</code>)</a>
+<a href="../../reference/cli/info.html">Read the info manuals: all of them (<code>tomes info</code>), or one (<code>tomes info sed</code>, or a file: <code>tomes info sed.info</code>)</a>
 </dd>
 <dt><code><span class="doc-parameter-name">tldr</span></code></dt>
 <dd>
-<a href="../../reference/cli/tldr.html">Read a command’s tldr page: <code>tomes tldr tar</code> (from tealdeer’s cache, or the web)</a>
+<a href="../../reference/cli/tldr.html">Read the tldr pages, the common uses of commands: all of them (<code>tomes tldr</code>), or one (<code>tomes tldr tar</code>); from tealdeer’s cache, or the web</a>
 </dd>
 <dt><code><span class="doc-parameter-name">man</span></code></dt>
 <dd>
-<a href="../../reference/cli/man.html">Read a man page: <code>tomes man jq</code>, <code>tomes man 1 printf</code></a>
+<a href="../../reference/cli/man.html">Read the man pages: all of them (<code>tomes man</code>), or one (<code>tomes man jq</code>, <code>tomes man 1 printf</code>)</a>
+</dd>
+<dt><code><span class="doc-parameter-name">notes</span></code></dt>
+<dd>
+<a href="../../reference/cli/notes.html">Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books</a>
+</dd>
+<dt><code><span class="doc-parameter-name">feeds</span></code></dt>
+<dd>
+<a href="../../reference/cli/feeds.html">List your feeds, with how many items you haven’t read; <code>--import</code> adds the feeds of an OPML file (from another feed reader) to your list</a>
 </dd>
 <dt><code><span class="doc-parameter-name">styles</span></code></dt>
 <dd>

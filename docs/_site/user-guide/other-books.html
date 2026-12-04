@@ -358,6 +358,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#man-pages" id="toc-man-pages" class="nav-link active" data-scroll-target="#man-pages">Man pages</a></li>
   <li><a href="#tldr-pages" id="toc-tldr-pages" class="nav-link" data-scroll-target="#tldr-pages">tldr pages</a></li>
+  <li><a href="#github-repos" id="toc-github-repos" class="nav-link" data-scroll-target="#github-repos">GitHub repos</a></li>
+  <li><a href="#feeds" id="toc-feeds" class="nav-link" data-scroll-target="#feeds">Feeds</a></li>
   <li><a href="#books-made-with-other-tools" id="toc-books-made-with-other-tools" class="nav-link" data-scroll-target="#books-made-with-other-tools">Books made with other tools</a></li>
   <li><a href="#the-list" id="toc-the-list" class="nav-link" data-scroll-target="#the-list">The list</a>
   <ul class="collapse">
@@ -400,10 +402,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> ~/projects/mybook           <span class="co"># the project: tomes finds _book, _site, …</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> page.html                   <span class="co"># a single page</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> ~/Books/frankenstein.epub   <span class="co"># an EPUB</span></span></code></pre></div>
-<p><code>Space o</code> opens the library, also while you read (and <code>tomes library</code> from the command line; the first time, <code>tomes</code> opens it by itself). It has two parts, and <code>Tab</code> switches between them:</p>
+<p><code>Space o</code> opens the library, also while you read (and <code>tomes library</code> from the command line; the first time, <code>tomes</code> opens it by itself). It has four parts, and <code>Tab</code> goes to the next one (<code>Shift-Tab</code> back):</p>
 <ul>
 <li><strong>Your books</strong>: the ones you’ve read, newest first, with how far you are (<code>ch. 5 of 29</code>, and <code>✓</code> when you’ve reached the last chapter), and the ones in your own list and in the cache.</li>
-<li><strong>Discover</strong>: the list of free books.</li>
+<li><strong>Feeds</strong>: the feeds in your list and the ones you opened, with how many items you haven’t read (see <a href="#feeds">Feeds</a>).</li>
+<li><strong>On this computer</strong>: the man pages, the tldr pages, and the info manuals, each one book, with the page you were on (<code>at jq(1)</code>).</li>
+<li><strong>Discover</strong>: the list of free books. Type a title or an author after <code>/</code> and press <code>Enter</code> when nothing in the list matches (or <code>S</code> when something does) to also search <a href="https://www.gutenberg.org">Project Gutenberg</a> and <a href="https://standardebooks.org">Standard Ebooks</a>; <code>Enter</code> on one of their books downloads its EPUB into the cache and opens it.</li>
 </ul>
 <p><code>j</code> and <code>k</code> move, <code>Enter</code> opens a book, and <code>o</code> opens it in the browser. <code>/</code> filters by title, author, publisher, and topic as you type; <code>t</code> picks a topic, <code>F</code> a format, and <code>L</code> a language; <code>Esc</code> clears the filters. Type a URL or a path after <code>/</code> and press <code>Enter</code> to open any other book. <code>d</code> removes a book from your books (where you were in it); <code>D</code> also removes it from the cache.</p>
 <p><code>v</code> switches between the list and a grid of covers (<code>h</code> <code>j</code> <code>k</code> <code>l</code> move), and tomes remembers which you chose. The covers come from the list, or from the book’s start page; they’re downloaded only when the grid shows them, and cached. A book without a cover gets one in a color of its own, with its title on it, and so does every book with <code>images = "none"</code>. <code>cover_width = 20</code> in the configuration sets the width of a cover, in columns.</p>
@@ -485,16 +489,44 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Every book remembers where you were. tomes without arguments opens the book you read last.</p>
 <section id="man-pages" class="level1">
 <h1>Man pages</h1>
-<p>tomes reads man pages too, as one book: <code>SEE ALSO</code> links open the other page, <code>Ctrl-o</code> comes back, and search, copying, and the outline (the page’s sections) work as in a book.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> man jq                 <span class="co"># or: tomes man 1 printf</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> man:jq cat          <span class="co"># print it</span></span></code></pre></div>
-<p>In the reader, <code>:man jq</code> opens a page, <code>Space M</code> lists every man page there is (type to filter), and <code>gm</code> opens the man page of a command on the line you’re on, like a tool’s name in <em>Data Science at the Command Line</em>; <code>Ctrl-o</code> goes back to the book. tomes uses <code>mandoc</code> (macOS, BSD) or <code>groff</code> to render the page, and reads what <code>man</code> prints when neither is there.</p>
+<p>tomes reads the man pages on your computer as one book: the outline lists them by section (commands, file formats, …), <code>SEE ALSO</code> links open the other page, and <code>Ctrl-o</code> comes back. <code>Ctrl-p</code> searches the text of the commands, file formats, overviews, and administration pages (sections 1, 5, 7, and 8), which load in the background; the first time takes a minute, after that they come from the cache. The 20,000 or so library functions (sections 2, 3, …) are in the outline, but not searched.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> man                    <span class="co"># all man pages</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> man jq                 <span class="co"># the book, open at jq (or: tomes man 1 printf)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> man:jq cat          <span class="co"># print a page</span></span></code></pre></div>
+<p>In the reader, <code>:man jq</code> opens a page (<code>:man</code> all of them), <code>Space M</code> lists every man page there is (type to filter), and <code>gm</code> opens the man page of a command on the line you’re on, like a tool’s name in <em>Data Science at the Command Line</em>; <code>Ctrl-o</code> goes back to the book. tomes uses <code>mandoc</code> (macOS, BSD) or <code>groff</code> to render the page, and reads what <code>man</code> prints when neither is there.</p>
 </section>
 <section id="tldr-pages" class="level1">
 <h1>tldr pages</h1>
-<p><a href="https://tldr.sh">tldr pages</a> show a command’s common uses in a few examples. tomes reads them from the cache of <a href="https://github.com/tealdeer-rs/tealdeer">tealdeer</a> (and its custom pages) or another tldr client, and otherwise fetches them from tldr-pages and keeps them in its own cache, so they open offline the next time.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> tldr tar               <span class="co"># or: tomes tldr git commit</span></span></code></pre></div>
-<p>Each example’s command is a code block without the <code>{ }</code> around its placeholders, so <code>yc</code> copies it and <code>s</code> sends it to a terminal, where you fill in the paths. In the reader, <code>:tldr tar</code> opens a page, and <code>ge</code> opens the tldr page of a command on the line you’re on; <code>Ctrl-o</code> goes back.</p>
+<p><a href="https://tldr.sh">tldr pages</a> show a command’s common uses in a few examples. tomes reads all of them as one book: the outline lists the commands by platform (the common ones first, then your computer’s), and <code>Ctrl-p</code> searches every page.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> tldr                   <span class="co"># all pages</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> tldr tar               <span class="co"># the book, open at tar (or: tomes tldr git commit)</span></span></code></pre></div>
+<p>The pages come from the cache of <a href="https://github.com/tealdeer-rs/tealdeer">tealdeer</a> (with your custom pages) or another tldr client. Without one, tomes downloads all pages once (3.5 MB), and fetches a page that’s newer than that from tldr-pages; both stay in its cache, so they open offline.</p>
+<p>Each example’s command is a code block without the <code>{ }</code> around its placeholders, so <code>yc</code> copies it and <code>s</code> sends it to a terminal, where you fill in the paths. In the reader, <code>:tldr tar</code> opens a page (<code>:tldr</code> all of them), and <code>ge</code> opens the tldr page of a command on the line you’re on; <code>Ctrl-o</code> goes back.</p>
+</section>
+<section id="github-repos" class="level1">
+<h1>GitHub repos</h1>
+<p><code>tomes github.com/user/repo</code> reads a repo’s docs as a book: the README first, then the other Markdown files at the top (the changelog last), then the ones in <code>docs/</code> (or <code>doc/</code>, <code>documentation/</code>, <code>guide/</code>), nested by folder. Links between them work, and images show.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> github.com/BurntSushi/ripgrep</span></code></pre></div>
+<p>tomes asks GitHub for the list of files and reads the files themselves; everything is cached, so the repo opens offline later. Only public repos work.</p>
+</section>
+<section id="feeds" class="level1">
+<h1>Feeds</h1>
+<p>RSS and Atom feeds and JSON Feeds read like a book: the outline lists the items, newest first, and <code>✓</code> marks the ones you’ve opened. An item’s page is the text that the feed has of it, with who wrote it and when; <code>gf</code> fetches the full article from the web and shows it in reader mode (<code>gf</code> again goes back).</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://jvns.ca/atom.xml        <span class="co"># a feed, by its address</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> feeds                           <span class="co"># your feeds, with what you haven't read</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> feeds <span class="at">--import</span> subscriptions.opml</span></code></pre></div>
+<p>Keep your feeds in your own <code>books.toml</code> (next to <code>config.toml</code>), and the library shows them under “Feeds”, with how many items you haven’t read. <code>tomes feeds --import</code> adds the feeds of an OPML file, which other feed readers export.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"Julia Evans"</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://jvns.ca/atom.xml"</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">format</span> <span class="op">=</span> <span class="st">"feed"</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"The Guardian: Science"</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://www.theguardian.com/science/rss"</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="dt">format</span> <span class="op">=</span> <span class="st">"feed"</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="dt">full_text</span> <span class="op">=</span> <span class="cn">true</span>        <span class="co"># items open as their full article</span></span></code></pre></div>
+<p>tomes fetches a feed again when it’s more than an hour old (<code>:refresh</code> does it now), and keeps the items it has seen, also after they drop out of the feed.</p>
 </section>
 <section id="books-made-with-other-tools" class="level1">
 <h1>Books made with other tools</h1>
@@ -623,16 +655,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="your-own-list" class="level2">
 <h2 class="anchored" data-anchor-id="your-own-list">Your own list</h2>
 <p>Put books of your own (private ones, books on your computer) in a <code>books.toml</code> next to your <code>config.toml</code>, in the same format:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"My Thesis"</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Me"</span><span class="op">]</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"~/thesis/_book"</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"The Team Handbook"</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Our Team"</span><span class="op">]</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://handbook.example.com/"</span></span></code></pre></div>
-<p>They appear under “Your books” in the library. <code>tomes config --check</code> says what’s wrong with the file, if anything.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"My Thesis"</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Me"</span><span class="op">]</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"~/thesis/_book"</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"The Team Handbook"</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Our Team"</span><span class="op">]</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://handbook.example.com/"</span></span></code></pre></div>
+<p>They appear under “Your books” in the library, and feeds (<code>format = "feed"</code>, see <a href="#feeds">Feeds</a>) under “Feeds”. <code>tomes config --check</code> says what’s wrong with the file, if anything.</p>
 </section>
 </section>
 <section id="books-on-the-web" class="level1">

@@ -152,6 +152,19 @@ Following a link, searching, and jumping to a section remember where you were. `
 
 Marks work as in Vim: `ma` sets mark *a*, `'a` goes back to it, and `''` to where you were before. `B` bookmarks the place (with the section and the line), and `Space b` lists your bookmarks, in every chapter.
 
+## Highlights and notes
+
+`v` selects lines (`j` and `k` make it longer). Then `h` highlights them: the paragraphs and blocks they're in get a background of their own, which stays when you change the width. `n` instead asks for a note (type it, then `Enter`), and a `✎` at the end of the first line shows there is one; `:note TEXT` puts a note on the paragraph at the cursor. `h` on a highlight takes it off.
+
+`Space h` lists the highlights and notes of the book, in reading order; `Enter` goes to one, `d` deletes it. `tomes notes` prints them as Markdown, for all your books or one:
+
+``` bash
+tomes notes                          # every book with highlights
+tomes notes https://r4ds.hadley.nz/  # one book
+```
+
+The colors are the style elements `highlight` and `highlight.note` (see [Styling](styling.md)).
+
 ## The mouse
 
 Everything works with the keyboard, but the mouse works too: scroll with the wheel, click links, sections in the outline, headings (to fold), figures, and the `⧉ copy` and `▶ send` buttons. Drag to select lines and copy them. `Space m` turns the mouse off, so your terminal selects text as usual (with the mouse on, hold Shift).

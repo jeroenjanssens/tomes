@@ -48,6 +48,7 @@ offline once it has read a book, and also works over SSH.
   manuals (Bash, Coreutils, Gawk, Make, …). Man pages (`tomes man jq`,
   or `gm` on a command): `SEE ALSO` links open the other page. tldr
   pages (`tomes tldr tar`, or `ge`), info files, and Markdown files.
+  Feeds (RSS, Atom, JSON Feed), and any web article in reader mode.
 - **Getting around.** The outline (`Space e`) follows you as you read.
   Fold sections, callouts, and long output with `za`; jump back with
   `Ctrl-o`; set marks and bookmarks.
@@ -90,6 +91,8 @@ tomes ./_book                    # a book on your computer
 tomes book.epub                  # an EPUB
 tomes man jq                     # a man page
 tomes tldr tar                   # a tldr page: the common uses of tar
+tomes https://jvns.ca/atom.xml   # a feed
+tomes github.com/BurntSushi/ripgrep   # a repo's README and docs
 tomes -b ./_book toc             # the outline
 tomes -b ./_book cat 3 | less -R # print chapter 3
 tomes -b ./_book commands 3      # every command of chapter 3
@@ -98,8 +101,9 @@ tomes search --all 'left join'   # search all your books
 ```
 
 tomes finds out how a book is made: Quarto, bookdown (GitBook and
-`bs4_book`), Jupyter Book 1, mdBook, or Texinfo. Any other page is read
-as a single page. See [the command
+`bs4_book`), Jupyter Book 1, mdBook, or Texinfo. Any other web page,
+like a blog post, is read in reader mode: just the article. See [the
+command
 line](https://tomes.jeroenjanssens.com/user-guide/command-line.html) and
 [Supported
 formats](https://tomes.jeroenjanssens.com/user-guide/formats.html).

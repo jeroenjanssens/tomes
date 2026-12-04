@@ -260,6 +260,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/notes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes notes</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/feeds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes feeds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../reference/cli/styles.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes styles</span></span></a>
   </div>
@@ -338,21 +350,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <div class="doc-subject">
-<p>Read a man page: <code>tomes man jq</code>, <code>tomes man 1 printf</code></p>
+<p>Read the man pages: all of them (<code>tomes man</code>), or one (<code>tomes man jq</code>, <code>tomes man 1 printf</code>)</p>
 </div>
 <div class="doc-signature doc-function">
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> man <span class="pp">[</span><span class="ss">OPTIONS</span><span class="pp">]</span> PAGE</span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> man <span class="pp">[</span><span class="ss">OPTIONS</span><span class="pp">]</span> <span class="pp">[</span><span class="ss">PAGE</span><span class="pp">]</span></span></code></pre></div>
 </div>
 <details class="gd-details">
 <summary class="gd-details-summary"><span class="gd-details-chevron" aria-hidden="true"></span><span class="gd-details-title">Full <code>--help</code> output</span></summary>
 <div class="gd-details-body">
 <div class="cli-manpage">
-<pre><code>Read a man page: `tomes man jq`, `tomes man 1 printf`
+<pre><code>Read the man pages: all of them (`tomes man`), or one (`tomes man jq`, `tomes man 1 printf`)
 
-Usage: tomes man [OPTIONS] &lt;PAGE&gt;...
+Usage: tomes man [OPTIONS] [PAGE]...
 
 Arguments:
-  &lt;PAGE&gt;...  The page, after its section if you like
+  [PAGE]...  The page, after its section if you like; without one, all of them
 
 Options:
   -c, --chapter &lt;CHAPTER&gt;  Open this chapter (a number, a file name, or part of the title)
@@ -377,7 +389,7 @@ Options:
 <dl>
 <dt><code><span class="doc-parameter-name">PAGE</span></code></dt>
 <dd>
-Required. The page, after its section if you like
+Optional. The page, after its section if you like; without one, all of them
 </dd>
 </dl>
 </div>

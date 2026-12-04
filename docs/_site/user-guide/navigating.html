@@ -30,6 +30,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -326,6 +361,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#settings-to-switch" id="toc-settings-to-switch" class="nav-link" data-scroll-target="#settings-to-switch">Settings to switch</a></li>
   <li><a href="#folding" id="toc-folding" class="nav-link" data-scroll-target="#folding">Folding</a></li>
   <li><a href="#going-back" id="toc-going-back" class="nav-link" data-scroll-target="#going-back">Going back</a></li>
+  <li><a href="#highlights-and-notes" id="toc-highlights-and-notes" class="nav-link" data-scroll-target="#highlights-and-notes">Highlights and notes</a></li>
   <li><a href="#the-mouse" id="toc-the-mouse" class="nav-link" data-scroll-target="#the-mouse">The mouse</a></li>
   </ul>
 </nav>
@@ -544,6 +580,14 @@ ul.task-list li input[type="checkbox"] {
 <h1>Going back</h1>
 <p>Following a link, searching, and jumping to a section remember where you were. <code>Ctrl-o</code> (or <code>Backspace</code>) goes back, <code>Ctrl-i</code> forward again.</p>
 <p>Marks work as in Vim: <code>ma</code> sets mark <em>a</em>, <code>'a</code> goes back to it, and <code>''</code> to where you were before. <code>B</code> bookmarks the place (with the section and the line), and <code>Space b</code> lists your bookmarks, in every chapter.</p>
+</section>
+<section id="highlights-and-notes" class="level1">
+<h1>Highlights and notes</h1>
+<p><code>v</code> selects lines (<code>j</code> and <code>k</code> make it longer). Then <code>h</code> highlights them: the paragraphs and blocks they’re in get a background of their own, which stays when you change the width. <code>n</code> instead asks for a note (type it, then <code>Enter</code>), and a <code>✎</code> at the end of the first line shows there is one; <code>:note TEXT</code> puts a note on the paragraph at the cursor. <code>h</code> on a highlight takes it off.</p>
+<p><code>Space h</code> lists the highlights and notes of the book, in reading order; <code>Enter</code> goes to one, <code>d</code> deletes it. <code>tomes notes</code> prints them as Markdown, for all your books or one:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes                          <span class="co"># every book with highlights</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes https://r4ds.hadley.nz/  <span class="co"># one book</span></span></code></pre></div>
+<p>The colors are the style elements <code>highlight</code> and <code>highlight.note</code> (see <a href="../user-guide/styling.html">Styling</a>).</p>
 </section>
 <section id="the-mouse" class="level1">
 <h1>The mouse</h1>

@@ -16,9 +16,11 @@ Full `--help` output
       open      Read another book or website: a directory, an HTML file, or a URL
       cat       Print a chapter (with colors when the output is a terminal)
       library   Open the library: your books, and free books to read
-      info      Read an info manual: `tomes info sed` (or a file, `tomes info sed.info`)
-      tldr      Read a command's tldr page: `tomes tldr tar` (from tealdeer's cache, or the web)
-      man       Read a man page: `tomes man jq`, `tomes man 1 printf`
+      info      Read the info manuals: all of them (`tomes info`), or one (`tomes info sed`, or a file: `tomes info sed.info`)
+      tldr      Read the tldr pages, the common uses of commands: all of them (`tomes tldr`), or one (`tomes tldr tar`); from tealdeer's cache, or the web
+      man       Read the man pages: all of them (`tomes man`), or one (`tomes man jq`, `tomes man 1 printf`)
+      notes     Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books
+      feeds     List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list
       styles    List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
       schemes   List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)
       toc       Print the outline
@@ -146,13 +148,19 @@ Optional.
 [Open the library: your books, and free books to read](library.md)
 
 `info`  
-[Read an info manual: `tomes info sed` (or a file, `tomes info sed.info`)](info.md)
+[Read the info manuals: all of them (`tomes info`), or one (`tomes info sed`, or a file: `tomes info sed.info`)](info.md)
 
 `tldr`  
-[Read a command's tldr page: `tomes tldr tar` (from tealdeer's cache, or the web)](tldr.md)
+[Read the tldr pages, the common uses of commands: all of them (`tomes tldr`), or one (`tomes tldr tar`); from tealdeer's cache, or the web](tldr.md)
 
 `man`  
-[Read a man page: `tomes man jq`, `tomes man 1 printf`](man.md)
+[Read the man pages: all of them (`tomes man`), or one (`tomes man jq`, `tomes man 1 printf`)](man.md)
+
+`notes`  
+[Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books](notes.md)
+
+`feeds`  
+[List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list](feeds.md)
 
 `styles`  
 [List the style presets (for `--style`, `:style`, and `preset` in `[style]`)](styles.md)

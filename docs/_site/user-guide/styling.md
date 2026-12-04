@@ -1950,6 +1950,9 @@ underline = true
 
 [style.link]
 underline = true
+
+[style.highlight]               # no background without colors: underlined
+underline = true
 ```
 
 tomes
@@ -2807,6 +2810,12 @@ background = "mix:16"
 
 [style.selection]
 reverse = true
+
+[style.highlight]
+background = "blend:3:25"
+
+[style.highlight.note]
+color = "yellow"
 
 [style.search]
 

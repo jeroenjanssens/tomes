@@ -260,6 +260,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/notes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes notes</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/feeds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes feeds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../reference/cli/styles.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes styles</span></span></a>
   </div>
@@ -338,21 +350,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <div class="doc-subject">
-<p>Read a command’s tldr page: <code>tomes tldr tar</code> (from tealdeer’s cache, or the web)</p>
+<p>Read the tldr pages, the common uses of commands: all of them (<code>tomes tldr</code>), or one (<code>tomes tldr tar</code>); from tealdeer’s cache, or the web</p>
 </div>
 <div class="doc-signature doc-function">
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> tldr <span class="pp">[</span><span class="ss">OPTIONS</span><span class="pp">]</span> NAME</span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> tldr <span class="pp">[</span><span class="ss">OPTIONS</span><span class="pp">]</span> <span class="pp">[</span><span class="ss">NAME</span><span class="pp">]</span></span></code></pre></div>
 </div>
 <details class="gd-details">
 <summary class="gd-details-summary"><span class="gd-details-chevron" aria-hidden="true"></span><span class="gd-details-title">Full <code>--help</code> output</span></summary>
 <div class="gd-details-body">
 <div class="cli-manpage">
-<pre><code>Read a command's tldr page: `tomes tldr tar` (from tealdeer's cache, or the web)
+<pre><code>Read the tldr pages, the common uses of commands: all of them (`tomes tldr`), or one (`tomes tldr tar`); from tealdeer's cache, or the web
 
-Usage: tomes tldr [OPTIONS] &lt;NAME&gt;...
+Usage: tomes tldr [OPTIONS] [NAME]...
 
 Arguments:
-  &lt;NAME&gt;...  
+  [NAME]...  
 
 Options:
   -c, --chapter &lt;CHAPTER&gt;  Open this chapter (a number, a file name, or part of the title)
@@ -377,7 +389,7 @@ Options:
 <dl>
 <dt><code><span class="doc-parameter-name">NAME</span></code></dt>
 <dd>
-Required.
+Optional.
 </dd>
 </dl>
 </div>

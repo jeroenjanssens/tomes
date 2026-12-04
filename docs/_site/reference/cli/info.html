@@ -260,6 +260,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/notes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes notes</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/feeds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes feeds</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../reference/cli/styles.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes styles</span></span></a>
   </div>
@@ -338,21 +350,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <div class="doc-subject">
-<p>Read an info manual: <code>tomes info sed</code> (or a file, <code>tomes info sed.info</code>)</p>
+<p>Read the info manuals: all of them (<code>tomes info</code>), or one (<code>tomes info sed</code>, or a file: <code>tomes info sed.info</code>)</p>
 </div>
 <div class="doc-signature doc-function">
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> info <span class="pp">[</span><span class="ss">OPTIONS</span><span class="pp">]</span> MANUAL</span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> info <span class="pp">[</span><span class="ss">OPTIONS</span><span class="pp">]</span> <span class="pp">[</span><span class="ss">MANUAL</span><span class="pp">]</span></span></code></pre></div>
 </div>
 <details class="gd-details">
 <summary class="gd-details-summary"><span class="gd-details-chevron" aria-hidden="true"></span><span class="gd-details-title">Full <code>--help</code> output</span></summary>
 <div class="gd-details-body">
 <div class="cli-manpage">
-<pre><code>Read an info manual: `tomes info sed` (or a file, `tomes info sed.info`)
+<pre><code>Read the info manuals: all of them (`tomes info`), or one (`tomes info sed`, or a file: `tomes info sed.info`)
 
-Usage: tomes info [OPTIONS] &lt;MANUAL&gt;
+Usage: tomes info [OPTIONS] [MANUAL]
 
 Arguments:
-  &lt;MANUAL&gt;  
+  [MANUAL]  
 
 Options:
   -c, --chapter &lt;CHAPTER&gt;  Open this chapter (a number, a file name, or part of the title)
@@ -377,7 +389,7 @@ Options:
 <dl>
 <dt><code><span class="doc-parameter-name">MANUAL</span></code></dt>
 <dd>
-Required.
+Optional.
 </dd>
 </dl>
 </div>
