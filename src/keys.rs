@@ -58,6 +58,7 @@ actions! {
     FindAll => "find-all", "Search all your books (the ones that open offline)";
     ManPage => "man-page", "The man page of a command on this line";
     ManPages => "man-pages", "Pick a man page";
+    FullArticle => "full-article", "A feed item's full article, from its page on the web (and back)";
     Tldr => "tldr", "The tldr page of a command on this line: its common uses";
     Chapters => "chapters", "Pick a chapter";
     OpenBook => "open-book", "The library: your books, free books, or a URL or a path";
@@ -253,6 +254,7 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> /", Action::FindAll),
     ("g m", Action::ManPage),
     ("g e", Action::Tldr),
+    ("g f", Action::FullArticle),
     ("<leader> M", Action::ManPages),
     ("<leader> m", Action::ToggleMouse),
     ("<leader> i", Action::ToggleImages),

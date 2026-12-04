@@ -20,6 +20,11 @@ pub fn cache_days() -> u64 {
 /// Download the next book from the web again, instead of reading the cache
 static REFRESH: AtomicBool = AtomicBool::new(false);
 
+/// Whether the next book is to be downloaded again (and that's used up)
+pub fn take_refresh() -> bool {
+    REFRESH.swap(false, Ordering::Relaxed)
+}
+
 pub fn refresh_next() {
     REFRESH.store(true, Ordering::Relaxed);
 }
@@ -371,7 +376,7 @@ impl UrlSource {
         let (base, start) = split_url(url);
         let cache = online_cache_dir().map(|d| d.join(cache_name(&base)));
         let days = CACHE_DAYS.load(Ordering::Relaxed);
-        let refresh = REFRESH.swap(false, Ordering::Relaxed);
+        let refresh = take_refresh();
         let fresh = !refresh
             && days > 0
             && cache.as_ref().is_some_and(|c| {
@@ -518,6 +523,11 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
     }
     if let Some(spec) = location.strip_prefix(crate::man::PREFIX) {
         return Ok(std::sync::Arc::new(crate::man::ManSource::new(spec)?));
+    }
+    if let Some(url) = location.strip_prefix(crate::feed::PREFIX) {
+        // `full_text = true` in your list: items open as their article
+        let full_text = crate::library::books().0.iter().any(|e| e.url == url && e.full_text == Some(true));
+        return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(url, full_text, take_refresh())?));
     }
     if let Some(name) = location.strip_prefix(crate::tldr::PREFIX) {
         return Ok(std::sync::Arc::new(crate::tldr::TldrSource::new(name)?));

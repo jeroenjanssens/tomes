@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>A Blog</title>
+  <subtitle>Notes on computers</subtitle>
+  <link href="https://blog.example.org/" rel="alternate"/>
+  <link href="https://blog.example.org/atom.xml" rel="self"/>
+  <author><name>Julia</name></author>
+  <id>https://blog.example.org/</id>
+  <updated>2026-12-01T10:00:00Z</updated>
+  <entry>
+    <title>Behind hello world</title>
+    <link href="https://blog.example.org/hello/" rel="alternate"/>
+    <id>tag:blog.example.org,2026:hello</id>
+    <published>2026-12-01T10:00:00Z</published>
+    <content type="html">&lt;p&gt;What happens when you run a program?&lt;/p&gt;&lt;pre&gt;&lt;code&gt;print("hello world")&lt;/code&gt;&lt;/pre&gt;</content>
+  </entry>
+  <entry>
+    <title type="text">In XHTML</title>
+    <link href="https://blog.example.org/xhtml/"/>
+    <id>tag:blog.example.org,2026:xhtml</id>
+    <updated>2026-11-20T10:00:00Z</updated>
+    <content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Markup <em>in</em> the feed.</p></div></content>
+  </entry>
+</feed>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel>
+  <title>The Example Times: Science</title>
+  <link>https://example.org/science</link>
+  <description>News about science</description>
+  <item>
+    <title>An older story</title>
+    <link>https://example.org/science/older</link>
+    <guid>https://example.org/science/older</guid>
+    <pubDate>Mon, 30 Nov 2026 08:00:00 GMT</pubDate>
+    <description>Only a summary of the older story.</description>
+  </item>
+  <item>
+    <title>Gaia &amp;amp; the Milky Way</title>
+    <link>https://example.org/science/gaia</link>
+    <guid isPermaLink="false">gaia-2026</guid>
+    <pubDate>Wed, 02 Dec 2026 09:30:00 GMT</pubDate>
+    <dc:creator>Ian Sample</dc:creator>
+    <description>A summary.</description>
+    <content:encoded><![CDATA[<p>Astronomers have found <a href="/science/black-holes">dormant black holes</a> in the data.</p><p>More to come.</p>]]></content:encoded>
+  </item>
+</channel>
+</rss>

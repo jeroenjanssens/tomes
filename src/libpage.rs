@@ -16,17 +16,19 @@ use crate::theme::Theme;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Section {
     Yours,
+    Feeds,
     /// Man pages, tldr pages, info manuals
     Computer,
     Discover,
 }
 
 impl Section {
-    const ALL: [Section; 3] = [Section::Yours, Section::Computer, Section::Discover];
+    const ALL: [Section; 4] = [Section::Yours, Section::Feeds, Section::Computer, Section::Discover];
 
     fn name(self) -> &'static str {
         match self {
             Section::Yours => "Your books",
+            Section::Feeds => "Feeds",
             Section::Computer => "On this computer",
             Section::Discover => "Discover",
         }
@@ -78,6 +80,11 @@ fn is_collection(key: &str) -> bool {
     key == crate::info::PREFIX || key.starts_with(crate::man::PREFIX) || key.starts_with(crate::tldr::PREFIX)
 }
 
+/// Keys that aren't books: collections and feeds
+fn not_a_book(key: &str) -> bool {
+    is_collection(key) || key.starts_with(crate::feed::PREFIX)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum View {
     List,
@@ -124,6 +131,7 @@ pub struct Library {
     pub section: Section,
     pub view: View,
     pub yours: Vec<Item>,
+    pub feeds: Vec<Item>,
     pub computer: Vec<Item>,
     pub discover: Vec<Item>,
     pub query: String,
@@ -224,7 +232,7 @@ impl Library {
         let known: Vec<Item> = books.iter().map(item).collect();
         for (key, b) in &state.books {
             let Some(location) = &b.location else { continue };
-            if location == crate::source::NO_BOOK || is_collection(key) {
+            if location == crate::source::NO_BOOK || not_a_book(key) {
                 continue;
             }
             let mut it = match known.iter().find(|it| it.key.as_deref() == Some(key)) {
@@ -243,6 +251,7 @@ impl Library {
                         license: None,
                         cover: None,
                         description: None,
+                        full_text: None,
                         mine: false,
                     });
                     it.built_in = built_in.as_ref().is_some_and(|bi| bi.key == location);
@@ -254,9 +263,45 @@ impl Library {
             it.current = key == current;
             yours.push(it);
         }
+        // Feeds: in your list, and the ones you opened
+        let mut feeds: Vec<Item> = known.iter().filter(|it| it.entry.format == Some(Kind::Feed)).cloned().collect();
+        for (key, b) in &state.books {
+            let Some(url) = key.strip_prefix(crate::feed::PREFIX) else { continue };
+            if b.location.is_none() || feeds.iter().any(|f| f.key.as_deref() == Some(key)) {
+                continue;
+            }
+            let mut it = item(&Entry {
+                title: b.title.clone().unwrap_or_else(|| url.to_string()),
+                edition: None,
+                authors: Vec::new(),
+                publisher: None,
+                year: None,
+                url: url.to_string(),
+                format: Some(Kind::Feed),
+                topics: Vec::new(),
+                language: None,
+                license: None,
+                cover: None,
+                description: None,
+                full_text: None,
+                mine: false,
+            });
+            it.key = Some(key.clone());
+            it.current = key == current;
+            feeds.push(it);
+        }
+        for f in &mut feeds {
+            let visited =
+                f.key.as_ref().and_then(|k| state.books.get(k)).map(|b| b.visited.clone()).unwrap_or_default();
+            f.progress = crate::feed::unread(&f.entry.url, &visited).map(|(n, all)| match n {
+                0 if all > 0 => "all read".to_string(),
+                n => format!("{n} unread"),
+            });
+        }
+        feeds.sort_by_key(|it| std::cmp::Reverse((it.current, it.opened)));
         for it in known {
             let seen = yours.iter().any(|y| y.key.is_some() && y.key == it.key);
-            if !seen && (it.built_in || it.entry.mine || it.cached) {
+            if !seen && it.entry.format != Some(Kind::Feed) && (it.built_in || it.entry.mine || it.cached) {
                 let mut it = it;
                 if it.cached && it.opened == 0 {
                     it.opened = crate::source::cache_dir_of(&it.entry.url).map(|d| mtime_secs(&d)).unwrap_or(0);
@@ -284,6 +329,7 @@ impl Library {
                         license: None,
                         cover: None,
                         description: Some(what.into()),
+                        full_text: None,
                         mine: false,
                     },
                     location: location.into(),
@@ -304,6 +350,8 @@ impl Library {
         // The tab with the book you're reading, or your books if you have any
         let section = if computer.iter().any(|it| it.current) {
             Section::Computer
+        } else if feeds.iter().any(|it| it.current) {
+            Section::Feeds
         } else if yours.iter().any(|it| it.in_state) {
             Section::Yours
         } else {
@@ -317,6 +365,7 @@ impl Library {
             section,
             view,
             yours,
+            feeds,
             computer,
             discover,
             query: String::new(),
@@ -348,6 +397,7 @@ impl Library {
     fn section_items(&self, section: Section) -> &[Item] {
         match section {
             Section::Yours => &self.yours,
+            Section::Feeds => &self.feeds,
             Section::Computer => &self.computer,
             Section::Discover => &self.discover,
         }
@@ -714,6 +764,9 @@ impl Library {
                 "No books yet. Tab shows the list of free books; / and a URL or a path opens any book.".to_string()
             } else if self.section == Section::Computer {
                 "No man pages or info manuals found.".to_string()
+            } else if self.section == Section::Feeds {
+                "No feeds yet. Open one with / and its address, or add it to your books.toml (format = \"feed\")."
+                    .to_string()
             } else {
                 "No books in the list.".to_string()
             };
@@ -788,13 +841,9 @@ impl Library {
                 detail.push(it.entry.topics.join(", "));
             }
             if detail.is_empty() {
-                detail.push(
-                    it.entry
-                        .description
-                        .clone()
-                        .filter(|_| self.section == Section::Computer)
-                        .unwrap_or_else(|| it.location.clone()),
-                );
+                let about = matches!(self.section, Section::Computer | Section::Feeds);
+                let url = it.location.strip_prefix(crate::feed::PREFIX).unwrap_or(&it.location).to_string();
+                detail.push(it.entry.description.clone().filter(|_| about).unwrap_or(url));
             }
             let dw = w.saturating_sub(3) as usize;
             put(buf, x0 + 3, y + 1, dw as u16, &truncate(&detail.join(" · "), dw), st.patch(theme.dim()));
@@ -1084,10 +1133,12 @@ mod tests {
         let tldr = lib.computer.iter().find(|it| it.location == "tldr:").unwrap();
         assert!(tldr.current);
         assert_eq!(tldr.progress.as_deref(), Some("at tar"));
-        // Tab goes through the three, Shift-Tab back
+        // Tab goes through the four, Shift-Tab back
         key(&mut lib, KeyCode::Tab);
         assert_eq!(lib.section, Section::Discover);
         key(&mut lib, KeyCode::BackTab);
+        key(&mut lib, KeyCode::BackTab);
+        assert_eq!(lib.section, Section::Feeds);
         key(&mut lib, KeyCode::BackTab);
         assert_eq!(lib.section, Section::Yours);
         assert_eq!(page_label("jq.1.html").as_deref(), Some("jq(1)"));

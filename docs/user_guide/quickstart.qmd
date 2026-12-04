@@ -80,6 +80,7 @@ The essential keys:
 | `Space c` `Space C` `Space S` | Colors, a color scheme, a style preset |
 | `gm` `Space M` | The man page of a command on the line, every man page |
 | `ge` | The tldr page of a command on the line: its common uses |
+| `gf` | A feed item's full article |
 | `Space T` | Settings to switch on and off |
 | `?` `q` | Help, quit |
 

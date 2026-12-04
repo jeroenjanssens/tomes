@@ -31,6 +31,7 @@ mod book;
 mod cli;
 mod clipboard;
 mod config;
+mod feed;
 mod formats;
 mod images;
 mod info;

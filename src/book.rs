@@ -37,6 +37,16 @@ impl Book {
         };
         let mut html = String::from_utf8_lossy(&html).to_string();
         let mut doc = Html::parse_document(&html);
+        // A feed: as one
+        if hops < 3 && crate::feed::looks_like(html.as_bytes()) {
+            if let Some(url) = source.web_url(&start).filter(|u| u.starts_with("http")) {
+                let url = url.strip_suffix("/index.html").unwrap_or(&url).to_string();
+                return Self::open_following(
+                    crate::source::open_location(&format!("{}{url}", crate::feed::PREFIX))?,
+                    hops + 1,
+                );
+            }
+        }
         // A web page that sends you to another address
         // (one within the book is the next case's)
         if hops < 3 && formats::html::redirect(&doc).is_none() {
@@ -226,7 +236,7 @@ pub fn is_tools_page(href: &str) -> bool {
 
 /// A link on a web page as a full URL: `https://a.org/x/y.html` and
 /// `../z/` is `https://a.org/z/`
-fn url_join(here: &str, to: &str) -> String {
+pub fn url_join(here: &str, to: &str) -> String {
     if to.contains("://") {
         return to.to_string();
     }

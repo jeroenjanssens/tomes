@@ -23,6 +23,16 @@
   date, without the menus, sidebars, share buttons, comments, and
   footers. A page that redirects elsewhere is followed, and an address
   without `.html` (`…/2026/dec/02/a-story`) is read as the page itself.
+- **Feeds**: RSS, Atom, and JSON Feed. A feed reads like a book: the
+  items, newest first, with `✓` for the ones you've opened; `gf` fetches
+  an item's full article in reader mode. Keep feeds in your `books.toml`
+  (`format = "feed"`, and `full_text = true` to always get the full
+  article); the library shows them under Feeds with how many you haven't
+  read. `tomes feeds` lists them, and `tomes feeds --import FILE.opml`
+  adds the ones another feed reader exported. Feeds are fetched again
+  when they're more than an hour old, and items are kept after they drop
+  out of the feed.
+- Images on other sites (in web articles and feeds) are shown, and cached.
 - Books with a very long outline (like the man pages) open quickly: the
   outline was slow to build for 29,000 entries.
 - When you jump to a page that's out of view in the outline, the outline

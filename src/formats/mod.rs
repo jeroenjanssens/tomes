@@ -5,6 +5,7 @@
 pub mod bookdown;
 pub mod css;
 pub mod epub;
+mod feed;
 mod generic;
 pub mod highlight;
 pub mod html;
@@ -147,6 +148,7 @@ pub fn all() -> &'static [&'static dyn Format] {
         &markdown::Markdown,
         &markdown::Info,
         &texinfo::Texinfo,
+        &feed::Feed,
         &generic::Generic,
     ]
 }

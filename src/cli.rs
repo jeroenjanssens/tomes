@@ -119,6 +119,13 @@ enum Cmd {
         #[arg(num_args = 0..=2)]
         page: Vec<String>,
     },
+    /// List your feeds, with how many items you haven't read; `--import`
+    /// adds the feeds of an OPML file (from another feed reader) to your list
+    Feeds {
+        /// An OPML file
+        #[arg(long, value_name = "FILE")]
+        import: Option<PathBuf>,
+    },
     /// List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
     Styles {
         /// As JSON, with each preset's TOML
@@ -618,6 +625,40 @@ fn run(profile: &Profile) -> Result<()> {
                     print!("{}", sheet.to_toml());
                 }
                 None => {}
+            }
+            return Ok(());
+        }
+        Some(Cmd::Feeds { import }) => {
+            if let Some(opml) = import {
+                let list = library::user_path().context("no configuration directory")?;
+                let n = crate::feed::import_opml(opml, &list)?;
+                say!("Added {n} feeds to {}", list.display());
+                return Ok(());
+            }
+            let state = State::load();
+            let mut feeds: Vec<(String, String)> = library::books()
+                .0
+                .into_iter()
+                .filter(|e| e.format == Some(library::Kind::Feed))
+                .map(|e| (e.title, e.url))
+                .collect();
+            for (key, b) in &state.books {
+                if let Some(url) = key.strip_prefix(crate::feed::PREFIX) {
+                    if !feeds.iter().any(|(_, u)| u == url) {
+                        feeds.push((b.title.clone().unwrap_or_else(|| url.to_string()), url.to_string()));
+                    }
+                }
+            }
+            if feeds.is_empty() {
+                say!("No feeds yet: `{} URL-OF-A-FEED`, or `format = \"feed\"` in your books.toml", profile.name);
+            }
+            for (title, url) in feeds {
+                let key = format!("{}{url}", crate::feed::PREFIX);
+                let visited = state.books.get(&key).map(|b| b.visited.clone()).unwrap_or_default();
+                let unread = crate::feed::unread(&url, &visited)
+                    .map(|(n, _)| format!("{n} unread"))
+                    .unwrap_or_else(|| "not read yet".into());
+                say!("{title}\t{unread}\t{url}");
             }
             return Ok(());
         }

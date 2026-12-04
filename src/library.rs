@@ -35,6 +35,7 @@ pub enum Kind {
     Texinfo,
     Markdown,
     Info,
+    Feed,
 }
 
 impl Kind {
@@ -48,6 +49,7 @@ impl Kind {
             Kind::Texinfo => "Texinfo",
             Kind::Markdown => "Markdown",
             Kind::Info => "Info",
+            Kind::Feed => "Feed",
         }
     }
 
@@ -64,6 +66,7 @@ impl Kind {
             Kind::Texinfo,
             Kind::Markdown,
             Kind::Info,
+            Kind::Feed,
         ]
         .into_iter()
         .find(|k| n.starts_with(&k.label().to_lowercase()))
@@ -77,6 +80,7 @@ pub struct Entry {
     pub title: String,
     /// `"2e"`
     pub edition: Option<String>,
+    #[serde(default)]
     pub authors: Vec<String>,
     /// Of the printed edition
     pub publisher: Option<String>,
@@ -91,6 +95,8 @@ pub struct Entry {
     pub license: Option<String>,
     pub cover: Option<String>,
     pub description: Option<String>,
+    /// A feed's items open as their full article
+    pub full_text: Option<bool>,
     /// From your own `books.toml`
     #[serde(skip)]
     pub mine: bool,
@@ -120,8 +126,12 @@ impl Entry {
         self.language.as_deref().unwrap_or("en")
     }
 
-    /// Where to open it: the URL, or a path (`file://` taken off)
+    /// Where to open it: the URL, or a path (`file://` taken off); a feed's
+    /// with `feed:` before it
     pub fn location(&self) -> String {
+        if self.format == Some(Kind::Feed) {
+            return format!("{}{}", crate::feed::PREFIX, self.url);
+        }
         let u = self.url.strip_prefix("file://").unwrap_or(&self.url);
         u.to_string()
     }
@@ -165,7 +175,9 @@ pub fn parse(text: &str, name: &str) -> List {
     for (i, b) in books.iter().enumerate() {
         let title = b.get("title").and_then(|t| t.as_str()).map(|t| format!(" ({t:?})")).unwrap_or_default();
         match Entry::deserialize(b.clone()) {
-            Ok(e) if e.title.is_empty() || e.url.is_empty() || e.authors.is_empty() => {
+            Ok(e)
+                if e.title.is_empty() || e.url.is_empty() || (e.authors.is_empty() && e.format != Some(Kind::Feed)) =>
+            {
                 list.warnings.push(format!("{name}: book {}{title}: title, authors, and url can't be empty", i + 1))
             }
             Ok(e) => list.books.push(e),
@@ -175,7 +187,8 @@ pub fn parse(text: &str, name: &str) -> List {
     list
 }
 
-/// Your own list: `books.toml` next to `config.toml`
+/// Your own list: `books.toml` next to `config.toml` (`tomes feeds --import`
+/// adds to it)
 pub fn user_path() -> Option<PathBuf> {
     crate::config::config_path().and_then(|p| p.parent().map(|d| d.join("books.toml")))
 }

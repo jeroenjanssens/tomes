@@ -41,10 +41,27 @@ fn read_src(source: &dyn Source, src: &str) -> Option<Vec<u8>> {
         }
         return Some(payload.as_bytes().to_vec());
     }
+    if src.starts_with("http://") || src.starts_with("https://") {
+        return web_image(src);
+    }
     if src.contains("://") {
         return None;
     }
     source.read(src)
+}
+
+/// An image on another site (in a web article or a feed), cached
+fn web_image(url: &str) -> Option<Vec<u8>> {
+    let file = crate::config::cache_dir().map(|d| d.join("images").join(format!("{:016x}", fnv(url))));
+    if let Some(data) = file.as_ref().and_then(|f| std::fs::read(f).ok()) {
+        return Some(data);
+    }
+    let data = crate::source::http_get(url).ok()?;
+    if let Some(f) = &file {
+        let _ = std::fs::create_dir_all(f.parent().unwrap_or(std::path::Path::new(".")));
+        let _ = std::fs::write(f, &data);
+    }
+    Some(data)
 }
 
 fn is_svg(src: &str, data: &[u8]) -> bool {

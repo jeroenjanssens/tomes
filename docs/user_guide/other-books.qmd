@@ -43,11 +43,13 @@ tomes ~/Books/frankenstein.epub   # an EPUB
 
 `Space o` opens the library, also while you read (and `tomes library`
 from the command line; the first time, `tomes` opens it by itself). It has
-three parts, and `Tab` goes to the next one (`Shift-Tab` back):
+four parts, and `Tab` goes to the next one (`Shift-Tab` back):
 
 - **Your books**: the ones you've read, newest first, with how far you are
   (`ch. 5 of 29`, and `✓` when you've reached the last chapter), and the
   ones in your own list and in the cache.
+- **Feeds**: the feeds in your list and the ones you opened, with how many
+  items you haven't read (see [Feeds](#feeds)).
 - **On this computer**: the man pages, the tldr pages, and the info
   manuals, each one book, with the page you were on (`at jq(1)`).
 - **Discover**: the list of free books.
@@ -142,6 +144,42 @@ fill in the paths. In the reader, `:tldr tar` opens a page (`:tldr` all of
 them), and `ge` opens
 the tldr page of a command on the line you're on; `Ctrl-o` goes back.
 
+## Feeds
+
+RSS and Atom feeds and JSON Feeds read like a book: the outline lists the
+items, newest first, and `✓` marks the ones you've opened. An item's page
+is the text that the feed has of it, with who wrote it and when; `gf`
+fetches the full article from the web and shows it in reader mode (`gf`
+again goes back).
+
+```bash
+tomes https://jvns.ca/atom.xml        # a feed, by its address
+tomes feeds                           # your feeds, with what you haven't read
+tomes feeds --import subscriptions.opml
+```
+
+Keep your feeds in your own `books.toml` (next to `config.toml`), and the
+library shows them under "Feeds", with how many items you haven't read.
+`tomes feeds --import` adds the feeds of an OPML file, which other feed
+readers export.
+
+```toml
+[[book]]
+title = "Julia Evans"
+url = "https://jvns.ca/atom.xml"
+format = "feed"
+
+[[book]]
+title = "The Guardian: Science"
+url = "https://www.theguardian.com/science/rss"
+format = "feed"
+full_text = true        # items open as their full article
+```
+
+tomes fetches a feed again when it's more than an hour old (`:refresh`
+does it now), and keeps the items it has seen, also after they drop out of
+the feed.
+
 ## Books made with other tools
 
 A book made with bookdown, like *Mastering Shiny*:
@@ -218,8 +256,9 @@ authors = ["Our Team"]
 url = "https://handbook.example.com/"
 ```
 
-They appear under "Your books" in the library. `tomes config --check` says what's
-wrong with the file, if anything.
+They appear under "Your books" in the library, and feeds (`format =
+"feed"`, see [Feeds](#feeds)) under "Feeds". `tomes config --check` says
+what's wrong with the file, if anything.
 
 ## Books on the web
 

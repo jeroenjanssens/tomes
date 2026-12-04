@@ -1434,3 +1434,57 @@ fn reader_mode_for_a_web_article() {
         assert!(!text.contains(clutter), "{clutter} in {text}");
     }
 }
+
+// ---------------------------------------------------------------- feeds
+
+fn feed_fixture(name: &str) -> Vec<u8> {
+    std::fs::read(root().join("tests/fixtures/feeds").join(name)).unwrap()
+}
+
+#[test]
+fn feeds_rss_atom_and_json() {
+    let rss = crate::feed::parse(&feed_fixture("rss.xml")).unwrap();
+    assert_eq!(rss.title, "The Example Times: Science");
+    let gaia = &rss.items[1];
+    assert_eq!((gaia.id.as_str(), gaia.title.as_str()), ("gaia-2026", "Gaia & the Milky Way"));
+    assert_eq!(gaia.author.as_deref(), Some("Ian Sample"));
+    assert_eq!(gaia.date.as_deref(), Some("2026-12-02 09:30"));
+    assert!(gaia.html.contains("dormant black holes"), "content:encoded wins over the description");
+    let atom = crate::feed::parse(&feed_fixture("atom.xml")).unwrap();
+    assert_eq!(atom.link.as_deref(), Some("https://blog.example.org/"));
+    assert_eq!(atom.items[0].author.as_deref(), Some("Julia"), "the feed's author");
+    assert!(atom.items[0].html.contains("<pre><code>print"));
+    assert!(atom.items[1].html.contains("<em>in</em>"), "{}", atom.items[1].html);
+    let json = crate::feed::parse(&feed_fixture("feed.json")).unwrap();
+    assert_eq!(json.items.len(), 2);
+    assert_eq!(json.items[0].html, "<p>Plain text.</p><p>Two paragraphs.</p>");
+    assert_eq!(json.items[1].author.as_deref(), Some("Ada"));
+    for f in ["rss.xml", "atom.xml", "feed.json"] {
+        assert!(crate::feed::looks_like(&feed_fixture(f)), "{f}");
+    }
+    assert!(!crate::feed::looks_like(b"<html><body>a page</body></html>"));
+}
+
+#[test]
+fn a_feed_as_a_book() {
+    let source =
+        crate::feed::FeedSource::from_bytes("https://example.org/science/rss", &feed_fixture("rss.xml")).unwrap();
+    use crate::source::Source;
+    assert_eq!(source.key(), "feed:https://example.org/science/rss");
+    let mut book = Book::open(Arc::new(source)).unwrap();
+    assert_eq!(book.format.name(), "Feed");
+    assert_eq!(book.info.title, "The Example Times: Science");
+    // Newest first
+    let titles: Vec<&str> = book.entries().iter().map(|c| c.title.as_str()).collect();
+    assert_eq!(titles, ["The Example Times: Science", "Gaia & the Milky Way", "An older story"]);
+    let gaia = book.entries()[1].href.clone();
+    assert!(gaia.starts_with("items/"));
+    let page = book.page(&gaia).unwrap();
+    let text = lay(&page, 100).lines.iter().map(|l| l.text()).collect::<Vec<_>>().join("\n");
+    let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('━')).collect();
+    assert_eq!(lines[..2], ["Gaia & the Milky Way", "Ian Sample · 2026-12-02 · The Example Times: Science"]);
+    // Links in the item are full URLs; the full article is a page of the book
+    let links: Vec<&str> = page.links.iter().map(|l| l.href.as_str()).collect();
+    assert!(links.contains(&"https://example.org/science/black-holes"), "{links:?}");
+    assert!(links.iter().any(|l| l.starts_with("full/")), "{links:?}");
+}

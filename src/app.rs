@@ -706,6 +706,13 @@ impl App {
         if !st.visited.contains(&self.page.href) {
             st.visited.push(self.page.href.clone());
         }
+        // A feed item's full article: the item is read
+        if let Some(id) = self.page.href.strip_prefix("full/") {
+            let item = format!("items/{id}");
+            if !st.visited.contains(&item) {
+                st.visited.push(item);
+            }
+        }
         let chapters = self.book.order.len();
         if let Some(i) = self.book.order.iter().position(|h| *h == self.page.href) {
             st.chapter = i + 1;
@@ -1789,6 +1796,30 @@ impl App {
         }
     }
 
+    /// `gf`: a feed item's full article (its page on the web, in reader
+    /// mode), or back to the feed's text of it
+    fn toggle_full_article(&mut self) {
+        if !self.book.source.key().starts_with(crate::feed::PREFIX) {
+            self.toast("gf is for a feed's items");
+            return;
+        }
+        let href = self.page.href.clone();
+        let other = match (href.strip_prefix("items/"), href.strip_prefix("full/")) {
+            (Some(id), _) => format!("full/{id}"),
+            (_, Some(id)) => format!("items/{id}"),
+            _ => {
+                self.toast("gf works on an item of the feed");
+                return;
+            }
+        };
+        self.goto(&other, None, true);
+        if self.page.href != other {
+            self.toast("Can't fetch the article (offline?)");
+        } else if other.starts_with("full/") {
+            self.toast("The full article · gf goes back to the feed's text");
+        }
+    }
+
     /// Where we are, for `Ctrl-o` after a switch to another book
     fn remember_book(&mut self) {
         let key = self.book.source.key();
@@ -2380,7 +2411,7 @@ impl App {
     /// Download the book from the web again (`:refresh`)
     fn refresh_book(&mut self) {
         let key = self.book.source.key();
-        if !key.starts_with("http://") && !key.starts_with("https://") {
+        if !key.starts_with("http://") && !key.starts_with("https://") && !key.starts_with(crate::feed::PREFIX) {
             self.toast("This book isn't from the web, so it's always up to date");
             return;
         }
@@ -3333,6 +3364,7 @@ impl App {
             Action::ManPage => self.man_at_cursor(),
             Action::ManPages => self.open_mans(),
             Action::Tldr => self.tldr_at_cursor(),
+            Action::FullArticle => self.toggle_full_article(),
             Action::ToggleMouse => {
                 self.mouse = !self.mouse;
                 self.mouse_changed = true;

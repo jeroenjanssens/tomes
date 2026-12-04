@@ -1113,6 +1113,7 @@ impl App {
                     Action::ManPage,
                     Action::ManPages,
                     Action::Tldr,
+                    Action::FullArticle,
                 ],
             ),
             (
