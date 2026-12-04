@@ -10,8 +10,6 @@ use crate::source::Source;
 /// Locations like `arxiv:2401.04088`
 pub const PREFIX: &str = "arxiv:";
 
-const UA: &str = concat!("tomes/", env!("CARGO_PKG_VERSION"), " (a terminal reader)");
-
 /// `arxiv:2401.04088`, `https://arxiv.org/abs/2401.04088v2`, `…/pdf/…`,
 /// `…/html/…`, or the number alone (also old ones: `hep-th/9901001`)
 pub fn paper_of(location: &str) -> Option<String> {
@@ -31,9 +29,9 @@ pub fn paper_of(location: &str) -> Option<String> {
     (new.is_match(&id) || old.is_match(&id)).then_some(id)
 }
 
+/// A request that gives up when there's no connection
 fn get(url: &str) -> Option<Vec<u8>> {
-    let mut resp = ureq::get(url).header("User-Agent", UA).call().ok()?;
-    resp.body_mut().with_config().limit(64 * 1024 * 1024).read_to_vec().ok()
+    crate::source::http_get(url).ok()
 }
 
 fn escape(s: &str) -> String {

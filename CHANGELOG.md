@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **API docs** from DevDocs (853 of them: Python, Rust, Git, pandas, …):
+  `tomes docs python` downloads a doc once and reads it like a book;
+  `tomes docs python open`, `:doc open`, and `gK` on a word look things
+  up. The library has a Docs tab. `tomes docs --all` lists them.
+- Terms in definition lists with an `id` (Sphinx's, DevDocs') are anchors,
+  so links and look-ups land on them.
+- Requests to Wikipedia and arXiv give up when there's no connection.
 - Reddit is gone again: it can only be read with an API key of your own,
   which is more trouble than it's worth. `[reddit]` in `config.toml` is
   now an error (`tomes config --check` says so).

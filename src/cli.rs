@@ -127,6 +127,17 @@ enum Cmd {
     Hn { list: Option<String> },
     /// Read Slashdot, with the discussions
     Slashdot,
+    /// API docs from DevDocs: `tomes docs` lists the ones you have, `--all`
+    /// every one; `tomes docs python open` reads the entry for `open` (and
+    /// downloads the docs the first time)
+    Docs {
+        /// The docs (`python`, `python~3.14`, `rust`), and what to look up
+        #[arg(num_args = 0..)]
+        what: Vec<String>,
+        /// List every doc DevDocs has
+        #[arg(long)]
+        all: bool,
+    },
     /// A command's --help as a page: `tomes help rg` (`tomes --help` is
     /// tomes')
     Help { command: Option<String> },
@@ -290,6 +301,10 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
         }
         Some(Cmd::Slashdot) => Some("https://slashdot.org/"),
         Some(Cmd::Lobsters) => Some("https://lobste.rs/"),
+        Some(Cmd::Docs { what, .. }) if !what.is_empty() => {
+            man = format!("{}{}", crate::devdocs::PREFIX, what.join(" "));
+            Some(man.as_str())
+        }
         Some(Cmd::Help { command: Some(command) }) => {
             man = format!("{}{command}", crate::cmdhelp::PREFIX);
             Some(man.as_str())
@@ -687,6 +702,25 @@ fn run(profile: &Profile) -> Result<()> {
                     print!("{}", sheet.to_toml());
                 }
                 None => {}
+            }
+            return Ok(());
+        }
+        Some(Cmd::Docs { what, all }) if what.is_empty() => {
+            if *all {
+                for d in crate::devdocs::catalog() {
+                    say!("{:<24} {:<40} {:>4} MB", d.slug, d.title(), (d.db_size as f64 / 1e6).round().max(1.0));
+                }
+                return Ok(());
+            }
+            let have = crate::devdocs::downloaded();
+            if have.is_empty() {
+                say!(
+                    "No API docs yet. `{0} docs --all` lists them; `{0} docs python` downloads and reads one.",
+                    profile.name
+                );
+            }
+            for (slug, title) in have {
+                say!("{slug:<24} {title}");
             }
             return Ok(());
         }

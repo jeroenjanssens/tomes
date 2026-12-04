@@ -233,6 +233,8 @@ pub struct App {
     pub lib_done: usize,
     /// Where to go once the book that's opening is open
     pub pending_goto: Option<PickAction>,
+    /// A picker to show once the book that's opening is open
+    pub pending_picker: Option<Picker>,
     /// The lines a note (`v`, then `n`) is for, while it's typed
     pub pending_note: Option<(usize, usize)>,
     /// The books we came from (a man page from a book): `Ctrl-o` goes back
@@ -378,6 +380,7 @@ impl App {
             lib_done: 0,
             pending_goto: None,
             pending_note: None,
+            pending_picker: None,
             book_back: Vec::new(),
             math_failed: false,
             index: Index::default(),
@@ -1814,6 +1817,137 @@ impl App {
         self.open_book(&format!("{}{}", crate::tldr::PREFIX, crate::tldr::normalize(name)));
     }
 
+    /// `gK`: a word on this line in the API docs that fit; the words before
+    /// a `(` first
+    fn doc_at_cursor(&mut self) {
+        let text = self.layout.lines.get(self.cursor).map(|l| l.text()).unwrap_or_default();
+        let word = regex::Regex::new(r"[A-Za-z_][\w.:]*").expect("a regex");
+        let mut words: Vec<(bool, String)> = word
+            .find_iter(&text)
+            .map(|m| (text[m.end()..].starts_with('('), m.as_str().trim_end_matches(['.', ':']).to_string()))
+            .filter(|(_, w)| w.chars().count() > 1)
+            .collect();
+        words.sort_by_key(|(call, _)| !call);
+        let words: Vec<String> = words.into_iter().map(|(_, w)| w).collect();
+        self.doc_lookup_with(&words, None, false);
+    }
+
+    /// The doc to look things up in: the one being read, the one for the
+    /// language of the code at the cursor, or the one used last (of the
+    /// downloaded ones)
+    fn fitting_doc(&self) -> Option<String> {
+        let key = self.book.source.key();
+        if let Some(s) = key.strip_prefix(crate::devdocs::PREFIX) {
+            return Some(s.to_string());
+        }
+        let have = crate::devdocs::downloaded();
+        let base = |s: &str| s.split('~').next().unwrap_or(s).to_string();
+        // The language on the code block's top line
+        let lang = self
+            .layout
+            .lines
+            .get(self.cursor)
+            .and_then(|l| l.target)
+            .and_then(|t| self.layout.targets.get(t))
+            .and_then(|t| self.layout.lines.get(t.start))
+            .and_then(|l| l.text().split_whitespace().next().map(|w| w.to_lowercase()));
+        let lang = lang.map(|l| match l.as_str() {
+            "py" | "python3" | "pycon" | "ipython" => "python".to_string(),
+            "sh" | "shell" | "zsh" | "console" | "shell-session" => "bash".to_string(),
+            "js" | "jsx" | "node" => "javascript".to_string(),
+            "ts" | "tsx" => "typescript".to_string(),
+            "rs" => "rust".to_string(),
+            "golang" => "go".to_string(),
+            "sql" | "psql" => "postgresql".to_string(),
+            l => l.to_string(),
+        });
+        lang.and_then(|l| have.iter().find(|(s, _)| base(s) == l).map(|(s, _)| s.clone()))
+            .or_else(|| self.state.last_doc.clone().filter(|d| have.iter().any(|(s, _)| s == d)))
+            .or_else(|| (have.len() == 1).then(|| have[0].0.clone()))
+    }
+
+    /// Look up the first of `names` that's an entry in a doc: one match
+    /// opens it, several are a picker
+    fn doc_lookup(&mut self, names: &[String], doc: Option<String>) {
+        self.doc_lookup_with(names, doc, true)
+    }
+
+    /// `starting`: also entries that only start with a name
+    fn doc_lookup_with(&mut self, names: &[String], doc: Option<String>, starting: bool) {
+        let have = crate::devdocs::downloaded();
+        let Some(slug) = doc
+            .and_then(|d| crate::devdocs::resolve(&d, &[]))
+            .filter(|d| have.iter().any(|(s, _)| s == d))
+            .or_else(|| self.fitting_doc())
+        else {
+            self.toast(if have.is_empty() {
+                "No API docs yet: :docs (or tomes docs --all) to pick one from DevDocs".to_string()
+            } else {
+                "Which docs? :doc python open (or read one: :docs)".to_string()
+            });
+            return;
+        };
+        let Some(dir) = crate::config::cache_dir().map(|c| c.join("devdocs").join(&slug)) else { return };
+        let doc = match crate::devdocs::DocSource::from_dir(&dir) {
+            Ok(d) => d,
+            Err(e) => {
+                self.toast(format!("{slug}: {e}"));
+                return;
+            }
+        };
+        // Every name the same first, then names that end in one (and, typed,
+        // start with one)
+        let levels = if starting { 0..3 } else { 0..2 };
+        let Some((name, found)) = levels
+            .flat_map(|level| names.iter().map(move |n| (n, level)))
+            .map(|(n, level)| (n.clone(), crate::devdocs::lookup_at(doc.entries(), n, level)))
+            .find(|(_, f)| !f.is_empty())
+        else {
+            self.toast(format!("Nothing for {} in {slug}", names.first().map(|n| n.as_str()).unwrap_or("that")));
+            return;
+        };
+        self.state.last_doc = Some(slug.clone());
+        let entries: Vec<crate::devdocs::Entry> = found.into_iter().cloned().collect();
+        let here = self.book.source.key() == format!("{}{slug}", crate::devdocs::PREFIX);
+        let goto = |e: &crate::devdocs::Entry| {
+            let (page, anchor) = crate::devdocs::page_of(&e.path);
+            PickAction::Entry(page, anchor)
+        };
+        if entries.len() == 1 {
+            let target = goto(&entries[0]);
+            if here {
+                self.pick(target);
+            } else {
+                self.remember_book();
+                self.pending_goto = Some(target);
+                self.open_book(&format!("{}{slug}", crate::devdocs::PREFIX));
+            }
+            return;
+        }
+        // Several: pick one (in this doc, or after it opens)
+        if !here {
+            self.remember_book();
+            self.open_book(&format!("{}{slug}", crate::devdocs::PREFIX));
+        }
+        let items = entries
+            .iter()
+            .map(|e| PickItem { icon: "›".into(), text: e.name.clone(), detail: e.kind.clone(), action: goto(e) })
+            .collect();
+        let picker = Picker {
+            kind: PickerKind::Chapters,
+            title: format!(" {name} in {slug} "),
+            input: String::new(),
+            items,
+            selected: 0,
+            scroll: 0,
+        };
+        if here {
+            self.mode = Mode::Picker(picker);
+        } else {
+            self.pending_picker = Some(picker);
+        }
+    }
+
     /// `ge`: the tldr page of a command on this line (from the web if no
     /// cache has one)
     fn tldr_at_cursor(&mut self) {
@@ -2355,6 +2489,8 @@ impl App {
             ("lobsters", "Lobsters (lobste.rs), with the comments", false),
             ("wikipedia TITLE", "A Wikipedia article (fr:Paris for another language)", true),
             ("help COMMAND", "A command's --help, as a page", true),
+            ("doc NAME", "Look up NAME in the API docs (DevDocs) that fit: :doc open, :doc python open", true),
+            ("docs", "The API docs (DevDocs): the ones you have, and all of them", false),
             ("arxiv NUMBER", "An arXiv paper (2401.04088): its HTML version, with the math", true),
             ("scheme NAME", "Use a color scheme", true),
             ("style NAME", "Use a style preset", true),
@@ -2963,6 +3099,9 @@ impl App {
         if let Some(goto) = self.pending_goto.take() {
             self.ensure_layout();
             self.pick(goto);
+        }
+        if let Some(p) = self.pending_picker.take() {
+            self.mode = Mode::Picker(p);
         }
     }
 
@@ -3873,6 +4012,7 @@ impl App {
             Action::ManPage => self.man_at_cursor(),
             Action::ManPages => self.open_mans(),
             Action::Tldr => self.tldr_at_cursor(),
+            Action::DocLookup => self.doc_at_cursor(),
             Action::FullArticle => self.toggle_full_article(),
             Action::Refresh => self.refresh_book(),
             Action::ToggleMouse => {
@@ -4332,6 +4472,26 @@ impl App {
                     self.remember_book();
                 }
                 self.open_book(&format!("{}{}", crate::wikipedia::PREFIX, arg.trim()));
+            }
+            "doc" | "docs" if !arg.is_empty() => {
+                // `:doc open` (the doc that fits), `:doc python open`
+                let (doc, name) = match arg.split_once(char::is_whitespace) {
+                    Some((d, n))
+                        if crate::devdocs::downloaded()
+                            .iter()
+                            .any(|(s, _)| s == d || s.split('~').next() == Some(d)) =>
+                    {
+                        (Some(d.to_string()), n.trim().to_string())
+                    }
+                    _ => (None, arg.trim().to_string()),
+                };
+                self.doc_lookup(&[name], doc);
+            }
+            "doc" | "docs" => {
+                self.open_library();
+                if let Mode::Library(lib) = &mut self.mode {
+                    lib.section = crate::libpage::Section::Docs;
+                }
             }
             "tldr" if !arg.is_empty() => self.open_tldr(arg),
             "tldr" => {
@@ -4888,6 +5048,7 @@ const COMMANDS: &[&str] = &[
     "tool",
     "man",
     "tldr",
+    "doc",
     "hn",
     "slashdot",
     "lobsters",

@@ -44,7 +44,7 @@ pub fn http_get(url: &str) -> anyhow::Result<Vec<u8>> {
         ureq::Agent::config_builder()
             .timeout_connect(Some(Duration::from_secs(5)))
             .timeout_global(Some(Duration::from_secs(120)))
-            .user_agent(concat!("tomes/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("tomes/", env!("CARGO_PKG_VERSION"), " (a terminal reader)"))
             .build()
             .into()
     });
@@ -549,6 +549,9 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
         // `full_text = true` in your list: items open as their article
         let full_text = crate::library::books().0.iter().any(|e| e.url == url && e.full_text == Some(true));
         return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(url, full_text, take_refresh())?));
+    }
+    if let Some(spec) = location.strip_prefix(crate::devdocs::PREFIX) {
+        return Ok(std::sync::Arc::new(crate::devdocs::DocSource::new(spec)?));
     }
     if let Some(cmd) = location.strip_prefix(crate::cmdhelp::PREFIX) {
         return Ok(std::sync::Arc::new(crate::cmdhelp::HelpSource::new(cmd)?));

@@ -1890,3 +1890,40 @@ fn reading_aloud_never_speaks_in_tests() {
     assert!(app.speech.is_none());
     assert!(app.toast.as_ref().is_some_and(|(t, _)| t.starts_with("Nothing")), "{:?}", app.toast);
 }
+
+// ---------------------------------------------------------------- DevDocs
+
+#[test]
+fn a_devdocs_doc() {
+    let source = crate::devdocs::DocSource::from_dir(&root().join("tests/fixtures/devdocs/demo")).unwrap();
+    use crate::source::Source;
+    assert_eq!(source.key(), "devdocs:demo");
+    let found = crate::devdocs::lookup(source.entries(), "walk");
+    assert_eq!(found.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["os.walk()"]);
+    let mut book = Book::open(Arc::new(source)).unwrap();
+    assert_eq!(book.info.title, "Demo 1.0");
+    // The types (in DevDocs' order), their pages below
+    let outline: Vec<(&str, &str, u8)> =
+        book.entries().iter().map(|c| (c.title.as_str(), c.href.as_str(), c.depth)).collect();
+    assert_eq!(
+        outline,
+        [
+            ("Demo 1.0", "index.html", 0),
+            ("Tutorial", "types/tutorial.html", 0),
+            ("Tutorial", "tutorial/index.html", 1),
+            ("Built-in Functions", "types/built-in-functions.html", 0),
+            ("open()", "library/functions.html", 1),
+            ("os", "types/os.html", 0),
+            ("os.walk()", "library/os.html", 1),
+        ]
+    );
+    // Links are pages of the book (relative to the page), terms are anchors
+    let tut = book.page("tutorial/index.html").unwrap();
+    let hrefs: Vec<&str> = tut.links.iter().map(|l| l.href.as_str()).collect();
+    assert_eq!(hrefs, ["library/functions.html#print", "library/os.html#os.walk"]);
+    let f = book.page("library/functions.html").unwrap();
+    let l = lay(&f, 80);
+    assert!(l.anchors.contains_key("print") && l.anchors.contains_key("open"), "{:?}", l.anchors.keys());
+    let os = book.page("library/os.html").unwrap();
+    assert!(os.links.iter().any(|l| l.href == "library/functions.html#open"));
+}

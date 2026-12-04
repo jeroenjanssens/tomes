@@ -19,17 +19,20 @@ pub enum Section {
     Feeds,
     /// Man pages, tldr pages, info manuals
     Computer,
+    /// API docs (DevDocs)
+    Docs,
     Discover,
 }
 
 impl Section {
-    const ALL: [Section; 4] = [Section::Yours, Section::Feeds, Section::Computer, Section::Discover];
+    const ALL: [Section; 5] = [Section::Yours, Section::Feeds, Section::Computer, Section::Docs, Section::Discover];
 
     fn name(self) -> &'static str {
         match self {
             Section::Yours => "Your books",
             Section::Feeds => "Feeds",
             Section::Computer => "On this computer",
+            Section::Docs => "Docs",
             Section::Discover => "Discover",
         }
     }
@@ -75,6 +78,52 @@ fn page_label(page: &str) -> Option<String> {
     })
 }
 
+/// The Docs tab: the API docs you downloaded, then all of DevDocs
+fn docs_items(state: &State, current: &str) -> Vec<Item> {
+    let catalog = crate::devdocs::catalog();
+    let have = crate::devdocs::downloaded();
+    let item = |slug: &str, title: String, about: String, size: Option<u64>| {
+        let location = format!("{}{slug}", crate::devdocs::PREFIX);
+        let b = state.books.get(&location);
+        let at = b.and_then(|b| b.at.as_ref()).and_then(|at| page_label(&at.page)).map(|p| format!("at {p}"));
+        Item {
+            entry: Entry {
+                title,
+                edition: None,
+                authors: Vec::new(),
+                publisher: None,
+                year: None,
+                url: location.clone(),
+                format: None,
+                topics: Vec::new(),
+                language: None,
+                license: None,
+                cover: None,
+                description: Some(about),
+                full_text: None,
+                mine: false,
+            },
+            key: Some(location.clone()),
+            progress: at.or_else(|| size.map(|s| format!("{:.0} MB", (s as f64 / 1e6).max(1.0)))),
+            finished: false,
+            built_in: false,
+            current: current == location,
+            in_state: b.is_some_and(|b| b.location.is_some()),
+            cached: size.is_none(),
+            opened: b.map(|b| b.opened).unwrap_or(0),
+            catalog: false,
+            location,
+        }
+    };
+    let mut items: Vec<Item> =
+        have.iter().map(|(s, t)| item(s, t.clone(), format!("{s} · downloaded, works offline"), None)).collect();
+    items.sort_by_key(|it| std::cmp::Reverse((it.current, it.opened)));
+    for d in catalog.iter().filter(|d| !have.iter().any(|(s, _)| *s == d.slug)) {
+        items.push(item(&d.slug, d.title(), format!("{} · Enter downloads it", d.slug), Some(d.db_size)));
+    }
+    items
+}
+
 /// Keys of collections (and of their pages, as older versions saved them)
 fn is_collection(key: &str) -> bool {
     key == crate::info::PREFIX || key.starts_with(crate::man::PREFIX) || key.starts_with(crate::tldr::PREFIX)
@@ -82,7 +131,7 @@ fn is_collection(key: &str) -> bool {
 
 /// Keys that aren't books: collections and feeds
 fn not_a_book(key: &str) -> bool {
-    is_collection(key) || key.starts_with(crate::feed::PREFIX)
+    is_collection(key) || key.starts_with(crate::feed::PREFIX) || key.starts_with(crate::devdocs::PREFIX)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -135,6 +184,7 @@ pub struct Library {
     pub yours: Vec<Item>,
     pub feeds: Vec<Item>,
     pub computer: Vec<Item>,
+    pub docs: Vec<Item>,
     pub discover: Vec<Item>,
     pub query: String,
     /// Typing in the filter (after `/`)
@@ -391,7 +441,9 @@ impl Library {
             })
             .collect();
         // The tab with the book you're reading, or your books if you have any
-        let section = if computer.iter().any(|it| it.current) {
+        let section = if current.starts_with(crate::devdocs::PREFIX) {
+            Section::Docs
+        } else if computer.iter().any(|it| it.current) {
             Section::Computer
         } else if feeds.iter().any(|it| it.current) {
             Section::Feeds
@@ -410,6 +462,7 @@ impl Library {
             yours,
             feeds,
             computer,
+            docs: docs_items(state, current),
             discover,
             query: String::new(),
             typing: false,
@@ -469,6 +522,7 @@ impl Library {
             Section::Yours => &self.yours,
             Section::Feeds => &self.feeds,
             Section::Computer => &self.computer,
+            Section::Docs => &self.docs,
             Section::Discover => &self.discover,
         }
     }
@@ -849,6 +903,8 @@ impl Library {
                 "No books yet. Tab shows the list of free books; / and a URL or a path opens any book.".to_string()
             } else if self.section == Section::Computer {
                 "No man pages or info manuals found.".to_string()
+            } else if self.section == Section::Docs {
+                "No API docs: DevDocs can't be reached (offline?)".to_string()
             } else if self.section == Section::Feeds {
                 "No feeds yet. Open one with / and its address, or add it to your books.toml (format = \"feed\")."
                     .to_string()
@@ -926,7 +982,7 @@ impl Library {
                 detail.push(it.entry.topics.join(", "));
             }
             if detail.is_empty() {
-                let about = matches!(self.section, Section::Computer | Section::Feeds);
+                let about = matches!(self.section, Section::Computer | Section::Feeds | Section::Docs);
                 let url = it.location.strip_prefix(crate::feed::PREFIX).unwrap_or(&it.location).to_string();
                 detail.push(it.entry.description.clone().filter(|_| about).unwrap_or(url));
             }
@@ -1224,9 +1280,12 @@ mod tests {
         let tldr = lib.computer.iter().find(|it| it.location == "tldr:").unwrap();
         assert!(tldr.current);
         assert_eq!(tldr.progress.as_deref(), Some("at tar"));
-        // Tab goes through the four, Shift-Tab back
+        // Tab goes through the five, Shift-Tab back
+        key(&mut lib, KeyCode::Tab);
+        assert_eq!(lib.section, Section::Docs);
         key(&mut lib, KeyCode::Tab);
         assert_eq!(lib.section, Section::Discover);
+        key(&mut lib, KeyCode::BackTab);
         key(&mut lib, KeyCode::BackTab);
         key(&mut lib, KeyCode::BackTab);
         assert_eq!(lib.section, Section::Feeds);

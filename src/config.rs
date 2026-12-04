@@ -310,6 +310,8 @@ pub struct State {
     pub reading_time: Option<bool>,
     /// The command palette's commands you used, the last first
     pub recent_commands: Vec<String>,
+    /// The API doc (DevDocs) you looked something up in last
+    pub last_doc: Option<String>,
     pub run_in: Option<RunIn>,
     pub sidebar_width: Option<u16>,
     pub code_blocks: Option<String>,

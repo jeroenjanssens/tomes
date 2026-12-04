@@ -71,7 +71,8 @@ a book, and also works over SSH.
   Sphinx or MkDocs (Python's, and most libraries'), and a repo's docs
   (`tomes github.com/user/repo`). The man pages, tldr pages, and info
   manuals on your computer, each as one book (`tomes man`, `gm` on a
-  command), and a command's `--help` (`tomes help rg`). Wikipedia (`tomes
+  command), and a command's `--help` (`tomes help rg`). API docs from DevDocs (`tomes docs python open`, or `gK` on a
+  word). Wikipedia (`tomes
   wikipedia Rust`) and arXiv papers with their math (`tomes arxiv
   2401.04088`). Feeds, and Hacker News, Lobsters, and Slashdot with their
   comments (`tomes hn`). Any other web article, in reader mode.

@@ -12,8 +12,6 @@ use crate::source::Source;
 /// Locations like `wikipedia:Rust` or `wikipedia:fr:Paris`
 pub const PREFIX: &str = "wikipedia:";
 
-const UA: &str = concat!("tomes/", env!("CARGO_PKG_VERSION"), " (a terminal reader)");
-
 /// `https://fr.wikipedia.org/wiki/Paris#Histoire`: (`fr`, `Paris`)
 pub fn article_of(location: &str) -> Option<(String, String)> {
     let l = location.trim();
@@ -77,9 +75,9 @@ fn decode(title: &str) -> String {
     String::from_utf8_lossy(&out).to_string()
 }
 
+/// A request that gives up when there's no connection
 fn get(url: &str) -> Option<Vec<u8>> {
-    let mut resp = ureq::get(url).header("User-Agent", UA).call().ok()?;
-    resp.body_mut().with_config().limit(32 * 1024 * 1024).read_to_vec().ok()
+    crate::source::http_get(url).ok()
 }
 
 /// The article people mean: the title as it is, or the first that

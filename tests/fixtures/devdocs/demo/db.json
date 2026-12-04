@@ -1,0 +1,4 @@
+{"index": "<h1>Demo</h1><p>Start with the <a href=\"tutorial/index\">tutorial</a>.</p>",
+ "tutorial/index": "<h1>Tutorial</h1><p>Use <a href=\"../library/functions#print\">print</a> and <a href=\"../library/os#os.walk\">os.walk</a>.</p>",
+ "library/functions": "<h1>Built-in Functions</h1><dl><dt id=\"open\"><code>open(file)</code></dt><dd><p>Open a file.</p></dd><dt id=\"print\"><code>print(*objects)</code></dt><dd><p>Print objects.</p></dd></dl>",
+ "library/os": "<h1>os</h1><dl><dt id=\"os.walk\"><code>os.walk(top)</code></dt><dd><p>Walk a tree. See <a href=\"functions#open\">open</a>.</p></dd></dl>"}

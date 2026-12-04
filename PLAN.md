@@ -1131,3 +1131,19 @@ What turned out differently in section 6:
 
 - After 0.3.0: Reddit is out again (Jeroen: "forget about Reddit"), since
   it needs an API key of your own.
+
+## 7. API docs (2026-12-04)
+
+Jeroen: API docs as in Dash; DevDocs as the source, a Docs tab in the
+library, `gK` and `:doc` to look things up.
+
+1. **A DevDocs doc is a book** (`devdocs.rs`): `tomes docs python~3.14`
+   downloads its `index.json` and `db.json` once (into the cache; again
+   when DevDocs has a newer one), pages are `db.json`'s HTML (links made
+   pages of the book), the outline its types with their pages; `Ctrl-p`
+   searches it. The catalog (`docs.json`, 853 docs) is cached for a week.
+2. **Look-up**: `tomes docs python~3.14 open`, `:doc open` (in the doc you
+   read, or the one that fits), `gK` on a line (its words, the first that
+   is an entry); several matches: a picker.
+3. **The library's Docs tab**: the downloaded docs, then all of DevDocs
+   (type to filter; Enter downloads and opens one).

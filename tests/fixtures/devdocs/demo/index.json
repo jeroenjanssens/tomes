@@ -1,0 +1,7 @@
+{"entries": [
+  {"name": "open()", "path": "library/functions#open", "type": "Built-in Functions"},
+  {"name": "print()", "path": "library/functions#print", "type": "Built-in Functions"},
+  {"name": "os.walk()", "path": "library/os#os.walk", "type": "os"},
+  {"name": "Tutorial", "path": "tutorial/index", "type": "Tutorial"}
+],
+ "types": [{"name": "Tutorial", "count": 1, "slug": "tutorial"}, {"name": "Built-in Functions", "count": 2, "slug": "built-in-functions"}, {"name": "os", "count": 1, "slug": "os"}]}

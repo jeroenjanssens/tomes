@@ -557,7 +557,12 @@ impl<'f> Conv<'f> {
         for c in node.children() {
             if let Node::Element(ce) = c.value() {
                 match ce.name() {
-                    "dt" => items.push((self.inline_runs(c), Vec::new())),
+                    // A term's id (`<dt id="print">`, as Sphinx and DevDocs
+                    // have them): an anchor where its definition starts
+                    "dt" => items.push((
+                        self.inline_runs(c),
+                        ce.id().map(|id| vec![Block::Anchor(id.to_string())]).unwrap_or_default(),
+                    )),
                     "dd" => {
                         let b = self.blocks(c);
                         match items.last_mut() {
