@@ -1706,3 +1706,31 @@ fn the_command_palette_has_every_command() {
         .any(|it| it.detail == ":man NAME" && matches!(&it.action, crate::app::PickAction::Prompt(s) if s == "man ")));
     assert!(man.iter().any(|it| it.detail.starts_with("man-page · gm")));
 }
+
+// ---------------------------------------------------------------- settings
+
+#[test]
+fn settings_changed_and_saved() {
+    let mut app = reader("tests/fixtures/quarto-book/_book", "index.html", 80);
+    assert!(app.changed_settings().is_empty());
+    app.run_command("set hyperlinks=off");
+    app.run_command("set terminal=right");
+    app.run_command("set keys=less");
+    assert!(!app.config.hyperlinks);
+    assert_eq!(app.config.terminal_position, "right");
+    assert_eq!(app.keymap.keys_for(crate::keys::Action::Commands), [",p"], "the less preset's leader");
+    let changed: Vec<String> = app.changed_settings().iter().map(|(k, v)| format!("{k} = {v}")).collect();
+    assert_eq!(changed, ["hyperlinks = false", "terminal_position = \"right\"", "keys_preset = \"less\""]);
+    // Written into a config.toml: those lines, the rest kept
+    let dir = std::env::temp_dir().join(format!("tomes-save-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("config.toml");
+    std::fs::write(&path, "# My settings\nwidth = 90\n# hyperlinks = true\n\n[keys]\nrefresh = \"g R\"\n").unwrap();
+    crate::config::set_values(&path, &app.changed_settings()).unwrap();
+    let text = std::fs::read_to_string(&path).unwrap();
+    std::fs::remove_dir_all(&dir).ok();
+    assert_eq!(
+        text,
+        "# My settings\nwidth = 90\n# hyperlinks = true\nhyperlinks = false\nterminal_position = \"right\"\nkeys_preset = \"less\"\n\n[keys]\nrefresh = \"g R\"\n"
+    );
+}

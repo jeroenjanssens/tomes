@@ -1077,3 +1077,39 @@ What turned out differently in this round:
   met the real site yet. Check `tomes library`, `/frankenstein`, `S`.
   Results show in Discover: `Enter` when nothing in the list matches, `S`
   when something does.
+
+## 6. More to read, and the palette rounded off (2026-12-04)
+
+Jeroen: "Do all the things", and Wikipedia, Reddit, arXiv. Steps, each
+with tests, docs, the changelog, and a commit:
+
+1. **Settings in the palette**: commands (with `:set`) for what was only
+   in `config.toml`: hyperlinks, where the terminal goes, the clipboard,
+   folding long output, scrolloff, the key preset.
+2. **Recent commands first** in the palette.
+3. **Save a setting for good**: `:save` (and in the palette, "Save the
+   settings") writes what you switched to `config.toml`, changing only
+   those lines.
+4. **Keys**: `tomes keys` prints the keymap by action; `config --check`
+   warns about a key that hides a sequence (`g` and `g g`), and about an
+   action without a key that had one.
+5. **Help in the palette**: `?` opens the palette with every command, by
+   group (the help screen's groups).
+6. **Lobste.rs and Reddit**, like Hacker News: `tomes lobsters`, `tomes
+   reddit r/rust`, with their comments.
+7. **Wikipedia**: `tomes wikipedia Rust` (or a Wikipedia URL): the
+   article in reader mode, its sections in the outline, links to other
+   articles opening in tomes; any language (`fr.wikipedia.org`).
+8. **arXiv**: `tomes arxiv 2401.12345` (or an arxiv.org URL): the paper's
+   HTML version (with math), else its abstract.
+9. **Sphinx and MkDocs** sites as books (docs.python.org, many libraries'
+   docs), and `tomes help CMD`: a command's `--help` as a page.
+10. **Reading time**: how long the chapter and the rest of the book take,
+    in the status line.
+11. **Highlights out**: `tomes notes --format obsidian|readwise` (Markdown
+    with front matter, Readwise's CSV), and `tomes review`: a few
+    highlights to look at again, the ones seen least lately first.
+12. **Read aloud**: `Space a` reads the page from the cursor with the
+    system's speech (`say`, `espeak-ng`, `spd-say`); again stops it.
+13. Website, Gutenberg's search checked, and a release (0.3.0), then
+    dsatcl.

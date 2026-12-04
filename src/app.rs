@@ -214,6 +214,8 @@ pub struct SearchState {
 }
 
 pub struct App {
+    /// The configuration as it was read (for `:save`: what changed since)
+    pub loaded: Box<Config>,
     pub book: Book,
     pub config: Config,
     pub state: State,
@@ -355,6 +357,7 @@ impl App {
         let default_width = config.width;
         let images_on = images.enabled();
         let mut app = App {
+            loaded: Box::new(config.clone()),
             book,
             config,
             state,
@@ -2060,6 +2063,7 @@ impl App {
             return;
         }
         let (sheet, warnings) = config.style_sheet();
+        self.loaded = Box::new(config.clone());
         self.config.style = config.style;
         self.theme.sheet = std::sync::Arc::new(sheet);
         self.layout_dirty = true;
@@ -2162,6 +2166,70 @@ impl App {
         ]
     }
 
+    /// The settings as they are now, and as `config.toml` had them (`None`:
+    /// not there, so the state keeps your choice): (name, now, in the file)
+    fn settings(&self) -> Vec<(&'static str, toml::Value, Option<toml::Value>)> {
+        use toml::Value::{Boolean as B, Integer as I, String as S};
+        let c = &self.loaded;
+        let clip = |m: crate::clipboard::Method| {
+            serde_json::to_value(m).ok().and_then(|v| v.as_str().map(String::from)).unwrap_or_default()
+        };
+        vec![
+            ("width", I(self.config.width as i64), Some(I(c.width as i64))),
+            ("mouse", B(self.mouse), c.mouse.map(B)),
+            ("sidebar", B(self.sidebar_visible), c.sidebar.map(B)),
+            ("sidebar_wrap", B(self.sidebar_wrap), c.sidebar_wrap.map(B)),
+            ("sidebar_marks", B(self.sidebar_marks), c.sidebar_marks.map(B)),
+            ("dark", B(self.theme.dark), c.dark.map(B)),
+            (
+                "code_blocks",
+                S(if self.theme.code_border { "border" } else { "fill" }.into()),
+                c.code_blocks.clone().map(S),
+            ),
+            ("smooth_scroll", B(self.config.smooth_scroll), Some(B(c.smooth_scroll))),
+            ("scrolloff", I(self.config.scrolloff as i64), Some(I(c.scrolloff as i64))),
+            ("fold_output_after", I(self.config.fold_output_after as i64), Some(I(c.fold_output_after as i64))),
+            ("hyperlinks", B(self.config.hyperlinks), Some(B(c.hyperlinks))),
+            ("terminal_position", S(self.config.terminal_position.clone()), Some(S(c.terminal_position.clone()))),
+            ("clipboard", S(clip(self.config.clipboard)), Some(S(clip(c.clipboard)))),
+            ("keys_preset", S(self.config.keys_preset.clone()), Some(S(c.keys_preset.clone()))),
+        ]
+    }
+
+    /// `:save`: write the settings you changed to `config.toml` (only those
+    /// lines; the rest of the file stays as it is)
+    /// The settings that differ from config.toml's (the ones it has)
+    pub fn changed_settings(&self) -> Vec<(&'static str, toml::Value)> {
+        self.settings()
+            .into_iter()
+            .filter(|(_, now, was)| was.as_ref().is_some_and(|w| w != now))
+            .map(|(k, now, _)| (k, now))
+            .collect()
+    }
+
+    fn save_settings(&mut self) {
+        let changed = self.changed_settings();
+        // Tests never write anyone's configuration
+        if cfg!(test) {
+            return;
+        }
+        if changed.is_empty() {
+            self.toast("Nothing to save: config.toml has these settings already (the others are kept for you)");
+            return;
+        }
+        let Some(path) = crate::config::config_path() else { return };
+        match crate::config::set_values(&path, &changed) {
+            Ok(()) => {
+                let names: Vec<&str> = changed.iter().map(|(k, _)| *k).collect();
+                self.toast(format!("Saved {} in {}", names.join(", "), path.display()));
+                if let (c, None) = Config::load() {
+                    self.loaded = Box::new(c);
+                }
+            }
+            Err(e) => self.toast(format!("Can't save: {e}")),
+        }
+    }
+
     /// What a setting is now, for the command palette (`on`, `dark`, …)
     fn setting_of(&self, a: Action) -> Option<String> {
         if let Some((_, _, on)) = self.toggles().into_iter().find(|t| t.0 == a) {
@@ -2219,8 +2287,7 @@ impl App {
             ("target auto", "Send commands where it makes sense", false),
             ("run docker", "Run commands in the book's Docker image", false),
             ("run local", "Run commands on this computer", false),
-            ("set scrolloff=N", "Keep N lines around the cursor", true),
-            ("set fold=N", "Fold output longer than N lines", true),
+            ("save", "Save the settings you changed in config.toml", false),
             ("reload", "Read the configuration again", false),
             ("quit", "Quit", false),
         ];
@@ -2274,6 +2341,42 @@ impl App {
                 found.push((
                     first,
                     PickItem { icon: ":".into(), text: (*what).into(), detail: format!(":{cmd}"), action },
+                ));
+            }
+        }
+        // The settings that are only in config.toml: what they are now, and
+        // `:set` to change one
+        let now: std::collections::HashMap<&str, String> = self
+            .settings()
+            .into_iter()
+            .map(|(k, v, _)| (k, v.as_str().map(String::from).unwrap_or_else(|| v.to_string())))
+            .collect();
+        for (set, key, what, choices) in [
+            ("scrolloff", "scrolloff", "Lines kept around the cursor", "a number"),
+            ("fold", "fold_output_after", "Output longer than this many lines is folded", "a number"),
+            ("hyperlinks", "hyperlinks", "Clickable links (OSC 8)", "on, off"),
+            ("terminal", "terminal_position", "Where the terminal goes", "auto, bottom, right"),
+            ("clipboard", "clipboard", "How copying works", "auto, system, tmux, osc52"),
+            ("keys", "keys_preset", "The keys", "vim, less"),
+            ("smooth", "smooth_scroll", "Smooth scrolling", "on, off"),
+        ] {
+            let value = now.get(key).cloned().unwrap_or_default();
+            let value = match value.as_str() {
+                "true" => "on".to_string(),
+                "false" => "off".to_string(),
+                v => v.to_string(),
+            };
+            let hay = format!("{what} setting :set {set} {key} {choices}");
+            if matches(&hay) {
+                let first = words.first().is_some_and(|w| set.starts_with(w.as_str()));
+                found.push((
+                    first,
+                    PickItem {
+                        icon: "⚙".into(),
+                        text: format!("{what} ({choices})"),
+                        detail: format!(":set {set}= · now {value}"),
+                        action: PickAction::Prompt(format!("set {set}=")),
+                    },
                 ));
             }
         }
@@ -4080,6 +4183,7 @@ impl App {
                 }
                 self.open_book(crate::man::PREFIX);
             }
+            "save" | "w" | "write" => self.save_settings(),
             "note" => {
                 let (a, b) = self.pending_note.take().unwrap_or((self.cursor, self.cursor));
                 let note = arg.trim();
@@ -4177,7 +4281,36 @@ impl App {
                         }
                     }
                     "smooth" => self.config.smooth_scroll = v != "off" && v != "false",
-                    other => self.toast(format!("Unknown setting {other}")),
+                    "hyperlinks" => {
+                        self.config.hyperlinks = v != "off" && v != "false";
+                        self.needs_clear = true;
+                    }
+                    "terminal" | "terminal_position" => match v.trim() {
+                        p @ ("auto" | "bottom" | "right") => {
+                            self.config.terminal_position = p.into();
+                            self.needs_clear = true;
+                        }
+                        _ => self.toast("Where the terminal goes: auto, bottom, or right"),
+                    },
+                    "clipboard" => {
+                        match serde_json::from_value::<crate::clipboard::Method>(serde_json::Value::String(
+                            v.trim().into(),
+                        )) {
+                            Ok(m) => self.config.clipboard = m,
+                            Err(_) => self.toast("The clipboard: auto, system, tmux, or osc52"),
+                        }
+                    }
+                    "keys" | "keys_preset" => match v.trim() {
+                        p @ ("vim" | "less") => {
+                            self.config.keys_preset = p.into();
+                            self.keymap = crate::keys::Keymap::new(p, &self.config.keys).0;
+                        }
+                        _ => self.toast("The keys: vim or less"),
+                    },
+                    other => {
+                        self.toast(format!("Unknown setting {other}"));
+                        return;
+                    }
                 }
             }
             "mouse" => {

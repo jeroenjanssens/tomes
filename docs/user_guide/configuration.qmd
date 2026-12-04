@@ -74,6 +74,19 @@ and, for a setting, whether it's on. Type a few words to narrow it down
 command that needs something more (`:man NAME`, `:width N`) opens the
 command line with the start typed for you.
 
+The settings that are only in `config.toml` are in it too, with what they
+are now: `:set hyperlinks=off`, `:set terminal=right` (or `bottom`,
+`auto`), `:set clipboard=osc52`, `:set keys=less`, `:set scrolloff=4`,
+`:set fold=30`, `:set smooth=on`.
+
+## Saving settings
+
+What you switch in the reader (the mouse, the outline, light or dark, code
+blocks) is kept for next time, unless `config.toml` says otherwise: the
+file wins when tomes starts. `:save` (also in the palette) writes the
+settings you changed into `config.toml`, so the file agrees: it changes
+only those lines and leaves the rest of the file as it is.
+
 ## The command line inside the reader
 
 `:` opens a command line. `Tab` completes.

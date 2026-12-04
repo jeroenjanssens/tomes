@@ -198,6 +198,46 @@ impl Config {
     }
 }
 
+/// Set top-level settings in a `config.toml`, keeping the rest of it: a
+/// setting's line (or its commented-out example, `# mouse = …`) before the
+/// first `[table]` is replaced; one that isn't there goes before that table
+pub fn set_values(path: &std::path::Path, values: &[(&str, toml::Value)]) -> anyhow::Result<()> {
+    let text = std::fs::read_to_string(path).unwrap_or_default();
+    let mut lines: Vec<String> = text.lines().map(String::from).collect();
+    let first_table =
+        |lines: &[String]| lines.iter().position(|l| l.trim_start().starts_with('[')).unwrap_or(lines.len());
+    for (key, value) in values {
+        let line = format!("{key} = {value}");
+        let top = first_table(&lines);
+        let is = |l: &str, commented: bool| {
+            let l = l.trim_start();
+            let l = if commented { l.strip_prefix('#').map(str::trim_start).unwrap_or("") } else { l };
+            l.strip_prefix(key).is_some_and(|r| r.trim_start().starts_with('='))
+        };
+        if let Some(i) = (0..top).find(|i| is(&lines[*i], false)) {
+            lines[i] = line;
+        } else if let Some(i) = (0..top).find(|i| is(&lines[*i], true)) {
+            lines.insert(i + 1, line);
+        } else {
+            // Before the blank lines above the first table
+            let mut at = top;
+            while at > 0 && lines[at - 1].trim().is_empty() {
+                at -= 1;
+            }
+            lines.insert(at, line);
+        }
+    }
+    if let Some(d) = path.parent() {
+        std::fs::create_dir_all(d)?;
+    }
+    let mut out = lines.join("\n");
+    out.push('\n');
+    // Only what still reads
+    toml::from_str::<Config>(&out).map_err(|e| anyhow::anyhow!("the file wouldn't be valid: {}", e.message()))?;
+    std::fs::write(path, out)?;
+    Ok(())
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct Location {
     pub page: String,

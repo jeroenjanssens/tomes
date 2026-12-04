@@ -57,6 +57,10 @@
   t"]` gives the action these keys instead of its own, and `[]` none. The
   way 0.2.0 had it (`"ctrl-n" = "next-chapter"`) still works and adds a
   key; `tomes config --check` shows the new way.
+- More settings in the reader and the palette: `:set hyperlinks=off`,
+  `:set terminal=right`, `:set clipboard=osc52`, `:set keys=less`, with
+  what they are now. `:save` writes the settings you changed into
+  `config.toml` (only those lines).
 - `gr` fetches the book again now (a feed, Hacker News, a book on the
   web), like `:refresh`.
 - Images on other sites (in web articles and feeds) are shown, and cached.
