@@ -231,7 +231,8 @@ impl<'f> Conv<'f> {
                 Some((p, a)) => (p.to_string(), Some(a.to_string())),
                 None => (resolved.clone(), None),
             };
-            let page = [".html", ".xhtml", ".htm"].iter().any(|e| path.to_ascii_lowercase().ends_with(e));
+            let page =
+                [".html", ".xhtml", ".htm", ".md", ".markdown"].iter().any(|e| path.to_ascii_lowercase().ends_with(e));
             if page || path.ends_with('/') || path.is_empty() {
                 Target::Internal { page: path, anchor }
             } else {

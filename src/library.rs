@@ -33,6 +33,7 @@ pub enum Kind {
     Mdbook,
     Epub,
     Texinfo,
+    Markdown,
 }
 
 impl Kind {
@@ -44,6 +45,7 @@ impl Kind {
             Kind::Mdbook => "mdBook",
             Kind::Epub => "EPUB",
             Kind::Texinfo => "Texinfo",
+            Kind::Markdown => "Markdown",
         }
     }
 
@@ -51,7 +53,7 @@ impl Kind {
     /// (`"bookdown (GitBook)"` is bookdown)
     pub fn of_format(name: &str) -> Option<Kind> {
         let n = name.to_lowercase();
-        [Kind::Quarto, Kind::Bookdown, Kind::JupyterBook, Kind::Mdbook, Kind::Epub, Kind::Texinfo]
+        [Kind::Quarto, Kind::Bookdown, Kind::JupyterBook, Kind::Mdbook, Kind::Epub, Kind::Texinfo, Kind::Markdown]
             .into_iter()
             .find(|k| n.starts_with(&k.label().to_lowercase()))
     }

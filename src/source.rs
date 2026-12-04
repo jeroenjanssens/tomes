@@ -178,6 +178,98 @@ impl Source for EpubSource {
     }
 }
 
+/// Markdown files: one, or a directory of them. A `.md` page is read as
+/// HTML (made by `formats::markdown`); everything else (images) as it is.
+pub struct MarkdownSource {
+    root: PathBuf,
+    /// The files, in reading order: (path, title)
+    files: Vec<(String, String)>,
+    start: String,
+}
+
+fn is_markdown(p: &Path) -> bool {
+    p.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("md") || e.eq_ignore_ascii_case("markdown"))
+}
+
+impl MarkdownSource {
+    /// A file, or the Markdown files in a directory (README or index first)
+    pub fn new(path: &Path) -> anyhow::Result<Self> {
+        let path = path.canonicalize()?;
+        let (root, mut names) = if path.is_file() {
+            let root = path.parent().unwrap_or(Path::new("/")).to_path_buf();
+            (root, vec![path.file_name().unwrap().to_string_lossy().to_string()])
+        } else {
+            let mut names: Vec<String> = std::fs::read_dir(&path)?
+                .flatten()
+                .map(|e| e.path())
+                .filter(|p| p.is_file() && is_markdown(p))
+                .map(|p| p.file_name().unwrap().to_string_lossy().to_string())
+                .collect();
+            names.sort_by_key(|n| {
+                let l = n.to_lowercase();
+                (!(l.starts_with("readme") || l.starts_with("index")), l)
+            });
+            (path.clone(), names)
+        };
+        if names.is_empty() {
+            anyhow::bail!("{}: no Markdown files", path.display());
+        }
+        let files: Vec<(String, String)> = names
+            .drain(..)
+            .map(|n| {
+                let text = std::fs::read_to_string(root.join(&n)).unwrap_or_default();
+                let title = crate::formats::markdown::title_of(&text).unwrap_or_else(|| n.clone());
+                (n, title)
+            })
+            .collect();
+        let start = files[0].0.clone();
+        Ok(MarkdownSource { root, files, start })
+    }
+}
+
+impl Source for MarkdownSource {
+    fn read(&self, path: &str) -> Option<Vec<u8>> {
+        let p = self.root.join(path);
+        if !p.starts_with(&self.root) {
+            return None;
+        }
+        let data = std::fs::read(&p).ok()?;
+        if is_markdown(&p) {
+            // The start page lists the files, for the outline
+            let files: &[(String, String)] = if path == self.start { &self.files } else { &[] };
+            return Some(crate::formats::markdown::to_html(&String::from_utf8_lossy(&data), files).into_bytes());
+        }
+        Some(data)
+    }
+    fn key(&self) -> String {
+        if self.files.len() == 1 {
+            self.root.join(&self.start).display().to_string()
+        } else {
+            self.root.display().to_string()
+        }
+    }
+    fn start(&self) -> String {
+        self.start.clone()
+    }
+    fn local_path(&self, path: &str) -> Option<PathBuf> {
+        let p = self.root.join(path);
+        p.exists().then_some(p)
+    }
+}
+
+/// A directory with Markdown files and no book's HTML
+fn markdown_dir(dir: &Path) -> bool {
+    let has_html = ["index.html", "_book/index.html", "_site/index.html", "book/index.html", "_build/html/index.html"]
+        .iter()
+        .any(|p| dir.join(p).exists())
+        || std::fs::read_dir(dir)
+            .map(|r| r.flatten().any(|e| e.path().extension().is_some_and(|x| x == "html")))
+            .unwrap_or(false);
+    !has_html && std::fs::read_dir(dir).map(|r| r.flatten().any(|e| is_markdown(&e.path()))).unwrap_or(false)
+}
+
 /// The one EPUB in a directory that has no book of its own
 fn single_epub(dir: &Path) -> Option<PathBuf> {
     if dir.join("index.html").exists() {
@@ -423,6 +515,9 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
     }
     if let Some(epub) = expanded.is_dir().then(|| single_epub(&expanded)).flatten() {
         return Ok(std::sync::Arc::new(EpubSource::new(&epub)?));
+    }
+    if expanded.is_file() && is_markdown(&expanded) || expanded.is_dir() && markdown_dir(&expanded) {
+        return Ok(std::sync::Arc::new(MarkdownSource::new(&expanded)?));
     }
     Ok(std::sync::Arc::new(DirSource::new(&expanded)?))
 }

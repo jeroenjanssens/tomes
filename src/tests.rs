@@ -1251,3 +1251,33 @@ fn a_fixed_layout_epub_says_so() {
     assert!(book.info.note.as_deref().is_some_and(|n| n.contains("fixed layout")));
     assert!(epub("epub2.epub").info.note.is_none());
 }
+
+// ---------------------------------------------------------------- Markdown
+
+#[test]
+fn plain_markdown_files() {
+    let path = root().join("tests/fixtures/markdown");
+    let mut book = Book::open(crate::source::open_location(path.to_str().unwrap()).unwrap()).unwrap();
+    book.load_all_now();
+    assert_eq!(book.format.name(), "Markdown");
+    assert_eq!(book.info.title, "Fixture Notes");
+    assert_eq!(book.order, ["README.md", "guide.md"], "README first");
+    let titles: Vec<&str> = book.entries().iter().map(|c| c.title.as_str()).collect();
+    assert_eq!(titles, ["Fixture Notes", "The Guide"]);
+    let notes = &book.parsed["README.md"];
+    assert!(notes.links.iter().any(
+        |l| matches!(&l.target, Target::Internal { page, anchor: Some(a) } if page == "guide.md" && a == "second-part")
+    ));
+    assert!(notes.blocks.iter().any(|b| matches!(b, Block::Code { lang: Some(l), lines, .. }
+        if l == "rust" && lines.iter().flatten().any(|r| r.style.token.is_some()))));
+    assert!(notes.blocks.iter().any(|b| matches!(b, Block::Table(_))));
+    assert!(notes.blocks.iter().any(|b| matches!(b, Block::Math(m) if m.contains(r"\sum"))));
+    assert!(notes.blocks.iter().any(|b| matches!(b, Block::Figure { src, .. } if src == "circle.svg")));
+    assert_eq!(notes.footnotes.len(), 1);
+    let l = lay(&book.parsed["guide.md"], 80);
+    assert!(l.anchors.contains_key("second-part"));
+    // One file is a book of one page
+    let one = Book::open(crate::source::open_location(path.join("guide.md").to_str().unwrap()).unwrap()).unwrap();
+    assert_eq!(one.order, ["guide.md"]);
+    assert_eq!(one.info.title, "The Guide");
+}

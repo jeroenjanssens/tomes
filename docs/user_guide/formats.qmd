@@ -45,6 +45,14 @@ bookdown make. A directory with one EPUB in it works too.
 - Add EPUBs to your own `books.toml` (`url = "~/Books/frankenstein.epub"`)
   and they're in the library with their covers.
 
+## Markdown files
+
+`tomes notes.md` reads a Markdown file, and `tomes ./notes` a directory of
+them (when it has no book's HTML in it): one page per file, `README.md` or
+`index.md` first, with each file's first heading in the outline. Tables,
+footnotes, task lists, math, images, code colors, and links between the
+files work; a link to `other.md#a-section` lands on that section.
+
 ## Texinfo manuals
 
 The GNU manuals (Bash, Coreutils, Gawk, Make, sed, grep, Emacs, …) are

@@ -10,6 +10,7 @@ pub mod highlight;
 pub mod html;
 mod jupyterbook;
 mod man;
+pub mod markdown;
 mod mdbook;
 pub mod quarto;
 mod texinfo;
@@ -137,6 +138,7 @@ pub fn all() -> &'static [&'static dyn Format] {
         &jupyterbook::JupyterBook,
         &mdbook::MdBook,
         &man::Man,
+        &markdown::Markdown,
         &texinfo::Texinfo,
         &generic::Generic,
     ]

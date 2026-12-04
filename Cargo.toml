@@ -52,6 +52,7 @@ zip = { version = "7.3.0", default-features = false, features = ["deflate-flate2
 
 # Display math as images: MathJax in QuickJS
 rquickjs = { version = "0.10", optional = true }
+pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
 
 [features]
 default = ["math"]

@@ -330,9 +330,17 @@ impl Library {
             Choice::Topic => self.topic = value,
             Choice::Format => {
                 self.format = value.and_then(|v| {
-                    [Kind::Quarto, Kind::Bookdown, Kind::JupyterBook, Kind::Mdbook, Kind::Epub, Kind::Texinfo]
-                        .into_iter()
-                        .find(|k| format!("{k:?}") == v)
+                    [
+                        Kind::Quarto,
+                        Kind::Bookdown,
+                        Kind::JupyterBook,
+                        Kind::Mdbook,
+                        Kind::Epub,
+                        Kind::Texinfo,
+                        Kind::Markdown,
+                    ]
+                    .into_iter()
+                    .find(|k| format!("{k:?}") == v)
                 })
             }
             Choice::Language => self.language = value,
