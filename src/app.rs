@@ -2405,7 +2405,10 @@ impl App {
         self.mark_visited();
         self.build_sidebar();
         self.state.save();
-        self.toast(format!("{} · Space o opens the library", self.book.info.title));
+        self.toast(match &self.book.info.note {
+            Some(note) => note.clone(),
+            None => format!("{} · Space o opens the library", self.book.info.title),
+        });
         if let Some(goto) = self.pending_goto.take() {
             self.ensure_layout();
             self.pick(goto);

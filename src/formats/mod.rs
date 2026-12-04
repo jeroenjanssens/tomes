@@ -58,6 +58,8 @@ pub struct BookInfo {
     /// Every page in reading order, when it isn't the outline's (an EPUB's
     /// spine also has pages without an outline entry)
     pub pages: Vec<String>,
+    /// Something to tell the reader when the book opens
+    pub note: Option<String>,
 }
 
 /// A way books are made (Quarto, bookdown, …)

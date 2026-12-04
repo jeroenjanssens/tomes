@@ -261,7 +261,10 @@ pub fn book_info(source: &dyn Source) -> BookInfo {
     }
     chapters.retain(|c| c.is_part || p.spine.contains(&c.href));
     let start = p.spine.first().cloned();
-    BookInfo { title: p.title.clone(), chapters, start, pages: p.spine.clone(), ..Default::default() }
+    let note = p
+        .fixed
+        .then(|| "This EPUB has a fixed layout (its pages are like pictures): tomes shows the text it has".to_string());
+    BookInfo { title: p.title.clone(), chapters, start, pages: p.spine.clone(), note, ..Default::default() }
 }
 
 /// What both kinds of EPUB do

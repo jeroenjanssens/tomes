@@ -903,6 +903,8 @@ fn run(profile: &Profile) -> Result<()> {
         app.toast(format!("Style: {w}"));
     } else if let Some(e) = library::books().1.first() {
         app.toast(e.clone());
+    } else if let Some(note) = app.book.info.note.clone() {
+        app.toast(note);
     } else if no_book {
         app.toast("Welcome! Pick a book with Enter; q quits");
     } else if app.state.books.get(&app.book.source.key()).is_none_or(|b| b.visited.len() <= 1) {

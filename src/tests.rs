@@ -1215,3 +1215,33 @@ fn a_page_defines_macros_for_its_math() {
     let text: Vec<String> = layout::layout(&page, &opts).lines.iter().map(|l| l.text()).collect();
     assert!(text.iter().any(|t| t.contains("Take x ∈ ℝ.")), "{text:?}");
 }
+
+#[test]
+fn a_fixed_layout_epub_says_so() {
+    let dir = std::env::temp_dir().join(format!("tomes-fixed-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("fixed.epub");
+    let src = std::fs::read(root().join("tests/fixtures/epub/epub2.epub")).unwrap();
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(src)).unwrap();
+    let mut out = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+    for i in 0..zip.len() {
+        let mut f = zip.by_index(i).unwrap();
+        let name = f.name().to_string();
+        let mut data = Vec::new();
+        std::io::Read::read_to_end(&mut f, &mut data).unwrap();
+        if name.ends_with("content.opf") {
+            let opf = String::from_utf8(data).unwrap().replace(
+                "<meta name=\"cover\"",
+                "<meta property=\"rendition:layout\">pre-paginated</meta><meta name=\"cover\"",
+            );
+            data = opf.into_bytes();
+        }
+        out.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
+        std::io::Write::write_all(&mut out, &data).unwrap();
+    }
+    out.finish().unwrap();
+    let book = Book::open(crate::source::open_location(path.to_str().unwrap()).unwrap()).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(book.info.note.as_deref().is_some_and(|n| n.contains("fixed layout")));
+    assert!(epub("epub2.epub").info.note.is_none());
+}
