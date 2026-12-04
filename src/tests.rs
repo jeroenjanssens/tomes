@@ -1592,3 +1592,36 @@ fn ebook_catalogs() {
     lib.query = "other".into();
     assert!(lib.visible().iter().all(|i| !lib.items()[*i].catalog));
 }
+
+// ---------------------------------------------------------------- highlights
+
+#[test]
+fn highlights_and_notes() {
+    use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+    let mut app = reader("tests/fixtures/quarto-book/_book", "code.html", 80);
+    let press = |app: &mut crate::app::App, c: char| {
+        app.on_msg(crate::app::Msg::Key(KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE)))
+    };
+    let code = (0..app.layout.lines.len()).find(|i| app.layout.lines[*i].text().contains("def hello")).unwrap();
+    app.cursor = code;
+    press(&mut app, 'v');
+    press(&mut app, 'h');
+    let key = app.book.source.key();
+    let hs = app.state.books[&key].highlights.clone();
+    assert_eq!(hs.len(), 1, "{:?}", app.toast);
+    assert!(hs[0].text.contains("def hello"));
+    assert_eq!(hs[0].chapter, "2  Code");
+    // `n` and a note: on the same passage
+    press(&mut app, 'v');
+    press(&mut app, 'n');
+    for c in "Why this?".chars() {
+        press(&mut app, c);
+    }
+    app.on_msg(crate::app::Msg::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)));
+    let hs = app.state.books[&key].highlights.clone();
+    assert_eq!((hs.len(), hs[0].note.as_deref()), (1, Some("Why this?")));
+    // `h` again on it, without a note: it goes
+    press(&mut app, 'v');
+    press(&mut app, 'h');
+    assert!(app.state.books[&key].highlights.is_empty());
+}

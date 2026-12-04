@@ -119,6 +119,9 @@ enum Cmd {
         #[arg(num_args = 0..=2)]
         page: Vec<String>,
     },
+    /// Print your highlights and notes as Markdown: of one book (a URL or a
+    /// path), or of all your books
+    Notes { book: Option<String> },
     /// List your feeds, with how many items you haven't read; `--import`
     /// adds the feeds of an OPML file (from another feed reader) to your list
     Feeds {
@@ -626,6 +629,25 @@ fn run(profile: &Profile) -> Result<()> {
                 }
                 None => {}
             }
+            return Ok(());
+        }
+        Some(Cmd::Notes { book }) => {
+            let state = State::load();
+            let key = match book {
+                Some(b) => Some(source::open_location(b)?.key()),
+                None => None,
+            };
+            let mut books: Vec<(&String, &config::BookState)> = state
+                .books
+                .iter()
+                .filter(|(k, b)| !b.highlights.is_empty() && key.as_ref().is_none_or(|key| key == *k))
+                .collect();
+            if books.is_empty() {
+                say!("No highlights yet (in the reader: v selects lines, h highlights them, n adds a note)");
+                return Ok(());
+            }
+            books.sort_by_key(|(_, b)| std::cmp::Reverse(b.opened));
+            say!("{}", crate::notes::markdown(&books));
             return Ok(());
         }
         Some(Cmd::Feeds { import }) => {

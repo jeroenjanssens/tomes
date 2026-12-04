@@ -28,3 +28,6 @@ underline = true
 
 [style.link]
 underline = true
+
+[style.highlight]               # no background without colors: underlined
+underline = true

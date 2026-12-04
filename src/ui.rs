@@ -71,6 +71,9 @@ pub struct LineDraw<'a> {
     pub hits: &'a [(usize, usize)],
     /// Links to pages you've read (`link_visited`)
     pub visited: &'a HashSet<usize>,
+    /// In a passage you highlighted, and the line that shows its note's ✎
+    pub highlight: bool,
+    pub note: bool,
 }
 
 /// Draw one layout line; returns the links on it as (x0, x1, link)
@@ -88,6 +91,8 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
         line_bg = selection.bg.or(Some(theme.cursor_bg()));
     } else if d.cursor {
         line_bg = Some(if line.fill.is_some() { theme.cursor_code_bg() } else { theme.cursor_bg() });
+    } else if d.highlight {
+        line_bg = theme.el(Element::Highlight).bg;
     }
     // Code blocks are a filled background, or a rounded border
     let border = theme.code_border && line.fill.is_some();
@@ -110,6 +115,10 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
         }
         if d.cursor && !d.selected && !cursor_mods.is_empty() {
             st = st.add_modifier(cursor_mods);
+        }
+        // A highlight's underline or bold (where there are no backgrounds)
+        if d.highlight && !d.selected && !d.cursor {
+            st = st.add_modifier(theme.el(Element::Highlight).add_modifier);
         }
         cell.set_symbol(" ");
         cell.set_style(st);
@@ -370,6 +379,18 @@ impl App {
         }
         let show_cursor = self.focus == Focus::Text || matches!(self.mode, Mode::Visual { .. });
         let empty = Vec::new();
+        // Your highlights on this page, and where their notes' ✎ go (the
+        // first line of the passage)
+        let mut highlighted: HashSet<u32> = HashSet::new();
+        let mut noted: HashSet<u32> = HashSet::new();
+        for h in self.state.books.get(&self.book.source.key()).map(|b| b.highlights.as_slice()).unwrap_or(&[]) {
+            if h.page == self.page.href {
+                highlighted.extend(h.units.iter().copied());
+                if h.note.is_some() {
+                    noted.extend(h.units.iter().min().copied());
+                }
+            }
+        }
         // Links to pages you've read
         let key = self.book.source.key();
         let read: HashSet<&String> = self.state.books.get(&key).map(|b| b.visited.iter().collect()).unwrap_or_default();
@@ -393,9 +414,19 @@ impl App {
                 selected_link: self.selected_link.filter(|(l, _)| *l == i).map(|(_, k)| k),
                 hits: hits_by_line.get(&i).unwrap_or(&empty),
                 visited: &visited,
+                highlight: highlighted.contains(&line.unit) && !line.text().trim().is_empty(),
+                note: noted.contains(&line.unit) && self.layout.units.get(&line.unit) == Some(&i),
             };
             for (x0, x1, link) in draw_line(buf, line, t.x, y, t.width, &d) {
                 self.screen_links.push(ScreenLink { y, x0, x1, link, line: i });
+            }
+            if d.note {
+                let st = self
+                    .theme
+                    .base()
+                    .patch(self.theme.el(Element::Highlight))
+                    .patch(self.theme.el(Element::HighlightNote));
+                put(buf, t.x + t.width.saturating_sub(2), y, 2, " ✎", st);
             }
         }
         if self.layout.lines.is_empty() {
@@ -875,6 +906,8 @@ impl App {
                 selected_link: None,
                 hits: &[],
                 visited: &no_links,
+                highlight: false,
+                note: false,
             };
             let mut line = line.clone();
             if p.wide {
@@ -1139,6 +1172,7 @@ impl App {
                     Action::YankLine,
                     Action::CopyHints,
                     Action::Visual,
+                    Action::Highlights,
                     Action::Send,
                     Action::SendRun,
                     Action::ChooseTarget,

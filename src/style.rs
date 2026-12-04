@@ -176,6 +176,8 @@ elements! {
     CursorLine => "cursor_line", None, Around, "The line with the cursor";
     CursorLineCode => "cursor_line.code", Some(E::CursorLine), Around, "The cursor line in a code block";
     Selection => "selection", None, Around, "Lines selected with `V`";
+    Highlight => "highlight", None, Around, "Passages you highlighted (`v`, then `h`)";
+    HighlightNote => "highlight.note", Some(E::Highlight), Around, "The ✎ after a highlight with a note";
     Search => "search", None, Around, "Matches of a search";
     SearchMatch => "search.match", Some(E::Search), Around, "A match of a search";
     SearchCurrent => "search.current", Some(E::Search), Around, "The match the cursor is on";

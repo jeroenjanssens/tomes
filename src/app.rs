@@ -96,6 +96,7 @@ pub enum PickerKind {
     FindAll,
     /// Settings to switch on and off
     Toggles,
+    Highlights,
 }
 
 pub struct Picker {
@@ -225,6 +226,8 @@ pub struct App {
     pub lib_done: usize,
     /// Where to go once the book that's opening is open
     pub pending_goto: Option<PickAction>,
+    /// The lines a note (`v`, then `n`) is for, while it's typed
+    pub pending_note: Option<(usize, usize)>,
     /// The books we came from (a man page from a book): `Ctrl-o` goes back
     pub book_back: Vec<String>,
     /// A formula couldn't be drawn (said once)
@@ -360,6 +363,7 @@ impl App {
             lib_total: None,
             lib_done: 0,
             pending_goto: None,
+            pending_note: None,
             book_back: Vec::new(),
             math_failed: false,
             index: Index::default(),
@@ -1798,6 +1802,117 @@ impl App {
         }
     }
 
+    /// The units of lines `a` to `b`: the paragraphs and blocks they're in
+    fn units_of(&self, a: usize, b: usize) -> Vec<u32> {
+        let (a, b) = (a.min(b), a.max(b));
+        let mut units: Vec<u32> = Vec::new();
+        for l in self.layout.lines.get(a..=b.min(self.layout.lines.len().saturating_sub(1))).unwrap_or(&[]) {
+            // (A block's top line, with its language and buttons, is the block)
+            if !units.contains(&l.unit) && (!l.text().trim().is_empty() || l.edge.is_some() || l.target.is_some()) {
+                units.push(l.unit);
+            }
+        }
+        units
+    }
+
+    /// `v` then `h`: highlight the lines (their paragraphs), or take the
+    /// highlight off when they have one and there's no note to add; `n`
+    /// (`:note`) adds a note
+    fn highlight(&mut self, a: usize, b: usize, note: Option<String>) {
+        let units = self.units_of(a, b);
+        if units.is_empty() {
+            self.toast("Nothing to highlight here");
+            return;
+        }
+        let key = self.book.source.key();
+        if key == crate::source::NO_BOOK {
+            return;
+        }
+        let page = self.page.href.clone();
+        let chapter = self.book.label(&page);
+        // The whole paragraphs, as text
+        let (first, last) = (
+            self.layout.units.get(&units[0]).copied().unwrap_or(a.min(b)),
+            self.layout.lines.iter().rposition(|l| Some(&l.unit) == units.last()).unwrap_or(a.max(b)),
+        );
+        // (Without a code block's top and bottom lines: its language and buttons)
+        let text = (first..=last)
+            .filter(|i| self.layout.lines.get(*i).is_some_and(|l| l.edge.is_none()))
+            .map(|i| self.lines_text(i, i))
+            .collect::<Vec<_>>()
+            .join("\n")
+            .trim_matches('\n')
+            .to_string();
+        let st = self.state.books.entry(key).or_default();
+        let overlaps = |h: &crate::config::Highlight| h.page == page && h.units.iter().any(|u| units.contains(u));
+        match (note, st.highlights.iter().position(overlaps)) {
+            (None, Some(_)) => {
+                st.highlights.retain(|h| !overlaps(h));
+                self.toast("Highlight removed");
+            }
+            (note, Some(i)) => {
+                let h = &mut st.highlights[i];
+                for u in &units {
+                    if !h.units.contains(u) {
+                        h.units.push(*u);
+                    }
+                }
+                h.note = note;
+                self.toast("Note saved · Space h lists your highlights and notes");
+            }
+            (note, None) => {
+                let created = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_secs())
+                    .unwrap_or(0);
+                let with_note = note.is_some();
+                st.highlights.push(crate::config::Highlight { page, units, chapter, text, note, created });
+                self.toast(if with_note {
+                    "Note saved · Space h lists your highlights and notes"
+                } else {
+                    "Highlighted · Space h lists your highlights and notes"
+                });
+            }
+        }
+        self.state.save();
+    }
+
+    /// `Space h`: the highlights and notes of this book, in reading order
+    fn open_highlights(&mut self) {
+        let key = self.book.source.key();
+        let mut hs = self.state.books.get(&key).map(|b| b.highlights.clone()).unwrap_or_default();
+        if hs.is_empty() {
+            self.toast("No highlights yet (v selects lines, then h highlights them, n adds a note)");
+            return;
+        }
+        hs.sort_by_key(|h| (self.book.index_of(&h.page).unwrap_or(usize::MAX), h.units.iter().min().copied()));
+        let items = hs
+            .iter()
+            .map(|h| PickItem {
+                icon: if h.note.is_some() { "✎".into() } else { "▌".into() },
+                text: h.note.clone().unwrap_or_else(|| h.text.split_whitespace().collect::<Vec<_>>().join(" ")),
+                detail: if h.note.is_some() {
+                    format!("{} · {}", h.chapter, h.text.split_whitespace().collect::<Vec<_>>().join(" "))
+                } else {
+                    h.chapter.clone()
+                },
+                action: PickAction::Location(crate::config::Location {
+                    page: h.page.clone(),
+                    unit: h.units.iter().min().copied().unwrap_or(0),
+                    offset: 0,
+                }),
+            })
+            .collect();
+        self.mode = Mode::Picker(Picker {
+            kind: PickerKind::Highlights,
+            title: " Highlights and notes (d deletes) ".into(),
+            input: String::new(),
+            items,
+            selected: 0,
+            scroll: 0,
+        });
+    }
+
     /// `gf`: a feed item's full article (its page on the web, in reader
     /// mode), or back to the feed's text of it
     fn toggle_full_article(&mut self) {
@@ -2859,7 +2974,7 @@ impl App {
                 _ => self.mode = Mode::Search { input, saved },
             },
             Mode::Command { mut input } => match k.code {
-                KeyCode::Esc => {}
+                KeyCode::Esc => self.pending_note = None,
                 KeyCode::Enter => self.run_command(&input),
                 KeyCode::Backspace => {
                     if input.pop().is_some() {
@@ -2930,6 +3045,12 @@ impl App {
                 KeyCode::Char('y') | KeyCode::Enter => {
                     let t = self.lines_text(anchor, self.cursor);
                     self.copy(&t, "selection");
+                }
+                KeyCode::Char('h') => self.highlight(anchor, self.cursor, None),
+                KeyCode::Char('n') => {
+                    // The note goes with these lines: type it on the command line
+                    self.pending_note = Some((anchor, self.cursor));
+                    self.mode = Mode::Command { input: "note ".into() };
                 }
                 _ => {
                     self.mode = Mode::Visual { anchor };
@@ -3330,6 +3451,7 @@ impl App {
             Action::GotoMark => self.mode = Mode::Mark { set: false },
             Action::Bookmark => self.add_bookmark(),
             Action::Bookmarks => self.open_bookmarks(),
+            Action::Highlights => self.open_highlights(),
             Action::Visual => self.mode = Mode::Visual { anchor: self.cursor },
             Action::Command => self.mode = Mode::Command { input: String::new() },
             Action::Help => self.mode = Mode::Help { scroll: 0 },
@@ -3636,6 +3758,22 @@ impl App {
                 p.selected = 0;
             }
             KeyCode::Char('c') if ctrl => return,
+            KeyCode::Char('d') if p.kind == PickerKind::Highlights && p.input.is_empty() => {
+                if let Some(i) = visible.get(p.selected).copied() {
+                    if let PickAction::Location(loc) = &p.items[i].action {
+                        let key = self.book.source.key();
+                        if let Some(b) = self.state.books.get_mut(&key) {
+                            b.highlights.retain(|h| !(h.page == loc.page && h.units.contains(&loc.unit)));
+                        }
+                        self.state.save();
+                        p.items.remove(i);
+                        p.selected = p.selected.min(p.items.len().saturating_sub(1));
+                        if p.items.is_empty() {
+                            return;
+                        }
+                    }
+                }
+            }
             KeyCode::Char('d') if p.kind == PickerKind::Bookmarks && p.input.is_empty() => {
                 if let Some(i) = visible.get(p.selected).copied() {
                     if let PickAction::Location(loc) = &p.items[i].action {
@@ -3790,6 +3928,11 @@ impl App {
                     self.remember_book();
                 }
                 self.open_book(crate::man::PREFIX);
+            }
+            "note" => {
+                let (a, b) = self.pending_note.take().unwrap_or((self.cursor, self.cursor));
+                let note = arg.trim();
+                self.highlight(a, b, Some(note.to_string()).filter(|n| !n.is_empty()));
             }
             "tldr" if !arg.is_empty() => self.open_tldr(arg),
             "tldr" => {
@@ -4309,6 +4452,7 @@ fn dialog_option_at(geo: &Geo, d: &Dialog, y: u16) -> Option<usize> {
 
 const COMMANDS: &[&str] = &[
     "quit",
+    "note",
     "toc",
     "chapter",
     "tool",

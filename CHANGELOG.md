@@ -39,6 +39,11 @@
   an author, then `Enter` (or `S`), also searches Project Gutenberg and
   Standard Ebooks; `Enter` on a book downloads its EPUB and opens it.
   `tomes URL-OF-AN-EPUB` works too.
+- **Highlights and notes**: `v` selects lines, then `h` highlights them
+  (whole paragraphs, so they survive a change of width) or `n` adds a
+  note (also `:note TEXT`). `Space h` lists them, and `tomes notes` prints
+  them as Markdown. Their colors are the style elements `highlight` and
+  `highlight.note`.
 - Images on other sites (in web articles and feeds) are shown, and cached.
 - Books with a very long outline (like the man pages) open quickly: the
   outline was slow to build for 29,000 entries.

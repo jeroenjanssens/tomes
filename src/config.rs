@@ -229,6 +229,23 @@ pub struct BookState {
     pub chapters: usize,
     /// You've been in the last chapter
     pub finished: bool,
+    /// Passages you highlighted, some with a note
+    pub highlights: Vec<Highlight>,
+}
+
+/// A highlighted passage: whole paragraphs and blocks (their units, which
+/// stay the same at any width) of a page
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Highlight {
+    pub page: String,
+    pub units: Vec<u32>,
+    /// The chapter, for the list and `tomes notes`
+    pub chapter: String,
+    pub text: String,
+    pub note: Option<String>,
+    /// Seconds since 1970
+    pub created: u64,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -262,6 +279,10 @@ impl State {
     }
 
     pub fn save(&self) {
+        // Tests never write anyone's state
+        if cfg!(test) {
+            return;
+        }
         if let Some(p) = state_path() {
             if let Some(dir) = p.parent() {
                 let _ = std::fs::create_dir_all(dir);

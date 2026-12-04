@@ -325,6 +325,12 @@ background = "mix:16"
 [style.selection]
 reverse = true
 
+[style.highlight]
+background = "blend:3:25"
+
+[style.highlight.note]
+color = "yellow"
+
 [style.search]
 
 [style.search.match]

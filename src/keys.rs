@@ -86,7 +86,8 @@ actions! {
     GotoMark => "goto-mark", "Go to a mark (' + letter)";
     Bookmark => "bookmark", "Bookmark this place";
     Bookmarks => "bookmarks", "List bookmarks";
-    Visual => "visual", "Select lines (y copies)";
+    Visual => "visual", "Select lines (y copies, h highlights, n adds a note)";
+    Highlights => "highlights", "Your highlights and notes in this book";
     Command => "command", "Command line";
     Help => "help", "Show the keys";
     Quit => "quit", "Quit";
@@ -266,6 +267,7 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> -", Action::NarrowerText),
     ("<leader> 0", Action::ResetWidth),
     ("<leader> T", Action::Toggles),
+    ("<leader> h", Action::Highlights),
 ];
 
 const LESS: &[(&str, Action)] = &[
