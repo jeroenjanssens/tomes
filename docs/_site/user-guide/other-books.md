@@ -10,11 +10,12 @@ tomes page.html                   # a single page
 tomes ~/Books/frankenstein.epub   # an EPUB
 ```
 
-`Space o` opens the library, also while you read (and `tomes library` from the command line; the first time, `tomes` opens it by itself). It has four parts, and `Tab` goes to the next one (`Shift-Tab` back):
+`Space o` opens the library, also while you read (and `tomes library` from the command line; the first time, `tomes` opens it by itself). It has five parts, and `Tab` goes to the next one (`Shift-Tab` back):
 
 - **Your books**: the ones you've read, newest first, with how far you are (`ch. 5 of 29`, and `✓` when you've reached the last chapter), and the ones in your own list and in the cache.
 - **Feeds**: the feeds in your list and the ones you opened, with how many items you haven't read (see [Feeds](#feeds)).
 - **On this computer**: the man pages, the tldr pages, and the info manuals, each one book, with the page you were on (`at jq(1)`).
+- **Docs**: the API docs you downloaded, then all of DevDocs (see [API docs](#api-docs)).
 - **Discover**: the list of free books. Type a title or an author after `/` and press `Enter` when nothing in the list matches (or `S` when something does) to also search [Project Gutenberg](https://www.gutenberg.org) and [Standard Ebooks](https://standardebooks.org); `Enter` on one of their books downloads its EPUB into the cache and opens it.
 
 `j` and `k` move, `Enter` opens a book, and `o` opens it in the browser. `/` filters by title, author, publisher, and topic as you type; `t` picks a topic, `F` a format, and `L` a language; `Esc` clears the filters. Type a URL or a path after `/` and press `Enter` to open any other book. `d` removes a book from your books (where you were in it); `D` also removes it from the cache.
@@ -160,6 +161,20 @@ full_text = true        # items open as their full article
 ```
 
 tomes fetches a feed again when it's more than an hour old; `gr` (or `:refresh`, or `tomes --refresh`) does it now. It keeps the items it has seen, also after they drop out of the feed.
+
+## API docs
+
+The documentation of a language or a library, from [DevDocs](https://devdocs.io): Python, Rust, Git, Bash, pandas, R, PostgreSQL, the web, and 840 more. A doc is downloaded once (from 1 MB for Bash to 70 MB for Rust) and then works offline; tomes gets it again when DevDocs has a newer one. It reads like a book: the outline has its kinds of entries (Built-in Functions, Modules, …) with their pages, and `Ctrl-p` searches it.
+
+``` bash
+tomes docs python              # download and read Python's documentation
+tomes docs python open         # … at open()
+tomes docs rust Vec::push
+tomes docs                     # the docs you have
+tomes docs --all               # every doc DevDocs has
+```
+
+To look something up while you read: `gK` takes the words on the cursor line (the ones before a `(` first) and opens the first that's an entry, in the docs you're reading, or those for the language of the code block (of the ones you downloaded), or the ones you used last. `:doc open` does the same for a name you type, and `:doc rust push` in other docs. When several entries fit, a list shows them. The library's Docs tab (`Space o`, then `Tab`) has the docs you downloaded, then all of DevDocs: type to filter, `Enter` downloads and opens one.
 
 ## Wikipedia
 

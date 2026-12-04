@@ -157,6 +157,8 @@
     "reference/cli/commands.md",
     "reference/cli/config.html",
     "reference/cli/config.md",
+    "reference/cli/docs.html",
+    "reference/cli/docs.md",
     "reference/cli/feeds.html",
     "reference/cli/feeds.md",
     "reference/cli/hn.html",

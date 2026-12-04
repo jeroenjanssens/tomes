@@ -145,6 +145,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://tomes.jeroenjanssens.com/reference/cli/docs.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://tomes.jeroenjanssens.com/reference/cli/feeds.html</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>

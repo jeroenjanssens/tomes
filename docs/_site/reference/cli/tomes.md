@@ -22,6 +22,7 @@ Full `--help` output
       keys       List every action with its keys (after `[keys]` in the configuration)
       hn         Read Hacker News, with the discussions: the front page, or `new`, `ask`, `show`
       slashdot   Read Slashdot, with the discussions
+      docs       API docs from DevDocs: `tomes docs` lists the ones you have, `--all` every one; `tomes docs python open` reads the entry for `open` (and downloads the docs the first time)
       help       A command's --help as a page: `tomes help rg` (`tomes --help` is tomes')
       lobsters   Read Lobsters (lobste.rs), with the discussions
       arxiv      Read an arXiv paper: `tomes arxiv 2401.04088` (its HTML version, with the math, or its abstract)
@@ -171,6 +172,9 @@ Optional.
 
 `slashdot`  
 [Read Slashdot, with the discussions](slashdot.md)
+
+`docs`  
+[API docs from DevDocs: `tomes docs` lists the ones you have, `--all` every one; `tomes docs python open` reads the entry for `open` (and downloads…](docs.md)
 
 `lobsters`  
 [Read Lobsters (lobste.rs), with the discussions](lobsters.md)

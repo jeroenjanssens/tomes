@@ -32,6 +32,9 @@ Read Hacker News, with the discussions: the front page, or `new`, `ask`, `show`
 [tomes slashdot](slashdot.md)  
 Read Slashdot, with the discussions
 
+[tomes docs](docs.md)  
+API docs from DevDocs: `tomes docs` lists the ones you have, `--all` every one; `tomes docs python open` reads the entry for `open` (and downloads…
+
 [tomes lobsters](lobsters.md)  
 Read Lobsters (lobste.rs), with the discussions
 
