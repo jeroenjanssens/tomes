@@ -41,7 +41,8 @@ use crate::theme::{ColorMode, Theme};
 use crate::{config, images, keys, layout, library, model, schemes, search, source, ui};
 
 #[derive(Parser)]
-#[command(subcommand_precedence_over_arg = true)]
+// `tomes help CMD` is a command's --help (`tomes --help` is tomes')
+#[command(subcommand_precedence_over_arg = true, disable_help_subcommand = true)]
 struct Cli {
     #[command(subcommand)]
     command: Option<Cmd>,
@@ -126,8 +127,9 @@ enum Cmd {
     Hn { list: Option<String> },
     /// Read Slashdot, with the discussions
     Slashdot,
-    /// A command's --help as a page: `tomes help rg`
-    Help { command: String },
+    /// A command's --help as a page: `tomes help rg` (`tomes --help` is
+    /// tomes')
+    Help { command: Option<String> },
     /// Read Lobsters (lobste.rs), with the discussions
     Lobsters,
     /// Read an arXiv paper: `tomes arxiv 2401.04088` (its HTML version, with
@@ -291,7 +293,7 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
         }
         Some(Cmd::Slashdot) => Some("https://slashdot.org/"),
         Some(Cmd::Lobsters) => Some("https://lobste.rs/"),
-        Some(Cmd::Help { command }) => {
+        Some(Cmd::Help { command: Some(command) }) => {
             man = format!("{}{command}", crate::cmdhelp::PREFIX);
             Some(man.as_str())
         }
@@ -693,6 +695,10 @@ fn run(profile: &Profile) -> Result<()> {
                 }
                 None => {}
             }
+            return Ok(());
+        }
+        Some(Cmd::Help { command: None }) => {
+            Cli::command().name(profile.name).print_long_help()?;
             return Ok(());
         }
         Some(Cmd::Keys) => {
@@ -1325,4 +1331,14 @@ fn walk_size(dir: &std::path::Path) -> u64 {
                 .sum()
         })
         .unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_command_line_is_well_formed() {
+        // What clap checks in debug builds only (a `help` command twice, …)
+        use clap::CommandFactory;
+        super::Cli::command().debug_assert();
+    }
 }
