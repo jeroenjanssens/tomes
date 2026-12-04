@@ -1664,3 +1664,45 @@ fn hacker_news_and_slashdot_discussions() {
     assert!(text.contains("Thursday December 03, 2026 @10:33PM · Score:4, Insightful · 1 reply"), "{text}");
     assert!(text.contains("│ lawnboy · Score:5, Informative"), "{text}");
 }
+
+// ---------------------------------------------------------------- the command palette
+
+#[test]
+fn the_command_palette_has_every_command() {
+    use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+    let mut app = reader("tests/fixtures/quarto-book/_book", "index.html", 80);
+    app.action(crate::keys::Action::Commands, None);
+    let items = |app: &crate::app::App| match &app.mode {
+        crate::app::Mode::Picker(p) => p.items.clone(),
+        _ => panic!("no picker"),
+    };
+    // Every action (but the command line and the palette itself)
+    let all = items(&app);
+    for a in crate::keys::Action::ALL {
+        if matches!(a, crate::keys::Action::Command | crate::keys::Action::Commands) {
+            continue;
+        }
+        assert!(
+            all.iter().any(|it| matches!(it.action, crate::app::PickAction::Run(x) if x == *a)),
+            "{} isn't in the palette",
+            a.name()
+        );
+    }
+    // Typing narrows it down; settings say what they are
+    for c in " wrap".chars() {
+        app.on_msg(crate::app::Msg::Key(KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE)));
+    }
+    let found = items(&app);
+    assert_eq!(found[0].text, "Long titles in the outline: wrapped or cut off");
+    assert_eq!(found[0].detail, "toggle-outline-wrap · off");
+    // A `:` command that needs a name opens the command line with it
+    app.action(crate::keys::Action::Commands, None);
+    for c in "man".chars() {
+        app.on_msg(crate::app::Msg::Key(KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE)));
+    }
+    let man = items(&app);
+    assert!(man
+        .iter()
+        .any(|it| it.detail == ":man NAME" && matches!(&it.action, crate::app::PickAction::Prompt(s) if s == "man ")));
+    assert!(man.iter().any(|it| it.detail.starts_with("man-page · gm")));
+}

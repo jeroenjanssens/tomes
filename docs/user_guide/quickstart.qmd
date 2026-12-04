@@ -74,6 +74,7 @@ The essential keys:
 | `>` `<` | Next and previous chapter (or entry of the outline) |
 | `Space e` | Show or hide the outline |
 | `/` `Ctrl-p` `Space /` | Search the page, the whole book, all your books |
+| `Ctrl-p` then `>`, or `Space p` | Every command, by name |
 | `Enter` `f` `Ctrl-o` | Follow a link, show labels for links, go back |
 | `yc` `s` | Copy the commands of a code block, send them to a terminal |
 | `Space o` | The library: your books and free books |

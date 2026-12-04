@@ -1021,7 +1021,8 @@ impl App {
                 }
             }
             let x = put(buf, inner.x + 1, y, 2, &it.icon, st.fg(theme.accent()));
-            let text = if matches!(p.kind, PickerKind::Find | PickerKind::FindAll) {
+            let palette = p.kind == PickerKind::Find && p.input.starts_with('>');
+            let text = if matches!(p.kind, PickerKind::Find | PickerKind::FindAll) && !palette {
                 search::snippet(&it.text, &p.input, tw)
             } else {
                 truncate(&it.text, tw)
@@ -1029,7 +1030,7 @@ impl App {
             // Bold the matching words
             let words: Vec<String> = p
                 .input
-                .trim_start_matches(['#', '$', '@', '!', '^'])
+                .trim_start_matches(['#', '$', '@', '!', '^', '>'])
                 .split_whitespace()
                 .map(|w| w.to_lowercase())
                 .collect();
@@ -1174,6 +1175,7 @@ impl App {
                     Action::CopyHints,
                     Action::Visual,
                     Action::Highlights,
+                    Action::Commands,
                     Action::Send,
                     Action::SendRun,
                     Action::ChooseTarget,

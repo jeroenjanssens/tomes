@@ -50,6 +50,9 @@
   a heading per thread (`za` folds it), replies in quotes. Both are in the
   library under Feeds. An address like `news.ycombinator.com/item?id=…`
   opens that story.
+- **A command palette**: `Ctrl-p`, then `>` (or `Space p`), lists every
+  command and setting with its name, keys, and whether it's on; type to
+  narrow it down, `Enter` runs one. Light or dark is in `Space T` now too.
 - `gr` fetches the book again now (a feed, Hacker News, a book on the
   web), like `:refresh`.
 - Images on other sites (in web articles and feeds) are shown, and cached.

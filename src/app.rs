@@ -64,6 +64,11 @@ pub enum PickAction {
     Style(String),
     /// Switch a setting (the toggles popup stays open)
     Toggle(Action),
+    /// From the command palette: an action, a `:` command, or a `:` command
+    /// to finish typing
+    Run(Action),
+    Exec(String),
+    Prompt(String),
     /// A man page: `grep.1`
     Man(String),
     /// A result in one of your books: (location, key, page, unit, query)
@@ -1699,7 +1704,7 @@ impl App {
         }
         self.mode = Mode::Picker(Picker {
             kind: PickerKind::Find,
-            title: " Search the book (#headings $commands @tools !figures ^footnotes) ".into(),
+            title: " Search the book (#headings $commands @tools !figures ^footnotes) · > commands ".into(),
             input: String::new(),
             items: Vec::new(),
             selected: 0,
@@ -1710,6 +1715,17 @@ impl App {
     pub fn update_find(&mut self) {
         let Mode::Picker(p) = &mut self.mode else { return };
         if p.kind != PickerKind::Find {
+            return;
+        }
+        // `>`: the commands, not the book
+        if let Some(q) = p.input.strip_prefix('>') {
+            let q = q.to_string();
+            let items = self.palette_items(&q);
+            if let Mode::Picker(p) = &mut self.mode {
+                p.items = items;
+                p.selected = 0;
+                p.scroll = 0;
+            }
             return;
         }
         let hits = self.index.search(&p.input, 200);
@@ -2142,7 +2158,137 @@ impl App {
             (Action::ToggleOutlineMarks, "Outline: ✓ after chapters you've read", self.sidebar_marks),
             (Action::ToggleCodeStyle, "Code blocks with a border", self.theme.code_border),
             (Action::ToggleSmoothScroll, "Smooth scrolling", self.config.smooth_scroll),
+            (Action::ToggleDark, "Dark", self.theme.dark),
         ]
+    }
+
+    /// What a setting is now, for the command palette (`on`, `dark`, …)
+    fn setting_of(&self, a: Action) -> Option<String> {
+        if let Some((_, _, on)) = self.toggles().into_iter().find(|t| t.0 == a) {
+            if a == Action::ToggleDark {
+                return Some(if on { "dark" } else { "light" }.into());
+            }
+            return Some(if on { "on" } else { "off" }.into());
+        }
+        match a {
+            Action::ToggleTerminal => Some(if self.term_visible { "shown" } else { "hidden" }.into()),
+            Action::ToggleColors => Some(
+                match self.theme.mode {
+                    ColorMode::Terminal => "the terminal's",
+                    ColorMode::Book => "the book's",
+                    ColorMode::Scheme => "a scheme",
+                }
+                .into(),
+            ),
+            _ => None,
+        }
+    }
+
+    /// The command palette (`Ctrl-p`, then `>`): every action and `:`
+    /// command whose words match all of `query`'s, the ones whose name
+    /// starts with it first
+    fn palette_items(&self, query: &str) -> Vec<PickItem> {
+        // `:` commands that aren't an action: (command, what it does, whether
+        // it needs more typed after it)
+        const COMMANDS: &[(&str, &str, bool)] = &[
+            ("chapter NAME", "Go to a chapter by its name or number", true),
+            ("tool NAME", "Go to a tool's section", true),
+            ("find TEXT", "Search the whole book for TEXT", true),
+            ("open LOCATION", "Open a book: a URL, a path, man:jq, tldr:tar, …", true),
+            ("man NAME", "Open a man page", true),
+            ("man", "All man pages, as one book", false),
+            ("tldr NAME", "Open a command's tldr page", true),
+            ("tldr", "All tldr pages, as one book", false),
+            ("info NAME", "Open an info manual", true),
+            ("info", "About this book: its format, address, and pages", false),
+            ("hn", "Hacker News, with the comments", false),
+            ("hn LIST", "Hacker News at a list: top, new, ask, show", true),
+            ("slashdot", "Slashdot, with the comments", false),
+            ("scheme NAME", "Use a color scheme", true),
+            ("style NAME", "Use a style preset", true),
+            ("colors terminal", "Colors: the terminal's", false),
+            ("colors book", "Colors: the book's", false),
+            ("colors scheme", "Colors: a color scheme", false),
+            ("light", "Light mode", false),
+            ("dark", "Dark mode", false),
+            ("width N", "Make the text N columns wide", true),
+            ("note TEXT", "A note on the paragraph at the cursor", true),
+            ("target tmux", "Send commands to another tmux pane", false),
+            ("target terminal", "Send commands to the terminal inside the reader", false),
+            ("target clipboard", "Copy commands instead of sending them", false),
+            ("target auto", "Send commands where it makes sense", false),
+            ("run docker", "Run commands in the book's Docker image", false),
+            ("run local", "Run commands on this computer", false),
+            ("set scrolloff=N", "Keep N lines around the cursor", true),
+            ("set fold=N", "Fold output longer than N lines", true),
+            ("reload", "Read the configuration again", false),
+            ("quit", "Quit", false),
+        ];
+        let words: Vec<String> = query.split_whitespace().map(|w| w.to_lowercase()).collect();
+        let matches = |hay: &str| {
+            let hay = hay.to_lowercase();
+            words.iter().all(|w| hay.contains(w.as_str()))
+        };
+        let mut found: Vec<(bool, PickItem)> = Vec::new();
+        for &a in Action::ALL {
+            if matches!(a, Action::Commands | Action::Command) {
+                continue;
+            }
+            let keys = self.keymap.keys_for(a);
+            let mut detail = vec![a.name().to_string()];
+            if !keys.is_empty() {
+                detail.push(keys.join("  "));
+            }
+            if let Some(s) = self.setting_of(a) {
+                detail.push(s);
+            }
+            let hay = format!("{} {}", a.help(), detail.join(" "));
+            if matches(&hay) {
+                let first = words.first().is_some_and(|w| a.name().starts_with(w.as_str()));
+                let icon = if self.setting_of(a).is_some() { "⚙" } else { "›" };
+                found.push((
+                    first,
+                    PickItem {
+                        icon: icon.into(),
+                        text: a.help().into(),
+                        detail: detail.join(" · "),
+                        action: PickAction::Run(a),
+                    },
+                ));
+            }
+        }
+        for (cmd, what, more) in COMMANDS {
+            let hay = format!("{what} :{cmd}");
+            if matches(&hay) {
+                let name = cmd.split(' ').next().unwrap_or(cmd);
+                let first = words.first().is_some_and(|w| name.starts_with(w.as_str()));
+                let action = if *more {
+                    // `man NAME`: type the name on the command line
+                    let fixed: Vec<&str> = cmd.split(' ').take_while(|w| w.chars().any(|c| c.is_lowercase())).collect();
+                    let fixed = fixed.join(" ").split('=').next().unwrap_or("").to_string();
+                    let sep = if cmd.contains('=') { "=" } else { " " };
+                    PickAction::Prompt(format!("{fixed}{sep}"))
+                } else {
+                    PickAction::Exec(cmd.to_string())
+                };
+                found.push((
+                    first,
+                    PickItem { icon: ":".into(), text: (*what).into(), detail: format!(":{cmd}"), action },
+                ));
+            }
+        }
+        // Names that start with what you typed first (the order stays otherwise)
+        found.sort_by_key(|(first, _)| !first);
+        found.into_iter().map(|(_, it)| it).collect()
+    }
+
+    /// `Space p`: the command palette
+    fn open_commands(&mut self) {
+        self.open_find();
+        if let Mode::Picker(p) = &mut self.mode {
+            p.input = ">".into();
+        }
+        self.update_find();
     }
 
     /// `Space T`: settings to switch on and off; `Enter` switches one and
@@ -2441,6 +2587,9 @@ impl App {
                     self.open_book(&location);
                 }
             }
+            PickAction::Run(a) => self.action(a, None),
+            PickAction::Exec(cmd) => self.run_command(&cmd),
+            PickAction::Prompt(start) => self.mode = Mode::Command { input: start },
             PickAction::Toggle(a) => {
                 self.action(a, None);
                 let at = self.toggles().iter().position(|t| t.0 == a).unwrap_or(0);
@@ -3451,6 +3600,7 @@ impl App {
             Action::GotoMark => self.mode = Mode::Mark { set: false },
             Action::Bookmark => self.add_bookmark(),
             Action::Bookmarks => self.open_bookmarks(),
+            Action::Commands => self.open_commands(),
             Action::Highlights => self.open_highlights(),
             Action::Visual => self.mode = Mode::Visual { anchor: self.cursor },
             Action::Command => self.mode = Mode::Command { input: String::new() },

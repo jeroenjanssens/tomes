@@ -10,8 +10,14 @@ macro_rules! actions {
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum Action { $($variant),* }
         impl Action {
+            /// Every action, in the order of the help screen's groups
+            pub const ALL: &'static [Action] = &[$(Action::$variant),*];
             pub fn help(self) -> &'static str {
                 match self { $(Action::$variant => $help),* }
+            }
+            /// The name for `[keys]` in the configuration (`next-chapter`)
+            pub fn name(self) -> &'static str {
+                match self { $(Action::$variant => $name),* }
             }
             pub fn from_name(s: &str) -> Option<Action> {
                 match s { $($name => Some(Action::$variant),)* _ => None }
@@ -90,6 +96,7 @@ actions! {
     Visual => "visual", "Select lines (y copies, h highlights, n adds a note)";
     Highlights => "highlights", "Your highlights and notes in this book";
     Command => "command", "Command line";
+    Commands => "commands", "Every command, by name (also Ctrl-p, then >)";
     Help => "help", "Show the keys";
     Quit => "quit", "Quit";
     ToggleSidebar => "toggle-sidebar", "Show or hide the outline";
@@ -270,6 +277,7 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> 0", Action::ResetWidth),
     ("<leader> T", Action::Toggles),
     ("<leader> h", Action::Highlights),
+    ("<leader> p", Action::Commands),
 ];
 
 const LESS: &[(&str, Action)] = &[

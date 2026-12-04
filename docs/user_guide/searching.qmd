@@ -38,7 +38,9 @@ under the cursor. The search ignores case unless you type a capital.
 
 ## In the whole book
 
-`Ctrl-p` searches every chapter and goes to the exact line.
+`Ctrl-p` searches every chapter and goes to the exact line. Type `>`
+first to find a command instead (see [the command
+palette](configuration.qmd#the-command-palette)).
 The book's pages load in the background as soon as tomes starts, so the
 search covers the whole book after a moment.
 
