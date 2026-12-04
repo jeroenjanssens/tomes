@@ -1891,7 +1891,15 @@ impl App {
                     .map(|d| d.as_secs())
                     .unwrap_or(0);
                 let with_note = note.is_some();
-                st.highlights.push(crate::config::Highlight { page, units, chapter, text, note, created });
+                st.highlights.push(crate::config::Highlight {
+                    page,
+                    units,
+                    chapter,
+                    text,
+                    note,
+                    created,
+                    ..Default::default()
+                });
                 self.toast(if with_note {
                     "Note saved · Space h lists your highlights and notes"
                 } else {

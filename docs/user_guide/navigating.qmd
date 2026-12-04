@@ -136,6 +136,17 @@ tomes notes                          # every book with highlights
 tomes notes https://r4ds.hadley.nz/  # one book
 ```
 
+To keep them elsewhere:
+
+```bash
+tomes notes --format obsidian --out ~/Vault/Books   # a file per book, with front matter
+tomes notes --format readwise > highlights.csv      # Readwise's CSV, to import
+```
+
+`tomes review` shows a few highlights to look at again (`tomes review 10`
+for more): the ones that are due first. One you've seen comes back after a
+day, then two, four, and so on.
+
 The colors are the style elements `highlight` and `highlight.note` (see
 [Styling](styling.qmd)).
 

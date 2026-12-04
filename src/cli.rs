@@ -144,7 +144,23 @@ enum Cmd {
     Reddit { subreddit: String },
     /// Print your highlights and notes as Markdown: of one book (a URL or a
     /// path), or of all your books
-    Notes { book: Option<String> },
+    Notes {
+        book: Option<String>,
+        /// markdown, obsidian (front matter, a file per book with --out), or
+        /// readwise (its CSV)
+        #[arg(long, default_value = "markdown")]
+        format: String,
+        /// A directory for the files (with --format obsidian): your vault
+        #[arg(long, value_name = "DIR")]
+        out: Option<PathBuf>,
+    },
+    /// A few highlights to look at again: the ones that are due (after 1,
+    /// 2, 4, … days), then the ones you saw least lately
+    Review {
+        /// How many
+        #[arg(default_value_t = 5)]
+        n: usize,
+    },
     /// List your feeds, with how many items you haven't read; `--import`
     /// adds the feeds of an OPML file (from another feed reader) to your list
     Feeds {
@@ -692,7 +708,18 @@ fn run(profile: &Profile) -> Result<()> {
             }
             return Ok(());
         }
-        Some(Cmd::Notes { book }) => {
+        Some(Cmd::Review { n }) => {
+            let mut state = State::load();
+            match crate::notes::review(&mut state, *n) {
+                Some(text) => {
+                    say!("{text}");
+                    state.save();
+                }
+                None => say!("No highlights yet (in the reader: v selects lines, h highlights them, n adds a note)"),
+            }
+            return Ok(());
+        }
+        Some(Cmd::Notes { book, format, out }) => {
             let state = State::load();
             let key = match book {
                 Some(b) => Some(source::open_location(b)?.key()),
@@ -708,7 +735,29 @@ fn run(profile: &Profile) -> Result<()> {
                 return Ok(());
             }
             books.sort_by_key(|(_, b)| std::cmp::Reverse(b.opened));
-            say!("{}", crate::notes::markdown(&books));
+            match (format.as_str(), out) {
+                ("markdown", None) => say!("{}", crate::notes::markdown(&books)),
+                ("obsidian", None) => {
+                    for (k, b) in &books {
+                        say!("{}\n", crate::notes::obsidian(k, b));
+                    }
+                }
+                ("obsidian" | "markdown", Some(dir)) => {
+                    std::fs::create_dir_all(dir)?;
+                    for (k, b) in &books {
+                        let file = dir.join(crate::notes::file_name(k, b));
+                        let text = if format == "obsidian" {
+                            crate::notes::obsidian(k, b)
+                        } else {
+                            crate::notes::markdown(&[(k, b)])
+                        };
+                        std::fs::write(&file, text + "\n")?;
+                        say!("{}", file.display());
+                    }
+                }
+                ("readwise", _) => say!("{}", crate::notes::readwise(&books)),
+                (f, _) => bail!("no format {f:?} (markdown, obsidian, readwise)"),
+            }
             return Ok(());
         }
         Some(Cmd::Feeds { import }) => {

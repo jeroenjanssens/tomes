@@ -86,6 +86,10 @@
 - **Reading time**: the status line says how long the rest of the chapter
   and of the book take to read (`8 min · 3.4 h left`); `Space T` or
   `reading_time = false` turns it off.
+- **Highlights out, and back**: `tomes notes --format obsidian` (front
+  matter, a file per book with `--out DIR`) and `--format readwise` (its
+  CSV). `tomes review` shows a few highlights again, at growing intervals
+  (1, 2, 4, … days).
 - `gr` fetches the book again now (a feed, Hacker News, a book on the
   web), like `:refresh`.
 - Images on other sites (in web articles and feeds) are shown, and cached.

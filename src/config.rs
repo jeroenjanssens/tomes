@@ -301,6 +301,10 @@ pub struct Highlight {
     pub note: Option<String>,
     /// Seconds since 1970
     pub created: u64,
+    /// `tomes review`: when it was last shown, and the days until the next
+    /// time (doubling each time)
+    pub reviewed: u64,
+    pub interval: u32,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
