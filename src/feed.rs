@@ -419,9 +419,6 @@ impl FeedSource {
                 (crate::news::address(crate::news::Site::Hn("")), all)
             }
             Some(s) => {
-                if matches!(s, crate::news::Site::Reddit(_)) && crate::config::Config::load().0.reddit.is_none() {
-                    anyhow::bail!("{}", crate::news::REDDIT_HOW);
-                }
                 let a = crate::news::address(s);
                 let f = load(&a, Some(s), refresh)?;
                 (a, f)

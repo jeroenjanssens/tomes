@@ -2353,7 +2353,6 @@ impl App {
             ("hn LIST", "Hacker News at a list: top, new, ask, show", true),
             ("slashdot", "Slashdot, with the comments", false),
             ("lobsters", "Lobsters (lobste.rs), with the comments", false),
-            ("reddit SUBREDDIT", "A subreddit, with the comments (needs an API key)", true),
             ("wikipedia TITLE", "A Wikipedia article (fr:Paris for another language)", true),
             ("help COMMAND", "A command's --help, as a page", true),
             ("arxiv NUMBER", "An arXiv paper (2401.04088): its HTML version, with the math", true),
@@ -4334,10 +4333,6 @@ impl App {
                 }
                 self.open_book(&format!("{}{}", crate::wikipedia::PREFIX, arg.trim()));
             }
-            "reddit" if !arg.is_empty() => {
-                self.remember_book();
-                self.open_book(&format!("https://www.reddit.com/r/{}/", arg.trim().trim_start_matches("r/")));
-            }
             "tldr" if !arg.is_empty() => self.open_tldr(arg),
             "tldr" => {
                 self.remember_book();
@@ -4896,7 +4891,6 @@ const COMMANDS: &[&str] = &[
     "hn",
     "slashdot",
     "lobsters",
-    "reddit",
     "wikipedia",
     "arxiv",
     "find",

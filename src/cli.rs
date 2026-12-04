@@ -141,9 +141,6 @@ enum Cmd {
         #[arg(required = true, num_args = 1..)]
         title: Vec<String>,
     },
-    /// Read a subreddit, with the comments (`tomes reddit rust`); needs an
-    /// API key of yours in config.toml (see the user guide)
-    Reddit { subreddit: String },
     /// Print your highlights and notes as Markdown: of one book (a URL or a
     /// path), or of all your books
     Notes {
@@ -305,10 +302,6 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
         }
         Some(Cmd::Wikipedia { title }) => {
             man = format!("{}{}", crate::wikipedia::PREFIX, title.join(" "));
-            Some(man.as_str())
-        }
-        Some(Cmd::Reddit { subreddit }) => {
-            man = format!("https://www.reddit.com/r/{}/", subreddit.trim_start_matches("r/").trim_matches('/'));
             Some(man.as_str())
         }
         Some(Cmd::Info { manual }) => {

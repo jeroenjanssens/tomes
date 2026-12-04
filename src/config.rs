@@ -80,9 +80,6 @@ pub struct Config {
     /// Actions and their keys (instead of their own): `next-chapter =
     /// ["ctrl-n", "g t"]`; the older `"ctrl-n" = "next-chapter"` adds a key
     pub keys: HashMap<String, crate::keys::KeyValue>,
-    /// Reddit's API key (a "script" app of yours): Reddit can't be read
-    /// without one
-    pub reddit: Option<RedditKey>,
     /// Read a book from the web from the cache for this many days after
     /// downloading it, then check the web again (0: always check)
     pub cache_days: u64,
@@ -123,7 +120,6 @@ impl Default for Config {
             smooth_scroll: false,
             keys_preset: "vim".into(),
             keys: HashMap::new(),
-            reddit: None,
             cache_days: 7,
             library_url: crate::library::DEFAULT_URL.into(),
             cover_width: 20,
@@ -243,13 +239,6 @@ pub fn set_values(path: &std::path::Path, values: &[(&str, toml::Value)]) -> any
     toml::from_str::<Config>(&out).map_err(|e| anyhow::anyhow!("the file wouldn't be valid: {}", e.message()))?;
     std::fs::write(path, out)?;
     Ok(())
-}
-
-#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
-#[serde(deny_unknown_fields)]
-pub struct RedditKey {
-    pub client_id: String,
-    pub client_secret: String,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]

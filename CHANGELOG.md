@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Reddit is gone again: it can only be read with an API key of your own,
+  which is more trouble than it's worth. `[reddit]` in `config.toml` is
+  now an error (`tomes config --check` says so).
+
 ## 0.3.0 (2026-12-04)
 
 - **All tldr pages as one book**: `tomes tldr` (or `:tldr`) has every

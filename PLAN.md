@@ -1129,3 +1129,5 @@ What turned out differently in section 6:
 - Step 13: Project Gutenberg was back, and its search and downloads work
   as the parser expected.
 
+- After 0.3.0: Reddit is out again (Jeroen: "forget about Reddit"), since
+  it needs an API key of your own.
