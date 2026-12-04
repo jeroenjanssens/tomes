@@ -70,7 +70,8 @@ shows how to write it the new way.
 `Ctrl-p` searches the book; type `>` first and it lists every command
 instead (`Space p` opens it like that). Each one shows its name, its keys,
 and, for a setting, whether it's on. Type a few words to narrow it down
-(`>outline`, `>dark`, `>man`), and `Enter` runs the one you picked. A
+(`>outline`, `>dark`, `>man`), and `Enter` runs the one you picked. The
+commands you used last come first. A
 command that needs something more (`:man NAME`, `:width N`) opens the
 command line with the start typed for you.
 

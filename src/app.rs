@@ -2380,9 +2380,29 @@ impl App {
                 ));
             }
         }
-        // Names that start with what you typed first (the order stays otherwise)
-        found.sort_by_key(|(first, _)| !first);
+        // Names that start with what you typed first, then the ones you used
+        // lately (the last first); the order stays otherwise
+        let recent = |it: &PickItem| {
+            let id = match &it.action {
+                PickAction::Run(a) => a.name().to_string(),
+                PickAction::Exec(c) => format!(":{c}"),
+                PickAction::Prompt(c) => format!(":{c}"),
+                _ => String::new(),
+            };
+            self.state.recent_commands.iter().position(|r| *r == id).unwrap_or(usize::MAX)
+        };
+        found.sort_by_key(|(first, it)| (!first || words.is_empty(), recent(it)));
         found.into_iter().map(|(_, it)| it).collect()
+    }
+
+    /// A command from the palette, for the next time: the last 20, the last
+    /// first
+    fn used_command(&mut self, id: &str) {
+        let r = &mut self.state.recent_commands;
+        r.retain(|x| x != id);
+        r.insert(0, id.to_string());
+        r.truncate(20);
+        self.state.save();
     }
 
     /// `Space p`: the command palette
@@ -2690,9 +2710,18 @@ impl App {
                     self.open_book(&location);
                 }
             }
-            PickAction::Run(a) => self.action(a, None),
-            PickAction::Exec(cmd) => self.run_command(&cmd),
-            PickAction::Prompt(start) => self.mode = Mode::Command { input: start },
+            PickAction::Run(a) => {
+                self.used_command(a.name());
+                self.action(a, None);
+            }
+            PickAction::Exec(cmd) => {
+                self.used_command(&format!(":{cmd}"));
+                self.run_command(&cmd);
+            }
+            PickAction::Prompt(start) => {
+                self.used_command(&format!(":{start}"));
+                self.mode = Mode::Command { input: start };
+            }
             PickAction::Toggle(a) => {
                 self.action(a, None);
                 let at = self.toggles().iter().position(|t| t.0 == a).unwrap_or(0);

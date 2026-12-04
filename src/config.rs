@@ -299,6 +299,8 @@ pub struct State {
     pub sidebar: Option<bool>,
     pub sidebar_wrap: Option<bool>,
     pub sidebar_marks: Option<bool>,
+    /// The command palette's commands you used, the last first
+    pub recent_commands: Vec<String>,
     pub run_in: Option<RunIn>,
     pub sidebar_width: Option<u16>,
     pub code_blocks: Option<String>,

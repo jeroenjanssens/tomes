@@ -1705,6 +1705,15 @@ fn the_command_palette_has_every_command() {
         .iter()
         .any(|it| it.detail == ":man NAME" && matches!(&it.action, crate::app::PickAction::Prompt(s) if s == "man ")));
     assert!(man.iter().any(|it| it.detail.starts_with("man-page · gm")));
+    // What you used comes first the next time
+    app.mode = crate::app::Mode::Normal;
+    app.action(crate::keys::Action::Commands, None);
+    for c in "wrap".chars() {
+        app.on_msg(crate::app::Msg::Key(KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE)));
+    }
+    app.on_msg(crate::app::Msg::Key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)));
+    app.action(crate::keys::Action::Commands, None);
+    assert!(matches!(items(&app)[0].action, crate::app::PickAction::Run(crate::keys::Action::ToggleOutlineWrap)));
 }
 
 // ---------------------------------------------------------------- settings
