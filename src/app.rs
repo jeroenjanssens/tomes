@@ -3698,7 +3698,9 @@ impl App {
             "refresh" => self.refresh_book(),
             "reload" => self.reload_config(),
             "info" if !arg.is_empty() => {
-                self.remember_book();
+                if self.book.source.key() != crate::info::PREFIX {
+                    self.remember_book();
+                }
                 self.open_book(&format!("{}{arg}", crate::info::PREFIX));
             }
             "info" => {

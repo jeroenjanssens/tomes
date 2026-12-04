@@ -1386,3 +1386,32 @@ fn man_pages_as_one_book() {
         ]
     );
 }
+
+#[test]
+fn info_manuals_as_one_book() {
+    let dirs = [root().join("tests/fixtures/texinfo/info")];
+    let source = crate::info::InfoCollection::from_dirs(&dirs, "companion").unwrap();
+    use crate::source::Source;
+    assert_eq!(source.wanted().as_deref(), Some("companion/Top.html"));
+    assert_eq!(source.key(), "info:");
+    let mut book = Book::open(Arc::new(source)).unwrap();
+    assert_eq!(book.format.name(), "Info");
+    assert_eq!(book.info.title, "Info manuals");
+    // The manuals (by title), their nodes one deeper
+    let outline: Vec<(&str, u8)> = book.entries().iter().map(|c| (c.title.as_str(), c.depth)).collect();
+    assert_eq!(
+        outline[..4],
+        [("Info manuals", 0), ("The Companion Manual", 0), ("Notes", 1), ("The Fixture Manual", 0)]
+    );
+    assert!(outline[4..].iter().all(|(_, d)| *d >= 1));
+    // The `dir` file's description, and a reference to the other manual as
+    // a link
+    let start = book.page("index.html").unwrap();
+    let text: String = lay(&start, 100).lines.iter().map(|l| l.text()).collect::<Vec<_>>().join("\n");
+    assert!(text.contains("A manual that refers to another one."), "{text}");
+    let top = book.page("companion/Top.html").unwrap();
+    let links: Vec<&str> = top.links.iter().map(|l| l.href.as_str()).collect();
+    assert!(links.contains(&"fixture/Top.html"), "{links:?}");
+    assert!(links.contains(&"fixture/Usage.html"), "{links:?}");
+    assert!(book.page("fixture/Usage.html").is_some());
+}

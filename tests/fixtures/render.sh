@@ -82,6 +82,10 @@ texinfo() {
     mkdir -p texinfo/info texinfo/info-split
     "$makeinfo" --no-split -o texinfo/info/fixture.info texinfo/src/fixture.texi
     "$makeinfo" --split-size=300 -o texinfo/info-split/fixture.info texinfo/src/fixture.texi
+    # A second manual that refers to the first, and a `dir` that lists both
+    "$makeinfo" --no-split -o texinfo/info/companion.info texinfo/src/companion.texi
+    rm -f texinfo/info/dir
+    for f in texinfo/info/*.info; do "$(dirname "$makeinfo")/install-info" "$f" texinfo/info/dir; done
 }
 
 # Man pages: mandoc's HTML of grep(1) and sed(1) (one links the other),

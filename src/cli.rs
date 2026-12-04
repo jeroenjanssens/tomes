@@ -103,8 +103,9 @@ enum Cmd {
     },
     /// Open the library: your books, and free books to read
     Library,
-    /// Read an info manual: `tomes info sed` (or a file, `tomes info sed.info`)
-    Info { manual: String },
+    /// Read the info manuals: all of them (`tomes info`), or one (`tomes info
+    /// sed`, or a file: `tomes info sed.info`)
+    Info { manual: Option<String> },
     /// Read the tldr pages, the common uses of commands: all of them (`tomes
     /// tldr`), or one (`tomes tldr tar`); from tealdeer's cache, or the web
     Tldr {
@@ -235,7 +236,7 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
     let location = match &cli.command {
         Some(Cmd::Open { location }) => Some(location.as_str()),
         Some(Cmd::Info { manual }) => {
-            man = format!("{}{manual}", crate::info::PREFIX);
+            man = format!("{}{}", crate::info::PREFIX, manual.as_deref().unwrap_or(""));
             Some(man.as_str())
         }
         Some(Cmd::Tldr { name }) => {

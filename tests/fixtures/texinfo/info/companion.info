@@ -1,0 +1,40 @@
+This is companion.info, produced by makeinfo version 7.3 from
+companion.texi.
+
+INFO-DIR-SECTION Fixtures
+START-INFO-DIR-ENTRY
+* Companion: (companion).       A manual that refers to another one.
+END-INFO-DIR-ENTRY
+
+
+File: companion.info,  Node: Top,  Next: Notes,  Up: (dir)
+
+The Companion Manual
+********************
+
+This manual goes with the fixture manual.  *Note (fixture)Top::, for the
+whole story, or see *note (fixture)Usage::.
+
+* Menu:
+
+* Notes::       A few notes.
+
+
+File: companion.info,  Node: Notes,  Prev: Top,  Up: Top
+
+1 Notes
+*******
+
+Read the fixture manual first.
+
+
+Tag Table:
+Node: Top215
+Node: Notes477
+
+End Tag Table
+
+
+Local Variables:
+coding: utf-8
+End:

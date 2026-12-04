@@ -517,7 +517,11 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
         return Ok(std::sync::Arc::new(crate::tldr::TldrSource::new(name)?));
     }
     if let Some(spec) = location.strip_prefix(crate::info::PREFIX) {
-        return Ok(std::sync::Arc::new(crate::info::InfoSource::new(spec)?));
+        // A file is a book of its own; a name, or none, is all manuals
+        if Path::new(spec).is_file() {
+            return Ok(std::sync::Arc::new(crate::info::InfoSource::new(spec)?));
+        }
+        return Ok(std::sync::Arc::new(crate::info::InfoCollection::new(spec)?));
     }
     let expanded = match location.strip_prefix("~/") {
         Some(rest) => dirs::home_dir().map(|h| h.join(rest)).unwrap_or_else(|| PathBuf::from(location)),

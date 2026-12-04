@@ -127,17 +127,32 @@ fn escape(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
+/// Where a reference goes: `Overview` is `Overview.html`; `(sed)Overview`,
+/// in another manual, is `../sed/Overview.html` when all manuals are one
+/// book (`cross`), and nowhere otherwise
+fn target(node: &str, cross: bool) -> Option<String> {
+    let node = node.trim();
+    match node.strip_prefix('(').and_then(|r| r.split_once(')')) {
+        Some((manual, rest)) if cross => {
+            let manual = manual.trim_end_matches(".info");
+            Some(format!("../{manual}/{}", page_of(if rest.trim().is_empty() { "Top" } else { rest.trim() })))
+        }
+        Some(_) => None,
+        None => Some(page_of(node)),
+    }
+}
+
 /// `*Note Overview::` and `*note Invoking: Invoking sed.` as links, and
 /// footnote marks (`word(1)`) as links to the footnotes
-fn link_notes(text: &str) -> String {
+fn link_notes(text: &str, cross: bool) -> String {
     let marks = regex::Regex::new(r"(\w|[.,;:!?)])\((\d+)\)").expect("a regex");
-    let html = link_notes_only(text);
+    let html = link_notes_only(text, cross);
     marks
         .replace_all(&html, r##"$1<a href="#fn$2" class="footnote-ref" role="doc-noteref"><sup>$2</sup></a>"##)
         .to_string()
 }
 
-fn link_notes_only(text: &str) -> String {
+fn link_notes_only(text: &str, cross: bool) -> String {
     let re =
         regex::Regex::new(r"\*[Nn]ote[ \n]+([^:*]+?)::|\*[Nn]ote[ \n]+([^:*]+?):[ \n]+([^.,]+)[.,]").expect("a regex");
     let mut out = String::new();
@@ -153,11 +168,10 @@ fn link_notes_only(text: &str) -> String {
         let (label, node) = (squash(label), squash(node));
         // `*Note` stands for "See"; `*note` follows a "see" of its own
         let see = if m.as_str().starts_with("*N") { "See " } else { "" };
-        if node.starts_with('(') {
-            // Another manual: as text
-            out.push_str(&escape(&format!("{see}{label}")));
-        } else {
-            out.push_str(&format!("{see}<a href=\"{}\">{}</a>", page_of(&node), escape(&label)));
+        match target(&node, cross) {
+            Some(href) => out.push_str(&format!("{see}<a href=\"{href}\">{}</a>", escape(&label))),
+            // Another manual, in a book of its own: as text
+            None => out.push_str(&escape(&format!("{see}{label}"))),
         }
         // Keep the punctuation that ended a `*note Label: Node.`
         if c.get(3).is_some() {
@@ -188,14 +202,14 @@ fn underline_level(line: &str, above: &str) -> Option<u8> {
 }
 
 /// A node's text as HTML
-pub fn node_html(node: &Node) -> String {
+pub fn node_html(node: &Node, cross: bool) -> String {
     let lines: Vec<&str> = node.text.lines().collect();
     let mut body = String::new();
     let mut i = 0;
     let mut para: Vec<String> = Vec::new();
     let flush = |body: &mut String, para: &mut Vec<String>| {
         if !para.is_empty() {
-            body.push_str(&format!("<p>{}</p>\n", link_notes(&para.join("\n"))));
+            body.push_str(&format!("<p>{}</p>\n", link_notes(&para.join("\n"), cross)));
             para.clear();
         }
     };
@@ -222,7 +236,7 @@ pub fn node_html(node: &Node) -> String {
                     text.push_str(lines[i].trim());
                     i += 1;
                 }
-                body.push_str(&format!("<li id=\"fn{n}\"><p>{}</p></li>\n", link_notes(&text)));
+                body.push_str(&format!("<li id=\"fn{n}\"><p>{}</p></li>\n", link_notes(&text, cross)));
                 continue;
             }
             i += 1;
@@ -267,12 +281,14 @@ pub fn node_html(node: &Node) -> String {
                         ),
                         _ => break,
                     };
-                    body.push_str(&format!(
-                        "<li><a href=\"{}\">{}</a>{}</li>\n",
-                        page_of(node.trim()),
-                        escape(label.trim()),
-                        if what.trim().is_empty() { String::new() } else { format!(": {}", escape(what.trim())) }
-                    ));
+                    let what =
+                        if what.trim().is_empty() { String::new() } else { format!(": {}", escape(what.trim())) };
+                    match target(node, cross) {
+                        Some(href) => {
+                            body.push_str(&format!("<li><a href=\"{href}\">{}</a>{what}</li>\n", escape(label.trim())))
+                        }
+                        None => body.push_str(&format!("<li>{}{what}</li>\n", escape(label.trim()))),
+                    }
                 } else if (!t.trim().is_empty() && !t.starts_with(' ')) || t.trim().starts_with("----------") {
                     break;
                 }
@@ -308,7 +324,7 @@ pub fn node_html(node: &Node) -> String {
             }
             let indented = lines.get(j).is_some_and(|n| n.starts_with("     ") && !n.trim().is_empty());
             if indented && j - i <= 4 && lines[i..j].iter().all(|t| t.trim().chars().count() < 60) {
-                let terms: Vec<String> = lines[i..j].iter().map(|t| link_notes(t.trim())).collect();
+                let terms: Vec<String> = lines[i..j].iter().map(|t| link_notes(t.trim(), cross)).collect();
                 let mut dd = Vec::new();
                 let mut k = j;
                 while k < lines.len() && lines[k].starts_with("     ") && !lines[k].trim().is_empty() {
@@ -318,7 +334,7 @@ pub fn node_html(node: &Node) -> String {
                 body.push_str(&format!(
                     "<dl><dt>{}</dt><dd><p>{}</p></dd></dl>\n",
                     terms.join(", "),
-                    link_notes(&dd.join("\n"))
+                    link_notes(&dd.join("\n"), cross)
                 ));
                 i = k;
                 continue;
@@ -352,56 +368,187 @@ impl InfoSource {
             find(spec).ok_or_else(|| anyhow::anyhow!("no info manual for {spec}"))?
         };
         let nodes = nodes(&path).ok_or_else(|| anyhow::anyhow!("{}: not an info file", path.display()))?;
-        // The title: the Top node's first heading
-        let top = nodes.iter().find(|n| n.name == "Top").unwrap_or(&nodes[0]);
-        let title = top
-            .text
-            .lines()
-            .zip(top.text.lines().skip(1))
-            .find(|(l, n)| underline_level(n, l).is_some())
-            .map(|(l, _)| l.trim().to_string())
-            .unwrap_or_else(|| path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default());
+        let title = title_of(&nodes, &path);
         Ok(InfoSource { path, nodes, title })
     }
 
     /// The outline: every node but Top and the indexes, nested by `Up:`
     fn outline(&self) -> String {
-        let depth = |n: &Node| {
-            let mut d = 0;
-            let mut up = n.up.clone();
-            while let Some(u) = up {
-                if u == "Top" || d > 8 {
-                    break;
-                }
-                d += 1;
-                up = self.nodes.iter().find(|x| x.name == u).and_then(|x| x.up.clone());
-            }
-            d
-        };
         let mut nav = String::from("<nav id=\"tomes-files\"><ul>");
         nav.push_str(&format!("<li data-depth=\"0\"><a href=\"{}\">{}</a></li>", page_of("Top"), escape(&self.title)));
-        for n in &self.nodes {
-            if n.name == "Top" || n.name.ends_with("Index") {
-                continue;
-            }
-            // The number and title from the node's heading, if it has one
-            let heading = n
-                .text
-                .lines()
-                .zip(n.text.lines().skip(1))
-                .find(|(l, nx)| underline_level(nx, l).is_some())
-                .map(|(l, _)| l.trim().to_string())
-                .unwrap_or_else(|| n.name.clone());
-            nav.push_str(&format!(
-                "<li data-depth=\"{}\"><a href=\"{}\">{}</a></li>",
-                depth(n),
-                page_of(&n.name),
-                escape(&heading)
-            ));
-        }
+        nav.push_str(&outline_items(&self.nodes, "", 0));
         nav.push_str("</ul></nav>");
         nav
     }
+}
+
+/// A manual's title: the Top node's first heading
+fn title_of(nodes: &[Node], path: &Path) -> String {
+    let top = nodes.iter().find(|n| n.name == "Top").unwrap_or(&nodes[0]);
+    top.text
+        .lines()
+        .zip(top.text.lines().skip(1))
+        .find(|(l, n)| underline_level(n, l).is_some())
+        .map(|(l, _)| l.trim().to_string())
+        .unwrap_or_else(|| manual_name(path))
+}
+
+/// `bash.info.gz` is `bash`
+fn manual_name(path: &Path) -> String {
+    let n = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    let n = n.strip_suffix(".gz").unwrap_or(&n);
+    n.strip_suffix(".info").unwrap_or(n).to_string()
+}
+
+/// Every manual in these directories (the first of a name winning), and
+/// what their `dir` files say about them
+fn manuals(dirs: &[PathBuf]) -> (Vec<PathBuf>, std::collections::HashMap<String, String>) {
+    let mut found = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    let mut about = std::collections::HashMap::new();
+    let entry = regex::Regex::new(r"^\* [^:]+: \(([^)]+)\)[^.]*\.\s+(.+)$").expect("a regex");
+    for d in dirs {
+        let Ok(files) = std::fs::read_dir(d) else { continue };
+        let mut files: Vec<PathBuf> = files.flatten().map(|f| f.path()).collect();
+        files.sort();
+        for f in files {
+            let n = f.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+            if n == "dir" || n == "dir.gz" {
+                for l in read_maybe_gz(&f).unwrap_or_default().lines() {
+                    if let Some(c) = entry.captures(l) {
+                        let manual = c[1].trim_end_matches(".info").to_string();
+                        about.entry(manual).or_insert_with(|| c[2].trim().to_string());
+                    }
+                }
+                continue;
+            }
+            if (n.ends_with(".info") || n.ends_with(".info.gz")) && f.is_file() && seen.insert(manual_name(&f)) {
+                found.push(f);
+            }
+        }
+    }
+    (found, about)
+}
+
+/// All info manuals, as one book: `bash/Top.html` is the Top node of the
+/// Bash manual, and references between manuals are links
+pub struct InfoCollection {
+    /// (name, title, nodes), by title
+    manuals: Vec<(String, String, Vec<Node>)>,
+    about: std::collections::HashMap<String, String>,
+    wanted: Option<String>,
+}
+
+impl InfoCollection {
+    /// All manuals, opened at one (`bash`) if asked
+    pub fn new(name: &str) -> anyhow::Result<Self> {
+        Self::from_dirs(&info_dirs(), name)
+    }
+
+    pub fn from_dirs(dirs: &[PathBuf], name: &str) -> anyhow::Result<Self> {
+        let (files, about) = manuals(dirs);
+        let mut manuals: Vec<(String, String, Vec<Node>)> = files
+            .iter()
+            .filter_map(|f| {
+                let nodes = nodes(f)?;
+                Some((manual_name(f), title_of(&nodes, f), nodes))
+            })
+            .collect();
+        if manuals.is_empty() {
+            anyhow::bail!("no info manuals found (INFOPATH, /usr/share/info, …)");
+        }
+        manuals.sort_by_key(|(_, t, _)| t.to_lowercase());
+        let name = name.trim().trim_end_matches(".info");
+        let wanted = match name {
+            "" => None,
+            n if manuals.iter().any(|(m, _, _)| m == n) => Some(format!("{n}/{}", page_of("Top"))),
+            n => anyhow::bail!("no info manual for {n}"),
+        };
+        Ok(InfoCollection { manuals, about, wanted })
+    }
+
+    fn page(title: &str, nav: &str, body: &str) -> Vec<u8> {
+        format!(
+            "<html><head><meta name=\"generator\" content=\"tomes info\"><title>{}</title></head><body>{nav}<main>{body}</main></body></html>",
+            escape(title)
+        )
+        .into_bytes()
+    }
+}
+
+impl Source for InfoCollection {
+    fn read(&self, path: &str) -> Option<Vec<u8>> {
+        if path == "index.html" {
+            let mut nav = String::from("<nav id=\"tomes-files\"><ul>");
+            nav.push_str("<li data-depth=\"0\"><a href=\"index.html\">Info manuals</a></li>");
+            let mut body =
+                format!("<h1>Info manuals</h1>\n<p>The {} manuals on this computer.</p>\n<ul>", self.manuals.len());
+            for (name, title, nodes) in &self.manuals {
+                let top = format!("{name}/{}", page_of("Top"));
+                nav.push_str(&format!("<li data-depth=\"0\"><a href=\"{top}\">{}</a></li>", escape(title)));
+                nav.push_str(&outline_items(nodes, &format!("{name}/"), 1));
+                let about = self.about.get(name).map(|a| format!(": {}", escape(a))).unwrap_or_default();
+                body.push_str(&format!("<li><a href=\"{top}\">{}</a>{about}</li>", escape(title)));
+            }
+            nav.push_str("</ul></nav>");
+            body.push_str("</ul>");
+            return Some(Self::page("Info manuals", &nav, &body));
+        }
+        let (manual, page) = path.split_once('/')?;
+        let (_, title, nodes) = self.manuals.iter().find(|(m, _, _)| m == manual)?;
+        let node = nodes.iter().find(|n| page_of(&n.name) == page)?;
+        Some(Self::page(if node.name == "Top" { title } else { &node.name }, "", &node_html(node, true)))
+    }
+    fn key(&self) -> String {
+        PREFIX.to_string()
+    }
+    fn start(&self) -> String {
+        "index.html".to_string()
+    }
+    fn wanted(&self) -> Option<String> {
+        self.wanted.clone()
+    }
+}
+
+/// A manual's nodes for an outline: every one but Top and the indexes,
+/// nested by `Up:`, their pages after `prefix`, `depth` deeper
+fn outline_items(nodes: &[Node], prefix: &str, depth: u8) -> String {
+    let by_name: std::collections::HashMap<&str, &Node> = nodes.iter().map(|n| (n.name.as_str(), n)).collect();
+    let level = |n: &Node| {
+        let mut d = 0;
+        let mut up = n.up.as_deref();
+        while let Some(u) = up {
+            if u == "Top" || d > 8 {
+                break;
+            }
+            d += 1;
+            up = by_name.get(u).and_then(|x| x.up.as_deref());
+        }
+        d
+    };
+    let mut out = String::new();
+    for n in nodes {
+        if n.name == "Top" || n.name.ends_with("Index") {
+            continue;
+        }
+        out.push_str(&format!(
+            "<li data-depth=\"{}\"><a href=\"{prefix}{}\">{}</a></li>",
+            level(n) + depth,
+            page_of(&n.name),
+            escape(&heading_of(n))
+        ));
+    }
+    out
+}
+
+/// The number and title from a node's heading, if it has one
+fn heading_of(n: &Node) -> String {
+    n.text
+        .lines()
+        .zip(n.text.lines().skip(1))
+        .find(|(l, nx)| underline_level(nx, l).is_some())
+        .map(|(l, _)| l.trim().to_string())
+        .unwrap_or_else(|| n.name.clone())
 }
 
 impl Source for InfoSource {
@@ -411,7 +558,7 @@ impl Source for InfoSource {
         let html = format!(
             "<html><head><meta name=\"generator\" content=\"tomes info\"><title>{}</title></head><body>{nav}<main>{}</main></body></html>",
             escape(if node.name == "Top" { &self.title } else { &node.name }),
-            node_html(node)
+            node_html(node, false)
         );
         Some(html.into_bytes())
     }
@@ -431,10 +578,10 @@ mod tests {
     fn pages_and_notes() {
         assert_eq!(page_of("Command-Line Options"), "Command-Line-Options.html");
         assert_eq!(page_of("sed scripts"), "sed-scripts.html");
-        let html = link_notes("*Note Details::, or *note the usage: Usage.");
+        let html = link_notes("*Note Details::, or *note the usage: Usage.", false);
         assert!(html.contains("See <a href=\"Details.html\">Details</a>"), "{html}");
         assert!(html.contains("or <a href=\"Usage.html\">the usage</a>."), "{html}");
-        assert!(link_notes("a footnote(1).").contains("href=\"#fn1\""));
+        assert!(link_notes("a footnote(1).", false).contains("href=\"#fn1\""));
     }
 
     #[test]

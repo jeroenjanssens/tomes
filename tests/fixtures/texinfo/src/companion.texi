@@ -1,0 +1,26 @@
+\input texinfo
+@setfilename companion.info
+@settitle The Companion Manual
+
+@dircategory Fixtures
+@direntry
+* Companion: (companion).       A manual that refers to another one.
+@end direntry
+
+@node Top
+@top The Companion Manual
+
+This manual goes with the fixture manual. @xref{Top,,, fixture, The
+Fixture Manual}, for the whole story, or see @ref{Usage,,, fixture, The
+Fixture Manual}.
+
+@menu
+* Notes::       A few notes.
+@end menu
+
+@node Notes
+@chapter Notes
+
+Read the fixture manual first.
+
+@bye
