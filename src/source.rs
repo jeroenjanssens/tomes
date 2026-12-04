@@ -518,6 +518,11 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
             return Ok(b);
         }
     }
+    // An arXiv paper: its abstract, and its HTML version (`2401.04088` alone
+    // only when there's no such file here)
+    if let Some(id) = crate::arxiv::paper_of(location).filter(|_| !Path::new(location).exists()) {
+        return Ok(std::sync::Arc::new(crate::arxiv::ArxivSource::new(&id)?));
+    }
     // Wikipedia: an article, in the book of its language
     if let Some((lang, title)) = crate::wikipedia::article_of(location) {
         return Ok(std::sync::Arc::new(crate::wikipedia::WikipediaSource::new(&lang, &title)?));

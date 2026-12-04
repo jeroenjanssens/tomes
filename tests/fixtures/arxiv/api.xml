@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <entry>
+    <id>http://arxiv.org/abs/2401.04088v1</id>
+    <title>Mixtral of
+  Experts</title>
+    <published>2024-01-08T18:47:34Z</published>
+    <summary>  We introduce Mixtral 8x7B, a Sparse Mixture of Experts
+language model.
+
+Both are released under Apache 2.0.
+</summary>
+    <author><name>Albert Q. Jiang</name></author>
+    <author><name>Alexandre Sablayrolles</name></author>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+</feed>

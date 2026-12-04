@@ -128,6 +128,9 @@ enum Cmd {
     Slashdot,
     /// Read Lobsters (lobste.rs), with the discussions
     Lobsters,
+    /// Read an arXiv paper: `tomes arxiv 2401.04088` (its HTML version, with
+    /// the math, or its abstract)
+    Arxiv { paper: String },
     /// Read a Wikipedia article: `tomes wikipedia Rust`, `tomes wikipedia
     /// fr:Paris` (another language)
     Wikipedia {
@@ -270,6 +273,12 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
         }
         Some(Cmd::Slashdot) => Some("https://slashdot.org/"),
         Some(Cmd::Lobsters) => Some("https://lobste.rs/"),
+        Some(Cmd::Arxiv { paper }) => {
+            let id = crate::arxiv::paper_of(paper)
+                .with_context(|| format!("{paper:?} isn't an arXiv paper's number (like 2401.04088)"))?;
+            man = format!("{}{id}", crate::arxiv::PREFIX);
+            Some(man.as_str())
+        }
         Some(Cmd::Wikipedia { title }) => {
             man = format!("{}{}", crate::wikipedia::PREFIX, title.join(" "));
             Some(man.as_str())

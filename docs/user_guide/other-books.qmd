@@ -215,6 +215,20 @@ browser. A title that isn't an article's goes to the first one Wikipedia
 finds for it; `:wikipedia TITLE` opens another one while you read.
 Articles you've read are in the cache, also for offline.
 
+## arXiv
+
+```bash
+tomes arxiv 2401.04088
+tomes https://arxiv.org/abs/2401.04088
+```
+
+A paper opens at its HTML version, when arXiv has one (most papers since
+December 2023): the sections in the outline, the math as math, figures,
+and the bibliography. Its abstract (with the authors, the date, and the
+categories) is the page before it, and the only one for a paper without
+an HTML version; it links to the PDF. `:arxiv NUMBER` opens one while you
+read.
+
 ## Hacker News, Slashdot, Lobsters, and Reddit
 
 ```bash

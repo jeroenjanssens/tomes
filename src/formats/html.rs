@@ -206,7 +206,9 @@ const BLOCK_TAGS: &[&str] = &[
 ];
 
 pub fn is_block(el: &Element) -> bool {
-    BLOCK_TAGS.contains(&el.name()) || (el.name() == "span" && has_class(el, "math") && has_class(el, "display"))
+    BLOCK_TAGS.contains(&el.name())
+        || (el.name() == "span" && has_class(el, "math") && has_class(el, "display"))
+        || (el.name() == "math" && el.attr("display") == Some("block"))
 }
 
 pub fn is_blank(node: NodeRef<Node>) -> bool {
@@ -412,6 +414,11 @@ impl<'f> Conv<'f> {
                 out.push(Block::Unsupported(format!("{name}: {src}")));
             }
             "svg" => out.push(Block::Unsupported("SVG graphic".into())),
+            // MathML (arXiv's, Wikipedia's): its TeX
+            "math" => match mathml_tex(node, el) {
+                Some(tex) => out.push(Block::Math(tex)),
+                None => out.push(Block::Para(vec![Run { text: text_of(node), style: Style::default(), link: None }])),
+            },
             "span" => {
                 // display math; one that only defines macros is kept for the
                 // others, not shown
@@ -759,6 +766,11 @@ impl<'f> Conv<'f> {
                         }
                         return;
                     }
+                    "math" => {
+                        let tex = mathml_tex(node, el).unwrap_or_else(|| squash(&text_of(node)));
+                        out.push(Run { text: tex, style: Style { math: true, ..style }, link });
+                        return;
+                    }
                     "span" => {
                         if has_class(el, "math") {
                             let tex = strip_math(&text_of(node));
@@ -948,6 +960,29 @@ pub fn normalize(runs: Vec<Run>) -> Vec<Run> {
     }
     out.retain(|r| !r.text.is_empty());
     out
+}
+
+/// The TeX of a MathML `<math>`: its `alttext`, or its TeX annotation;
+/// without Wikipedia's `{\displaystyle …}` around it
+pub fn mathml_tex(node: NodeRef<Node>, el: &Element) -> Option<String> {
+    // Wikipedia's (Parsoid's): in `data-mw`, `{"body":{"extsrc":"e^{i\\pi}"}}`
+    let parsoid = || {
+        let v: serde_json::Value = serde_json::from_str(el.attr("data-mw")?).ok()?;
+        v.pointer("/body/extsrc").and_then(|t| t.as_str()).map(String::from)
+    };
+    let tex = el.attr("alttext").map(String::from).or_else(parsoid).or_else(|| {
+        node.descendants()
+            .filter_map(|n| n.value().as_element().map(|e| (n, e)))
+            .find(|(_, e)| e.name() == "annotation" && e.attr("encoding") == Some("application/x-tex"))
+            .map(|(n, _)| text_of(n))
+    })?;
+    let t = tex.trim();
+    let t = match t.strip_prefix("{\\displaystyle").and_then(|r| r.strip_suffix('}')) {
+        Some(inner) => inner.trim(),
+        None => t,
+    };
+    let t = t.strip_prefix("\\displaystyle").map(str::trim).unwrap_or(t);
+    (!t.is_empty()).then(|| t.to_string())
 }
 
 #[cfg(test)]

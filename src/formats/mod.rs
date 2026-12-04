@@ -2,6 +2,7 @@
 //! outline and text are, and what is special about its HTML; the conversion
 //! that all formats share is in `html.rs`.
 
+mod arxiv;
 pub mod bookdown;
 pub mod css;
 pub mod epub;
@@ -151,6 +152,7 @@ pub fn all() -> &'static [&'static dyn Format] {
         &texinfo::Texinfo,
         &feed::Feed,
         &wikipedia::Wikipedia,
+        &arxiv::Arxiv,
         &generic::Generic,
     ]
 }

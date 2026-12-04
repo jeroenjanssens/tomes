@@ -2275,6 +2275,7 @@ impl App {
             ("lobsters", "Lobsters (lobste.rs), with the comments", false),
             ("reddit SUBREDDIT", "A subreddit, with the comments (needs an API key)", true),
             ("wikipedia TITLE", "A Wikipedia article (fr:Paris for another language)", true),
+            ("arxiv NUMBER", "An arXiv paper (2401.04088): its HTML version, with the math", true),
             ("scheme NAME", "Use a color scheme", true),
             ("style NAME", "Use a style preset", true),
             ("colors terminal", "Colors: the terminal's", false),
@@ -4234,6 +4235,10 @@ impl App {
                 self.remember_book();
                 self.open_book("https://lobste.rs/");
             }
+            "arxiv" if !arg.is_empty() => {
+                self.remember_book();
+                self.open_book(&format!("{}{}", crate::arxiv::PREFIX, arg.trim()));
+            }
             "wikipedia" | "wp" | "wiki" if !arg.is_empty() => {
                 if !self.book.source.key().starts_with(crate::wikipedia::PREFIX) {
                     self.remember_book();
@@ -4799,6 +4804,7 @@ const COMMANDS: &[&str] = &[
     "lobsters",
     "reddit",
     "wikipedia",
+    "arxiv",
     "find",
     "colors",
     "scheme",

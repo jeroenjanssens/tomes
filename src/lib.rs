@@ -27,6 +27,7 @@
 //! ```
 
 mod app;
+mod arxiv;
 mod book;
 mod catalog;
 mod cli;

@@ -73,6 +73,10 @@
   Wikipedia address: the article (its sections in the outline, without
   the navigation boxes and edit links), links to other articles open in
   tomes; `:wikipedia TITLE`.
+- **arXiv**: `tomes arxiv 2401.04088` (or an arxiv.org address): the
+  paper's HTML version, with its sections, math, and figures, and its
+  abstract.
+- Math in MathML (arXiv's, Wikipedia's, EPUBs') is shown as math.
 - `gr` fetches the book again now (a feed, Hacker News, a book on the
   web), like `:refresh`.
 - Images on other sites (in web articles and feeds) are shown, and cached.
