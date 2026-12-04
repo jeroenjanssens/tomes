@@ -1132,3 +1132,57 @@ fn math_is_tex_until_its_image_is_there() {
         }
     }
 }
+
+// ---------------------------------------------------------------- the reader
+
+/// The reader on a fixture page, laid out in a terminal of `w` × `h`
+fn reader(book: &str, page: &str, width: usize) -> crate::app::App {
+    let b = open(&root().join(book));
+    let images = crate::images::Images::new(None, b.source.clone());
+    let config = crate::config::Config { width, ..Default::default() };
+    let (keymap, _) = crate::keys::Keymap::new("vim", &Default::default());
+    let (tx, _rx) = std::sync::mpsc::channel();
+    let theme = crate::theme::Theme::new(crate::theme::ColorMode::Terminal, true, true, &[]);
+    let mut app = crate::app::App::new(
+        b,
+        config,
+        crate::config::State::default(),
+        theme,
+        keymap,
+        images,
+        tx,
+        Some((page.to_string(), None)),
+    );
+    app.compute_geo(ratatui::layout::Rect::new(0, 0, 120, 40));
+    app.ensure_layout();
+    app
+}
+
+#[test]
+fn only_a_wide_block_scrolls_sideways_and_its_top_line_stays() {
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 50);
+    let lay = app.layout.clone();
+    let wide: Vec<usize> = (0..lay.targets.len())
+        .filter(|t| matches!(lay.targets[*t].kind, TargetKind::Term { .. } | TargetKind::Code { .. }))
+        .filter(|t| app.max_hscroll(*t) > 0)
+        .collect();
+    assert!(wide.len() >= 2, "two wide blocks to compare");
+    let (a, b) = (wide[0], wide[1]);
+    let inside = lay.targets[a].start + 1;
+    app.cursor = inside;
+    app.action(crate::keys::Action::ScrollRight, None);
+    assert_eq!(app.hscroll_of(inside), 8);
+    assert_eq!(app.hscroll_of(lay.targets[a].start), 0, "the line with the language and buttons stays");
+    assert_eq!(app.hscroll_of(lay.targets[b].start + 1), 0, "another block doesn't move");
+    // A paragraph doesn't scroll, and can't be made to
+    let para = (0..lay.lines.len()).find(|i| lay.lines[*i].target.is_none() && !lay.lines[*i].nowrap).unwrap();
+    app.cursor = para;
+    app.action(crate::keys::Action::ScrollRight, None);
+    assert_eq!(app.hscroll_of(para), 0);
+    // Never past the end
+    app.cursor = inside;
+    for _ in 0..100 {
+        app.action(crate::keys::Action::ScrollRight, None);
+    }
+    assert_eq!(app.hscroll_of(inside), app.max_hscroll(a));
+}

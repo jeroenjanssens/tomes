@@ -67,6 +67,10 @@
   new ones: wrap long titles in the outline instead of cutting them off,
   and the `✓` after chapters you've read). `Space 0` sets the text width
   back.
+- **Scrolling sideways** is for one block at a time: only code, output, or
+  a table that's wider than the text scrolls, `zh` and `zl` the one at the
+  cursor, the mouse the one under it. It gets a scroll bar at its bottom,
+  and the line with its language and buttons stays put.
 - **Your own list**: a `books.toml` next to `config.toml` adds private
   books and books on your computer to `Space o`.
 - `tomes config --check` reports problems in the configuration, the keys,

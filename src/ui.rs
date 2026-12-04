@@ -10,6 +10,7 @@ use ratatui::text::{Line as TLine, Span};
 use ratatui::widgets::{Block, Borders, Clear, Widget};
 use ratatui::Frame;
 use ratatui_image::sliced::{SignedPosition, SlicedImage};
+use std::collections::HashSet;
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
@@ -370,7 +371,7 @@ impl App {
             let y = t.y + row as u16;
             let d = LineDraw {
                 theme: &self.theme,
-                hscroll: self.hscroll,
+                hscroll: self.hscroll_of(i),
                 cursor: show_cursor && i == self.cursor && line.image.is_none(),
                 selected: visual.is_some_and(|(a, b)| i >= a && i <= b),
                 selected_link: self.selected_link.filter(|(l, _)| *l == i).map(|(_, k)| k),
@@ -384,6 +385,46 @@ impl App {
             put(buf, t.x, t.y + 1, t.width, "This page is empty.", self.theme.dim());
         }
         self.draw_images(buf);
+        self.draw_hscrollbars(buf);
+    }
+
+    /// A scroll bar on the bottom line of every block that scrolls sideways
+    fn draw_hscrollbars(&self, buf: &mut Buffer) {
+        let t = self.geo.text;
+        let h = t.height as usize;
+        let theme = &self.theme;
+        let mut done = HashSet::new();
+        for row in 0..h {
+            let i = self.top + row;
+            let Some(tg) = self.wide_block_at(i) else { continue };
+            if !done.insert(tg) {
+                continue;
+            }
+            let target = &self.layout.targets[tg];
+            let bottom = target.end.saturating_sub(1);
+            if bottom < self.top || bottom >= self.top + h {
+                continue;
+            }
+            let Some(line) = self.layout.lines.get(bottom) else { continue };
+            let max = self.max_hscroll(tg);
+            let off = self.hscroll.get(&target.unit).copied().unwrap_or(0).min(max);
+            let x0 = line.prefix_w as u16 + 1;
+            let width = (t.width as usize).saturating_sub(line.prefix_w + 2);
+            if width < 4 {
+                continue;
+            }
+            let total = width + max;
+            let thumb = (width * width / total).max(2);
+            let at = (off * (width - thumb)).checked_div(max).unwrap_or(0);
+            let y = t.y + (bottom - self.top) as u16;
+            for k in 0..width {
+                let Some(cell) = buf.cell_mut((t.x + x0 + k as u16, y)) else { continue };
+                let on = k >= at && k < at + thumb;
+                let st = cell.style().patch(if on { TStyle::default().fg(theme.accent()) } else { theme.border() });
+                cell.set_symbol(if on { "━" } else { "─" });
+                cell.set_style(st);
+            }
+        }
     }
 
     fn draw_images(&mut self, buf: &mut Buffer) {

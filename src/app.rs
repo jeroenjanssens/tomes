@@ -237,7 +237,9 @@ pub struct App {
     pub toggled: HashMap<String, HashSet<u32>>,
     pub top: usize,
     pub cursor: usize,
-    pub hscroll: usize,
+    /// How far each wide block (code, output, a table) is scrolled sideways,
+    /// by its unit; only that block moves
+    pub hscroll: HashMap<u32, usize>,
     pub width: usize,
     pub geo: Geo,
 
@@ -367,7 +369,7 @@ impl App {
             toggled: HashMap::new(),
             top: 0,
             cursor: 0,
-            hscroll: 0,
+            hscroll: HashMap::new(),
             width: 80,
             geo: Geo::default(),
             mode: Mode::Normal,
@@ -682,7 +684,7 @@ impl App {
         self.layout_dirty = true;
         self.top = 0;
         self.cursor = 0;
-        self.hscroll = 0;
+        self.hscroll.clear();
         self.selected_link = None;
         self.images.clear();
         self.needs_clear = true;
@@ -1037,16 +1039,61 @@ impl App {
     }
 
     fn ensure_visible_hscroll(&mut self, c0: usize, c1: usize) {
-        if let Some(l) = self.layout.lines.get(self.cursor) {
-            if l.nowrap {
-                let w = self.width;
-                if c1 > self.hscroll + w {
-                    self.hscroll = c1.saturating_sub(w) + 4;
-                } else if c0 < self.hscroll + l.prefix_w {
-                    self.hscroll = c0.saturating_sub(l.prefix_w + 4);
-                }
-            }
+        let Some(t) = self.wide_block_at(self.cursor) else { return };
+        let Some(l) = self.layout.lines.get(self.cursor) else { return };
+        let w = self.width;
+        let unit = self.layout.targets[t].unit;
+        let cur = self.hscroll.get(&unit).copied().unwrap_or(0);
+        let max = self.max_hscroll(t);
+        let new = if c1 > cur + w {
+            c1.saturating_sub(w) + 4
+        } else if c0 < cur + l.prefix_w {
+            c0.saturating_sub(l.prefix_w + 4)
+        } else {
+            cur
+        };
+        self.hscroll.insert(unit, new.min(max));
+    }
+
+    /// The block (code, output, a table) at a line, if it's wider than the text
+    pub fn wide_block_at(&self, line: usize) -> Option<usize> {
+        let t = self.layout.lines.get(line)?.target?;
+        let tg = self.layout.targets.get(t)?;
+        let wide = matches!(tg.kind, TargetKind::Code { .. } | TargetKind::Term { .. } | TargetKind::Table { .. });
+        (wide && self.max_hscroll(t) > 0).then_some(t)
+    }
+
+    /// How far a block can scroll: its widest line beyond the text
+    pub fn max_hscroll(&self, t: usize) -> usize {
+        let tg = &self.layout.targets[t];
+        let w = self.width;
+        (tg.start..tg.end.min(self.layout.lines.len()))
+            .map(|i| &self.layout.lines[i])
+            .filter(|l| l.nowrap && l.edge.is_none())
+            .map(|l| l.width().saturating_sub(w))
+            .max()
+            .unwrap_or(0)
+    }
+
+    /// How far a line is scrolled sideways: by its block, and never the
+    /// top and bottom lines of a code block (its language and buttons stay)
+    pub fn hscroll_of(&self, line: usize) -> usize {
+        let Some(l) = self.layout.lines.get(line) else { return 0 };
+        if !l.nowrap || l.edge.is_some() {
+            return 0;
         }
+        l.target.and_then(|t| self.layout.targets.get(t)).and_then(|t| self.hscroll.get(&t.unit)).copied().unwrap_or(0)
+    }
+
+    /// Scroll the block at a line sideways
+    fn scroll_block(&mut self, line: usize, delta: isize) -> bool {
+        let Some(t) = self.wide_block_at(line) else { return false };
+        let unit = self.layout.targets[t].unit;
+        let max = self.max_hscroll(t);
+        let cur = self.hscroll.get(&unit).copied().unwrap_or(0) as isize;
+        let new = (cur + delta).clamp(0, max as isize) as usize;
+        self.hscroll.insert(unit, new);
+        true
     }
 
     fn word_at_cursor(&self) -> Option<String> {
@@ -2347,7 +2394,7 @@ impl App {
         self.selected_link = None;
         self.top = 0;
         self.cursor = 0;
-        self.hscroll = 0;
+        self.hscroll.clear();
         self.total_pages_loaded = 0;
         self.needs_clear = true;
         self.book.load_all(self.tx.clone(), move |p| Msg::Page(gen, p));
@@ -3119,19 +3166,11 @@ impl App {
             }
             Action::NextChapter => self.chapter_step(n),
             Action::PrevChapter => self.chapter_step(-n),
-            Action::ScrollLeft => self.hscroll = self.hscroll.saturating_sub(8 * n as usize),
-            Action::ScrollRight => {
-                let max = self
-                    .layout
-                    .lines
-                    .iter()
-                    .skip(self.top)
-                    .take(h as usize)
-                    .filter(|l| l.nowrap)
-                    .map(|l| l.width())
-                    .max()
-                    .unwrap_or(0);
-                self.hscroll = (self.hscroll + 8 * n as usize).min(max.saturating_sub(self.width / 2));
+            Action::ScrollLeft | Action::ScrollRight => {
+                let d = if a == Action::ScrollLeft { -8 } else { 8 } * n;
+                if !self.scroll_block(self.cursor, d) {
+                    self.toast("Only code and tables wider than the text scroll sideways");
+                }
             }
             Action::Search => self.mode = Mode::Search { input: String::new(), saved: (self.cursor, self.top) },
             Action::SearchNext => {
@@ -3954,6 +3993,15 @@ impl App {
                 }
             }
         }
+        // Shift and the wheel: sideways, like the wheel's own sideways
+        let shift = m.modifiers.contains(KeyModifiers::SHIFT);
+        if shift && matches!(m.kind, MouseEventKind::ScrollDown | MouseEventKind::ScrollUp) {
+            if y >= self.geo.text.y && y < self.geo.text.y + self.geo.text.height {
+                let line = self.line_at_y(y);
+                self.scroll_block(line, if m.kind == MouseEventKind::ScrollDown { 4 } else { -4 });
+            }
+            return;
+        }
         match m.kind {
             MouseEventKind::ScrollDown => {
                 self.scroll_by(3);
@@ -3962,8 +4010,14 @@ impl App {
                 }
             }
             MouseEventKind::ScrollUp => self.scroll_by(-3),
-            MouseEventKind::ScrollRight => self.hscroll += 4,
-            MouseEventKind::ScrollLeft => self.hscroll = self.hscroll.saturating_sub(4),
+            // Sideways: only the block under the mouse, if it's wider
+            MouseEventKind::ScrollRight | MouseEventKind::ScrollLeft => {
+                if y >= self.geo.text.y && y < self.geo.text.y + self.geo.text.height {
+                    let line = self.line_at_y(y);
+                    let d = if m.kind == MouseEventKind::ScrollRight { 4 } else { -4 };
+                    self.scroll_block(line, d);
+                }
+            }
             MouseEventKind::Down(MouseButton::Left) => {
                 self.focus = Focus::Text;
                 if matches!(self.mode, Mode::Visual { .. }) {
@@ -4059,7 +4113,7 @@ impl App {
     fn col_at(&self, line: usize, x: u16) -> usize {
         let rel = x.saturating_sub(self.geo.text.x) as usize;
         match self.layout.lines.get(line) {
-            Some(l) if l.nowrap && rel >= l.prefix_w => rel + self.hscroll,
+            Some(l) if l.nowrap && rel >= l.prefix_w => rel + self.hscroll_of(line),
             _ => rel,
         }
     }
