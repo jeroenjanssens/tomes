@@ -339,7 +339,7 @@ impl App {
         let page = book.parsed.get(&first).cloned().unwrap_or_default();
         let mouse = config.mouse.or(state.mouse).unwrap_or(true);
         let sidebar_visible = config.sidebar.or(state.sidebar).unwrap_or(true);
-        let sidebar_width = state.sidebar_width.unwrap_or(34);
+        let sidebar_width = state.sidebar_width.or(theme.props(crate::style::Element::Sidebar).width).unwrap_or(34);
         let sidebar_wrap = config.sidebar_wrap.or(state.sidebar_wrap).unwrap_or(false);
         let sidebar_marks = config.sidebar_marks.or(state.sidebar_marks).unwrap_or(true);
         let default_width = config.width;
@@ -1928,6 +1928,10 @@ impl App {
             return Err(w.message.clone());
         }
         self.theme.sheet = std::sync::Arc::new(sheet);
+        // The style's outline width, unless you dragged its edge
+        if self.state.sidebar_width.is_none() {
+            self.sidebar_width = self.theme.props(crate::style::Element::Sidebar).width.unwrap_or(34);
+        }
         self.layout_dirty = true;
         self.needs_clear = true;
         self.build_sidebar();

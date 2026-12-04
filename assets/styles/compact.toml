@@ -21,6 +21,9 @@ margin_top = 0
 [style.heading.h1.number]
 format = "{n} "
 
+[style.sidebar]
+width = 26
+
 [style.sidebar.number]
 format = "{n} "
 

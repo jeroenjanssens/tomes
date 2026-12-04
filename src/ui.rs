@@ -69,6 +69,8 @@ pub struct LineDraw<'a> {
     pub selected: bool,
     pub selected_link: Option<usize>,
     pub hits: &'a [(usize, usize)],
+    /// Links to pages you've read (`link_visited`)
+    pub visited: &'a HashSet<usize>,
 }
 
 /// Draw one layout line; returns the links on it as (x0, x1, link)
@@ -148,6 +150,9 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
     let mut overflow = false;
     for seg in &line.segs {
         let mut st = theme.style(seg.role, &seg.style, seg.link.is_some());
+        if seg.link.is_some_and(|l| d.visited.contains(&l)) && !seg.style.note {
+            st = st.patch(theme.el(Element::LinkVisited));
+        }
         if d.selected_link.is_some() && seg.link == d.selected_link {
             st = st.add_modifier(Modifier::REVERSED);
         }
@@ -365,6 +370,17 @@ impl App {
         }
         let show_cursor = self.focus == Focus::Text || matches!(self.mode, Mode::Visual { .. });
         let empty = Vec::new();
+        // Links to pages you've read
+        let key = self.book.source.key();
+        let read: HashSet<&String> = self.state.books.get(&key).map(|b| b.visited.iter().collect()).unwrap_or_default();
+        let visited: HashSet<usize> = self
+            .page
+            .links
+            .iter()
+            .enumerate()
+            .filter(|(_, l)| matches!(&l.target, crate::model::Target::Internal { page, .. } if *page != self.page.href && read.contains(page)))
+            .map(|(i, _)| i)
+            .collect();
         for row in 0..h {
             let i = self.top + row;
             let Some(line) = self.layout.lines.get(i) else { break };
@@ -376,6 +392,7 @@ impl App {
                 selected: visual.is_some_and(|(a, b)| i >= a && i <= b),
                 selected_link: self.selected_link.filter(|(l, _)| *l == i).map(|(_, k)| k),
                 hits: hits_by_line.get(&i).unwrap_or(&empty),
+                visited: &visited,
             };
             for (x0, x1, link) in draw_line(buf, line, t.x, y, t.width, &d) {
                 self.screen_links.push(ScreenLink { y, x0, x1, link, line: i });
@@ -841,10 +858,18 @@ impl App {
             if p.goto.is_some() { " Enter: go there · y: copy · Esc: close " } else { " y: copy · Esc: close " };
         let inner = self.popup_box(buf, area, &p.title, footer);
         let theme = &self.theme;
+        let no_links = HashSet::new();
         for row in 0..inner.height as usize {
             let Some(line) = p.layout.lines.get(p.scroll + row) else { break };
-            let d =
-                LineDraw { theme, hscroll: p.hscroll, cursor: false, selected: false, selected_link: None, hits: &[] };
+            let d = LineDraw {
+                theme,
+                hscroll: p.hscroll,
+                cursor: false,
+                selected: false,
+                selected_link: None,
+                hits: &[],
+                visited: &no_links,
+            };
             let mut line = line.clone();
             if p.wide {
                 line.nowrap = true;

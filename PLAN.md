@@ -970,3 +970,16 @@ Each step ends with tests passing and a commit; a release after each group.
   Images page a section about math with a capture of *Bayes Rules!* in a
   terminal without images (the captures' terminal has no image protocol,
   so the capture shows the Unicode version). The release is up to Jeroen.
+
+## 4. After the plan (2026-12-04)
+
+- One release with everything (0.2.0), at the end of this round.
+- `Space T`: a list of settings to switch (images, the mouse, the outline,
+  wrapping long outline titles, the ✓ marks, code borders, smooth
+  scrolling); `sidebar_wrap` and `sidebar_marks` are new. `Space 0` sets
+  the width back.
+- Scrolling sideways is per block (code, output, a table wider than the
+  text), with a scroll bar on its bottom line; the top line stays.
+- Leftovers done: a page's TeX macros for MathJax and Unicode;
+  fixed-layout EPUBs say so; `link_visited` (by default like any link);
+  `sidebar.width` in a style (`compact`: 26), below a width you dragged.

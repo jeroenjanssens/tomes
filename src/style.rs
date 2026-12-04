@@ -87,6 +87,7 @@ elements! {
     Strikethrough => "strikethrough", None, Text, "Struck-through text (`~~text~~`)";
     Code => "code", None, Text, "Inline code, and keys (`<kbd>`)";
     Link => "link", None, Text, "A link";
+    LinkVisited => "link_visited", Some(E::Link), Text, "A link to a page you've read";
     FootnoteRef => "footnote_ref", None, Text, "The mark of a footnote in the text";
     Math => "math", None, Text, "Inline math";
 
@@ -436,6 +437,7 @@ pub struct Props {
     pub underline: Option<Underline>,
     pub underline_color: Option<ColorSpec>,
     pub superscript: Option<bool>,
+    pub width: Option<u16>,
     pub align: Option<Align>,
     pub text_align: Option<Align>,
     pub margin_top: Option<u16>,
@@ -559,6 +561,12 @@ pub const PROPERTIES: &[Property] = &[
         kind: Kind::Bool,
         about: "Footnote marks as ¹ (false: [1])",
         applies: Applies::Only(&[E::FootnoteRef]),
+    },
+    Property {
+        name: "width",
+        kind: Kind::Columns,
+        about: "How wide the outline is (dragging its edge changes it too)",
+        applies: Applies::Only(&[E::Sidebar]),
     },
     Property {
         name: "align",
@@ -748,6 +756,7 @@ impl Props {
             "marker_color" => self.marker_color = Some(ColorSpec::parse(v)?),
             "bold" => self.bold = Some(as_bool(v)?),
             "superscript" => self.superscript = Some(as_bool(v)?),
+            "width" => self.width = Some(as_u16(v, "columns")?),
             "italic" => self.italic = Some(as_bool(v)?),
             "dim" => self.dim = Some(as_bool(v)?),
             "reverse" => self.reverse = Some(as_bool(v)?),
@@ -836,6 +845,7 @@ impl Props {
             underline,
             underline_color,
             superscript,
+            width,
             align,
             text_align,
             margin_top,
@@ -1374,6 +1384,7 @@ impl Props {
                 "reverse" => self.reverse.map(|b| put(k, b.to_string())),
                 "strikethrough" => self.strikethrough.map(|b| put(k, b.to_string())),
                 "superscript" => self.superscript.map(|b| put(k, b.to_string())),
+                "width" => self.width.map(|n| put(k, n.to_string())),
                 "underline" => self.underline.map(|u| put(k, choice_text(u, Underline::VALUES, Underline::parse))),
                 "align" => self.align.map(|a| put(k, choice_text(a, Align::VALUES, Align::parse))),
                 "text_align" => self.text_align.map(|a| put(k, choice_text(a, Align::VALUES, Align::parse))),
