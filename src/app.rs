@@ -2063,7 +2063,7 @@ impl App {
             return;
         }
         let (sheet, warnings) = config.style_sheet();
-        self.loaded = Box::new(config.clone());
+        *self.loaded = config.clone();
         self.config.style = config.style;
         self.theme.sheet = std::sync::Arc::new(sheet);
         self.layout_dirty = true;
