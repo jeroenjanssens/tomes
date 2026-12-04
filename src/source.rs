@@ -451,7 +451,13 @@ impl Source for UrlSource {
                 return Some(data);
             }
         }
-        match http_get(&format!("{}{}", self.base, path)) {
+        let mut got = http_get(&format!("{}{}", self.base, path));
+        // `…/the-year-in-science` isn't a directory with an `index.html`
+        // but the page itself (an article)
+        if got.is_err() && path == "index.html" && path == self.start {
+            got = http_get(self.base.trim_end_matches('/'));
+        }
+        match got {
             Ok(data) => {
                 if let Some(c) = &cached {
                     if let Some(parent) = c.parent() {

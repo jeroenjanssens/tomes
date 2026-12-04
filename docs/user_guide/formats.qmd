@@ -25,6 +25,17 @@ Man pages are read too, as one book of all of them (see
 tomes finds out the format by itself; `:info` shows which one it found. A
 page made with something else is read as a single page.
 
+## Web articles
+
+A web page that isn't a book, like a blog post or a news article, is read
+in reader mode: only the article, with its title, who wrote it, and when,
+and without the menus, sidebars, share buttons, comments, and footers
+around it. tomes follows a page that redirects to another address.
+
+```bash
+tomes https://jvns.ca/blog/2023/08/03/behind--hello-world/
+```
+
 ## EPUB
 
 `tomes book.epub` opens an EPUB: free ebooks (Project Gutenberg, Standard

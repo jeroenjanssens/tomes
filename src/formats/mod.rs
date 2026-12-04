@@ -90,6 +90,12 @@ pub trait Format: Sync {
         String::new()
     }
 
+    /// A web article: its title (shown first if the text doesn't start
+    /// with a heading) and who wrote it when (shown under the title)
+    fn article(&self, _doc: &Html) -> Option<(String, Option<String>)> {
+        None
+    }
+
     /// Look at the page before converting it
     fn prepare(&self, _doc: &Html, _conv: &mut Conv) {}
 
@@ -164,10 +170,28 @@ pub fn parse_page(href: &str, html: &str, fmt: &dyn Format) -> Page {
     let doc = Html::parse_document(html);
     let mut conv = Conv::new(href, fmt);
     fmt.prepare(&doc, &mut conv);
-    let blocks = match fmt.content(&doc) {
+    let mut blocks = match fmt.content(&doc) {
         Some(m) => conv.blocks(m),
         None => Vec::new(),
     };
+    if let Some((title, by)) = fmt.article(&doc) {
+        // The title first, unless the text starts with a heading; the byline
+        // after it
+        let first = blocks.iter().position(|b| !matches!(b, Block::Anchor(_)));
+        let mut at = match first {
+            Some(i) if matches!(blocks[i], Block::Heading { .. }) => i + 1,
+            _ => 0,
+        };
+        if at == 0 && !title.is_empty() {
+            let runs = vec![Run { text: title, style: Style::default(), link: None }];
+            blocks.insert(0, Block::Heading { level: 1, number: None, runs, id: None });
+            at = 1;
+        }
+        if let Some(by) = by {
+            let style = Style { dim: true, ..Default::default() };
+            blocks.insert(at, Block::Para(vec![Run { text: by, style, link: None }]));
+        }
+    }
     Page {
         href: href.to_string(),
         title: fmt.title(&doc),

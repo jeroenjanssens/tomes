@@ -18,6 +18,11 @@
   the man pages, the tldr pages, and the info manuals, one entry each,
   with the page you were on. Man pages and tldr pages you read no longer
   show up one by one under Your books.
+- **Reader mode for web articles**: a page that isn't a book (a blog post,
+  a news article) shows only the article, with its title, author, and
+  date, without the menus, sidebars, share buttons, comments, and
+  footers. A page that redirects elsewhere is followed, and an address
+  without `.html` (`…/2026/dec/02/a-story`) is read as the page itself.
 - Books with a very long outline (like the man pages) open quickly: the
   outline was slow to build for 29,000 entries.
 - When you jump to a page that's out of view in the outline, the outline

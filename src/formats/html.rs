@@ -107,6 +107,19 @@ pub fn redirect(doc: &Html) -> Option<String> {
     (!url.is_empty() && !url.contains("://")).then(|| url.to_string())
 }
 
+/// Where a page that only redirects sends you, also to another site: a
+/// `<meta http-equiv="refresh">`, also one in `<noscript>` (which the
+/// parser reads as text); only for a page with next to no text
+pub fn redirect_anywhere(doc: &Html, html: &str) -> Option<String> {
+    let text = doc.select(&sel("body")).next().map(|b| squash(&text_of(*b))).unwrap_or_default();
+    if text.chars().count() > 200 {
+        return None;
+    }
+    let re = regex::Regex::new(r#"(?i)http-equiv=["']?refresh["']?\s+content=["']?\d+\s*;\s*url=([^"'>\s]+)"#)
+        .expect("a regex");
+    re.captures(html).map(|c| c[1].to_string())
+}
+
 /// The `<meta name="generator">` of a page, in lower case
 pub fn generator(doc: &Html) -> String {
     doc.select(&sel("meta[name=\"generator\"]"))

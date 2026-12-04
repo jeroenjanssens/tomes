@@ -1415,3 +1415,22 @@ fn info_manuals_as_one_book() {
     assert!(links.contains(&"fixture/Usage.html"), "{links:?}");
     assert!(book.page("fixture/Usage.html").is_some());
 }
+
+#[test]
+fn reader_mode_for_a_web_article() {
+    let path = root().join("tests/fixtures/article/index.html");
+    let mut book = Book::open(crate::source::open_location(path.to_str().unwrap()).unwrap()).unwrap();
+    assert_eq!(book.format.name(), "HTML");
+    assert_eq!(book.info.title, "Notes on the Analytical Engine");
+    let page = book.page(&book.start()).unwrap();
+    let text = lay(&page, 100).lines.iter().map(|l| l.text()).collect::<Vec<_>>().join("\n");
+    // The title, then who wrote it when
+    let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('━')).collect();
+    assert_eq!(lines[..2], ["Notes on the Analytical Engine", "Ada Lovelace · 2026-11-30 · The Example Times"]);
+    assert!(text.contains("no pretensions whatever to originate anything"));
+    assert!(text.contains("bernoulli(n)"));
+    // Without what's around it
+    for clutter in ["Most read", "cookies", "Share on", "Related", "Comments", "Subscribe", "All rights", "Opinion"] {
+        assert!(!text.contains(clutter), "{clutter} in {text}");
+    }
+}

@@ -25,12 +25,29 @@ pub struct Book {
 
 impl Book {
     pub fn open(source: Arc<dyn Source>) -> Result<Book> {
+        Self::open_following(source, 0)
+    }
+
+    /// Open a book, following a web page that redirects elsewhere (a few
+    /// times at most)
+    fn open_following(source: Arc<dyn Source>, hops: u8) -> Result<Book> {
         let mut start = source.start();
         let Some(html) = source.read(&start) else {
             bail!("can't read {start} from {}", source.key());
         };
         let mut html = String::from_utf8_lossy(&html).to_string();
         let mut doc = Html::parse_document(&html);
+        // A web page that sends you to another address
+        // (one within the book is the next case's)
+        if hops < 3 && formats::html::redirect(&doc).is_none() {
+            if let Some(url) = source.web_url(&start).and_then(|here| {
+                let to = formats::html::redirect_anywhere(&doc, &html)?;
+                let to = url_join(&here, &to);
+                (to != here && to.starts_with("http")).then_some(to)
+            }) {
+                return Self::open_following(crate::source::open_location(&url)?, hops + 1);
+            }
+        }
         // A start page that only redirects (Jupyter Book's index.html)
         if let Some(to) = formats::html::redirect(&doc) {
             let to = formats::html::resolve_path(&start, &to);
@@ -205,4 +222,29 @@ impl Book {
 
 pub fn is_tools_page(href: &str) -> bool {
     href.contains("list-of-command-line-tools")
+}
+
+/// A link on a web page as a full URL: `https://a.org/x/y.html` and
+/// `../z/` is `https://a.org/z/`
+fn url_join(here: &str, to: &str) -> String {
+    if to.contains("://") {
+        return to.to_string();
+    }
+    let (scheme, rest) = here.split_once("://").unwrap_or(("https", here));
+    let host = rest.split('/').next().unwrap_or(rest);
+    if let Some(abs) = to.strip_prefix('/') {
+        return format!("{scheme}://{host}/{abs}");
+    }
+    let dir = here.rsplit_once('/').map(|(d, _)| d).unwrap_or(here);
+    let mut parts: Vec<&str> = dir.split('/').collect();
+    for p in to.split('/') {
+        match p {
+            ".." if parts.len() > 3 => {
+                parts.pop();
+            }
+            "." | ".." => {}
+            p => parts.push(p),
+        }
+    }
+    parts.join("/")
 }
