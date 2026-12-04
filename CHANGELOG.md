@@ -62,6 +62,11 @@
   super- and subscripts, `\frac`, `\sqrt`, `\mathbb`, accents, and
   equations over several lines. The rest stays TeX; search still finds
   the TeX.
+- **`Space T`**: a list of settings to switch on and off while you read
+  (images, the mouse, the outline, code borders, smooth scrolling, and two
+  new ones: wrap long titles in the outline instead of cutting them off,
+  and the `✓` after chapters you've read). `Space 0` sets the text width
+  back.
 - **Your own list**: a `books.toml` next to `config.toml` adds private
   books and books on your computer to `Space o`.
 - `tomes config --check` reports problems in the configuration, the keys,

@@ -373,7 +373,10 @@ fn run(profile: &Profile) -> Result<()> {
         .version(profile.version)
         .about(profile.about)
         .long_about(if profile.companion.is_some() {
-            format!("{}, or another book: Quarto, bookdown, Jupyter Book, mdBook, EPUB, a GNU manual, or a man page.", profile.about)
+            format!(
+                "{}, or another book: Quarto, bookdown, Jupyter Book, mdBook, EPUB, a GNU manual, or a man page.",
+                profile.about
+            )
         } else {
             format!("{}, on the web or on your computer.", profile.about)
         })

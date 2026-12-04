@@ -52,6 +52,10 @@ pub struct Config {
     /// Clickable links (OSC 8)
     pub hyperlinks: bool,
     pub sidebar: Option<bool>,
+    /// Long titles in the outline: wrapped (true) or cut off with … (false)
+    pub sidebar_wrap: Option<bool>,
+    /// A ✓ after the chapters you've read
+    pub sidebar_marks: Option<bool>,
     /// Fold the output of terminal blocks with more lines than this (0: never)
     pub fold_output_after: usize,
     pub clipboard: Method,
@@ -99,6 +103,8 @@ impl Default for Config {
             mouse: None,
             hyperlinks: true,
             sidebar: None,
+            sidebar_wrap: None,
+            sidebar_marks: None,
             fold_output_after: 30,
             clipboard: Method::Auto,
             send: SendTo::Auto,
@@ -233,6 +239,8 @@ pub struct State {
     pub dark: Option<bool>,
     pub mouse: Option<bool>,
     pub sidebar: Option<bool>,
+    pub sidebar_wrap: Option<bool>,
+    pub sidebar_marks: Option<bool>,
     pub run_in: Option<RunIn>,
     pub sidebar_width: Option<u16>,
     pub code_blocks: Option<String>,
@@ -281,6 +289,8 @@ pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are
 # mouse = true
 # hyperlinks = true          # clickable links (OSC 8)
 # sidebar = true
+# sidebar_wrap = false       # wrap long titles in the outline instead of cutting them off
+# sidebar_marks = true       # a ✓ after chapters you've read
 # fold_output_after = 30     # fold long output (0: never)
 # cache_days = 7             # read books from the web from the cache for 7 days (0: always check the web)
 # library_url = "https://tomes.jeroenjanssens.com/books.toml"  # the list of books ("": don't fetch it)

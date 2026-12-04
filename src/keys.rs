@@ -98,6 +98,11 @@ actions! {
     PickStyle => "pick-style", "Pick a style preset (previewed as you move)";
     ToggleMouse => "toggle-mouse", "Mouse on or off";
     ToggleImages => "toggle-images", "Images on or off";
+    ToggleOutlineWrap => "toggle-outline-wrap", "Long titles in the outline: wrapped or cut off";
+    ToggleOutlineMarks => "toggle-outline-marks", "A ✓ after chapters you've read, or not";
+    ResetWidth => "reset-width", "The text as wide as it was when tomes started";
+    Toggles => "toggles", "Settings to switch on and off (images, the mouse, the outline, …)";
+    ToggleSmoothScroll => "toggle-smooth-scroll", "Smooth scrolling on or off";
     ToggleCodeStyle => "toggle-code-style", "Code blocks with a background or a border";
     ChooseTarget => "choose-target", "Choose where commands are sent";
     OpenWeb => "open-web", "Open this section in the browser";
@@ -255,6 +260,8 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> +", Action::WiderText),
     ("<leader> =", Action::WiderText),
     ("<leader> -", Action::NarrowerText),
+    ("<leader> 0", Action::ResetWidth),
+    ("<leader> T", Action::Toggles),
 ];
 
 const LESS: &[(&str, Action)] = &[

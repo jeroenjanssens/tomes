@@ -239,6 +239,36 @@ fn put(buf: &mut Buffer, x: u16, y: u16, max_w: u16, text: &str, style: TStyle) 
     nx
 }
 
+/// Words in lines of at most `w` columns
+fn wrap_words(s: &str, w: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    let mut line = String::new();
+    for word in s.split_whitespace() {
+        if !line.is_empty() && line.width() + 1 + word.width() > w {
+            lines.push(std::mem::take(&mut line));
+        }
+        if !line.is_empty() {
+            line.push(' ');
+        }
+        line.push_str(&truncate(word, w));
+    }
+    if !line.is_empty() {
+        lines.push(line);
+    }
+    lines
+}
+
+/// How wide `5.1 ` or `12  ` is at the start of a title (0 when there's none)
+fn leading_number_width(s: &str) -> usize {
+    let n = s.trim_start().chars().take_while(|c| c.is_ascii_digit() || *c == '.').count();
+    if n == 0 {
+        return 0;
+    }
+    let lead = s.len() - s.trim_start().len();
+    let rest = &s.trim_start()[n..];
+    lead + n + rest.chars().take_while(|c| *c == ' ').count()
+}
+
 fn truncate(s: &str, w: usize) -> String {
     if s.width() <= w {
         return s.to_string();
@@ -474,17 +504,51 @@ impl App {
         let rows = s.height.saturating_sub(1) as usize;
         let focus = self.focus == Focus::Sidebar;
         let anchor = if focus { self.sidebar_sel } else { current };
-        if anchor < self.sidebar_scroll {
-            self.sidebar_scroll = anchor;
-        }
-        if anchor >= self.sidebar_scroll + rows {
-            self.sidebar_scroll = anchor + 1 - rows;
-        }
-        self.sidebar_scroll =
-            self.sidebar_scroll.min(self.sidebar_items.len().saturating_sub(rows.min(self.sidebar_items.len())));
         let key = self.book.source.key();
         let visited = self.state.books.get(&key).map(|b| b.visited.clone()).unwrap_or_default();
-        for (row, (i, it)) in self.sidebar_items.iter().enumerate().skip(self.sidebar_scroll).take(rows).enumerate() {
+        // Every item's lines: one (cut off), or as many as its title needs
+        struct Row {
+            item: usize,
+            text: String,
+            first: bool,
+        }
+        let mut lines: Vec<Row> = Vec::new();
+        let read_of = |it: &crate::app::SidebarItem| {
+            self.sidebar_marks
+                && it.depth == 0
+                && !it.current
+                && it.href.as_ref().is_some_and(|h| visited.contains(h) && *h != self.page.href)
+        };
+        for (i, it) in self.sidebar_items.iter().enumerate() {
+            let indent = it.depth as usize * 2;
+            let room = (w as usize).saturating_sub(indent + if read_of(it) { 4 } else { 2 }).max(4);
+            if self.sidebar_wrap && it.label.width() > room {
+                // The number stays as it is; the title wraps beside it
+                let n = leading_number_width(&it.label);
+                let (number, title) = it.label.split_at(n.min(it.label.len()));
+                let width = room.saturating_sub(n).max(4);
+                for (k, l) in wrap_words(title, width).into_iter().enumerate() {
+                    let text = if k == 0 { format!("{number}{l}") } else { l };
+                    lines.push(Row { item: i, text, first: k == 0 });
+                }
+            } else {
+                lines.push(Row { item: i, text: truncate(&it.label, room), first: true });
+            }
+        }
+        self.sidebar_rows = lines.iter().map(|r| r.item).collect();
+        // Keep the item (all its lines) in view
+        let first_row = lines.iter().position(|r| r.item == anchor).unwrap_or(0);
+        let last_row = lines.iter().rposition(|r| r.item == anchor).unwrap_or(0);
+        if first_row < self.sidebar_scroll {
+            self.sidebar_scroll = first_row;
+        }
+        if last_row >= self.sidebar_scroll + rows {
+            self.sidebar_scroll = last_row + 1 - rows;
+        }
+        self.sidebar_scroll = self.sidebar_scroll.min(lines.len().saturating_sub(rows.min(lines.len())));
+        for (row, line) in lines.iter().skip(self.sidebar_scroll).take(rows).enumerate() {
+            let i = line.item;
+            let it = &self.sidebar_items[i];
             let y = s.y + 1 + row as u16;
             let indent = it.depth as usize * 2;
             let mut st = bg;
@@ -499,11 +563,11 @@ impl App {
                 st = st.patch(theme.el(Element::SidebarChapter));
             }
             // A page you've opened (not the one you're on)
-            let read = it.depth == 0
-                && !it.current
-                && it.href.as_ref().is_some_and(|h| visited.contains(h) && *h != self.page.href);
+            let read = line.first && read_of(it);
             if i == current {
-                marker = theme.props(Element::SidebarCurrentMarker).mark.as_deref().unwrap_or("▸");
+                if line.first {
+                    marker = theme.props(Element::SidebarCurrentMarker).mark.as_deref().unwrap_or("▸");
+                }
                 if it.depth > 0 {
                     st = bg.patch(theme.el(Element::SidebarSectionCurrent));
                 }
@@ -511,9 +575,9 @@ impl App {
             if focus && i == self.sidebar_sel {
                 st = st.patch(theme.el(Element::SidebarSelected));
             }
-            let room = (w as usize).saturating_sub(indent + if read { 4 } else { 2 });
-            let label = truncate(&it.label, room);
-            let text = format!("{marker}{}{label}", " ".repeat(indent));
+            // Wrapped lines line up with the title's first letter
+            let more = if line.first { 0 } else { leading_number_width(&it.label) };
+            let text = format!("{marker}{}{}{}", " ".repeat(indent), " ".repeat(more), line.text);
             let text_w = text.width();
             put(buf, s.x, y, w + 1, &text, st);
             if read {
@@ -770,7 +834,11 @@ impl App {
         let schemes = &self.schemes;
         let Mode::Picker(p) = &mut self.mode else { return };
         let area = picker_rect(&geo, p);
-        let footer = " ↑↓ choose · Enter go · Esc close ";
+        let footer = if p.kind == PickerKind::Toggles {
+            " ↑↓ choose · Enter on/off · Esc close "
+        } else {
+            " ↑↓ choose · Enter go · Esc close "
+        };
         let inner = {
             Clear.render(area, buf);
             let base = theme.base();
@@ -1016,6 +1084,10 @@ impl App {
                     Action::PickScheme,
                     Action::PickStyle,
                     Action::ToggleImages,
+                    Action::ToggleOutlineWrap,
+                    Action::ToggleOutlineMarks,
+                    Action::ResetWidth,
+                    Action::Toggles,
                     Action::ToggleCodeStyle,
                     Action::ToggleMouse,
                     Action::WiderText,
@@ -1324,4 +1396,20 @@ pub fn hyperlinks(
         write!(out, "\x1b]8;;\x1b\\\x1b[0m")?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn outline_titles_wrap() {
+        assert_eq!(
+            wrap_words("Building a Bayesian model for events", 16),
+            ["Building a", "Bayesian model", "for events"]
+        );
+        assert_eq!(leading_number_width("2.1 Building"), 4);
+        assert_eq!(leading_number_width("12  Code"), 4);
+        assert_eq!(leading_number_width("Preface"), 0);
+    }
 }

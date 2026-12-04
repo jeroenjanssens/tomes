@@ -60,6 +60,8 @@ pub enum PickAction {
     RunIn(RunIn),
     Scheme(String),
     Style(String),
+    /// Switch a setting (the toggles popup stays open)
+    Toggle(Action),
     /// A man page: `grep.1`
     Man(String),
     /// A result in one of your books: (location, key, page, unit, query)
@@ -90,6 +92,8 @@ pub enum PickerKind {
     Styles,
     /// Search all your books
     FindAll,
+    /// Settings to switch on and off
+    Toggles,
 }
 
 pub struct Picker {
@@ -253,6 +257,12 @@ pub struct App {
     pub sidebar_sel: usize,
     pub sidebar_scroll: usize,
     pub sidebar_items: Vec<SidebarItem>,
+    /// Which item each row of the outline shows (long titles can wrap)
+    pub sidebar_rows: Vec<usize>,
+    pub sidebar_wrap: bool,
+    pub sidebar_marks: bool,
+    /// The width the text had when tomes started (`Space 0` goes back to it)
+    pub default_width: usize,
 
     pub term: Option<TermPane>,
     pub term_visible: bool,
@@ -328,6 +338,9 @@ impl App {
         let mouse = config.mouse.or(state.mouse).unwrap_or(true);
         let sidebar_visible = config.sidebar.or(state.sidebar).unwrap_or(true);
         let sidebar_width = state.sidebar_width.unwrap_or(34);
+        let sidebar_wrap = config.sidebar_wrap.or(state.sidebar_wrap).unwrap_or(false);
+        let sidebar_marks = config.sidebar_marks.or(state.sidebar_marks).unwrap_or(true);
+        let default_width = config.width;
         let images_on = images.enabled();
         let mut app = App {
             book,
@@ -372,6 +385,10 @@ impl App {
             sidebar_sel: 0,
             sidebar_scroll: 0,
             sidebar_items: Vec::new(),
+            sidebar_rows: Vec::new(),
+            sidebar_wrap,
+            sidebar_marks,
+            default_width,
             term: None,
             term_visible: false,
             term_ratio: 0.4,
@@ -1885,6 +1902,46 @@ impl App {
         }
     }
 
+    /// What the toggles popup lists: (action, name, on)
+    fn toggles(&self) -> Vec<(Action, &'static str, bool)> {
+        vec![
+            (Action::ToggleImages, "Images", self.images_on),
+            (Action::ToggleMouse, "Mouse", self.mouse),
+            (Action::ToggleSidebar, "Outline", self.sidebar_visible),
+            (Action::ToggleOutlineWrap, "Outline: wrap long titles", self.sidebar_wrap),
+            (Action::ToggleOutlineMarks, "Outline: ✓ after chapters you've read", self.sidebar_marks),
+            (Action::ToggleCodeStyle, "Code blocks with a border", self.theme.code_border),
+            (Action::ToggleSmoothScroll, "Smooth scrolling", self.config.smooth_scroll),
+        ]
+    }
+
+    /// `Space T`: settings to switch on and off; `Enter` switches one and
+    /// the popup stays open
+    fn open_toggles(&mut self) {
+        let keep = match &self.mode {
+            Mode::Picker(p) if p.kind == PickerKind::Toggles => p.selected,
+            _ => 0,
+        };
+        let items = self
+            .toggles()
+            .into_iter()
+            .map(|(a, name, on)| PickItem {
+                icon: if on { "●".into() } else { "○".into() },
+                text: name.into(),
+                detail: if on { "on".into() } else { "off".into() },
+                action: PickAction::Toggle(a),
+            })
+            .collect();
+        self.mode = Mode::Picker(Picker {
+            kind: PickerKind::Toggles,
+            title: " Settings (Enter switches one) ".into(),
+            input: String::new(),
+            items,
+            selected: keep,
+            scroll: 0,
+        });
+    }
+
     /// `Space S`: every preset, previewed on the page as you move
     fn open_styles(&mut self) {
         let current = self.theme.sheet.preset.clone().unwrap_or_else(|| "default".into());
@@ -2152,6 +2209,14 @@ impl App {
                 } else {
                     self.pending_goto = Some(goto);
                     self.open_book(&location);
+                }
+            }
+            PickAction::Toggle(a) => {
+                self.action(a, None);
+                let at = self.toggles().iter().position(|t| t.0 == a).unwrap_or(0);
+                self.open_toggles();
+                if let Mode::Picker(p) = &mut self.mode {
+                    p.selected = at;
                 }
             }
             PickAction::Style(name) => {
@@ -3203,6 +3268,37 @@ impl App {
                 self.compute_geo(self.geo.frame);
                 self.toast(format!("Width {}", self.config.width));
             }
+            Action::Toggles => self.open_toggles(),
+            Action::ToggleSmoothScroll => {
+                self.config.smooth_scroll = !self.config.smooth_scroll;
+                self.toast(if self.config.smooth_scroll { "Smooth scrolling on" } else { "Smooth scrolling off" });
+            }
+            Action::ResetWidth => {
+                self.config.width = self.default_width;
+                self.layout_dirty = true;
+                self.compute_geo(self.geo.frame);
+                self.toast(format!("Width {}", self.config.width));
+            }
+            Action::ToggleOutlineWrap => {
+                self.sidebar_wrap = !self.sidebar_wrap;
+                self.state.sidebar_wrap = Some(self.sidebar_wrap);
+                self.state.save();
+                self.toast(if self.sidebar_wrap {
+                    "Long titles in the outline wrap"
+                } else {
+                    "Long titles in the outline are cut off"
+                });
+            }
+            Action::ToggleOutlineMarks => {
+                self.sidebar_marks = !self.sidebar_marks;
+                self.state.sidebar_marks = Some(self.sidebar_marks);
+                self.state.save();
+                self.toast(if self.sidebar_marks {
+                    "✓ after chapters you've read"
+                } else {
+                    "No ✓ after chapters you've read"
+                });
+            }
             Action::NarrowerText => {
                 self.config.width = self.config.width.saturating_sub(10).max(40);
                 self.layout_dirty = true;
@@ -3832,10 +3928,10 @@ impl App {
                     MouseEventKind::ScrollDown => self.sidebar_scroll += 3,
                     MouseEventKind::ScrollUp => self.sidebar_scroll = self.sidebar_scroll.saturating_sub(3),
                     MouseEventKind::Down(MouseButton::Left) => {
-                        let row = (y - s.y) as usize + self.sidebar_scroll;
+                        let row = (y - s.y) as usize;
                         if row >= 1 {
-                            let i = row - 1;
-                            if i < self.sidebar_items.len() {
+                            let row = row - 1 + self.sidebar_scroll;
+                            if let Some(&i) = self.sidebar_rows.get(row) {
                                 self.sidebar_sel = i;
                                 self.sidebar_open(i);
                                 if self.geo.sidebar_overlay {
@@ -3987,7 +4083,7 @@ fn trim_layout(lay: &mut Layout) {
 
 pub fn picker_rect(geo: &Geo, p: &Picker) -> Rect {
     let f = geo.frame;
-    if matches!(p.kind, PickerKind::Schemes | PickerKind::Styles) {
+    if matches!(p.kind, PickerKind::Schemes | PickerKind::Styles | PickerKind::Toggles) {
         // Small and at the bottom right, so the page it previews shows
         let w = (f.width.saturating_sub(4)).clamp(20, 72);
         let h = (p.items.len() as u16 + 4).min(f.height.saturating_sub(4) / 2).max(6);
