@@ -120,7 +120,7 @@ ul.task-list li input[type="checkbox"] {
     <img src="./logo.svg" alt="tomes" class="navbar-logo dark-content">
     </a>
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">tomes <span class="version-badge" title="Released 2026-12-02">v0.1.0</span></span>
+    <span class="navbar-title">tomes <span class="version-badge" title="Released 2026-12-04">v0.2.0</span></span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -167,7 +167,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Releases</h2>
    
   <ul>
-  <li><a href="#v0.1.0" id="toc-v0.1.0" class="nav-link active" data-scroll-target="#v0.1.0">v0.1.0</a></li>
+  <li><a href="#v0.2.0" id="toc-v0.2.0" class="nav-link active" data-scroll-target="#v0.2.0">v0.2.0</a></li>
+  <li><a href="#v0.1.0" id="toc-v0.1.0" class="nav-link" data-scroll-target="#v0.1.0">v0.1.0</a></li>
   </ul>
 </nav>
     </div>
@@ -194,6 +195,43 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>This changelog is generated automatically from <a href="https://github.com/jeroenjanssens/tomes/releases">GitHub Releases</a>.</p>
+<section id="v0.2.0" class="level1 changelog-version">
+<h1 class="changelog-version">v0.2.0</h1>
+<p><em>2026-12-04</em> · <a href="https://github.com/jeroenjanssens/tomes/releases/tag/v0.2.0">GitHub</a></p>
+<ul>
+<li><strong>The list of books is <code>books.toml</code>.</strong> It’s built in, and tomes fetches the latest version from the website once a week (in the background), so new books don’t need a release. <code>library_url</code> points elsewhere, or <code>""</code> turns that off. Covers, topics, and descriptions are in the list too.</li>
+<li><strong>A library page</strong> replaces the welcome page and the <code>Space o</code> picker. It shows your books (with how far you are, and <code>✓</code> for finished ones) and the list of free books, filtered as you type after <code>/</code>, or by topic (<code>t</code>), format (<code>F</code>), and language (<code>L</code>). <code>v</code> switches to a grid of covers (<code>cover_width</code>), fetched in the background and cached; books without a cover get a generated one. <code>tomes library</code> opens it.</li>
+<li><strong>Color schemes</strong>: the 29 of quarto-term (22 dark, 7 light), and your own in <code>schemes/</code> (CSS or TOML). <code>Space c</code> goes from the terminal’s colors to the book’s (if it has its own) to a scheme; <code>Space C</code> picks a scheme, previewed on the page as you move; <code>:scheme NAME</code>, <code>--scheme NAME</code>, and <code>dark_scheme</code> / <code>light_scheme</code> in the configuration. <code>tomes schemes</code> lists them. A book without its own palette now goes straight from the terminal’s colors to a scheme.</li>
+<li><strong>Styles</strong>: <code>[style]</code> in <code>config.toml</code> changes what any element looks like: colors and text attributes, alignment, margins, indents, case, prefixes, rules under headings, boxes around headings and callouts, table borders and stripes, bullets, bars, and number formats (<code>"Chapter {n}: "</code>). The default is <code>assets/style.toml</code>; <code>tomes config --check</code> says what’s wrong with yours, with the line. <code>:reload</code> reads it again (<code>:refresh</code> still downloads the book again).</li>
+<li><strong>Style presets</strong>: <code>minimal</code>, <code>high-contrast</code>, <code>classic</code>, <code>boxed</code>, <code>compact</code>, <code>markdown</code>, <code>no-color</code> (chosen by itself with <code>NO_COLOR</code>), and <code>ascii</code>. <code>Space S</code> picks one, previewed on the page as you move; <code>:style NAME</code>, <code>--style NAME</code>, and <code>preset = "…"</code> in <code>[style]</code> choose one. Your own go in <code>styles/</code> (a preset can <code>extend</code> another). <code>tomes styles</code> lists them, <code>tomes config --style NAME</code> prints one with everything filled in, and <code>tomes config --reference</code> prints every element and property.</li>
+<li><strong>EPUB</strong>: <code>tomes book.epub</code> reads EPUB 2 and 3, with the outline from the book’s table of contents (also several chapters in one file), footnotes and endnotes in the <code>K</code> popup, code colors, images, and the cover in the library. EPUBs from Quarto and bookdown keep their callouts and tabsets. One with DRM gives a clear message.</li>
+<li><strong>Outline entries inside a page</strong>: <code>&gt;</code> and <code>&lt;</code> go from entry to entry, also within a page, and the outline marks the one you’re in.</li>
+<li><strong>Search all your books</strong>: <code>Space /</code> (and <code>Ctrl-p</code> in the library) searches every book that opens without downloading, and opens the book at the result; <code>tomes search --all QUERY</code> on the command line. <code>Space /</code> used to search the current book, like <code>Ctrl-p</code> still does.</li>
+<li><strong>Man pages</strong>: <code>tomes man jq</code>, <code>:man jq</code>, <code>Space M</code> (a list of every man page), and <code>gm</code> (the man page of a command on the line). <code>SEE ALSO</code> links open the other page; <code>Ctrl-o</code> goes back to the book you came from. Rendered with mandoc or groff, or read from <code>man</code>’s output.</li>
+<li><strong>Texinfo manuals</strong> as HTML, split by node or as one page: the GNU manuals on gnu.org read like books, with their numbered outline. The library has seven of them: Bash, Coreutils, Gawk, Make, sed, grep, and Emacs.</li>
+<li><strong>Math as images</strong>: in terminals with an image protocol, display math is drawn with MathJax (built in, run in QuickJS on a thread of its own, only when a page has math), in the text color and at the size of the text, and cached. Until it’s drawn, and where images can’t be shown, it’s TeX. <code>yc</code> copies the TeX, <code>Enter</code> shows it larger.</li>
+<li><strong>Math as Unicode</strong>: inline math, and display math without images, is shown as Unicode where it can be: Greek letters, operators, relations, super- and subscripts, <code>\frac</code>, <code>\sqrt</code>, <code>\mathbb</code>, accents, and equations over several lines. The rest stays TeX; search still finds the TeX.</li>
+<li><strong><code>Space T</code></strong>: a list of settings to switch on and off while you read (images, the mouse, the outline, code borders, smooth scrolling, and two new ones: wrap long titles in the outline instead of cutting them off, and the <code>✓</code> after chapters you’ve read). <code>Space 0</code> sets the text width back.</li>
+<li><strong>Scrolling sideways</strong> is for one block at a time: only code, output, or a table that’s wider than the text scrolls, <code>zh</code> and <code>zl</code> the one at the cursor, the mouse the one under it. It gets a scroll bar at its bottom, and the line with its language and buttons stays put.</li>
+<li><strong>Info files</strong>: <code>tomes info bash</code> (or <code>tomes sed.info</code>) reads the manuals that <code>info</code> and Emacs read, also split ones, with their outline, menus and cross-references as links, examples, tables, and footnotes.</li>
+<li><strong>tldr pages</strong>: <code>tomes tldr tar</code>, <code>:tldr tar</code>, and <code>ge</code> (the tldr page of a command on the line), from tealdeer’s cache or else from tldr-pages on the web. The commands are code blocks, ready for <code>yc</code> and <code>s</code>.</li>
+<li><strong>Markdown files</strong>: <code>tomes notes.md</code>, or a directory of Markdown files as a book (a page per file).</li>
+<li><strong>Your own list</strong>: a <code>books.toml</code> next to <code>config.toml</code> adds private books and books on your computer to <code>Space o</code>.</li>
+<li><code>tomes config --check</code> reports problems in the configuration, the keys, and your list of books.</li>
+<li>CONTRIBUTING.md explains how to add a book.</li>
+<li><strong>A cache first.</strong> A book from the web is downloaded once and then read from the cache for a week (<code>cache_days</code>), so it opens at once, also offline. <code>:refresh</code> and <code>--refresh</code> download it again, and <code>tomes cache</code> lists (or <code>--clear</code>s) the cached books. Downloads give up after 5 seconds without a connection instead of hanging. <code>TOMES_HOME</code> holds the cache too.</li>
+<li><strong>More formats.</strong> tomes reads books made with bookdown (GitBook and <code>bs4_book</code>), Jupyter Book 1, and mdBook, besides Quarto. It finds out the format by itself, and <code>:info</code> shows which one it found.
+<ul>
+<li>bookdown: the outline with parts, <code>rmdnote</code>-style callouts, and <code>bs4_book</code>’s footnotes (popovers on the web).</li>
+<li>Jupyter Book: Pygments’ colors, notebook output (also with ANSI colors, HTML tables, and images), admonitions, and footnotes.</li>
+<li>mdBook: code colored by tomes, hidden lines (<code>za</code> shows them, <code>yc</code> copies them), nested chapters, alerts, and both kinds of footnotes.</li>
+</ul></li>
+<li>Twenty more free books in the list, such as <em>Mastering Shiny</em>, <em>Tidy Modeling with R</em>, <em>Advanced R</em>, <em>Think Python</em>, and <em>The Rust Programming Language</em>. <code>Space o</code> shows how each is made.</li>
+<li>In a project directory, tomes also finds <code>_build/html</code> and <code>book</code>.</li>
+<li>Code blocks no longer show <code>downlit</code> (from R books) as their language.</li>
+<li>Three more free books in the list: <em>Forecasting: Principles and Practice</em>, <em>Feature Engineering and Selection</em>, and <em>Dive into Deep Learning</em>.</li>
+</ul>
+</section>
 <section id="v0.1.0" class="level1 changelog-version">
 <h1 class="changelog-version">v0.1.0</h1>
 <p><em>2026-12-02</em> · <a href="https://github.com/jeroenjanssens/tomes/releases/tag/v0.1.0">GitHub</a></p>
