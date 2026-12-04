@@ -75,8 +75,9 @@ pub struct Config {
     pub smooth_scroll: bool,
     /// `vim` or `less`
     pub keys_preset: String,
-    /// Extra bindings: key sequence = action, e.g. `"ctrl-n" = "next-chapter"`
-    pub keys: HashMap<String, String>,
+    /// Actions and their keys (instead of their own): `next-chapter =
+    /// ["ctrl-n", "g t"]`; the older `"ctrl-n" = "next-chapter"` adds a key
+    pub keys: HashMap<String, crate::keys::KeyValue>,
     /// Read a book from the web from the cache for this many days after
     /// downloading it, then check the web again (0: always check)
     pub cache_days: u64,
@@ -327,6 +328,9 @@ pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are
 # keys_preset = "vim"        # or "less"
 
 [keys]
-# "ctrl-n" = "next-chapter"
-# "ctrl-p" = "prev-chapter"
+# An action and its keys (instead of its default keys); the names are in
+# the command palette (Ctrl-p, then >)
+# next-chapter = ["ctrl-n", "g t"]
+# refresh = "g r"
+# half-down = []            # no key
 "#;

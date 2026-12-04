@@ -160,6 +160,23 @@ pub fn key_token(k: &KeyEvent) -> String {
     format!("{mods}{base}")
 }
 
+/// A value in `[keys]`: one key (or an action, the older way), or a list
+#[derive(Clone, Debug, PartialEq, serde::Deserialize, serde::Serialize)]
+#[serde(untagged)]
+pub enum KeyValue {
+    One(String),
+    Many(Vec<String>),
+}
+
+impl KeyValue {
+    fn keys(&self) -> Vec<String> {
+        match self {
+            KeyValue::One(k) => vec![k.clone()],
+            KeyValue::Many(ks) => ks.clone(),
+        }
+    }
+}
+
 pub struct Keymap {
     pub map: HashMap<String, Action>,
 }
@@ -298,7 +315,10 @@ pub enum Lookup {
 }
 
 impl Keymap {
-    pub fn new(preset: &str, extra: &HashMap<String, String>) -> (Keymap, Vec<String>) {
+    /// The preset's keys, with `[keys]` from the configuration: `action =
+    /// keys` replaces that action's keys (`[]`: none); the older `"key" =
+    /// "action"` adds one
+    pub fn new(preset: &str, extra: &HashMap<String, KeyValue>) -> (Keymap, Vec<String>) {
         let leader = if preset == "less" { "," } else { "space" };
         let mut map = HashMap::new();
         for (k, a) in VIM {
@@ -311,15 +331,65 @@ impl Keymap {
             }
         }
         let mut errors = Vec::new();
-        for (k, a) in extra {
-            match Action::from_name(a) {
-                Some(a) => {
-                    map.insert(k.replace("<leader>", leader), a);
+        // In a fixed order: first the older form, then the actions
+        let mut entries: Vec<(&String, &KeyValue)> = extra.iter().collect();
+        entries.sort_by_key(|(k, _)| (Action::from_name(k).is_some(), k.to_string()));
+        for (k, v) in entries {
+            match (Action::from_name(k), v) {
+                // `next-chapter = ["ctrl-n", "g t"]`: these keys, no others
+                (Some(a), v) => {
+                    map.retain(|_, x| *x != a);
+                    for key in v.keys() {
+                        if key.trim().is_empty() {
+                            errors.push(format!("an empty key for {k:?}"));
+                            continue;
+                        }
+                        map.insert(key.trim().replace("<leader>", leader), a);
+                    }
                 }
-                None => errors.push(format!("unknown action {a:?} for key {k:?}")),
+                // `"ctrl-n" = "next-chapter"` (as 0.2.0 had it)
+                (None, KeyValue::One(a)) => match Action::from_name(a) {
+                    Some(a) => {
+                        map.insert(k.replace("<leader>", leader), a);
+                    }
+                    None => errors.push(format!("unknown action {a:?} for key {k:?}")),
+                },
+                (None, KeyValue::Many(_)) => {
+                    errors.push(format!("unknown action {k:?} (`{k} = [keys]` needs an action's name)"))
+                }
             }
         }
         (Keymap { map }, errors)
+    }
+
+    /// `[keys]` written the older way (`"key" = "action"`), as it's written
+    /// now: for `tomes config --check`
+    pub fn older_form(extra: &HashMap<String, KeyValue>) -> Vec<String> {
+        let mut by_action: std::collections::BTreeMap<String, Vec<String>> = Default::default();
+        for (k, v) in extra {
+            if let (None, KeyValue::One(a)) = (Action::from_name(k), v) {
+                if Action::from_name(a).is_some() {
+                    by_action.entry(a.clone()).or_default().push(k.clone());
+                }
+            }
+        }
+        if by_action.is_empty() {
+            return Vec::new();
+        }
+        let lines: Vec<String> = by_action
+            .iter()
+            .map(|(a, ks)| {
+                let mut ks = ks.clone();
+                ks.sort();
+                let list = ks.iter().map(|k| format!("{k:?}")).collect::<Vec<_>>().join(", ");
+                format!("  {a} = [{list}]")
+            })
+            .collect();
+        vec![format!(
+            "[keys] is written the older way (key = action); it still works. Written the new way, \
+             with each action's keys (these replace its default keys, so add those you want to keep):\n{}",
+            lines.join("\n")
+        )]
     }
 
     pub fn lookup(&self, seq: &[String]) -> Lookup {
@@ -403,5 +473,36 @@ mod tests {
         assert!(matches!(km.lookup(&["g".into(), "g".into()]), Lookup::Action(Action::Top)));
         assert!(matches!(km.lookup(&["]".into(), "c".into()]), Lookup::Action(Action::NextBlock)));
         assert!(matches!(km.lookup(&["space".into(), "e".into()]), Lookup::Action(Action::ToggleSidebar)));
+    }
+
+    #[test]
+    fn keys_in_the_configuration() {
+        let one = |s: &str| KeyValue::One(s.into());
+        let many = |v: &[&str]| KeyValue::Many(v.iter().map(|s| s.to_string()).collect());
+        let extra: HashMap<String, KeyValue> = [
+            // An action and its keys: instead of its own
+            ("next-chapter".to_string(), many(&["ctrl-n", "<leader> n"])),
+            ("half-down".to_string(), many(&[])),
+            ("refresh".to_string(), one("g R")),
+            // The older way: a key and its action, added
+            ("ctrl-x".to_string(), one("quit")),
+            ("ctrl-y".to_string(), one("no-such-action")),
+        ]
+        .into_iter()
+        .collect();
+        let (km, errs) = Keymap::new("vim", &extra);
+        assert_eq!(km.keys_for(Action::NextChapter), ["Ctrl-n", "Space n"]);
+        assert!(km.keys_for(Action::HalfDown).is_empty(), "[] takes the keys away");
+        assert_eq!(km.keys_for(Action::Refresh), ["gR"]);
+        assert!(km.keys_for(Action::Quit).contains(&"Ctrl-x".to_string()));
+        assert!(km.keys_for(Action::Quit).contains(&"q".to_string()), "the older way adds a key");
+        assert_eq!(errs, ["unknown action \"no-such-action\" for key \"ctrl-y\""]);
+        let hint = Keymap::older_form(&extra);
+        assert!(hint[0].contains("quit = [\"ctrl-x\"]"), "{hint:?}");
+        // A whole configuration, as TOML
+        let cfg: crate::config::Config =
+            toml::from_str("[keys]\nnext-chapter = [\"ctrl-n\"]\n\"ctrl-q\" = \"quit\"\n").unwrap();
+        assert_eq!(cfg.keys["next-chapter"], many(&["ctrl-n"]));
+        assert_eq!(cfg.keys["ctrl-q"], one("quit"));
     }
 }

@@ -723,6 +723,7 @@ fn run(profile: &Profile) -> Result<()> {
             let mut problems = Vec::new();
             problems.extend(config_error.clone());
             problems.extend(keys::Keymap::new(&config.keys_preset, &config.keys).1);
+            problems.extend(keys::Keymap::older_form(&config.keys));
             problems.extend(library::books().1);
             problems.extend(schemes::warnings());
             problems.extend(config.style_sheet_with(cli.style.as_deref(), None).1.iter().map(|w| w.to_string()));

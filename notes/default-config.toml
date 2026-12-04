@@ -40,7 +40,7 @@ terminal_position = "auto"    # the terminal in the reader: "auto", "bottom", or
 cache_days = 7                # read from the cache this long, then check the web (0: always)
 # library_url = "https://tomes.jeroenjanssens.com/books.toml"   # "" never fetches the list
 
-[keys]                        # extra bindings, e.g. "ctrl-n" = "next-chapter"
+[keys]                        # actions and their keys, e.g. next-chapter = ["ctrl-n", "g t"]
 
 # ════════════════════════════════════════════════════════════════════════
 # Style: what each element looks like. Colors are palette colors
