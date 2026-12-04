@@ -35,6 +35,10 @@
 - **GitHub repos**: `tomes github.com/user/repo` reads the README and the
   other docs (the Markdown files at the top, and those in `docs/`) as a
   book, cached.
+- **Free ebook catalogs**: in the library's Discover, `/` and a title or
+  an author, then `Enter` (or `S`), also searches Project Gutenberg and
+  Standard Ebooks; `Enter` on a book downloads its EPUB and opens it.
+  `tomes URL-OF-AN-EPUB` works too.
 - Images on other sites (in web articles and feeds) are shown, and cached.
 - Books with a very long outline (like the man pages) open quickly: the
   outline was slow to build for 29,000 entries.

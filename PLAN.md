@@ -1050,3 +1050,27 @@ commit:
     adds a note; `Space h` lists them for the book; `tomes notes BOOK`
     prints them as Markdown. Kept in the state, by page and text (so they
     survive a changed width).
+
+What turned out differently in this round:
+
+- Steps 1–2 were one commit: `Source::wanted` had no use without the tldr
+  book. Without a tldr client, tomes downloads tldr-pages' archive (3.5
+  MB) once.
+- Step 3: building the outline was quadratic (4 s for 29,000 man pages);
+  fixed. `man -k` takes 3 s, so the outline comes from walking the man
+  path, and `man -k` only gives the descriptions on a section's page.
+  The render cache is compressed (a page is 26 KB of HTML, 5 KB packed).
+- Step 5's "On this computer" is a third tab of the library; step 7 added
+  Feeds as a fourth.
+- Step 6: articles needed two more things: following a redirect to another
+  address (the Rust blog's is a meta refresh inside `<noscript>`), and
+  reading `…/a-story` (no `.html`) as the page itself.
+- Step 7: images on other sites weren't shown at all; now they're fetched
+  and cached (for articles and feeds).
+- Step 9: Standard Ebooks' OPDS feed needs a login, so its search page is
+  read; its download link is a page that refreshes to the file. Project
+  Gutenberg was down for maintenance (503) while this was written: its
+  OPDS parser follows the documented format and has a fixture, but hasn't
+  met the real site yet. Check `tomes library`, `/frankenstein`, `S`.
+  Results show in Discover: `Enter` when nothing in the list matches, `S`
+  when something does.

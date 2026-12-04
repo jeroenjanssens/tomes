@@ -28,6 +28,7 @@
 
 mod app;
 mod book;
+mod catalog;
 mod cli;
 mod clipboard;
 mod config;

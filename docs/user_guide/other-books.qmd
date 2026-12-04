@@ -52,7 +52,12 @@ four parts, and `Tab` goes to the next one (`Shift-Tab` back):
   items you haven't read (see [Feeds](#feeds)).
 - **On this computer**: the man pages, the tldr pages, and the info
   manuals, each one book, with the page you were on (`at jq(1)`).
-- **Discover**: the list of free books.
+- **Discover**: the list of free books. Type a title or an author after
+  `/` and press `Enter` when nothing in the list matches (or `S` when
+  something does) to also search [Project
+  Gutenberg](https://www.gutenberg.org) and [Standard
+  Ebooks](https://standardebooks.org); `Enter` on one of their books
+  downloads its EPUB into the cache and opens it.
 
 `j` and `k` move, `Enter` opens a book, and `o` opens it in the browser.
 `/` filters by title, author, publisher, and topic as you type; `t` picks a

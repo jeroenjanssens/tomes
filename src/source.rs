@@ -518,6 +518,10 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
             return Ok(b);
         }
     }
+    // An EPUB on the web (from a catalog): downloaded once
+    if crate::catalog::is_epub_url(location) {
+        return Ok(std::sync::Arc::new(EpubSource::new(&crate::catalog::download_epub(location)?)?));
+    }
     // A GitHub repo: its README and docs
     if let Some(repo) = crate::github::repo_of(location) {
         return Ok(std::sync::Arc::new(crate::github::GitHubSource::new(&repo)?));

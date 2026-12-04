@@ -1537,3 +1537,58 @@ fn a_github_repo_as_a_book() {
     assert!(book.source.read("docs/circle.svg").is_some_and(|d| d.starts_with(b"<svg") || d.starts_with(b"<?xml")));
     assert!(book.page("docs/usage/advanced.md").is_some());
 }
+
+// ---------------------------------------------------------------- catalogs
+
+#[test]
+fn ebook_catalogs() {
+    let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/catalogs").join(f)).unwrap();
+    let se = crate::catalog::parse_standard_ebooks(&read("standardebooks.html"));
+    let got: Vec<(&str, String, &str)> =
+        se.iter().map(|e| (e.title.as_str(), e.authors_text(), e.url.as_str())).collect();
+    assert_eq!(
+        got,
+        [
+            (
+                "Frankenstein",
+                "Mary Shelley".to_string(),
+                "https://standardebooks.org/ebooks/mary-shelley/frankenstein/downloads/mary-shelley_frankenstein.epub"
+            ),
+            (
+                "War and Peace",
+                "Leo Tolstoy".to_string(),
+                "https://standardebooks.org/ebooks/leo-tolstoy/war-and-peace/louise-maude_aylmer-maude/downloads/leo-tolstoy_war-and-peace_louise-maude_aylmer-maude.epub"
+            ),
+        ]
+    );
+    assert_eq!(
+        se[0].cover.as_deref(),
+        Some("https://standardebooks.org/images/covers/mary-shelley_frankenstein/abc/cover@2x.jpg")
+    );
+    // Gutenberg: the books, not the entries for sorting
+    let pg = crate::catalog::parse_gutenberg(&read("gutenberg.opds"));
+    let got: Vec<(&str, String, &str)> =
+        pg.iter().map(|e| (e.title.as_str(), e.authors_text(), e.url.as_str())).collect();
+    assert_eq!(
+        got,
+        [
+            (
+                "Frankenstein; Or, The Modern Prometheus",
+                "Mary Wollstonecraft Shelley".to_string(),
+                "https://www.gutenberg.org/ebooks/84.epub3.images"
+            ),
+            (
+                "Frankenstein; or, the modern prometheus. Volume 1 (of 3)",
+                "Shelley, Mary Wollstonecraft".to_string(),
+                "https://www.gutenberg.org/ebooks/41445.epub3.images"
+            ),
+        ]
+    );
+    // In the library: after a search, for those words only
+    let mut lib = crate::libpage::Library::new(&crate::config::State::default(), "", true);
+    lib.query = "frankenstein".into();
+    lib.add_catalog("frankenstein", se);
+    assert!(lib.visible().iter().any(|i| lib.items()[*i].catalog));
+    lib.query = "other".into();
+    assert!(lib.visible().iter().all(|i| !lib.items()[*i].catalog));
+}

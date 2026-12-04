@@ -36,6 +36,8 @@ pub enum Msg {
     /// A book indexed for searching all your books (`None`: it can't be read
     /// without downloading)
     LibIndexed(Option<Box<crate::libsearch::Indexed>>),
+    /// What the ebook catalogs found: (the words, the books)
+    Catalog(String, Vec<crate::library::Entry>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -2514,6 +2516,16 @@ impl App {
                 self.needs_clear = true;
                 self.open_find_all();
             }
+            Outcome::SearchCatalogs(query) => {
+                let mut lib = lib;
+                lib.searching = Some(query.clone());
+                self.mode = Mode::Library(lib);
+                let tx = self.tx.clone();
+                std::thread::spawn(move || {
+                    let found = crate::catalog::search(&query);
+                    let _ = tx.send(Msg::Catalog(query, found));
+                });
+            }
             Outcome::Quit => self.quit = true,
             Outcome::Open(location) => {
                 if crate::source::key_of(&location).is_some_and(|k| k == self.book.source.key()) {
@@ -2734,6 +2746,16 @@ impl App {
                 }
             }
             Msg::Cover(key, img) => self.covers.on_fetched(key, img),
+            Msg::Catalog(query, found) => {
+                if let Mode::Library(lib) = &mut self.mode {
+                    let n = found.len();
+                    lib.add_catalog(&query, found);
+                    self.toast(match n {
+                        0 => format!("Nothing for {query:?} in Project Gutenberg or Standard Ebooks"),
+                        n => format!("{n} books for {query:?} from Project Gutenberg and Standard Ebooks"),
+                    });
+                }
+            }
             Msg::LibIndexed(indexed) => {
                 self.lib_done += 1;
                 if let Some(b) = indexed {

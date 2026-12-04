@@ -110,6 +110,8 @@ pub struct Item {
     pub cached: bool,
     /// Last opened or downloaded (seconds since 1970)
     pub opened: u64,
+    /// Found in an ebook catalog (Project Gutenberg, Standard Ebooks)
+    pub catalog: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -141,6 +143,9 @@ pub struct Library {
     pub format: Option<Kind>,
     pub language: Option<String>,
     pub chooser: Option<Chooser>,
+    /// The words the catalog results are for, and the words being searched
+    pub catalog_query: Option<String>,
+    pub searching: Option<String>,
     pub selected: usize,
     pub scroll: usize,
     pending_g: bool,
@@ -173,6 +178,8 @@ pub enum Outcome {
     },
     /// Search all your books (`Ctrl-p`)
     FindAll,
+    /// Search the ebook catalogs for these words
+    SearchCatalogs(String),
     Close,
     Quit,
 }
@@ -209,6 +216,7 @@ impl Library {
                 in_state: false,
                 cached: crate::source::cache_dir_of(&e.url).is_some(),
                 opened: 0,
+                catalog: false,
             };
             if let Some(b) = key.as_ref().and_then(|k| state.books.get(k)) {
                 it.in_state = b.location.is_some();
@@ -344,6 +352,7 @@ impl Library {
                     in_state: b.is_some_and(|b| b.location.is_some()),
                     cached: false,
                     opened: b.map(|b| b.opened).unwrap_or(0),
+                    catalog: false,
                 }
             })
             .collect();
@@ -374,6 +383,8 @@ impl Library {
             format: None,
             language: None,
             chooser: None,
+            catalog_query: None,
+            searching: None,
             selected: 0,
             scroll: 0,
             pending_g: false,
@@ -388,6 +399,31 @@ impl Library {
             spots: Vec::new(),
             moved: false,
         }
+    }
+
+    /// What the catalogs found for `query`, after the list's books (the
+    /// results of an earlier search go)
+    pub fn add_catalog(&mut self, query: &str, entries: Vec<Entry>) {
+        if self.searching.as_deref() == Some(query) {
+            self.searching = None;
+        }
+        self.discover.retain(|it| !it.catalog);
+        for e in entries {
+            self.discover.push(Item {
+                location: e.url.clone(),
+                key: None,
+                progress: None,
+                finished: false,
+                built_in: false,
+                current: false,
+                in_state: false,
+                cached: false,
+                opened: 0,
+                catalog: true,
+                entry: e,
+            });
+        }
+        self.catalog_query = Some(query.to_string());
     }
 
     pub fn items(&self) -> &[Item] {
@@ -408,6 +444,10 @@ impl Library {
     }
 
     fn matches(&self, it: &Item, skip: Option<Choice>) -> bool {
+        // What a catalog found: for the words it was searched for
+        if it.catalog {
+            return self.catalog_query.as_deref() == Some(self.query.trim());
+        }
         let e = &it.entry;
         if skip != Some(Choice::Topic) && self.topic.as_ref().is_some_and(|t| !e.topics.contains(t)) {
             return false;
@@ -515,6 +555,8 @@ impl Library {
         }
         match self.selected_item() {
             Some(it) => Outcome::Open(it.location.clone()),
+            // Nothing in the list: the ebook catalogs
+            None if !q.is_empty() && self.section == Section::Discover => Outcome::SearchCatalogs(q.to_string()),
             None if !q.is_empty() => Outcome::Open(q.to_string()),
             None => Outcome::Stay,
         }
@@ -614,6 +656,9 @@ impl Library {
                 self.typing = true;
                 self.query.clear();
                 self.selected = 0;
+            }
+            KeyCode::Char('S') if self.section == Section::Discover && !self.query.trim().is_empty() => {
+                return Outcome::SearchCatalogs(self.query.trim().to_string());
             }
             KeyCode::Char('t') => self.open_chooser(Choice::Topic),
             KeyCode::Char('F') => self.open_chooser(Choice::Format),
@@ -758,6 +803,10 @@ impl Library {
         if visible.is_empty() {
             let msg = if looks_like_location(self.query.trim()) {
                 "Enter opens it".to_string()
+            } else if let Some(q) = &self.searching {
+                format!("Searching Project Gutenberg and Standard Ebooks for {q:?} …")
+            } else if self.section == Section::Discover && !self.query.trim().is_empty() {
+                "No books match. Enter searches Project Gutenberg and Standard Ebooks.".to_string()
             } else if self.filtering() {
                 "No books match. Esc clears the filters.".to_string()
             } else if self.section == Section::Yours {
@@ -862,7 +911,13 @@ impl Library {
                 let remove = if self.section == Section::Yours { " · d remove" } else { "" };
                 let other = self.section.step(false).name();
                 let view = if self.view == View::List { "grid" } else { "list" };
-                format!("Enter open · Ctrl-p search your books · Tab {other} · v {view}{remove} · {close}")
+                if let Some(q) = &self.searching {
+                    format!("Searching Project Gutenberg and Standard Ebooks for {q:?} …")
+                } else if self.section == Section::Discover && !self.query.trim().is_empty() {
+                    format!("Enter open · S search Gutenberg and Standard Ebooks · Tab {other} · {close}")
+                } else {
+                    format!("Enter open · Ctrl-p search your books · Tab {other} · v {view}{remove} · {close}")
+                }
             }
         };
         let count = format!("{shown} of {}", self.items().len());

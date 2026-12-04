@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:opds="http://opds-spec.org/">
+  <id>https://www.gutenberg.org/ebooks/search.opds/?query=frankenstein</id>
+  <title>Books: frankenstein (sorted by popularity)</title>
+  <entry>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <title>Sort Alphabetically by Title</title>
+    <id>https://www.gutenberg.org/ebooks/search.opds/?query=frankenstein&amp;sort_order=title</id>
+    <link type="application/atom+xml;profile=opds-catalog" rel="subsection" href="/ebooks/search.opds/?query=frankenstein&amp;sort_order=title"/>
+  </entry>
+  <entry>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <title>Frankenstein; Or, The Modern Prometheus</title>
+    <content type="text">Mary Wollstonecraft Shelley</content>
+    <id>https://www.gutenberg.org/ebooks/84.opds</id>
+    <link type="application/atom+xml;profile=opds-catalog" rel="subsection" href="/ebooks/84.opds"/>
+    <link type="image/jpeg" rel="http://opds-spec.org/image/thumbnail" href="/cache/epub/84/pg84.cover.small.jpg"/>
+  </entry>
+  <entry>
+    <updated>2026-12-04T00:00:00Z</updated>
+    <title>Frankenstein; or, the modern prometheus. Volume 1 (of 3)</title>
+    <author><name>Shelley, Mary Wollstonecraft</name></author>
+    <id>https://www.gutenberg.org/ebooks/41445.opds</id>
+  </entry>
+</feed>
