@@ -165,9 +165,18 @@ jobs:
           merge-multiple: true
           path: dist
       - run: cd dist && sha256sum tomes-*-*.tar.gz > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      # The notes: this version's section of CHANGELOG.md
+      - run: |
+          awk -v v="${GITHUB_REF_NAME#v}" '
+            /^## / { if (on) exit; on = index($0, "## " v " ") == 1; next }
+            on' repo/CHANGELOG.md > notes.md
+          cat notes.md
       - uses: softprops/action-gh-release@v2
         with:
           files: |
             dist/tomes-*-*.tar.gz
             dist/SHA256SUMS
-          generate_release_notes: true
+          body_path: notes.md

@@ -1779,6 +1779,9 @@ margin_top = 0
 [style.heading.h1.number]
 format = "{n} "
 
+[style.sidebar]
+width = 26
+
 [style.sidebar.number]
 format = "{n} "
 
@@ -1789,35 +1792,35 @@ rule_width = 10
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2 Code                                                                    ┃
- Part One                        │                                                                           ┃
- 1 Tables ✓                      │  python                                                         ⧉ copy    ┃
-▸2 Code                          │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
-                                 │  python                                                         ⧉ copy    ┃
-                                 │  x = [1, 2, 3]                                                            │
-                                 │                                                                           │
-                                 │                                                                           │
-                                 │ ▌ ▸ Collapsed warning                                                     │
-                                 │                                                                           │
-                                 │ ▌ A tip                                                                   │
-                                 │ ▌                                                                         │
-                                 │ ▌ Shown body.                                                             │
-                                 │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
-                                 │                               ▀▀▀▀▀▀▀▀▀▀▀▀                                │
+ Fixture Book            │                                                                                   ┃
+ Preface                 │ 2 Code                                                                            ┃
+ Part One                │                                                                                   ┃
+ 1 Tables ✓              │  python                                                                 ⧉ copy    ┃
+▸2 Code                  │  def hello(name: str) -> str:                                                     ┃
+                         │      # Say hello                                                                  ┃
+                         │      return f"Hello, {name}!"  # trailing                                         ┃
+                         │                                                                                   ┃
+                         │                                                                                   ┃
+                         │ ▍ R                                                                               ┃
+                         │                                                                                   ┃
+                         │  r                                                                      ⧉ copy    ┃
+                         │  x <- c(1, 2, 3)                                                                  ┃
+                         │                                                                                   ┃
+                         │                                                                                   ┃
+                         │ ▍ Python                                                                          ┃
+                         │                                                                                   ┃
+                         │  python                                                                 ⧉ copy    ┃
+                         │  x = [1, 2, 3]                                                                    ┃
+                         │                                                                                   ┃
+                         │                                                                                   ┃
+                         │ ▌ ▸ Collapsed warning                                                             │
+                         │                                                                                   │
+                         │ ▌ A tip                                                                           │
+                         │ ▌                                                                                 │
+                         │ ▌ Shown body.                                                                     │
+                         │                                                                                   │
+                         │                                      ▀▀▀▀▀▀                                       │
+                         │                                     ▀▀▀  ▀▀▀                                      │
  2  Code                                                                           ▶ terminal  term  3/3  Top 
 ```
 
@@ -2290,6 +2293,12 @@ Every property takes one kind of value.
 | `dotted` | Dots          |
 | `dashed` | Dashes        |
 
+**Columns**
+
+| Value        | What    |
+|--------------|---------|
+| `0, 1, 2, …` | Columns |
+
 **Alignment**
 
 | Value    | What          |
@@ -2303,12 +2312,6 @@ Every property takes one kind of value.
 | Value        | What        |
 |--------------|-------------|
 | `0, 1, 2, …` | Blank lines |
-
-**Columns**
-
-| Value        | What    |
-|--------------|---------|
-| `0, 1, 2, …` | Columns |
 
 **Case**
 
@@ -2404,6 +2407,7 @@ Every property, the values it takes, and which elements it's for. "Elements with
 | `underline` | underline | A line under the text | every element |
 | `underline_color` | color | The color of the underline | every element |
 | `superscript` | true or false | Footnote marks as ¹ (false: \[1\]) | footnote_ref |
+| `width` | columns | How wide the outline is (dragging its edge changes it too) | sidebar |
 | `align` | alignment | Where the block goes, and its text | elements with lines of their own |
 | `text_align` | alignment | The text inside a box, when it differs from `align` | elements with lines of their own |
 | `margin_top` | lines | Blank lines above | elements with lines of their own |
@@ -2515,6 +2519,8 @@ color = "cyan"
 [style.link]
 color = "bright-blue"
 underline = true
+
+[style.link_visited]          # a link to a page you've read (like any link)
 
 [style.footnote_ref]
 color = "bright-blue"
@@ -2755,6 +2761,7 @@ color = "blue"
 
 [style.sidebar]
 border_color = "dim"
+width = 34                    # columns (dragging its edge changes it too)
 
 [style.sidebar.title]
 bold = true

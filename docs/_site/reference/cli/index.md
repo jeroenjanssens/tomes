@@ -1,7 +1,7 @@
 # CLI Reference
 
 [tomes](tomes.md)  
-Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages, on the web or on your computer
+Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, man pages, info files, tldr pages, and Markdown, on the web…
 
 ## Commands
 
@@ -13,6 +13,12 @@ Print a chapter (with colors when the output is a terminal)
 
 [tomes library](library.md)  
 Open the library: your books, and free books to read
+
+[tomes info](info.md)  
+Read an info manual: `tomes info sed` (or a file, `tomes info sed.info`)
+
+[tomes tldr](tldr.md)  
+Read a command's tldr page: `tomes tldr tar` (from tealdeer's cache, or the web)
 
 [tomes man](man.md)  
 Read a man page: `tomes man jq`, `tomes man 1 printf`

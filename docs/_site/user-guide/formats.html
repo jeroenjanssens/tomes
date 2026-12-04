@@ -356,7 +356,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul class="collapse">
   <li><a href="#epub" id="toc-epub" class="nav-link active" data-scroll-target="#epub">EPUB</a></li>
+  <li><a href="#markdown-files" id="toc-markdown-files" class="nav-link" data-scroll-target="#markdown-files">Markdown files</a></li>
   <li><a href="#texinfo-manuals" id="toc-texinfo-manuals" class="nav-link" data-scroll-target="#texinfo-manuals">Texinfo manuals</a></li>
+  <li><a href="#info-files" id="toc-info-files" class="nav-link" data-scroll-target="#info-files">Info files</a></li>
   <li><a href="#man-pages" id="toc-man-pages" class="nav-link" data-scroll-target="#man-pages">Man pages</a></li>
   <li><a href="#what-tomes-understands" id="toc-what-tomes-understands" class="nav-link" data-scroll-target="#what-tomes-understands">What tomes understands</a></li>
   <li><a href="#tips-for-authors" id="toc-tips-for-authors" class="nav-link" data-scroll-target="#tips-for-authors">Tips for authors</a></li>
@@ -511,15 +513,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Add EPUBs to your own <code>books.toml</code> (<code>url = "~/Books/frankenstein.epub"</code>) and they’re in the library with their covers.</li>
 </ul>
 </section>
+<section id="markdown-files" class="level1">
+<h1>Markdown files</h1>
+<p><code>tomes notes.md</code> reads a Markdown file, and <code>tomes ./notes</code> a directory of them (when it has no book’s HTML in it): one page per file, <code>README.md</code> or <code>index.md</code> first, with each file’s first heading in the outline. Tables, footnotes, task lists, math, images, code colors, and links between the files work; a link to <code>other.md#a-section</code> lands on that section.</p>
+</section>
 <section id="texinfo-manuals" class="level1">
 <h1>Texinfo manuals</h1>
 <p>The GNU manuals (Bash, Coreutils, Gawk, Make, sed, grep, Emacs, …) are made with Texinfo, and their HTML on gnu.org reads like a book:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://www.gnu.org/software/bash/manual/html_node/</span></code></pre></div>
 <p>The outline is the manual’s table of contents, with its numbers; the navigation panels and the index are left out. A manual as one page (<code>makeinfo --no-split</code>) works too. Several GNU manuals are in the library’s list.</p>
 </section>
+<section id="info-files" class="level1">
+<h1>Info files</h1>
+<p>The manuals that <code>info</code> and Emacs read are on your computer too, as <code>.info</code> files (also split in parts, or <code>.gz</code>). <code>tomes info bash</code> finds the manual in <code>INFOPATH</code> and the usual places (Homebrew’s too), and <code>tomes sed.info</code> reads a file. Every node is a page, the outline follows the manual’s chapters and sections, and menus and cross-references are links; <code>:info bash</code> opens one while you read.</p>
+</section>
 <section id="man-pages" class="level1">
 <h1>Man pages</h1>
-<p><code>tomes man jq</code> reads a man page; see <a href="../user-guide/other-books.html#man-pages">Other books</a>.</p>
+<p><code>tomes man jq</code> reads a man page, and <code>tomes tldr tar</code> a tldr page; see <a href="../user-guide/other-books.html#man-pages">Other books</a>.</p>
 <p>In a project directory, tomes looks for the output in <code>_book</code> (Quarto, bookdown), <code>_site</code>, <code>docs</code>, <code>_build/html</code> (Jupyter Book), and <code>book</code> (mdBook).</p>
 <p>Jupyter Book 2 builds its pages in the browser, so it isn’t supported yet.</p>
 </section>

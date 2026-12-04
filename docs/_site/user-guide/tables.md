@@ -1,6 +1,6 @@
 # Tables
 
-Tables get borders and keep their alignment. When a table is wider than the text, tomes shrinks its widest columns and wraps their cells; when that's not enough, the table keeps its natural width and scrolls sideways with `zh` and `zl` (an arrow shows there's more). `Enter` on a table shows it full screen, and `yt` copies it as tab-separated values.
+Tables get borders and keep their alignment. When a table is wider than the text, tomes shrinks its widest columns and wraps their cells; when that's not enough, the table keeps its natural width and scrolls sideways on its own (with a scroll bar at its bottom), with `zh` and `zl` (an arrow shows there's more). `Enter` on a table shows it full screen, and `yt` copies it as tab-separated values.
 
 tomes
 

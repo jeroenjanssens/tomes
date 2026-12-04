@@ -23,6 +23,12 @@ tomes uses Vim's keys, and counts work too (`5j`, `50%`).
 
 The outline lists the chapters, and the sections of the chapter you're reading; the one you're in is marked with `▸`. Chapters you've read get a `✓`. `Space e` shows or hides it, and `Ctrl-w h` moves into it: then `j`, `k`, and `Enter` pick a section, and `Esc` goes back to the text. In a narrow terminal the outline opens on top of the text.
 
+Long titles are cut off with `…`; to see them in full, let them wrap (`sidebar_wrap = true`, or in `Space T`). The `✓` marks can go too (`sidebar_marks = false`).
+
+## Settings to switch
+
+`Space T` lists the settings you can switch on and off while you read: images, the mouse, the outline, wrapping long titles in it, its `✓` marks, code blocks with a border, and smooth scrolling. `Enter` switches the one you're on, and the list stays open, so you can switch several; `Esc` closes it. tomes remembers what you chose.
+
 tomes
 
 ``` term-output

@@ -166,4 +166,6 @@ tomes
 
 ## The width of the text
 
-The text is at most 82 columns wide, so the 80 columns of a terminal session plus the padding of its block fit. `Space +` and `Space -` change it, or set `width` in the configuration. Code and tables that are wider scroll sideways with `zh` and `zl` (or `←` and `→`).
+The text is at most 82 columns wide, so the 80 columns of a terminal session plus the padding of its block fit. `Space +` and `Space -` change it, `Space 0` sets it back, or set `width` in the configuration.
+
+Code and tables that are wider than the text scroll sideways, each on its own: `zh` and `zl` (or `←` and `→`) scroll the one at the cursor, and the mouse (scrolling sideways, or `Shift` and the wheel) the one under it. A scroll bar at its bottom shows how far; the line with its language and buttons stays where it is.

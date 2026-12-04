@@ -30,6 +30,10 @@ tomes finds out the format by itself; `:info` shows which one it found. A page m
 - An EPUB protected with DRM can't be read: tomes says so.
 - Add EPUBs to your own `books.toml` (`url = "~/Books/frankenstein.epub"`) and they're in the library with their covers.
 
+## Markdown files
+
+`tomes notes.md` reads a Markdown file, and `tomes ./notes` a directory of them (when it has no book's HTML in it): one page per file, `README.md` or `index.md` first, with each file's first heading in the outline. Tables, footnotes, task lists, math, images, code colors, and links between the files work; a link to `other.md#a-section` lands on that section.
+
 ## Texinfo manuals
 
 The GNU manuals (Bash, Coreutils, Gawk, Make, sed, grep, Emacs, …) are made with Texinfo, and their HTML on gnu.org reads like a book:
@@ -40,9 +44,13 @@ tomes https://www.gnu.org/software/bash/manual/html_node/
 
 The outline is the manual's table of contents, with its numbers; the navigation panels and the index are left out. A manual as one page (`makeinfo --no-split`) works too. Several GNU manuals are in the library's list.
 
+## Info files
+
+The manuals that `info` and Emacs read are on your computer too, as `.info` files (also split in parts, or `.gz`). `tomes info bash` finds the manual in `INFOPATH` and the usual places (Homebrew's too), and `tomes sed.info` reads a file. Every node is a page, the outline follows the manual's chapters and sections, and menus and cross-references are links; `:info bash` opens one while you read.
+
 ## Man pages
 
-`tomes man jq` reads a man page; see [Other books](other-books.md#man-pages).
+`tomes man jq` reads a man page, and `tomes tldr tar` a tldr page; see [Other books](other-books.md#man-pages).
 
 In a project directory, tomes looks for the output in `_book` (Quarto, bookdown), `_site`, `docs`, `_build/html` (Jupyter Book), and `book` (mdBook).
 

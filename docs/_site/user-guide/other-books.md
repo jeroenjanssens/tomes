@@ -108,6 +108,16 @@ tomes -b man:jq cat          # print it
 
 In the reader, `:man jq` opens a page, `Space M` lists every man page there is (type to filter), and `gm` opens the man page of a command on the line you're on, like a tool's name in *Data Science at the Command Line*; `Ctrl-o` goes back to the book. tomes uses `mandoc` (macOS, BSD) or `groff` to render the page, and reads what `man` prints when neither is there.
 
+## tldr pages
+
+[tldr pages](https://tldr.sh) show a command's common uses in a few examples. tomes reads them from the cache of [tealdeer](https://github.com/tealdeer-rs/tealdeer) (and its custom pages) or another tldr client, and otherwise fetches them from tldr-pages and keeps them in its own cache, so they open offline the next time.
+
+``` bash
+tomes tldr tar               # or: tomes tldr git commit
+```
+
+Each example's command is a code block without the `{ }` around its placeholders, so `yc` copies it and `s` sends it to a terminal, where you fill in the paths. In the reader, `:tldr tar` opens a page, and `ge` opens the tldr page of a command on the line you're on; `Ctrl-o` goes back.
+
 ## Books made with other tools
 
 A book made with bookdown, like *Mastering Shiny*:
@@ -193,7 +203,7 @@ tomes
  8  Strings and Regular Expres…  │ We will start with the most basic elements of programming and work our    │
  9  Lists                        │ way up. In this chapter, we'll see how Python represents numbers,         │
  10  Dictionaries                │ letters, and words. And you'll learn to perform arithmetic operations.    │
- Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search         ▶ terminal  term  3/23  Top 
+ 1  Programming as a way of thinking                                              ▶ terminal  term  3/23  Top 
 ```
 
 tomes

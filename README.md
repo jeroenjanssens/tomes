@@ -46,7 +46,8 @@ offline once it has read a book, and also works over SSH.
 - **More to read.** EPUBs (`tomes book.epub`): free ebooks, DRM-free
   books you bought, and the EPUBs that Quarto and bookdown make. The GNU
   manuals (Bash, Coreutils, Gawk, Make, …). Man pages (`tomes man jq`,
-  or `gm` on a command): `SEE ALSO` links open the other page.
+  or `gm` on a command): `SEE ALSO` links open the other page. tldr
+  pages (`tomes tldr tar`, or `ge`), info files, and Markdown files.
 - **Getting around.** The outline (`Space e`) follows you as you read.
   Fold sections, callouts, and long output with `za`; jump back with
   `Ctrl-o`; set marks and bookmarks.
@@ -88,6 +89,7 @@ tomes https://r4ds.hadley.nz/    # a book on the web
 tomes ./_book                    # a book on your computer
 tomes book.epub                  # an EPUB
 tomes man jq                     # a man page
+tomes tldr tar                   # a tldr page: the common uses of tar
 tomes -b ./_book toc             # the outline
 tomes -b ./_book cat 3 | less -R # print chapter 3
 tomes -b ./_book commands 3      # every command of chapter 3

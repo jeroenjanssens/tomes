@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-04)
 
 - **The list of books is `books.toml`.** It's built in, and tomes fetches
   the latest version from the website once a week (in the background), so
@@ -86,9 +86,6 @@
 - `tomes config --check` reports problems in the configuration, the keys,
   and your list of books.
 - CONTRIBUTING.md explains how to add a book.
-
-## 0.2.0 (2026-12-02)
-
 - **A cache first.** A book from the web is downloaded once and then read
   from the cache for a week (`cache_days`), so it opens at once, also
   offline. `:refresh` and `--refresh` download it again, and `tomes cache`

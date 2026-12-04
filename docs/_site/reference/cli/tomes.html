@@ -242,6 +242,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/info.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes info</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/tldr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes tldr</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../reference/cli/man.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes man</span></span></a>
   </div>
@@ -327,7 +339,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <div class="doc-subject">
-<p>Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages, on the web or on your computer.</p>
+<p>Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, man pages, info files, tldr pages, and Markdown, on the web or on your computer.</p>
 </div>
 <div class="doc-signature doc-function">
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="pp">[</span><span class="ss">OPTIONS</span><span class="pp">]</span> <span class="pp">[</span><span class="ss">LOCATION</span><span class="pp">]</span> COMMAND <span class="pp">[</span><span class="ss">ARGS</span><span class="pp">]</span>...</span></code></pre></div>
@@ -336,7 +348,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <summary class="gd-details-summary"><span class="gd-details-chevron" aria-hidden="true"></span><span class="gd-details-title">Full <code>--help</code> output</span></summary>
 <div class="gd-details-body">
 <div class="cli-manpage">
-<pre><code>Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages, on the web or on your computer.
+<pre><code>Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, man pages, info files, tldr pages, and Markdown, on the web or on your computer.
 
 Usage: tomes [OPTIONS] [LOCATION] [COMMAND]
 
@@ -344,6 +356,8 @@ Commands:
   open      Read another book or website: a directory, an HTML file, or a URL
   cat       Print a chapter (with colors when the output is a terminal)
   library   Open the library: your books, and free books to read
+  info      Read an info manual: `tomes info sed` (or a file, `tomes info sed.info`)
+  tldr      Read a command's tldr page: `tomes tldr tar` (from tealdeer's cache, or the web)
   man       Read a man page: `tomes man jq`, `tomes man 1 printf`
   styles    List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
   schemes   List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)
@@ -501,6 +515,14 @@ Optional.
 <dt><code><span class="doc-parameter-name">library</span></code></dt>
 <dd>
 <a href="../../reference/cli/library.html">Open the library: your books, and free books to read</a>
+</dd>
+<dt><code><span class="doc-parameter-name">info</span></code></dt>
+<dd>
+<a href="../../reference/cli/info.html">Read an info manual: <code>tomes info sed</code> (or a file, <code>tomes info sed.info</code>)</a>
+</dd>
+<dt><code><span class="doc-parameter-name">tldr</span></code></dt>
+<dd>
+<a href="../../reference/cli/tldr.html">Read a command’s tldr page: <code>tomes tldr tar</code> (from tealdeer’s cache, or the web)</a>
 </dd>
 <dt><code><span class="doc-parameter-name">man</span></code></dt>
 <dd>
