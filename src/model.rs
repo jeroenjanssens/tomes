@@ -254,6 +254,8 @@ pub struct Page {
     pub links: Vec<Link>,
     /// quarto-term's palettes, if this page has terminal output
     pub palettes: Vec<Palette>,
+    /// TeX macros the page defines, for its math
+    pub macros: String,
 }
 
 /// The 16 terminal colors plus foreground and background, from the page's CSS

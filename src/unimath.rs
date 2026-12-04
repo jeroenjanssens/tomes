@@ -440,6 +440,224 @@ fn convert_inner(tex: &str) -> Option<String> {
     Some(out)
 }
 
+/// A macro: how many arguments it takes, and what it stands for
+struct Macro {
+    args: usize,
+    body: String,
+}
+
+/// The braced argument at `i`: (its text, the index after it)
+fn braced(s: &[char], mut i: usize) -> Option<(String, usize)> {
+    while s.get(i) == Some(&' ') {
+        i += 1;
+    }
+    if s.get(i) != Some(&'{') {
+        return None;
+    }
+    let mut depth = 0;
+    let start = i + 1;
+    while i < s.len() {
+        match s[i] {
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some((s[start..i].iter().collect(), i + 1));
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    None
+}
+
+/// `\newcommand{\R}{\mathbb{R}}`, `\newcommand{\norm}[1]{\lVert #1 \rVert}`,
+/// `\def\E{\mathbb{E}}`, `\DeclareMathOperator{\Var}{Var}`
+fn parse_macros(defs: &str) -> std::collections::HashMap<String, Macro> {
+    let mut out = std::collections::HashMap::new();
+    let s: Vec<char> = defs.chars().collect();
+    let mut i = 0;
+    while i < s.len() {
+        if s[i] != '\\' {
+            i += 1;
+            continue;
+        }
+        let rest: String = s[i..].iter().take(20).collect();
+        let kind = [
+            "\\newcommand*",
+            "\\renewcommand*",
+            "\\newcommand",
+            "\\renewcommand",
+            "\\DeclareMathOperator*",
+            "\\DeclareMathOperator",
+            "\\def",
+        ]
+        .into_iter()
+        .find(|k| rest.starts_with(k));
+        let Some(kind) = kind else {
+            i += 1;
+            continue;
+        };
+        let mut j = i + kind.chars().count();
+        // The name: `{\R}` or `\R`
+        let name = if let Some((n, k)) = braced(&s, j) {
+            j = k;
+            n.trim().to_string()
+        } else {
+            while s.get(j) == Some(&' ') {
+                j += 1;
+            }
+            let start = j;
+            j += 1;
+            while s.get(j).is_some_and(|c| c.is_ascii_alphabetic()) {
+                j += 1;
+            }
+            s[start..j].iter().collect()
+        };
+        // `[1]`: the number of arguments
+        let mut args = 0;
+        if s.get(j) == Some(&'[') {
+            let close = (j..s.len()).find(|k| s[*k] == ']').unwrap_or(j);
+            args = s[j + 1..close].iter().collect::<String>().trim().parse().unwrap_or(0);
+            j = close + 1;
+        }
+        match braced(&s, j) {
+            Some((body, k)) => {
+                let body =
+                    if kind.starts_with("\\DeclareMathOperator") { format!("\\operatorname{{{body}}}") } else { body };
+                if let Some(n) = name.strip_prefix('\\') {
+                    out.insert(n.to_string(), Macro { args, body });
+                }
+                i = k;
+            }
+            None => i = j,
+        }
+    }
+    out
+}
+
+/// Expand a page's macros in a formula (a few rounds, for macros that use others)
+fn expand(tex: &str, macros: &std::collections::HashMap<String, Macro>) -> String {
+    let mut t = tex.to_string();
+    for _ in 0..4 {
+        let s: Vec<char> = t.chars().collect();
+        let mut out = String::new();
+        let mut i = 0;
+        let mut changed = false;
+        while i < s.len() {
+            if s[i] == '\\' {
+                let start = i + 1;
+                let mut j = start;
+                while s.get(j).is_some_and(|c| c.is_ascii_alphabetic()) {
+                    j += 1;
+                }
+                let name: String = s[start..j].iter().collect();
+                if let Some(m) = macros.get(&name) {
+                    let mut body = m.body.clone();
+                    let mut k = j;
+                    let mut ok = true;
+                    for a in 1..=m.args {
+                        match braced(&s, k) {
+                            Some((arg, next)) => {
+                                body = body.replace(&format!("#{a}"), &arg);
+                                k = next;
+                            }
+                            None => ok = false,
+                        }
+                    }
+                    if ok {
+                        out.push_str(&body);
+                        // `\R x`: keep the space that ended the name
+                        i = k;
+                        changed = true;
+                        continue;
+                    }
+                }
+                out.push('\\');
+                out.push_str(&name);
+                i = j;
+                continue;
+            }
+            out.push(s[i]);
+            i += 1;
+        }
+        t = out;
+        if !changed {
+            break;
+        }
+    }
+    t
+}
+
+/// Whether a formula only defines macros (Quarto books put them in a
+/// hidden block of display math)
+pub fn only_definitions(tex: &str) -> bool {
+    let defs = parse_macros(tex);
+    if defs.is_empty() {
+        return false;
+    }
+    // What's left when the definitions are taken out
+    let s: Vec<char> = tex.chars().collect();
+    let mut rest = String::new();
+    let mut i = 0;
+    while i < s.len() {
+        let here: String = s[i..].iter().take(22).collect();
+        if ["\\newcommand", "\\renewcommand", "\\DeclareMathOperator", "\\def"].iter().any(|k| here.starts_with(k)) {
+            // Skip the command, its name, `[n]`, and its body
+            let mut j = i + 1;
+            while s.get(j).is_some_and(|c| c.is_ascii_alphabetic() || *c == '*') {
+                j += 1;
+            }
+            let mut groups = 0;
+            while groups < 2 && j < s.len() {
+                while s.get(j) == Some(&' ') {
+                    j += 1;
+                }
+                if s.get(j) == Some(&'[') {
+                    while j < s.len() && s[j] != ']' {
+                        j += 1;
+                    }
+                    j += 1;
+                    continue;
+                }
+                if let Some((_, k)) = braced(&s, j) {
+                    j = k;
+                    groups += 1;
+                } else if s.get(j) == Some(&'\\') {
+                    j += 1;
+                    while s.get(j).is_some_and(|c| c.is_ascii_alphabetic()) {
+                        j += 1;
+                    }
+                    groups += 1;
+                } else {
+                    break;
+                }
+            }
+            i = j;
+            continue;
+        }
+        rest.push(s[i]);
+        i += 1;
+    }
+    rest.trim().is_empty()
+}
+
+/// Like `convert`, with the page's macros expanded first
+pub fn convert_with(tex: &str, macros: &str) -> String {
+    if macros.is_empty() {
+        return convert(tex);
+    }
+    let defs = parse_macros(macros);
+    let expanded = expand(tex, &defs);
+    let out = convert(&expanded);
+    if out == expanded {
+        tex.to_string()
+    } else {
+        out
+    }
+}
+
 /// Environments that only arrange lines: their lines are converted one by one
 const LINE_ENVS: &[&str] = &[
     "equation",
@@ -513,6 +731,19 @@ mod tests {
         ] {
             assert_eq!(convert(tex), want, "{tex}");
         }
+    }
+
+    #[test]
+    fn macros_of_the_page() {
+        let defs = r"\newcommand{\R}{\mathbb{R}} \newcommand{\norm}[1]{\lVert #1 \rVert} \DeclareMathOperator{\Var}{Var} \def\E{\mathbb{E}}";
+        assert!(only_definitions(defs));
+        assert!(!only_definitions(r"\newcommand{\R}{\mathbb{R}} x \in \R"));
+        assert!(!only_definitions(r"x^2"));
+        assert_eq!(convert_with(r"x \in \R", defs), "x ∈ ℝ");
+        assert_eq!(convert_with(r"\norm{x}", defs), "‖ x ‖");
+        assert_eq!(convert_with(r"\Var(X) = \E[X^2]", defs), "Var(X) = 𝔼[X²]");
+        // Without macros, an unknown command stays TeX
+        assert_eq!(convert_with(r"x \in \R", ""), r"x \in \R");
     }
 
     #[test]

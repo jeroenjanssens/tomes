@@ -170,5 +170,6 @@ pub fn parse_page(href: &str, html: &str, fmt: &dyn Format) -> Page {
         footnotes: conv.footnotes,
         links: conv.links,
         palettes: fmt.palettes(&doc),
+        macros: conv.macros,
     }
 }

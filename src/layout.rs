@@ -226,6 +226,8 @@ struct Builder<'a> {
     pending_anchors: Vec<String>,
     cur_unit: u32,
     cur_target: Option<usize>,
+    /// The page's TeX macros, for its math
+    macros: &'a str,
 }
 
 pub fn layout(page: &Page, opts: &Options) -> Layout {
@@ -236,6 +238,7 @@ pub fn layout(page: &Page, opts: &Options) -> Layout {
         pending_anchors: Vec::new(),
         cur_unit: 0,
         cur_target: None,
+        macros: &page.macros,
     };
     let mut ctx = Ctx { first: None, rest: Vec::new(), width: opts.width, text_role: Role::Text, list_depth: 0 };
     b.blank(&ctx);
@@ -365,7 +368,7 @@ impl<'a> Builder<'a> {
                 r.text = format!("[{}]", normal_digits(&r.text));
             }
             if r.style.math && unicode {
-                r.text = crate::unimath::convert(&r.text);
+                r.text = crate::unimath::convert_with(&r.text, self.macros);
             }
             for ((pre, suf), is) in &affixes {
                 let prev = i > 0 && is(&runs[i - 1].style);
@@ -845,7 +848,8 @@ impl<'a> Builder<'a> {
             }
             Block::Table(table) => self.table(table, ctx),
             Block::Math(tex) => {
-                let src = self.opts.math.map(|m| m(tex.trim()));
+                // MathJax gets the page's macros before the formula
+                let src = self.opts.math.map(|m| m(&format!("{}{}", self.macros, tex.trim())));
                 let t = self.add_target(
                     TargetKind::Math { tex: tex.trim().to_string(), src: src.clone() },
                     self.out.lines.len(),
@@ -873,7 +877,7 @@ impl<'a> Builder<'a> {
                         let indent = " ".repeat(self.props(Element::MathDisplay).indent.unwrap_or(4) as usize);
                         // As Unicode when all of it converts, else its TeX
                         let text = if self.opts.unicode_math {
-                            let u = crate::unimath::convert(tex.trim());
+                            let u = crate::unimath::convert_with(tex.trim(), self.macros);
                             if u != tex.trim() {
                                 u
                             } else {

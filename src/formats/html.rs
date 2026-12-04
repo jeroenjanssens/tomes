@@ -138,6 +138,8 @@ pub struct Conv<'f> {
     /// Things a format found on the page before converting it (e.g. the
     /// callout markers in quarto-term's CSS)
     pub notes: HashMap<String, Vec<String>>,
+    /// TeX macros the page defines (`\newcommand`s), for its math
+    pub macros: String,
 }
 
 const BLOCK_TAGS: &[&str] = &[
@@ -204,7 +206,14 @@ pub fn is_blank(node: NodeRef<Node>) -> bool {
 
 impl<'f> Conv<'f> {
     pub fn new(page: &str, fmt: &'f dyn Format) -> Self {
-        Conv { page: page.to_string(), links: Vec::new(), footnotes: Vec::new(), fmt, notes: HashMap::new() }
+        Conv {
+            page: page.to_string(),
+            links: Vec::new(),
+            footnotes: Vec::new(),
+            fmt,
+            notes: HashMap::new(),
+            macros: String::new(),
+        }
     }
 
     pub fn link(&mut self, href: &str) -> usize {
@@ -390,9 +399,15 @@ impl<'f> Conv<'f> {
             }
             "svg" => out.push(Block::Unsupported("SVG graphic".into())),
             "span" => {
-                // display math
+                // display math; one that only defines macros is kept for the
+                // others, not shown
                 let tex = strip_math(&text_of(node));
-                out.push(Block::Math(tex));
+                if crate::unimath::only_definitions(&tex) {
+                    self.macros.push_str(&tex);
+                    self.macros.push('\n');
+                } else {
+                    out.push(Block::Math(tex));
+                }
             }
             _ => out.extend(self.blocks(node)),
         }
@@ -733,6 +748,11 @@ impl<'f> Conv<'f> {
                     "span" => {
                         if has_class(el, "math") {
                             let tex = strip_math(&text_of(node));
+                            if crate::unimath::only_definitions(&tex) {
+                                self.macros.push_str(&tex);
+                                self.macros.push('\n');
+                                return;
+                            }
                             out.push(Run { text: tex, style: Style { math: true, ..style }, link });
                             return;
                         }

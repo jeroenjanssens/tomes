@@ -1186,3 +1186,32 @@ fn only_a_wide_block_scrolls_sideways_and_its_top_line_stays() {
     }
     assert_eq!(app.hscroll_of(inside), app.max_hscroll(a));
 }
+
+#[test]
+fn a_page_defines_macros_for_its_math() {
+    let html = r#"<html><body><main><div class="hidden"><span class="math display">\[\newcommand{\R}{\mathbb{R}}\]</span></div>
+<p>Take <span class="math inline">\(x \in \R\)</span>.</p></main></body></html>"#;
+    let doc = scraper::Html::parse_document(html);
+    let page = crate::formats::parse_page("a.html", html, crate::formats::detect(&doc));
+    assert!(page.macros.contains(r"\newcommand{\R}"));
+    assert!(!page.blocks.iter().any(|b| matches!(b, Block::Math(_))), "the definitions aren't shown");
+    let none = HashSet::new();
+    let size = |_: &str| None;
+    let opts = Options {
+        width: 60,
+        folded: &none,
+        toggled: &none,
+        fold_output_after: 0,
+        images: false,
+        image_size: &size,
+        cell_aspect: 2.0,
+        max_image_rows: 20,
+        buttons: false,
+        theme: crate::theme::Theme::default_ref(),
+        math: None,
+        cell_px: (10, 20),
+        unicode_math: true,
+    };
+    let text: Vec<String> = layout::layout(&page, &opts).lines.iter().map(|l| l.text()).collect();
+    assert!(text.iter().any(|t| t.contains("Take x ∈ ℝ.")), "{text:?}");
+}

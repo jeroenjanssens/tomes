@@ -1491,6 +1491,7 @@ impl App {
             footnotes: Vec::new(),
             links: self.page.links.clone(),
             palettes: Vec::new(),
+            macros: self.page.macros.clone(),
         };
         let w = self.popup_width();
         let mut lay = self.popup_layout(&page, w);
