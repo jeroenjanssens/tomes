@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="tomes reads books made with Quarto, bookdown, Jupyter Book, and mdBook, EPUBs, the GNU manuals, and man pages in your terminal. Code and terminal…">
+<meta name="description" content="tomes reads books made with Quarto, bookdown, Jupyter Book, mdBook, Sphinx, and MkDocs, EPUBs, man pages and the GNU manuals, Wikipedia, arXiv, feeds,…">
 
 <title>tomes</title>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "tomes", "description": "Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages", "codeRepository": "https://github.com/jeroenjanssens/tomes", "license": "https://opensource.org/licenses/MIT", "url": "https://tomes.jeroenjanssens.com", "documentation": "https://tomes.jeroenjanssens.com", "programmingLanguage": {"@type": "ComputerLanguage", "name": "Python"}}</script>
@@ -137,12 +137,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="tomes">
-<meta property="og:description" content="tomes reads books made with Quarto, bookdown, Jupyter Book, and mdBook, EPUBs, the GNU manuals, and man pages in your terminal. Code and terminal…">
+<meta property="og:description" content="tomes reads books made with Quarto, bookdown, Jupyter Book, mdBook, Sphinx, and MkDocs, EPUBs, man pages and the GNU manuals, Wikipedia, arXiv, feeds,…">
 <meta property="og:image" content="https://tomes.jeroenjanssens.com/assets/logo.svg">
 <meta property="og:site_name" content="tomes">
 <meta property="og:image:alt" content="Logo">
 <meta name="twitter:title" content="tomes">
-<meta name="twitter:description" content="tomes reads books made with Quarto, bookdown, Jupyter Book, and mdBook, EPUBs, the GNU manuals, and man pages in your terminal. Code and terminal…">
+<meta name="twitter:description" content="tomes reads books made with Quarto, bookdown, Jupyter Book, mdBook, Sphinx, and MkDocs, EPUBs, man pages and the GNU manuals, Wikipedia, arXiv, feeds,…">
 <meta name="twitter:image" content="https://tomes.jeroenjanssens.com/assets/logo.svg">
 <meta name="twitter:image:alt" content="Logo">
 <meta name="twitter:card" content="summary_large_image">
@@ -259,7 +259,7 @@ section.level2:first-of-type > h2:first-child,
 <h3 class="anchored" data-anchor-id="meta">Meta</h3>
 <p><strong>Requires:</strong> Python <code>&gt;=3.8</code><br> <a href="package-info.html">Package Info</a></p>
 </section>
-</div></div><p><strong>tomes reads books made with <a href="https://quarto.org">Quarto</a>, <a href="https://bookdown.org">bookdown</a>, <a href="https://jupyterbook.org">Jupyter Book</a>, and <a href="https://rust-lang.github.io/mdBook/">mdBook</a>, EPUBs, the GNU manuals, and man pages in your terminal.</strong> Code and terminal output keep their colors. Search the whole book, follow links and footnotes, copy code, and run it in a terminal next to the book.</p>
+</div></div><p><strong>tomes reads books made with <a href="https://quarto.org">Quarto</a>, <a href="https://bookdown.org">bookdown</a>, <a href="https://jupyterbook.org">Jupyter Book</a>, <a href="https://rust-lang.github.io/mdBook/">mdBook</a>, Sphinx, and MkDocs, EPUBs, man pages and the GNU manuals, Wikipedia, arXiv, feeds, and Hacker News in your terminal.</strong> Code and terminal output keep their colors. Search the whole book, follow links and footnotes, copy code, and run it in a terminal next to the book.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uvx</span> tomes https://r4ds.hadley.nz/</span></code></pre></div>
 <div id="tomes-demo" style="margin: 1rem 0;"></div>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.min.css">
@@ -280,14 +280,15 @@ section.level2:first-of-type > h2:first-child,
 <li><strong>Colors as on the website.</strong> Code keeps its syntax colors, and the output of terminal sessions made with <a href="https://quarto-term.jeroenjanssens.com">quarto-term</a> keeps its colors. Use your terminal’s palette (the default), the book’s (<code>Space c</code>), or one of 29 color schemes (<code>Space C</code>), in light or dark (<code>Space l</code>). Code blocks have a background, or also a rounded border (<code>Space k</code>).</li>
 <li><strong>Your style.</strong> Change what any element looks like (<code>[style]</code> in <code>config.toml</code>), or start from a preset like <code>minimal</code>, <code>classic</code>, <code>boxed</code>, or <code>ascii</code> (<code>Space S</code>). See <a href="https://tomes.jeroenjanssens.com/user-guide/styling.html">Styling</a>.</li>
 <li><strong>A library.</strong> <code>Space o</code> shows your books, with how far you are, and <a href="https://tomes.jeroenjanssens.com/books/">free books</a> like <em>R for Data Science</em>, <em>Mastering Shiny</em>, <em>Think Python</em>, <em>The Rust Programming Language</em>, and the Bash manual, as a list or as covers (<code>v</code>). Filter it by topic, format, and language; type a URL or a path after <code>/</code> to open any other book. Every book remembers where you were.</li>
-<li><strong>More to read.</strong> EPUBs (<code>tomes book.epub</code>): free ebooks, DRM-free books you bought, and the EPUBs that Quarto and bookdown make. The GNU manuals (Bash, Coreutils, Gawk, Make, …). Man pages (<code>tomes man jq</code>, or <code>gm</code> on a command): <code>SEE ALSO</code> links open the other page. tldr pages (<code>tomes tldr tar</code>, or <code>ge</code>), info files, and Markdown files. Feeds (RSS, Atom, JSON Feed), and any web article in reader mode.</li>
-<li><strong>Getting around.</strong> The outline (<code>Space e</code>) follows you as you read. Fold sections, callouts, and long output with <code>za</code>; jump back with <code>Ctrl-o</code>; set marks and bookmarks.</li>
-<li><strong>Search.</strong> <code>/</code> on the page, <code>Ctrl-p</code> in the whole book, <code>Space /</code> in all your books, straight to the line. Prefixes narrow it down: <code>#</code> headings, <code>$</code> commands, <code>!</code> figures, <code>^</code> footnotes.</li>
+<li><strong>More to read.</strong> EPUBs (<code>tomes book.epub</code>), also from Project Gutenberg and Standard Ebooks, searched from the library. Documentation made with Sphinx or MkDocs (Python’s, and most libraries’), and a repo’s docs (<code>tomes github.com/user/repo</code>). The man pages, tldr pages, and info manuals on your computer, each as one book (<code>tomes man</code>, <code>gm</code> on a command), and a command’s <code>--help</code> (<code>tomes help rg</code>). Wikipedia (<code>tomes wikipedia Rust</code>) and arXiv papers with their math (<code>tomes arxiv 2401.04088</code>). Feeds, and Hacker News, Lobsters, Slashdot, and Reddit with their comments (<code>tomes hn</code>). Any other web article, in reader mode.</li>
+<li><strong>Getting around.</strong> The outline (<code>Space e</code>) follows you as you read. Fold sections, callouts, and long output with <code>za</code>; jump back with <code>Ctrl-o</code>; set marks and bookmarks. The status line says how long the rest takes to read, and <code>Space a</code> reads it aloud.</li>
+<li><strong>Highlights and notes.</strong> <code>v</code> selects lines, <code>h</code> highlights them, <code>n</code> adds a note; <code>tomes notes</code> gives them as Markdown, for Obsidian, or for Readwise, and <code>tomes review</code> brings a few back to read again.</li>
+<li><strong>Search.</strong> <code>/</code> on the page, <code>Ctrl-p</code> in the whole book, <code>Space /</code> in all your books, straight to the line. Prefixes narrow it down: <code>#</code> headings, <code>$</code> code, <code>!</code> figures, <code>^</code> footnotes; <code>&gt;</code> finds a command instead.</li>
 <li><strong>Links, cross-references, and footnotes</strong> work: <code>Enter</code> follows a link, <code>f</code> shows labels for every link on screen, and <code>K</code> shows a footnote or a reference in a popup.</li>
 <li><strong>Copy code and follow along.</strong> <code>yc</code> copies the commands of the block at the cursor (without prompts and ➊ markers), <code>Y</code> shows labels for every block on screen, and so does <code>⧉ copy</code> with the mouse. <code>s</code> sends the commands to another tmux pane, or to a terminal inside the reader (<code>Space t</code>); <code>S</code> also runs them. mdBook’s hidden lines stay hidden until <code>za</code>, and <code>yc</code> copies them too, so the code runs.</li>
 <li><strong>Images</strong> with the Kitty, iTerm2, or Sixel protocol, and colored blocks everywhere else; <code>Enter</code> on a figure shows it full screen. <strong>Tables</strong> fit the width or scroll sideways.</li>
 <li><strong>Math</strong> drawn as images where the terminal shows them, and as Unicode everywhere else (∑ᵢ₌₁ⁿ xᵢ, α ≤ β).</li>
-<li><strong>Vim keys</strong>, and the mouse when you want it (<code>Space m</code> turns it off). Press <code>?</code> for all keys.</li>
+<li><strong>Vim keys</strong>, and the mouse when you want it (<code>Space m</code> turns it off). Press <code>?</code> for every command (type to find one); change any key in <code>config.toml</code>.</li>
 </ul>
 </section>
 <section id="install" class="level2">
@@ -310,7 +311,7 @@ section.level2:first-of-type > h2:first-child,
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> ./_book commands 3      <span class="co"># every command of chapter 3</span></span>
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> ./_book search join     <span class="co"># search the book</span></span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> search <span class="at">--all</span> <span class="st">'left join'</span>   <span class="co"># search all your books</span></span></code></pre></div>
-<p>tomes finds out how a book is made: Quarto, bookdown (GitBook and <code>bs4_book</code>), Jupyter Book 1, mdBook, or Texinfo. Any other web page, like a blog post, is read in reader mode: just the article. See <a href="https://tomes.jeroenjanssens.com/user-guide/command-line.html">the command line</a> and <a href="https://tomes.jeroenjanssens.com/user-guide/formats.html">Supported formats</a>.</p>
+<p>tomes finds out how a book is made: Quarto, bookdown (GitBook and <code>bs4_book</code>), Jupyter Book 1, mdBook, Sphinx, MkDocs, or Texinfo. Any other web page, like a blog post, is read in reader mode: just the article. See <a href="https://tomes.jeroenjanssens.com/user-guide/command-line.html">the command line</a> and <a href="https://tomes.jeroenjanssens.com/user-guide/formats.html">Supported formats</a>.</p>
 </section>
 <section id="configuration" class="level2">
 <h2 class="anchored" data-anchor-id="configuration">Configuration</h2>

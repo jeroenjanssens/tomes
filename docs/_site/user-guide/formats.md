@@ -19,6 +19,21 @@ Man pages are read too, as one book of all of them (see [below](#man-pages)).
 
 tomes finds out the format by itself; `:info` shows which one it found. A page made with something else is read as a single page.
 
+## Sphinx and MkDocs
+
+Documentation sites made with Sphinx (Python's documentation, pytest, requests, and most Python libraries on Read the Docs) or MkDocs (with its own theme, Material, or Read the Docs') read as books: the outline is the site's table of contents, with Sphinx's numbers when it has them, and code keeps its colors.
+
+``` bash
+tomes https://docs.python.org/3/tutorial/
+tomes https://typer.tiangolo.com/
+```
+
+In `books.toml`, their formats are `sphinx` and `mkdocs`.
+
+## A command's help
+
+`tomes help rg` runs `rg --help` (or `-h`) and reads what it prints as a page: the headings (`Options:`), the options and subcommands as a list, the examples as code. `:help rg` does it while you read. A command that waits for input gets 5 seconds.
+
 ## Web articles
 
 A web page that isn't a book, like a blog post or a news article, is read in reader mode: only the article, with its title, who wrote it, and when, and without the menus, sidebars, share buttons, comments, and footers around it. tomes follows a page that redirects to another address.

@@ -356,6 +356,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul class="collapse">
   <li><a href="#keys" id="toc-keys" class="nav-link active" data-scroll-target="#keys">Keys</a></li>
+  <li><a href="#the-command-palette" id="toc-the-command-palette" class="nav-link" data-scroll-target="#the-command-palette">The command palette</a></li>
+  <li><a href="#saving-settings" id="toc-saving-settings" class="nav-link" data-scroll-target="#saving-settings">Saving settings</a></li>
   <li><a href="#the-command-line-inside-the-reader" id="toc-the-command-line-inside-the-reader" class="nav-link" data-scroll-target="#the-command-line-inside-the-reader">The command line inside the reader</a></li>
   <li><a href="#what-tomes-remembers" id="toc-what-tomes-remembers" class="nav-link" data-scroll-target="#what-tomes-remembers">What tomes remembers</a></li>
   <li><a href="#the-cache" id="toc-the-cache" class="nav-link" data-scroll-target="#the-cache">The cache</a></li>
@@ -416,11 +418,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="dt">cover_width</span> <span class="op">=</span> <span class="dv">20</span>            <span class="co"># covers in the library's grid, in columns</span></span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="kw">[keys]</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="dt">"ctrl-n"</span> <span class="op">=</span> <span class="st">"next-chapter"</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="dt">"ctrl-p"</span> <span class="op">=</span> <span class="st">"prev-chapter"</span></span></code></pre></div>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="dt">next-chapter</span> <span class="op">=</span> <span class="op">[</span><span class="st">"ctrl-n"</span><span class="op">,</span> <span class="st">"g t"</span><span class="op">]</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="dt">prev-chapter</span> <span class="op">=</span> <span class="op">[</span><span class="st">"ctrl-b"</span><span class="op">,</span> <span class="st">"g T"</span><span class="op">]</span></span></code></pre></div>
 <section id="keys" class="level1">
 <h1>Keys</h1>
-<p><code>[keys]</code> binds keys to actions. A key is a character (<code>j</code>, <code>G</code>, <code>?</code>) or a name (<code>enter</code>, <code>tab</code>, <code>space</code>, <code>up</code>, <code>pagedown</code>, <code>f1</code>), with <code>ctrl-</code> or <code>alt-</code> in front; sequences are separated by spaces (<code>"g g"</code>, <code>"z a"</code>). <code>&lt;leader&gt;</code> is <code>Space</code> (or <code>,</code> with the <code>less</code> preset). The actions are the names in the help screen (<code>?</code>), like <code>next-chapter</code>, <code>find</code>, <code>send</code>, <code>toggle-colors</code>.</p>
+<p><code>[keys]</code> gives actions their keys: an action’s name, then one key or a list of them. These replace the action’s own keys, so list the ones you want to keep too; <code>[]</code> leaves an action without a key. The names are in the command palette (<code>Ctrl-p</code>, then <code>&gt;</code>), like <code>next-chapter</code>, <code>find</code>, <code>send</code>, <code>toggle-colors</code>.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[keys]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">next-chapter</span> <span class="op">=</span> <span class="op">[</span><span class="st">"ctrl-n"</span><span class="op">,</span> <span class="st">"g t"</span><span class="op">,</span> <span class="st">"&gt;"</span><span class="op">]</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">refresh</span> <span class="op">=</span> <span class="st">"g R"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">toggle-outline-wrap</span> <span class="op">=</span> <span class="st">"&lt;leader&gt; w"</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">half-down</span> <span class="op">=</span> <span class="op">[]</span>                       <span class="co"># d and Ctrl-d do nothing</span></span></code></pre></div>
+<p>A key is a character (<code>j</code>, <code>G</code>, <code>?</code>) or a name (<code>enter</code>, <code>tab</code>, <code>space</code>, <code>up</code>, <code>pagedown</code>, <code>f1</code>), with <code>ctrl-</code> or <code>alt-</code> in front; a sequence has spaces between its keys (<code>"g g"</code>, <code>"z a"</code>). <code>&lt;leader&gt;</code> is <code>Space</code> (or <code>,</code> with the <code>less</code> preset). A key you give an action does nothing else anymore.</p>
+<p><code>tomes keys</code> lists every action with its keys, as they are after your <code>[keys]</code>. <code>tomes config --check</code> also says when a key of yours keeps others from working (<code>g</code> alone would make <code>gg</code> impossible), and when an action lost all its keys to other actions.</p>
+<p><code>[keys]</code> written the way 0.2.0 had it, a key and its action (<code>"ctrl-n" = "next-chapter"</code>), still works and adds that key; <code>tomes config --check</code> shows how to write it the new way.</p>
+</section>
+<section id="the-command-palette" class="level1">
+<h1>The command palette</h1>
+<p><code>Ctrl-p</code> searches the book; type <code>&gt;</code> first and it lists every command instead (<code>Space p</code> opens it like that). Each one shows its name, its keys, and, for a setting, whether it’s on. Type a few words to narrow it down (<code>&gt;outline</code>, <code>&gt;dark</code>, <code>&gt;man</code>), and <code>Enter</code> runs the one you picked. The commands you used last come first. A command that needs something more (<code>:man NAME</code>, <code>:width N</code>) opens the command line with the start typed for you.</p>
+<p>The settings that are only in <code>config.toml</code> are in it too, with what they are now: <code>:set hyperlinks=off</code>, <code>:set terminal=right</code> (or <code>bottom</code>, <code>auto</code>), <code>:set clipboard=osc52</code>, <code>:set keys=less</code>, <code>:set scrolloff=4</code>, <code>:set fold=30</code>, <code>:set smooth=on</code>.</p>
+</section>
+<section id="saving-settings" class="level1">
+<h1>Saving settings</h1>
+<p>What you switch in the reader (the mouse, the outline, light or dark, code blocks) is kept for next time, unless <code>config.toml</code> says otherwise: the file wins when tomes starts. <code>:save</code> (also in the palette) writes the settings you changed into <code>config.toml</code>, so the file agrees: it changes only those lines and leaves the rest of the file as it is.</p>
 </section>
 <section id="the-command-line-inside-the-reader" class="level1">
 <h1>The command line inside the reader</h1>

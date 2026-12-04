@@ -59,42 +59,42 @@ tomes
  Import                          │                       ▀▀▀▀▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀ ▀▀▀▄▄                           │
  20  Spreadsheets                │                      ▀▀▀▀▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄                           │
  21  Databases                   │                ▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▀▄▄▄▀▀▀▀▀▀▀▄▄▄▄▄                           │
- Welcome                                                                          ▶ terminal  term  1/38  Top 
+ Welcome                                                       ▶ terminal  term  2 min · 10 h left  1/38  Top 
 ```
 
 tomes
 
 ``` term-screen
- Library  Your books (1)   Discover (46)
- / filter, or type a URL or a path · t topic · F format · L language
-──────────────────────────────────────────────────────────────────────────────────────────────────────────────
- ▶ R for Data Science (2e)                                                                        ch. 1 of 38 
-    Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund · O'Reilly · 2023                            
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- Enter open · Ctrl-p search your books · Tab Discover · v grid · d remove · q back to the book         1 of 1
+ R for Data Science (2e)         │                                                                           ┃
+▸Welcome                         │ R for Data Science (2e)                                                   ┃
+ Preface to the second edition   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ Introduction                    │                                                                           ┃
+ Whole game                      │ Welcome                                                                   ┃
+ 1  Data visualization           │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
+ 2  Workflow: basics             │                                                                           ┃
+ 3  Data transformation          │                ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▄▄▄▄▄▄▀▄▄▄                  ┃
+ 4  Workflow: code style         │                  ▀▀▀▀▀▀▀▀▀                  ▄▄▀▀▀▀▄▀▀▄▀▀                  ┃
+ 5  Data tidying                 │                  ▄▄▄▄▄▄▄▄▄                    ▄▄▀▄▄▀▄▀▀▄                  ┃
+ 6  Workflow: scripts and proj…  │                  ▀▀▀▀▀ ▀▀▀      ▀▀▀▀▀▀   ▀▀▀    ▄▄▀▄▄▄▄                   │
+ 7  Data import                  │                   ▀▀▀▄ ▄▄▀▀▄▀▀▀▄ ▄▄▄▄▀▀▄▀▀▄▀▀▄▀▀  ▄▄▀▀                    │
+ 8  Workflow: getting help       │                  ▄▄▄▄▀ ▄▄▄▀▀▄▄▄ ▄▄▀▀▄▄▀▀▀▄▄▀▄▀▀▄    ▄▄▀▀                  │
+ Visualize                       │                  ▀▀▀▀  ▄▀▀▄▄▄▄▄  ▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄      ▄▄                  │
+ 9  Layers                       │                  ▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▀▀▀▀▀                                 │
+ 10  Exploratory data analysis   │                  ▀▀▀▄▄▀▀▀▄▄▄▀▄▄▄▄▄▀▀▀▄▀▄▄                                 │
+ 11  Communication               │                  ▀▀▄▀▀▀▄▀▀▀▄▀▀▀▀▀▀▀▄▀▀▄▀▀▀▀                               │
+ Transform                       │                  ▄▄▄▄▄▀▀▀▄▄▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀                              │
+ 12  Logical vectors             │                  ▄▄▄▄▄▄▄▄▄▄▄▄▄  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │
+ 13  Numbers                     │                              ▀▀▀▀▀▄▄▀▀▄▄▄▄▄▀▄▀▀▀▀▀                        │
+ 14  Strings                     │                            ▀▀▀▄▄▄▄▄▄▄▄▄▄▄▀▄▄▄▀▀▀▄▀▀                       │
+ 15  Regular expressions         │                           ▀▀▀▄▄▀▀▄▄▄▄▀▄▀▄▀▄▄▄▄▄▄▀▄▄                       │
+ 16  Factors                     │                         ▀▀▀▄▄▄▄▀▄▀▄▄▄▄▄▄▀▀▀▄▄▄▄▄▄▄▄                       │
+ 17  Dates and times             │                        ▀▀▀▀▀▀▀▀▀▀▄▄▄▀▀▀▄▄▀▄▄▄ ▄▄▄                         │
+ 18  Missing values              │                       ▀▀▀▀▀▀▀▀▄▄▀▄▄▄▄▄▀▄▄▄▄                               │
+ 19  Joins                       │                       ▄▄▀▄▀▄▄▄▄▀▀▄▀▀▄▄▄▄▄   ▀▀▀                           │
+ Import                          │                       ▀▀▀▀▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀ ▀▀▀▄▄                           │
+ 20  Spreadsheets                │                      ▀▀▀▀▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄                           │
+ 21  Databases                   │                ▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▀▄▄▄▀▀▀▀▀▀▀▄▄▄▄▄                           │
+ Welcome                                                space  ▶ terminal  term  2 min · 10 h left  1/38  Top 
 ```
 
 Every book remembers where you were. tomes without arguments opens the book you read last.
@@ -159,7 +159,51 @@ format = "feed"
 full_text = true        # items open as their full article
 ```
 
-tomes fetches a feed again when it's more than an hour old (`:refresh` does it now), and keeps the items it has seen, also after they drop out of the feed.
+tomes fetches a feed again when it's more than an hour old; `gr` (or `:refresh`, or `tomes --refresh`) does it now. It keeps the items it has seen, also after they drop out of the feed.
+
+## Wikipedia
+
+``` bash
+tomes wikipedia Rust programming language
+tomes wikipedia fr:Paris                      # another language
+tomes https://de.wikipedia.org/wiki/Berlin
+```
+
+An article reads like a page of a book: its sections are in the outline, the infobox is a table, and footnotes open with `K`. A link to another article opens it in tomes (`Ctrl-o` comes back), and `gx` opens it in the browser. A title that isn't an article's goes to the first one Wikipedia finds for it; `:wikipedia TITLE` opens another one while you read. Articles you've read are in the cache, also for offline.
+
+## arXiv
+
+``` bash
+tomes arxiv 2401.04088
+tomes https://arxiv.org/abs/2401.04088
+```
+
+A paper opens at its HTML version, when arXiv has one (most papers since December 2023): the sections in the outline, the math as math, figures, and the bibliography. Its abstract (with the authors, the date, and the categories) is the page before it, and the only one for a paper without an HTML version; it links to the PDF. `:arxiv NUMBER` opens one while you read.
+
+## Hacker News, Slashdot, Lobsters, and Reddit
+
+``` bash
+tomes hn                 # Hacker News, at the front page
+tomes hn ask             # … at Ask HN (or: new, show)
+tomes slashdot
+tomes lobsters
+tomes reddit rust        # r/rust (needs an API key, see below)
+tomes https://news.ycombinator.com/item?id=42   # one story
+```
+
+Hacker News is one book: the outline has the front page, New, Ask HN, and Show HN, with their stories below each. Slashdot is its stories. A story's page has its points or summary, links to the article (`gf` reads it in reader mode) and to the story on the site, and the comments: a heading per thread, so the outline lists the threads and `za` folds one, with the replies in quotes below it. Both are in the library under Feeds, with how many stories you haven't read.
+
+Lobsters and a subreddit read the same way, with their points and comments. Reddit can only be read with an API key of your own (it's free): make a "script" app at <https://www.reddit.com/prefs/apps> (any name, and `http://localhost` as its redirect URI), then put its id (under its name) and its secret in `config.toml`:
+
+``` toml
+[reddit]
+client_id = "…"
+client_secret = "…"
+```
+
+A subreddit can also go in your `books.toml`, like a feed (`url = "https://www.reddit.com/r/rust/"`, `format = "feed"`).
+
+The stories and the comments are fetched again after ten minutes, and `gr` fetches them now. The comments come when you open a story (not in the background), so `Ctrl-p` searches the titles of the stories, and the comments of the stories you've opened.
 
 ## Books made with other tools
 
@@ -203,7 +247,7 @@ tomes
  12  Tidy evaluation             │                                                                           │
  Mastering reactivity            │  r                                                              ⧉ copy    │
  Introduction                    │  library(shiny)                                                           │
- Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search         ▶ terminal  term  4/29  Top 
+ Welcome! Press ? for every command, Space e for the outlin… ▶ terminal  term  11 min · 5.0 h left  4/29  Top 
 ```
 
 A notebook in Jupyter Book, like *Think Python*: every cell is followed by its output.
@@ -246,7 +290,7 @@ tomes
  8  Strings and Regular Expres…  │ We will start with the most basic elements of programming and work our    │
  9  Lists                        │ way up. In this chapter, we'll see how Python represents numbers,         │
  10  Dictionaries                │ letters, and words. And you'll learn to perform arithmetic operations.    │
- 1  Programming as a way of thinking                                              ▶ terminal  term  3/23  Top 
+ 1  Programming as a way of thinking                         ▶ terminal  term  14 min · 4.6 h left  3/23  Top 
 ```
 
 tomes
@@ -281,7 +325,7 @@ tomes
  8  Strings and Regular Expres…  │ important - you will need it to understand the rest of the book, to       │
  9  Lists                        │ communicate with other programmers, and to use and understand virtual     │
  10  Dictionaries                │ assistants.                                                               │
- 1  Programming as a way of thinking                                               ▶ terminal  term  3/23  4% 
+ 1  Programming as a way of thinking                          ▶ terminal  term  14 min · 4.6 h left  3/23  4% 
 ```
 
 ## The list

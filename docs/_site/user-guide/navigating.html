@@ -358,6 +358,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#scrolling" id="toc-scrolling" class="nav-link active" data-scroll-target="#scrolling">Scrolling</a></li>
   <li><a href="#the-outline" id="toc-the-outline" class="nav-link" data-scroll-target="#the-outline">The outline</a></li>
+  <li><a href="#reading-aloud" id="toc-reading-aloud" class="nav-link" data-scroll-target="#reading-aloud">Reading aloud</a></li>
+  <li><a href="#reading-time" id="toc-reading-time" class="nav-link" data-scroll-target="#reading-time">Reading time</a></li>
   <li><a href="#settings-to-switch" id="toc-settings-to-switch" class="nav-link" data-scroll-target="#settings-to-switch">Settings to switch</a></li>
   <li><a href="#folding" id="toc-folding" class="nav-link" data-scroll-target="#folding">Folding</a></li>
   <li><a href="#going-back" id="toc-going-back" class="nav-link" data-scroll-target="#going-back">Going back</a></li>
@@ -460,9 +462,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The outline lists the chapters, and the sections of the chapter you’re reading; the one you’re in is marked with <code>▸</code>. Chapters you’ve read get a <code>✓</code>. <code>Space e</code> shows or hides it, and <code>Ctrl-w h</code> moves into it: then <code>j</code>, <code>k</code>, and <code>Enter</code> pick a section, and <code>Esc</code> goes back to the text. In a narrow terminal the outline opens on top of the text.</p>
 <p>Long titles are cut off with <code>…</code>; to see them in full, let them wrap (<code>sidebar_wrap = true</code>, or in <code>Space T</code>). The <code>✓</code> marks can go too (<code>sidebar_marks = false</code>).</p>
 </section>
+<section id="reading-aloud" class="level1">
+<h1>Reading aloud</h1>
+<p><code>Space a</code> reads the page aloud from the cursor, without its code blocks, with your computer’s speech: <code>say</code> on macOS, <code>espeak-ng</code> (or <code>spd-say</code>) on Linux. <code>Space a</code> again stops it.</p>
+</section>
+<section id="reading-time" class="level1">
+<h1>Reading time</h1>
+<p>The status line says how long the rest of the chapter takes to read, and the rest of the book (<code>8 min · 3.4 h left</code>), at 230 words a minute, from where you are. <code>Space T</code> (or <code>reading_time = false</code>) turns it off.</p>
+</section>
 <section id="settings-to-switch" class="level1">
 <h1>Settings to switch</h1>
-<p><code>Space T</code> lists the settings you can switch on and off while you read: images, the mouse, the outline, wrapping long titles in it, its <code>✓</code> marks, code blocks with a border, and smooth scrolling. <code>Enter</code> switches the one you’re on, and the list stays open, so you can switch several; <code>Esc</code> closes it. tomes remembers what you chose.</p>
+<p><code>Space T</code> lists the settings you can switch on and off while you read: images, the mouse, the outline, wrapping long titles in it, its <code>✓</code> marks, the reading time, code blocks with a border, smooth scrolling, and light or dark. <code>Enter</code> switches the one you’re on, and the list stays open, so you can switch several; <code>Esc</code> closes it. tomes remembers what you chose.</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes https://r4ds.hadley.nz/ -c 'Data transformation'</code></pre>
@@ -499,7 +509,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span style="opacity:0.5">     3.5.1 group_by()</span>            <span style="opacity:0.5">│</span> <span style="font-weight:bold">3.1.1 Prerequisites</span>                                                       <span style="opacity:0.5">│</span>
 <span style="opacity:0.5">     3.5.2 summarize()</span>           <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
 <span style="opacity:0.5">     3.5.3 The slice_ functions</span>  <span style="opacity:0.5">│</span> In this chapter, we’ll focus on the dplyr package, another core member    <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search         </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  7/38  Top </span></code></pre>
+<span style="background:#3a3a3a"> Welcome! Press ? for every command, Space e for the outlin… </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  35 min · 9.8 h left  7/38  Top </span></code></pre>
 </div>
 
 <div class="term-chrome term-chrome-macos">
@@ -533,7 +543,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span style="opacity:0.5">     3.5.1 group_by()</span>            <span style="opacity:0.5">│</span> <span style="font-weight:bold">3.1.1 Prerequisites</span>                                                       <span style="opacity:0.5">│</span>
 <span style="opacity:0.5">     3.5.2 summarize()</span>           <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
 <span style="opacity:0.5">     3.5.3 The slice_ functions</span>  <span style="opacity:0.5">│</span> In this chapter, we’ll focus on the dplyr package, another core member    <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> 3  Data transformation                                                           </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  7/38  Top </span></code></pre>
+<span style="background:#3a3a3a"> 3  Data transformation                                       </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  35 min · 10 h left  7/38  Top </span></code></pre>
 </div>
 
 </section>
@@ -571,7 +581,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  13  Numbers                     <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">4. </span>*cough* the law of large numbers *cough*.
  14  Strings                     <span style="opacity:0.5">│</span>
  15  Regular expressions         <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> 3  Data transformation                                                           </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  7/38  All </span></code></pre>
+<span style="background:#3a3a3a"> 3  Data transformation                                       </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  1 min · 9.4 h left  7/38  All </span></code></pre>
 </div>
 
 <p>Long output of terminal sessions is folded from the start, with a line that says how much is hidden; <code>za</code> on it (or a click) shows it.</p>
@@ -587,6 +597,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><code>Space h</code> lists the highlights and notes of the book, in reading order; <code>Enter</code> goes to one, <code>d</code> deletes it. <code>tomes notes</code> prints them as Markdown, for all your books or one:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes                          <span class="co"># every book with highlights</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes https://r4ds.hadley.nz/  <span class="co"># one book</span></span></code></pre></div>
+<p>To keep them elsewhere:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes <span class="at">--format</span> obsidian <span class="at">--out</span> ~/Vault/Books   <span class="co"># a file per book, with front matter</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes <span class="at">--format</span> readwise <span class="op">&gt;</span> highlights.csv      <span class="co"># Readwise's CSV, to import</span></span></code></pre></div>
+<p><code>tomes review</code> shows a few highlights to look at again (<code>tomes review 10</code> for more): the ones that are due first. One you’ve seen comes back after a day, then two, four, and so on.</p>
 <p>The colors are the style elements <code>highlight</code> and <code>highlight.note</code> (see <a href="../user-guide/styling.html">Styling</a>).</p>
 </section>
 <section id="the-mouse" class="level1">

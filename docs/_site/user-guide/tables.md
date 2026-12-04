@@ -40,7 +40,7 @@ tomes
                                  │ ┌───────┬───┐                                                             │
                                  │ │ Span  │ C │                                                             │
                                  │ ╞═══╤═══╪═══╡                                                             │
- 1  Tables                                                                         ▶ terminal  term  2/3  Top 
+ 1  Tables                                                     ▶ terminal  term  1 min · 2 min left  2/3  Top 
 ```
 
 Captions, header rows, cells that span columns, and cells with lists or several paragraphs all work.

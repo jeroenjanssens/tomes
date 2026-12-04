@@ -44,7 +44,7 @@ tomes
  7  Exploring Data               │                                                                           │
  8  Parallel Pipelines           │ Sometimes you can use the same command-line tool to perform several       │
  9  Modeling Data                │ operations or multiple tools to perform the same operation. This chapter  │
- Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search         ▶ terminal  term  8/17  Top 
+ Welcome! Press ? for every command, Space e for the outlin… ▶ terminal  term  38 min · 3.1 h left  8/17  Top 
 ```
 
 tomes
@@ -79,7 +79,7 @@ tomes
  7  Exploring Data               │  -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                      │
  8  Parallel Pipelines           │  -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                   │
  9  Modeling Data                │  -rw-r--r-- 1 dst dst  129 Dec  2 15:41 names.csv                         │
- 5  Scrubbing Data › 5.1 Overview                                                  ▶ terminal  term  8/17  3% 
+ 5  Scrubbing Data › 5.1 Overview                             ▶ terminal  term  37 min · 3.1 h left  8/17  3% 
 ```
 
 With the book's light colors:
@@ -116,7 +116,7 @@ tomes
  7  Exploring Data               │  -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                      │
  8  Parallel Pipelines           │  -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                   │
  9  Modeling Data                │  -rw-r--r-- 1 dst dst  129 Dec  2 15:41 names.csv                         │
- Colors: the book's light palette (Space c: the next colors)                 ▶ terminal  book·light  8/17  3% 
+ Colors: the book's light palette (Space c: the next c… ▶ terminal  book·light  37 min · 3.1 h left  8/17  3% 
 ```
 
 tomes remembers your choice. You can also start with `--colors book`, `--colors terminal`, `--colors scheme`, `--light`, or `--dark`, or set `colors` and `dark` in the [configuration](configuration.md).
@@ -161,7 +161,7 @@ tomes
  7  Exploring Data               ││ -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                    │ │
  8  Parallel Pipelines           ││ -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                 │ │
  9  Modeling Data                ││ -rw-r--r-- 1 dst dst  129 Dec  2 15:41 names.csv                       │ │
- Code blocks with a border                                                   ▶ terminal  book·light  8/17  3% 
+ Code blocks with a border                              ▶ terminal  book·light  37 min · 3.1 h left  8/17  3% 
 ```
 
 ## The width of the text

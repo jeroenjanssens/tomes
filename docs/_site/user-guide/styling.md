@@ -40,7 +40,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search          ▶ terminal  term  3/3  Top 
+ Welcome! Press ? for every command, Space e for the outline, Ctrl-p … ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 tomes
@@ -75,7 +75,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search          ▶ terminal  nord  3/3  Top 
+ Welcome! Press ? for every command, Space e for the outline, Ctrl-p … ▶ terminal  nord  1 min left  3/3  Top 
 ```
 
 tomes
@@ -110,7 +110,7 @@ tomes
                                  │ ┌───────┬───┐                                                             │
                                  │ │ Span  │ C │                                                             │
                                  │ ╞═══╤═══╪═══╡                                                             │
- 1  Tables                                                              ▶ terminal  solarized-light  2/3  Top 
+ 1  Tables                                          ▶ terminal  solarized-light  1 min · 2 min left  2/3  Top 
 ```
 
 tomes
@@ -145,7 +145,7 @@ tomes
                                  │                                                                           │
                                  │ ╭──────────────────────────────────────────────────────────────────────╮  │
                                  │ │ 💡 A tip                                                             │  │
- 2  Code                                                                        ▶ terminal  dracula  3/3  Top 
+ 2  Code                                                            ▶ terminal  dracula  1 min left  3/3  Top 
 ```
 
 ## Quick start
@@ -218,7 +218,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                       ▶ terminal  ayu-dark  3/3  Top 
+ 2  Code                                                           ▶ terminal  ayu-dark  1 min left  3/3  Top 
 ```
 
 #### campbell
@@ -257,7 +257,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                       ▶ terminal  campbell  3/3  Top 
+ 2  Code                                                           ▶ terminal  campbell  1 min left  3/3  Top 
 ```
 
 #### catppuccin-frappe
@@ -296,7 +296,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                              ▶ terminal  catppuccin-frappe  3/3  Top 
+ 2  Code                                                  ▶ terminal  catppuccin-frappe  1 min left  3/3  Top 
 ```
 
 #### catppuccin-macchiato
@@ -335,7 +335,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                           ▶ terminal  catppuccin-macchiato  3/3  Top 
+ 2  Code                                               ▶ terminal  catppuccin-macchiato  1 min left  3/3  Top 
 ```
 
 #### catppuccin-mocha
@@ -374,7 +374,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                               ▶ terminal  catppuccin-mocha  3/3  Top 
+ 2  Code                                                   ▶ terminal  catppuccin-mocha  1 min left  3/3  Top 
 ```
 
 #### dracula
@@ -413,7 +413,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                        ▶ terminal  dracula  3/3  Top 
+ 2  Code                                                            ▶ terminal  dracula  1 min left  3/3  Top 
 ```
 
 #### everforest-dark
@@ -452,7 +452,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                ▶ terminal  everforest-dark  3/3  Top 
+ 2  Code                                                    ▶ terminal  everforest-dark  1 min left  3/3  Top 
 ```
 
 #### github-dark
@@ -491,7 +491,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                    ▶ terminal  github-dark  3/3  Top 
+ 2  Code                                                        ▶ terminal  github-dark  1 min left  3/3  Top 
 ```
 
 #### gruvbox-dark
@@ -530,7 +530,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                   ▶ terminal  gruvbox-dark  3/3  Top 
+ 2  Code                                                       ▶ terminal  gruvbox-dark  1 min left  3/3  Top 
 ```
 
 #### iterm2
@@ -569,7 +569,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                         ▶ terminal  iterm2  3/3  Top 
+ 2  Code                                                             ▶ terminal  iterm2  1 min left  3/3  Top 
 ```
 
 #### kanagawa
@@ -608,7 +608,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                       ▶ terminal  kanagawa  3/3  Top 
+ 2  Code                                                           ▶ terminal  kanagawa  1 min left  3/3  Top 
 ```
 
 #### material-ocean
@@ -647,7 +647,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                 ▶ terminal  material-ocean  3/3  Top 
+ 2  Code                                                     ▶ terminal  material-ocean  1 min left  3/3  Top 
 ```
 
 #### material-palenight
@@ -686,7 +686,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                             ▶ terminal  material-palenight  3/3  Top 
+ 2  Code                                                 ▶ terminal  material-palenight  1 min left  3/3  Top 
 ```
 
 #### monokai
@@ -725,7 +725,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                        ▶ terminal  monokai  3/3  Top 
+ 2  Code                                                            ▶ terminal  monokai  1 min left  3/3  Top 
 ```
 
 #### night-owl
@@ -764,7 +764,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                      ▶ terminal  night-owl  3/3  Top 
+ 2  Code                                                          ▶ terminal  night-owl  1 min left  3/3  Top 
 ```
 
 #### nightfox
@@ -803,7 +803,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                       ▶ terminal  nightfox  3/3  Top 
+ 2  Code                                                           ▶ terminal  nightfox  1 min left  3/3  Top 
 ```
 
 #### nord
@@ -842,7 +842,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                           ▶ terminal  nord  3/3  Top 
+ 2  Code                                                               ▶ terminal  nord  1 min left  3/3  Top 
 ```
 
 #### one-dark
@@ -881,7 +881,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                       ▶ terminal  one-dark  3/3  Top 
+ 2  Code                                                           ▶ terminal  one-dark  1 min left  3/3  Top 
 ```
 
 #### rose-pine
@@ -920,7 +920,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                      ▶ terminal  rose-pine  3/3  Top 
+ 2  Code                                                          ▶ terminal  rose-pine  1 min left  3/3  Top 
 ```
 
 #### solarized-dark
@@ -959,7 +959,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                 ▶ terminal  solarized-dark  3/3  Top 
+ 2  Code                                                     ▶ terminal  solarized-dark  1 min left  3/3  Top 
 ```
 
 #### tokyo-night
@@ -998,7 +998,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                    ▶ terminal  tokyo-night  3/3  Top 
+ 2  Code                                                        ▶ terminal  tokyo-night  1 min left  3/3  Top 
 ```
 
 #### ubuntu
@@ -1037,7 +1037,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                         ▶ terminal  ubuntu  3/3  Top 
+ 2  Code                                                             ▶ terminal  ubuntu  1 min left  3/3  Top 
 ```
 
 ### Light schemes (7)
@@ -1078,7 +1078,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                      ▶ terminal  ayu-light  3/3  Top 
+ 2  Code                                                          ▶ terminal  ayu-light  1 min left  3/3  Top 
 ```
 
 #### catppuccin-latte
@@ -1117,7 +1117,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                               ▶ terminal  catppuccin-latte  3/3  Top 
+ 2  Code                                                   ▶ terminal  catppuccin-latte  1 min left  3/3  Top 
 ```
 
 #### everforest-light
@@ -1156,7 +1156,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                               ▶ terminal  everforest-light  3/3  Top 
+ 2  Code                                                   ▶ terminal  everforest-light  1 min left  3/3  Top 
 ```
 
 #### github-light
@@ -1195,7 +1195,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                   ▶ terminal  github-light  3/3  Top 
+ 2  Code                                                       ▶ terminal  github-light  1 min left  3/3  Top 
 ```
 
 #### gruvbox-light
@@ -1234,7 +1234,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                  ▶ terminal  gruvbox-light  3/3  Top 
+ 2  Code                                                      ▶ terminal  gruvbox-light  1 min left  3/3  Top 
 ```
 
 #### rose-pine-dawn
@@ -1273,7 +1273,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                 ▶ terminal  rose-pine-dawn  3/3  Top 
+ 2  Code                                                     ▶ terminal  rose-pine-dawn  1 min left  3/3  Top 
 ```
 
 #### solarized-light
@@ -1312,7 +1312,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                ▶ terminal  solarized-light  3/3  Top 
+ 2  Code                                                    ▶ terminal  solarized-light  1 min left  3/3  Top 
 ```
 
 ### Your own schemes
@@ -1380,7 +1380,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                           ▶ terminal  term  3/3  Top 
+ 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### minimal
@@ -1464,7 +1464,7 @@ tomes
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
                                  │                               ▀▀▀▀▀▀▀▀▀▀▀▀                                │
- 2  Code                                                                           ▶ terminal  term  3/3  Top 
+ 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### high-contrast
@@ -1590,7 +1590,7 @@ tomes
                                  │ ┃ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                           ▶ terminal  term  3/3  Top 
+ 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### classic
@@ -1675,7 +1675,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                           ▶ terminal  term  3/3  Top 
+ 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### boxed
@@ -1748,7 +1748,7 @@ tomes
                                  │                                                                           │
                                  │ ╭──────────────────────────────────────────────────────────────────────╮  │
                                  │ │ 💡 A tip                                                             │  │
- 2  Code                                                                           ▶ terminal  term  3/3  Top 
+ 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### compact
@@ -1821,7 +1821,7 @@ tomes
                          │                                                                                   │
                          │                                      ▀▀▀▀▀▀                                       │
                          │                                     ▀▀▀  ▀▀▀                                      │
- 2  Code                                                                           ▶ terminal  term  3/3  Top 
+ 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### markdown
@@ -1912,7 +1912,7 @@ tomes
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
                                  │                               ▀▀▀▀▀▀▀▀▀▀▀▀                                │
- 2  Code                                                                           ▶ terminal  term  3/3  Top 
+ 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### no-color
@@ -1987,7 +1987,7 @@ tomes
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                           ▶ terminal  term  3/3  Top 
+ 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### ascii
@@ -2089,7 +2089,7 @@ tomes
                                  | | Shown body.                                                             │
                                  |                                                                           │
                                  |                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                                           ▶ terminal  term  3/3  Top 
+ 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### Your own presets

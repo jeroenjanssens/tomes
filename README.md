@@ -4,9 +4,10 @@
 
 **tomes reads books made with [Quarto](https://quarto.org),
 [bookdown](https://bookdown.org), [Jupyter
-Book](https://jupyterbook.org), and
-[mdBook](https://rust-lang.github.io/mdBook/), EPUBs, the GNU manuals,
-and man pages in your terminal.** Code and terminal output keep their
+Book](https://jupyterbook.org),
+[mdBook](https://rust-lang.github.io/mdBook/), Sphinx, and MkDocs,
+EPUBs, man pages and the GNU manuals, Wikipedia, arXiv, feeds, and
+Hacker News in your terminal.** Code and terminal output keep their
 colors. Search the whole book, follow links and footnotes, copy code,
 and run it in a terminal next to the book.
 
@@ -43,18 +44,27 @@ offline once it has read a book, and also works over SSH.
   Language*, and the Bash manual, as a list or as covers (`v`). Filter
   it by topic, format, and language; type a URL or a path after `/` to
   open any other book. Every book remembers where you were.
-- **More to read.** EPUBs (`tomes book.epub`): free ebooks, DRM-free
-  books you bought, and the EPUBs that Quarto and bookdown make. The GNU
-  manuals (Bash, Coreutils, Gawk, Make, …). Man pages (`tomes man jq`,
-  or `gm` on a command): `SEE ALSO` links open the other page. tldr
-  pages (`tomes tldr tar`, or `ge`), info files, and Markdown files.
-  Feeds (RSS, Atom, JSON Feed), and any web article in reader mode.
+- **More to read.** EPUBs (`tomes book.epub`), also from Project
+  Gutenberg and Standard Ebooks, searched from the library.
+  Documentation made with Sphinx or MkDocs (Python’s, and most
+  libraries’), and a repo’s docs (`tomes github.com/user/repo`). The man
+  pages, tldr pages, and info manuals on your computer, each as one book
+  (`tomes man`, `gm` on a command), and a command’s `--help`
+  (`tomes help rg`). Wikipedia (`tomes wikipedia Rust`) and arXiv papers
+  with their math (`tomes arxiv 2401.04088`). Feeds, and Hacker News,
+  Lobsters, Slashdot, and Reddit with their comments (`tomes hn`). Any
+  other web article, in reader mode.
 - **Getting around.** The outline (`Space e`) follows you as you read.
   Fold sections, callouts, and long output with `za`; jump back with
-  `Ctrl-o`; set marks and bookmarks.
+  `Ctrl-o`; set marks and bookmarks. The status line says how long the
+  rest takes to read, and `Space a` reads it aloud.
+- **Highlights and notes.** `v` selects lines, `h` highlights them, `n`
+  adds a note; `tomes notes` gives them as Markdown, for Obsidian, or
+  for Readwise, and `tomes review` brings a few back to read again.
 - **Search.** `/` on the page, `Ctrl-p` in the whole book, `Space /` in
   all your books, straight to the line. Prefixes narrow it down: `#`
-  headings, `$` commands, `!` figures, `^` footnotes.
+  headings, `$` code, `!` figures, `^` footnotes; `>` finds a command
+  instead.
 - **Links, cross-references, and footnotes** work: `Enter` follows a
   link, `f` shows labels for every link on screen, and `K` shows a
   footnote or a reference in a popup.
@@ -70,7 +80,8 @@ offline once it has read a book, and also works over SSH.
 - **Math** drawn as images where the terminal shows them, and as Unicode
   everywhere else (∑ᵢ₌₁ⁿ xᵢ, α ≤ β).
 - **Vim keys**, and the mouse when you want it (`Space m` turns it off).
-  Press `?` for all keys.
+  Press `?` for every command (type to find one); change any key in
+  `config.toml`.
 
 ## Install
 
@@ -101,9 +112,9 @@ tomes search --all 'left join'   # search all your books
 ```
 
 tomes finds out how a book is made: Quarto, bookdown (GitBook and
-`bs4_book`), Jupyter Book 1, mdBook, or Texinfo. Any other web page,
-like a blog post, is read in reader mode: just the article. See [the
-command
+`bs4_book`), Jupyter Book 1, mdBook, Sphinx, MkDocs, or Texinfo. Any
+other web page, like a blog post, is read in reader mode: just the
+article. See [the command
 line](https://tomes.jeroenjanssens.com/user-guide/command-line.html) and
 [Supported
 formats](https://tomes.jeroenjanssens.com/user-guide/formats.html).

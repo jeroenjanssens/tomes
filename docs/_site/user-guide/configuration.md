@@ -28,13 +28,37 @@ library_url = "https://tomes.jeroenjanssens.com/books.toml"  # the list of books
 cover_width = 20            # covers in the library's grid, in columns
 
 [keys]
-"ctrl-n" = "next-chapter"
-"ctrl-p" = "prev-chapter"
+next-chapter = ["ctrl-n", "g t"]
+prev-chapter = ["ctrl-b", "g T"]
 ```
 
 ## Keys
 
-`[keys]` binds keys to actions. A key is a character (`j`, `G`, `?`) or a name (`enter`, `tab`, `space`, `up`, `pagedown`, `f1`), with `ctrl-` or `alt-` in front; sequences are separated by spaces (`"g g"`, `"z a"`). `<leader>` is `Space` (or `,` with the `less` preset). The actions are the names in the help screen (`?`), like `next-chapter`, `find`, `send`, `toggle-colors`.
+`[keys]` gives actions their keys: an action's name, then one key or a list of them. These replace the action's own keys, so list the ones you want to keep too; `[]` leaves an action without a key. The names are in the command palette (`Ctrl-p`, then `>`), like `next-chapter`, `find`, `send`, `toggle-colors`.
+
+``` toml
+[keys]
+next-chapter = ["ctrl-n", "g t", ">"]
+refresh = "g R"
+toggle-outline-wrap = "<leader> w"
+half-down = []                       # d and Ctrl-d do nothing
+```
+
+A key is a character (`j`, `G`, `?`) or a name (`enter`, `tab`, `space`, `up`, `pagedown`, `f1`), with `ctrl-` or `alt-` in front; a sequence has spaces between its keys (`"g g"`, `"z a"`). `<leader>` is `Space` (or `,` with the `less` preset). A key you give an action does nothing else anymore.
+
+`tomes keys` lists every action with its keys, as they are after your `[keys]`. `tomes config --check` also says when a key of yours keeps others from working (`g` alone would make `gg` impossible), and when an action lost all its keys to other actions.
+
+`[keys]` written the way 0.2.0 had it, a key and its action (`"ctrl-n" = "next-chapter"`), still works and adds that key; `tomes config --check` shows how to write it the new way.
+
+## The command palette
+
+`Ctrl-p` searches the book; type `>` first and it lists every command instead (`Space p` opens it like that). Each one shows its name, its keys, and, for a setting, whether it's on. Type a few words to narrow it down (`>outline`, `>dark`, `>man`), and `Enter` runs the one you picked. The commands you used last come first. A command that needs something more (`:man NAME`, `:width N`) opens the command line with the start typed for you.
+
+The settings that are only in `config.toml` are in it too, with what they are now: `:set hyperlinks=off`, `:set terminal=right` (or `bottom`, `auto`), `:set clipboard=osc52`, `:set keys=less`, `:set scrolloff=4`, `:set fold=30`, `:set smooth=on`.
+
+## Saving settings
+
+What you switch in the reader (the mouse, the outline, light or dark, code blocks) is kept for next time, unless `config.toml` says otherwise: the file wins when tomes starts. `:save` (also in the palette) writes the settings you changed into `config.toml`, so the file agrees: it changes only those lines and leaves the rest of the file as it is.
 
 ## The command line inside the reader
 

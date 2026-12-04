@@ -40,7 +40,7 @@ tomes
  Import                          │                       ▀▀▀▀▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀ ▀▀▀▄▄                           │
  20  Spreadsheets                │                      ▀▀▀▀▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄                           │
  21  Databases                   │                ▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▀▄▄▄▀▀▀▀▀▀▀▄▄▄▄▄                           │
- Welcome                                                                          ▶ terminal  term  1/38  Top 
+ Welcome                                                       ▶ terminal  term  2 min · 10 h left  1/38  Top 
 ```
 
 On the left is the outline: the chapters, and the sections of the chapter you're in. The status line shows where you are, where commands go (`▶`), the colors, and how far you are in the chapter.
@@ -79,47 +79,47 @@ tomes
  Import                          │   reading Tidy Modeling with R by Max Kuhn and Julia Silge.               ┃
  20  Spreadsheets                │ • The "Communicate" part remains, but has been thoroughly updated to      ┃
  21  Databases                   │   feature Quarto instead of R Markdown. This edition of the book has      │
- Preface to the second edition                                                    ▶ terminal  term  2/38  95% 
+ Preface to the second edition                                 ▶ terminal  term  2 min · 10 h left  2/38  95% 
 ```
 
-Press `?` for all keys:
+Press `?` for every command, with its keys; type a few words to find one, and `Enter` runs it (`F1` shows all keys on one page):
 
 tomes
 
 ``` term-screen
  R for Data Science (2e)         │ • The first part of the book has been renamed to "Whole game". The goal   │
- Welcom╭ Keys ────────────────────────────────────────────────────────────────────────────────────────╮e"    │
-▸Prefac│ Moving                                                                                       │      │
- Introd│  j, ↓                      Down a line                                                       │      │
- Whole │  k, ↑                      Up a line                                                         │      │
- 1  Dat│  Ctrl-d                    Down half a screen                                                │ls    │
- 2  Wor│  Ctrl-u                    Up half a screen                                                  │      │
- 3  Dat│  Ctrl-f, PageDown          Down a screen                                                     │      │
- 4  Wor│  Ctrl-b, PageUp            Up a screen                                                       │      │
- 5  Dat│  Ctrl-e                    Scroll the text down a line                                       │re    │
- 6  Wor│  Ctrl-y                    Scroll the text up a line                                         │ch    ┃
- 7  Dat│  gg, Home                  Go to the top (with a count: line N)                              │      ┃
- 8  Wor│  G, End                    Go to the bottom                                                  │      ┃
- Visual│  %                         Go to N% of the page                                              │      ┃
- 9  Lay│  H                         Cursor to the top of the screen                                   │,     ┃
- 10  Ex│  M                         Cursor to the middle of the screen                                │      ┃
- 11  Co│  L                         Cursor to the bottom of the screen                                │tom   ┃
- Transf│  zz                        Center the cursor line                                            │      ┃
- 12  Lo│  zt                        Scroll the cursor line to the top                                 │      ┃
- 13  Nu│  zb                        Scroll the cursor line to the bottom                              │n),   ┃
- 14  St│  }                         Next paragraph                                                    │ few  ┃
- 15  Re│  {                         Previous paragraph                                                │t     ┃
- 16  Fa│  ]]                        Next section                                                      │      ┃
- 17  Da│  [[                        Previous section                                                  │lly   ┃
- 18  Mi│  ]c                        Next code block                                                   │      ┃
- 19  Jo│  [c                        Previous code block                                               │d     ┃
- Import│  ]f                        Next figure or table                                              │      ┃
- 20  Sp│  [f                        Previous figure or table                                          │      ┃
- 21  Da╰────────────────────────────────────────────────────────────────────── j/k scroll · Esc close ╯      │
- Preface to the second edition                                                    ▶ terminal  term  2/38  95% 
+ W╭ Commands ──────────────────────────────────────────────────────────────────────────────────────────────╮ │
+▸P│ › >▏                                                                                      135 commands │ │
+ I│────────────────────────────────────────────────────────────────────────────────────────────────────────│ │
+ W│ › Down a line                                                                                          │ │
+ 1│   Moving · down · j  ↓                                                                                 │ │
+ 2│ › Up a line                                                                                            │ │
+ 3│   Moving · up · k  ↑                                                                                   │ │
+ 4│ › Down half a screen                                                                                   │ │
+ 5│   Moving · half-down · Ctrl-d                                                                          │ │
+ 6│ › Up half a screen                                                                                     │ ┃
+ 7│   Moving · half-up · Ctrl-u                                                                            │ ┃
+ 8│ › Down a screen                                                                                        │ ┃
+ V│   Moving · page-down · Ctrl-f  PageDown                                                                │ ┃
+ 9│ › Up a screen                                                                                          │ ┃
+ 1│   Moving · page-up · Ctrl-b  PageUp                                                                    │ ┃
+ 1│ › Scroll the text down a line                                                                          │ ┃
+ T│   Moving · scroll-down · Ctrl-e                                                                        │ ┃
+ 1│ › Scroll the text up a line                                                                            │ ┃
+ 1│   Moving · scroll-up · Ctrl-y                                                                          │ ┃
+ 1│ › Go to the top (with a count: line N)                                                                 │ ┃
+ 1│   Moving · top · gg  Home                                                                              │ ┃
+ 1│ › Go to the bottom                                                                                     │ ┃
+ 1│   Moving · bottom · G  End                                                                             │ ┃
+ 1│ › Go to N% of the page                                                                                 │ ┃
+ 1│   Moving · percent · %                                                                                 │ ┃
+ I╰──────────────────────────────────── ↑↓ choose · Enter run · without > it searches the book · Esc close ╯ ┃
+ 20  Spreadsheets                │ • The "Communicate" part remains, but has been thoroughly updated to      ┃
+ 21  Databases                   │   feature Quarto instead of R Markdown. This edition of the book has      │
+ Preface to the second edition                                 ▶ terminal  term  2 min · 10 h left  2/38  95% 
 ```
 
-`Esc` closes the help, `q` quits. Next time, `tomes` without arguments opens the book where you left off. Without any book, it shows a list of free books to pick from (see [Other books](other-books.md)).
+`Esc` closes it, `q` quits. Next time, `tomes` without arguments opens the book where you left off. Without any book, it shows a list of free books to pick from (see [Other books](other-books.md)).
 
 The essential keys:
 
@@ -129,13 +129,14 @@ The essential keys:
 | `>` `<` | Next and previous chapter (or entry of the outline) |
 | `Space e` | Show or hide the outline |
 | `/` `Ctrl-p` `Space /` | Search the page, the whole book, all your books |
+| `Ctrl-p` then `>`, or `Space p` | Every command, by name |
 | `Enter` `f` `Ctrl-o` | Follow a link, show labels for links, go back |
 | `yc` `s` | Copy the commands of a code block, send them to a terminal |
 | `Space o` | The library: your books and free books |
 | `Space c` `Space C` `Space S` | Colors, a color scheme, a style preset |
 | `gm` `Space M` | The man page of a command on the line, every man page |
 | `ge` | The tldr page of a command on the line: its common uses |
-| `gf` | A feed item's full article |
+| `gf` `gr` | A feed item's full article; fetch the feed again |
 | `v` then `h` or `n` `Space h` | Highlight lines or add a note, list them |
 | `Space T` | Settings to switch on and off |
-| `?` `q` | Help, quit |
+| `?` `F1` `q` | Every command, all keys, quit |

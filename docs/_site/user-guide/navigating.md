@@ -25,9 +25,17 @@ The outline lists the chapters, and the sections of the chapter you're reading; 
 
 Long titles are cut off with `…`; to see them in full, let them wrap (`sidebar_wrap = true`, or in `Space T`). The `✓` marks can go too (`sidebar_marks = false`).
 
+## Reading aloud
+
+`Space a` reads the page aloud from the cursor, without its code blocks, with your computer's speech: `say` on macOS, `espeak-ng` (or `spd-say`) on Linux. `Space a` again stops it.
+
+## Reading time
+
+The status line says how long the rest of the chapter takes to read, and the rest of the book (`8 min · 3.4 h left`), at 230 words a minute, from where you are. `Space T` (or `reading_time = false`) turns it off.
+
 ## Settings to switch
 
-`Space T` lists the settings you can switch on and off while you read: images, the mouse, the outline, wrapping long titles in it, its `✓` marks, code blocks with a border, and smooth scrolling. `Enter` switches the one you're on, and the list stays open, so you can switch several; `Esc` closes it. tomes remembers what you chose.
+`Space T` lists the settings you can switch on and off while you read: images, the mouse, the outline, wrapping long titles in it, its `✓` marks, the reading time, code blocks with a border, smooth scrolling, and light or dark. `Enter` switches the one you're on, and the list stays open, so you can switch several; `Esc` closes it. tomes remembers what you chose.
 
 tomes
 
@@ -67,7 +75,7 @@ tomes
      3.5.1 group_by()            │ 3.1.1 Prerequisites                                                       │
      3.5.2 summarize()           │                                                                           │
      3.5.3 The slice_ functions  │ In this chapter, we'll focus on the dplyr package, another core member    │
- Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search         ▶ terminal  term  7/38  Top 
+ Welcome! Press ? for every command, Space e for the outlin… ▶ terminal  term  35 min · 9.8 h left  7/38  Top 
 ```
 
 tomes
@@ -102,7 +110,7 @@ tomes
      3.5.1 group_by()            │ 3.1.1 Prerequisites                                                       │
      3.5.2 summarize()           │                                                                           │
      3.5.3 The slice_ functions  │ In this chapter, we'll focus on the dplyr package, another core member    │
- 3  Data transformation                                                           ▶ terminal  term  7/38  Top 
+ 3  Data transformation                                       ▶ terminal  term  35 min · 10 h left  7/38  Top 
 ```
 
 ## Folding
@@ -141,7 +149,7 @@ tomes
  13  Numbers                     │ 4. *cough* the law of large numbers *cough*.
  14  Strings                     │
  15  Regular expressions         │
- 3  Data transformation                                                           ▶ terminal  term  7/38  All 
+ 3  Data transformation                                       ▶ terminal  term  1 min · 9.4 h left  7/38  All 
 ```
 
 Long output of terminal sessions is folded from the start, with a line that says how much is hidden; `za` on it (or a click) shows it.
@@ -162,6 +170,15 @@ Marks work as in Vim: `ma` sets mark *a*, `'a` goes back to it, and `''` to wher
 tomes notes                          # every book with highlights
 tomes notes https://r4ds.hadley.nz/  # one book
 ```
+
+To keep them elsewhere:
+
+``` bash
+tomes notes --format obsidian --out ~/Vault/Books   # a file per book, with front matter
+tomes notes --format readwise > highlights.csv      # Readwise's CSV, to import
+```
+
+`tomes review` shows a few highlights to look at again (`tomes review 10` for more): the ones that are due first. One you've seen comes back after a day, then two, four, and so on.
 
 The colors are the style elements `highlight` and `highlight.note` (see [Styling](styling.md)).
 

@@ -6,7 +6,7 @@
 
 ## In the whole book
 
-`Ctrl-p` searches every chapter and goes to the exact line. The book's pages load in the background as soon as tomes starts, so the search covers the whole book after a moment.
+`Ctrl-p` searches every chapter and goes to the exact line. Type `>` first to find a command instead (see [the command palette](configuration.md#the-command-palette)). The book's pages load in the background as soon as tomes starts, so the search covers the whole book after a moment.
 
 tomes
 
@@ -46,14 +46,14 @@ tomes
  Import                          │                       ▀▀▀▀▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀ ▀▀▀▄▄                           │
  20  Spreadsheets                │                      ▀▀▀▀▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄                           │
  21  Databases                   │                ▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▀▄▄▄▀▀▀▀▀▀▀▄▄▄▄▄                           │
- Welcome                                                                          ▶ terminal  term  1/38  Top 
+ Welcome                                                       ▶ terminal  term  2 min · 10 h left  1/38  Top 
 ```
 
 tomes
 
 ``` term-screen
  R for Data Science (2e)         │                                                                           ┃
-▸W╭ Search the book (#headings $commands @tools !figures ^footnotes) ──────────────────────────────────────╮ ┃
+▸W╭ Search the book (#headings $code @tools !figures ^footnotes) · > commands ─────────────────────────────╮ ┃
  P│ › left join▏                                                                                35 results │ ┃
  I│────────────────────────────────────────────────────────────────────────────────────────────────────────│ ┃
  W│ $ #> LEFT JOIN planes                                                                                  │ ┃
@@ -81,7 +81,7 @@ tomes
  I╰────────────────────────────────────────────────────────────────────── ↑↓ choose · Enter go · Esc close ╯ │
  20  Spreadsheets                │                      ▀▀▀▀▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄                           │
  21  Databases                   │                ▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▀▄▄▄▀▀▀▀▀▀▀▄▄▄▄▄                           │
- Welcome                                                                          ▶ terminal  term  1/38  Top 
+ Welcome                                                       ▶ terminal  term  2 min · 10 h left  1/38  Top 
 ```
 
 Headings, commands, and figure captions come first. `↑` and `↓` choose, `Enter` goes there, and the words you searched for stay highlighted, so `n` continues on the page.

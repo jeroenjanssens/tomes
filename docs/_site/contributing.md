@@ -12,7 +12,7 @@ cargo fmt && cargo clippy --all-targets
 
 | File | What |
 |----|----|
-| `src/formats/` | One module per format (`quarto`, `bookdown`, `jupyterbook`, `mdbook`, `epub`, `texinfo`, `man`, `generic`), the shared HTML converter (`html.rs`), and code colors (`highlight.rs`) |
+| `src/formats/` | One module per format (`quarto`, `bookdown`, `jupyterbook`, `mdbook`, `sphinx` (also MkDocs), `epub`, `texinfo`, `man`, `markdown`, `feed`, `wikipedia`, `arxiv`, `generic`: reader mode), the shared HTML converter (`html.rs`), and code colors (`highlight.rs`) |
 | `model.rs` | The document model |
 | `layout.rs` | A page laid out at a width: lines, links, folds, tables, boxes |
 | `style.rs`, `assets/style.toml`, `assets/styles/` | Styles: every element and property, the default, and the presets |
@@ -65,7 +65,7 @@ authors = ["Hadley Wickham", "Mine Çetinkaya-Rundel", "Garrett Grolemund"]  # r
 publisher = "O'Reilly"            # of the printed edition, if there is one
 year = 2023                       # of that edition
 url = "https://r4ds.hadley.nz/"   # required: the start page
-format = "quarto"                 # quarto, bookdown, jupyter-book, mdbook, epub, texinfo
+format = "quarto"                 # quarto, bookdown, jupyter-book, mdbook, sphinx, mkdocs, epub, texinfo
 topics = ["r", "data-science"]    # from the list at the top of books.toml
 language = "en"                   # ISO 639-1 (default "en")
 license = "CC BY-NC-ND 3.0"

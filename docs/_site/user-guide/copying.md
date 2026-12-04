@@ -53,7 +53,7 @@ tomes
  7  Exploring Data               │                                                                           │
  8  Parallel Pipelines           │ Sometimes you can use the same command-line tool to perform several       │
  9  Modeling Data                │ operations or multiple tools to perform the same operation. This chapter  │
- 5  Scrubbing Data                                                                ▶ terminal  term  8/17  Top 
+ 5  Scrubbing Data                                           ▶ terminal  term  38 min · 3.1 h left  8/17  Top 
 ```
 
 tomes
@@ -88,7 +88,7 @@ tomes
  7  Exploring Data               │ In Chapter 1 I mentioned that, in practice, the steps of the OSEMN model  │
  8  Parallel Pipelines           │ will rarely be followed linearly. In this vein, although scrubbing is     │
  9  Modeling Data                │ the second step of the OSEMN model, I want you to know that it's not      │
- Copied commands (2 lines) to the terminal (OSC 52)                                ▶ terminal  term  8/17  4% 
+ Copied commands (2 lines) to the terminal (OSC 52)           ▶ terminal  term  37 min · 3.1 h left  8/17  4% 
 ```
 
 ## Where copies go

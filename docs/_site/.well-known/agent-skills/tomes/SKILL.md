@@ -19,7 +19,7 @@ pip install tomes
 
 ## Gotchas
 
-1. tomes reads books made with Quarto, bookdown (GitBook and bs4_book), Jupyter Book 1, and mdBook, EPUB files, Texinfo manuals as HTML (the GNU manuals), man pages (`tomes man NAME`), info files (`tomes info NAME`), tldr pages (`tomes tldr NAME`), and Markdown files; other HTML is read as a single page.
+1. tomes reads books made with Quarto, bookdown (GitBook and bs4_book), Jupyter Book 1, mdBook, Sphinx, and MkDocs, EPUB files, Texinfo manuals as HTML (the GNU manuals), man pages (`tomes man`), info files (`tomes info`), tldr pages (`tomes tldr`), a command's --help (`tomes help CMD`), Markdown files, GitHub repos' docs, Wikipedia (`tomes wikipedia`), arXiv (`tomes arxiv`), feeds, and Hacker News, Lobsters, Slashdot, and Reddit (`tomes hn`, …); other web pages are read in reader mode.
 2. Math is drawn as images only with the Kitty, iTerm2, or Sixel protocol; elsewhere it's Unicode or TeX.
 3. Inside tmux, real images need `set -g allow-passthrough on`; otherwise tomes draws them with half blocks.
 4. Press `?` in the reader for all keys; `:images` shows which image protocol was detected.

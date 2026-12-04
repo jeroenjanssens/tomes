@@ -253,7 +253,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td><code>src/formats/</code></td>
-<td>One module per format (<code>quarto</code>, <code>bookdown</code>, <code>jupyterbook</code>, <code>mdbook</code>, <code>epub</code>, <code>texinfo</code>, <code>man</code>, <code>generic</code>), the shared HTML converter (<code>html.rs</code>), and code colors (<code>highlight.rs</code>)</td>
+<td>One module per format (<code>quarto</code>, <code>bookdown</code>, <code>jupyterbook</code>, <code>mdbook</code>, <code>sphinx</code> (also MkDocs), <code>epub</code>, <code>texinfo</code>, <code>man</code>, <code>markdown</code>, <code>feed</code>, <code>wikipedia</code>, <code>arxiv</code>, <code>generic</code>: reader mode), the shared HTML converter (<code>html.rs</code>), and code colors (<code>highlight.rs</code>)</td>
 </tr>
 <tr class="even">
 <td><code>model.rs</code></td>
@@ -340,7 +340,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">publisher</span> <span class="op">=</span> <span class="st">"O'Reilly"</span>            <span class="co"># of the printed edition, if there is one</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">year</span> <span class="op">=</span> <span class="dv">2023</span>                       <span class="co"># of that edition</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://r4ds.hadley.nz/"</span>   <span class="co"># required: the start page</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">format</span> <span class="op">=</span> <span class="st">"quarto"</span>                 <span class="co"># quarto, bookdown, jupyter-book, mdbook, epub, texinfo</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">format</span> <span class="op">=</span> <span class="st">"quarto"</span>                 <span class="co"># quarto, bookdown, jupyter-book, mdbook, sphinx, mkdocs, epub, texinfo</span></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">topics</span> <span class="op">=</span> <span class="op">[</span><span class="st">"r"</span><span class="op">,</span> <span class="st">"data-science"</span><span class="op">]</span>    <span class="co"># from the list at the top of books.toml</span></span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="dt">language</span> <span class="op">=</span> <span class="st">"en"</span>                   <span class="co"># ISO 639-1 (default "en")</span></span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="dt">license</span> <span class="op">=</span> <span class="st">"CC BY-NC-ND 3.0"</span></span>

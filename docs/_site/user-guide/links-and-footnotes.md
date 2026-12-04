@@ -54,7 +54,7 @@ tomes
  7  Exploring Data               │                                                                           │
  8  Parallel Pipelines           │ Sometimes you can use the same command-line tool to perform several       │
  9  Modeling Data                │ operations or multiple tools to perform the same operation. This chapter  │
- Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search         ▶ terminal  term  8/17  Top 
+ Welcome! Press ? for every command, Space e for the outlin… ▶ terminal  term  38 min · 3.1 h left  8/17  Top 
 ```
 
 tomes
@@ -89,7 +89,7 @@ tomes
  7  Exploring Data               │ │ Jim Meyering, grep - Print Lines That Match Patterns, version 3.12, │   │
  8  Parallel Pipelines           │ │ 2025, https://www.gnu.org/software/grep.                            │   │
  9  Modeling Data                │ ╰───────────────────────────── Enter: go there · y: copy · Esc: close ╯r  │
- 1/2                                                          /classic tools (2)  ▶ terminal  term  8/17  Top 
+ 1/2                                     /classic tools (2)  ▶ terminal  term  38 min · 3.1 h left  8/17  Top 
 ```
 
 `Enter` in the popup goes to the footnote, `Esc` closes it.

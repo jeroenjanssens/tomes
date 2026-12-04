@@ -260,8 +260,56 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/keys.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes keys</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/hn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes hn</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/slashdot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes slashdot</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/lobsters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes lobsters</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/arxiv.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes arxiv</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/wikipedia.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes wikipedia</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/reddit.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes reddit</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../reference/cli/notes.html" class="sidebar-item-text sidebar-link active">
  <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes notes</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/review.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes review</span></span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -367,6 +415,8 @@ Arguments:
   [BOOK]  
 
 Options:
+      --format &lt;FORMAT&gt;    markdown, obsidian (front matter, a file per book with --out), or readwise (its CSV) [default: markdown]
+      --out &lt;DIR&gt;          A directory for the files (with --format obsidian): your vault
   -c, --chapter &lt;CHAPTER&gt;  Open this chapter (a number, a file name, or part of the title)
       --colors &lt;COLORS&gt;    Colors: `terminal` (your palette), `book` (the book's palette), or `scheme` [possible values: terminal, book, scheme]
       --scheme &lt;NAME&gt;      Use a color scheme, e.g. `nord` (`schemes` lists them)
@@ -397,6 +447,14 @@ Optional.
 <h2 class="doc-parameters anchored" data-anchor-id="options">Options</h2>
 <div class="doc-definition-items">
 <dl>
+<dt><code><span class="doc-parameter-name">--format &lt;FORMAT&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">format</span> <span class="doc-parameter-default-sep op">=</span> <span class="doc-parameter-default">markdown</span></code></dt>
+<dd>
+markdown, obsidian (front matter, a file per book with <code>--out</code>), or readwise (its CSV)
+</dd>
+<dt><code><span class="doc-parameter-name">--out &lt;DIR&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">dir</span></code></dt>
+<dd>
+A directory for the files (with <code>--format</code> obsidian): your vault
+</dd>
 <dt><code><span class="doc-parameter-name">-c, --chapter &lt;CHAPTER&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">chapter</span></code></dt>
 <dd>
 Open this chapter (a number, a file name, or part of the title)

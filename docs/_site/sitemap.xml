@@ -115,6 +115,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://tomes.jeroenjanssens.com/reference/cli/arxiv.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://tomes.jeroenjanssens.com/reference/cli/cache.html</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -145,13 +151,31 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://tomes.jeroenjanssens.com/reference/cli/hn.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://tomes.jeroenjanssens.com/reference/cli/info.html</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://tomes.jeroenjanssens.com/reference/cli/keys.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://tomes.jeroenjanssens.com/reference/cli/library.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://tomes.jeroenjanssens.com/reference/cli/lobsters.html</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -175,6 +199,18 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://tomes.jeroenjanssens.com/reference/cli/reddit.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://tomes.jeroenjanssens.com/reference/cli/review.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://tomes.jeroenjanssens.com/reference/cli/schemes.html</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -182,6 +218,12 @@
   </url>
   <url>
     <loc>https://tomes.jeroenjanssens.com/reference/cli/search.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://tomes.jeroenjanssens.com/reference/cli/slashdot.html</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -206,6 +248,12 @@
   </url>
   <url>
     <loc>https://tomes.jeroenjanssens.com/reference/cli/tomes.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://tomes.jeroenjanssens.com/reference/cli/wikipedia.html</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

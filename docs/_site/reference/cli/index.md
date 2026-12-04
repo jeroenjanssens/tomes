@@ -23,8 +23,32 @@ Read the tldr pages, the common uses of commands: all of them (`tomes tldr`), or
 [tomes man](man.md)  
 Read the man pages: all of them (`tomes man`), or one (`tomes man jq`, `tomes man 1 printf`)
 
+[tomes keys](keys.md)  
+List every action with its keys (after `[keys]` in the configuration)
+
+[tomes hn](hn.md)  
+Read Hacker News, with the discussions: the front page, or `new`, `ask`, `show`
+
+[tomes slashdot](slashdot.md)  
+Read Slashdot, with the discussions
+
+[tomes lobsters](lobsters.md)  
+Read Lobsters (lobste.rs), with the discussions
+
+[tomes arxiv](arxiv.md)  
+Read an arXiv paper: `tomes arxiv 2401.04088` (its HTML version, with the math, or its abstract)
+
+[tomes wikipedia](wikipedia.md)  
+Read a Wikipedia article: `tomes wikipedia Rust`, `tomes wikipedia fr:Paris` (another language)
+
+[tomes reddit](reddit.md)  
+Read a subreddit, with the comments (`tomes reddit rust`); needs an API key of yours in config.toml (see the user guide)
+
 [tomes notes](notes.md)  
 Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books
+
+[tomes review](review.md)  
+A few highlights to look at again: the ones that are due (after 1, 2, 4, … days), then the ones you saw least lately
 
 [tomes feeds](feeds.md)  
 List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list

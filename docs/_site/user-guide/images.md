@@ -105,7 +105,7 @@ tomes
      1.6.1 Exercises             │ This chapter focuses on ggplot2, one of the core packages in the          │
    1.7 Common problems           │ tidyverse. To access the datasets, help pages, and functions used in      │
    1.8 Summary                   │ this chapter, load the tidyverse by running:                              │
- Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search         ▶ terminal  term  5/38  Top 
+ Welcome! Press ? for every command, Space e for the outline… ▶ terminal  term  25 min · 10 h left  5/38  Top 
 ```
 
 tomes
@@ -140,7 +140,7 @@ tomes
      1.6.1 Exercises             │                        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                │
    1.7 Common problems           │                                                                           │
    1.8 Summary                   │ 1.2.3 Creating a ggplot                                                   │
- Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search         ▶ terminal  term  5/38  12% 
+ Welcome! Press ? for every command, Space e for the outline… ▶ terminal  term  21 min · 10 h left  5/38  12% 
 ```
 
 Diagrams with big shapes survive this well; plots with thin lines and small text don't. To see them as they are, use a terminal with one of the protocols, or press `Enter` and then `o`.

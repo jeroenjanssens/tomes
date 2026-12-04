@@ -13,22 +13,30 @@ Full `--help` output
     Usage: tomes [OPTIONS] [LOCATION] [COMMAND]
 
     Commands:
-      open      Read another book or website: a directory, an HTML file, or a URL
-      cat       Print a chapter (with colors when the output is a terminal)
-      library   Open the library: your books, and free books to read
-      info      Read the info manuals: all of them (`tomes info`), or one (`tomes info sed`, or a file: `tomes info sed.info`)
-      tldr      Read the tldr pages, the common uses of commands: all of them (`tomes tldr`), or one (`tomes tldr tar`); from tealdeer's cache, or the web
-      man       Read the man pages: all of them (`tomes man`), or one (`tomes man jq`, `tomes man 1 printf`)
-      notes     Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books
-      feeds     List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list
-      styles    List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
-      schemes   List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)
-      toc       Print the outline
-      search    Search the book and print the matches
-      commands  Print every command of a chapter (as a script you can follow)
-      cache     List the books from the web in the cache, or clear it
-      config    Show where the configuration lives, or create it
-      help      Print this message or the help of the given subcommand(s)
+      open       Read another book or website: a directory, an HTML file, or a URL
+      cat        Print a chapter (with colors when the output is a terminal)
+      library    Open the library: your books, and free books to read
+      info       Read the info manuals: all of them (`tomes info`), or one (`tomes info sed`, or a file: `tomes info sed.info`)
+      tldr       Read the tldr pages, the common uses of commands: all of them (`tomes tldr`), or one (`tomes tldr tar`); from tealdeer's cache, or the web
+      man        Read the man pages: all of them (`tomes man`), or one (`tomes man jq`, `tomes man 1 printf`)
+      keys       List every action with its keys (after `[keys]` in the configuration)
+      hn         Read Hacker News, with the discussions: the front page, or `new`, `ask`, `show`
+      slashdot   Read Slashdot, with the discussions
+      help       A command's --help as a page: `tomes help rg` (`tomes --help` is tomes')
+      lobsters   Read Lobsters (lobste.rs), with the discussions
+      arxiv      Read an arXiv paper: `tomes arxiv 2401.04088` (its HTML version, with the math, or its abstract)
+      wikipedia  Read a Wikipedia article: `tomes wikipedia Rust`, `tomes wikipedia fr:Paris` (another language)
+      reddit     Read a subreddit, with the comments (`tomes reddit rust`); needs an API key of yours in config.toml (see the user guide)
+      notes      Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books
+      review     A few highlights to look at again: the ones that are due (after 1, 2, 4, … days), then the ones you saw least lately
+      feeds      List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list
+      styles     List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
+      schemes    List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)
+      toc        Print the outline
+      search     Search the book and print the matches
+      commands   Print every command of a chapter (as a script you can follow)
+      cache      List the books from the web in the cache, or clear it
+      config     Show where the configuration lives, or create it
 
     Arguments:
       [LOCATION]
@@ -156,8 +164,32 @@ Optional.
 `man`  
 [Read the man pages: all of them (`tomes man`), or one (`tomes man jq`, `tomes man 1 printf`)](man.md)
 
+`keys`  
+[List every action with its keys (after `[keys]` in the configuration)](keys.md)
+
+`hn`  
+[Read Hacker News, with the discussions: the front page, or `new`, `ask`, `show`](hn.md)
+
+`slashdot`  
+[Read Slashdot, with the discussions](slashdot.md)
+
+`lobsters`  
+[Read Lobsters (lobste.rs), with the discussions](lobsters.md)
+
+`arxiv`  
+[Read an arXiv paper: `tomes arxiv 2401.04088` (its HTML version, with the math, or its abstract)](arxiv.md)
+
+`wikipedia`  
+[Read a Wikipedia article: `tomes wikipedia Rust`, `tomes wikipedia fr:Paris` (another language)](wikipedia.md)
+
+`reddit`  
+[Read a subreddit, with the comments (`tomes reddit rust`); needs an API key of yours in config.toml (see the user guide)](reddit.md)
+
 `notes`  
 [Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books](notes.md)
+
+`review`  
+[A few highlights to look at again: the ones that are due (after 1, 2, 4, … days), then the ones you saw least lately](review.md)
 
 `feeds`  
 [List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list](feeds.md)

@@ -45,7 +45,7 @@ tomes
  7  Exploring Data               │                                                                           │
  8  Parallel Pipelines           │ Sometimes you can use the same command-line tool to perform several       │
  9  Modeling Data                │ operations or multiple tools to perform the same operation. This chapter  │
- Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search         ▶ terminal  term  8/17  Top 
+ 5  Scrubbing Data                                           ▶ terminal  term  38 min · 3.1 h left  8/17  Top 
 ```
 
 tomes
@@ -80,7 +80,7 @@ tomes
  7  Exploring Data               ││                                                                          │
  8  Parallel Pipelines           ││                                                                          │
  9  Modeling Data                │╰──────────────────────────────────────────────────────────────────────────╯
- Terminal opened (Ctrl-w w switches to it)                                         ▶ terminal  term  8/17  3% 
+ Terminal opened (Ctrl-w w switches to it)                    ▶ terminal  term  37 min · 3.1 h left  8/17  3% 
 ```
 
 tomes
@@ -115,7 +115,7 @@ tomes
  7  Exploring Data               ││                                                                          │
  8  Parallel Pipelines           ││                                                                          │
  9  Modeling Data                │╰──────────────────────────────────────────────────────────────────────────╯
- Typed it in the terminal (press Enter there to run it)                            ▶ terminal  term  8/17  3% 
+ Typed it in the terminal (press Enter there to run it)       ▶ terminal  term  37 min · 3.1 h left  8/17  3% 
 ```
 
 `Space s` chooses where commands go: the last tmux pane, a particular one, the terminal in the reader, or the clipboard. `:target tmux` (or `terminal`, `clipboard`) does the same from the command line.

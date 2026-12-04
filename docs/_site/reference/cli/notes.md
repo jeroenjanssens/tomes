@@ -16,6 +16,8 @@ Full `--help` output
       [BOOK]  
 
     Options:
+          --format <FORMAT>    markdown, obsidian (front matter, a file per book with --out), or readwise (its CSV) [default: markdown]
+          --out <DIR>          A directory for the files (with --format obsidian): your vault
       -c, --chapter <CHAPTER>  Open this chapter (a number, a file name, or part of the title)
           --colors <COLORS>    Colors: `terminal` (your palette), `book` (the book's palette), or `scheme` [possible values: terminal, book, scheme]
           --scheme <NAME>      Use a color scheme, e.g. `nord` (`schemes` lists them)
@@ -35,6 +37,12 @@ Full `--help` output
 Optional.
 
 ## Options
+
+`--format <FORMAT>: format = markdown`  
+markdown, obsidian (front matter, a file per book with `--out`), or readwise (its CSV)
+
+`--out <DIR>: dir`  
+A directory for the files (with `--format` obsidian): your vault
 
 `-c, --chapter <CHAPTER>: chapter`  
 Open this chapter (a number, a file name, or part of the title)
