@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-04)
 
 - **All tldr pages as one book**: `tomes tldr` (or `:tldr`) has every
   page, by platform in the outline, and `Ctrl-p` searches them all;

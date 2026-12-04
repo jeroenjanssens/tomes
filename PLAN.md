@@ -2,9 +2,10 @@
 
 Status: **done** (2026-12-03), apart from the releases. Done: steps 1–20 (10, and the releases in 16 and 20, are up to Jeroen). How it turned out is in
 "3. What turned out differently" at the end. Released as 0.2.0 (2026-12-04).
-Section 5 (collections, feeds, reader mode, GitHub repos, ebook catalogs,
-highlights): **done** (2026-12-04), not released yet (CHANGELOG
-"Unreleased"); Gutenberg's search still to check against the real site. The previous plan (the
+Sections 5 (collections, feeds, reader mode, GitHub repos, ebook catalogs,
+highlights) and 6 (the palette rounded off, Lobsters, Reddit, Wikipedia,
+arXiv, Sphinx, MkDocs, reading time, read aloud): **done** (2026-12-04),
+released as 0.3.0. The previous plan (the
 formats: bookdown, Jupyter Book, mdBook) is in
 [notes/plan-0.2-formats.md](notes/plan-0.2-formats.md).
 
@@ -1113,3 +1114,18 @@ with tests, docs, the changelog, and a commit:
     system's speech (`say`, `espeak-ng`, `spd-say`); again stops it.
 13. Website, Gutenberg's search checked, and a release (0.3.0), then
     dsatcl.
+
+What turned out differently in section 6:
+
+- Steps 1 and 3 were one commit (the settings, and `:save` for them).
+- Step 6: Reddit refuses programs without an API key (its JSON says 403,
+  its RSS 404 or 429, old.reddit asks for a login), so `[reddit]
+  client_id`/`client_secret` in config.toml; tested with fixtures only.
+- Step 7: Wikipedia's math is MathML with its TeX in `data-mw`, so the
+  converter now reads MathML (also arXiv's `alttext`), for every format.
+- Step 9: MkDocs' own theme has no generator tag; its menu bar and search
+  script tell it. Links to folders (`guide/`) are their `index.html` now,
+  for every format (the snapshot didn't change).
+- Step 13: Project Gutenberg was back, and its search and downloads work
+  as the parser expected.
+
