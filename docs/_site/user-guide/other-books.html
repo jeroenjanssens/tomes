@@ -158,7 +158,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <img src="../logo.svg" alt="tomes" class="navbar-logo dark-content">
     </a>
     <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">tomes <span class="version-badge" title="Released 2026-12-04">v0.2.0</span></span>
+    <span class="navbar-title">tomes <span class="version-badge" title="Released 2026-12-04">v0.3.0</span></span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -362,7 +362,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#feeds" id="toc-feeds" class="nav-link" data-scroll-target="#feeds">Feeds</a></li>
   <li><a href="#wikipedia" id="toc-wikipedia" class="nav-link" data-scroll-target="#wikipedia">Wikipedia</a></li>
   <li><a href="#arxiv" id="toc-arxiv" class="nav-link" data-scroll-target="#arxiv">arXiv</a></li>
-  <li><a href="#hacker-news-slashdot-lobsters-and-reddit" id="toc-hacker-news-slashdot-lobsters-and-reddit" class="nav-link" data-scroll-target="#hacker-news-slashdot-lobsters-and-reddit">Hacker News, Slashdot, Lobsters, and Reddit</a></li>
+  <li><a href="#hacker-news-slashdot-and-lobsters" id="toc-hacker-news-slashdot-and-lobsters" class="nav-link" data-scroll-target="#hacker-news-slashdot-and-lobsters">Hacker News, Slashdot, and Lobsters</a></li>
   <li><a href="#books-made-with-other-tools" id="toc-books-made-with-other-tools" class="nav-link" data-scroll-target="#books-made-with-other-tools">Books made with other tools</a></li>
   <li><a href="#the-list" id="toc-the-list" class="nav-link" data-scroll-target="#the-list">The list</a>
   <ul class="collapse">
@@ -544,20 +544,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://arxiv.org/abs/2401.04088</span></code></pre></div>
 <p>A paper opens at its HTML version, when arXiv has one (most papers since December 2023): the sections in the outline, the math as math, figures, and the bibliography. Its abstract (with the authors, the date, and the categories) is the page before it, and the only one for a paper without an HTML version; it links to the PDF. <code>:arxiv NUMBER</code> opens one while you read.</p>
 </section>
-<section id="hacker-news-slashdot-lobsters-and-reddit" class="level1">
-<h1>Hacker News, Slashdot, Lobsters, and Reddit</h1>
+<section id="hacker-news-slashdot-and-lobsters" class="level1">
+<h1>Hacker News, Slashdot, and Lobsters</h1>
 <div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> hn                 <span class="co"># Hacker News, at the front page</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> hn ask             <span class="co"># … at Ask HN (or: new, show)</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> slashdot</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> lobsters</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> reddit rust        <span class="co"># r/rust (needs an API key, see below)</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://news.ycombinator.com/item<span class="pp">?</span>id=42   <span class="co"># one story</span></span></code></pre></div>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://news.ycombinator.com/item<span class="pp">?</span>id=42   <span class="co"># one story</span></span></code></pre></div>
 <p>Hacker News is one book: the outline has the front page, New, Ask HN, and Show HN, with their stories below each. Slashdot is its stories. A story’s page has its points or summary, links to the article (<code>gf</code> reads it in reader mode) and to the story on the site, and the comments: a heading per thread, so the outline lists the threads and <code>za</code> folds one, with the replies in quotes below it. Both are in the library under Feeds, with how many stories you haven’t read.</p>
-<p>Lobsters and a subreddit read the same way, with their points and comments. Reddit can only be read with an API key of your own (it’s free): make a “script” app at <a href="https://www.reddit.com/prefs/apps" class="uri">https://www.reddit.com/prefs/apps</a> (any name, and <code>http://localhost</code> as its redirect URI), then put its id (under its name) and its secret in <code>config.toml</code>:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[reddit]</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">client_id</span> <span class="op">=</span> <span class="st">"…"</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="dt">client_secret</span> <span class="op">=</span> <span class="st">"…"</span></span></code></pre></div>
-<p>A subreddit can also go in your <code>books.toml</code>, like a feed (<code>url = "https://www.reddit.com/r/rust/"</code>, <code>format = "feed"</code>).</p>
+<p>Lobsters reads the same way, with its points, tags, and comments.</p>
 <p>The stories and the comments are fetched again after ten minutes, and <code>gr</code> fetches them now. The comments come when you open a story (not in the background), so <code>Ctrl-p</code> searches the titles of the stories, and the comments of the stories you’ve opened.</p>
 </section>
 <section id="books-made-with-other-tools" class="level1">
@@ -687,15 +682,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="your-own-list" class="level2">
 <h2 class="anchored" data-anchor-id="your-own-list">Your own list</h2>
 <p>Put books of your own (private ones, books on your computer) in a <code>books.toml</code> next to your <code>config.toml</code>, in the same format:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"My Thesis"</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Me"</span><span class="op">]</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"~/thesis/_book"</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"The Team Handbook"</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Our Team"</span><span class="op">]</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://handbook.example.com/"</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"My Thesis"</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Me"</span><span class="op">]</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"~/thesis/_book"</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[[book]]</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"The Team Handbook"</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Our Team"</span><span class="op">]</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://handbook.example.com/"</span></span></code></pre></div>
 <p>They appear under “Your books” in the library, and feeds (<code>format = "feed"</code>, see <a href="#feeds">Feeds</a>) under “Feeds”. <code>tomes config --check</code> says what’s wrong with the file, if anything.</p>
 </section>
 </section>

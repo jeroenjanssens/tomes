@@ -2,6 +2,39 @@
 
 This changelog is generated automatically from [GitHub Releases](https://github.com/jeroenjanssens/tomes/releases).
 
+## v0.3.0
+
+*2026-12-04* · [GitHub](https://github.com/jeroenjanssens/tomes/releases/tag/v0.3.0)
+
+- **All tldr pages as one book**: `tomes tldr` (or `:tldr`) has every page, by platform in the outline, and `Ctrl-p` searches them all; `tomes tldr tar` opens it at tar. Without a tldr client, tomes downloads the pages once.
+- **All man pages as one book**: `tomes man` (or `:man`) has every man page on your computer, by section in the outline; `Ctrl-p` searches the text of the commands, file formats, overviews, and administration pages. Rendered pages are cached, so that's quick after the first time. `tomes man jq` opens the book at jq.
+- **All info manuals as one book**: `tomes info` (or `:info` with a name) has every manual, with their chapters in the outline; `Ctrl-p` searches all of them, and references to another manual are links.
+- **On this computer**, a part of the library (`Space o`, then `Tab`): the man pages, the tldr pages, and the info manuals, one entry each, with the page you were on. Man pages and tldr pages you read no longer show up one by one under Your books.
+- **Reader mode for web articles**: a page that isn't a book (a blog post, a news article) shows only the article, with its title, author, and date, without the menus, sidebars, share buttons, comments, and footers. A page that redirects elsewhere is followed, and an address without `.html` (`…/2026/dec/02/a-story`) is read as the page itself.
+- **Feeds**: RSS, Atom, and JSON Feed. A feed reads like a book: the items, newest first, with `✓` for the ones you've opened; `gf` fetches an item's full article in reader mode. Keep feeds in your `books.toml` (`format = "feed"`, and `full_text = true` to always get the full article); the library shows them under Feeds with how many you haven't read. `tomes feeds` lists them, and `tomes feeds --import FILE.opml` adds the ones another feed reader exported. Feeds are fetched again when they're more than an hour old, and items are kept after they drop out of the feed.
+- **GitHub repos**: `tomes github.com/user/repo` reads the README and the other docs (the Markdown files at the top, and those in `docs/`) as a book, cached.
+- **Free ebook catalogs**: in the library's Discover, `/` and a title or an author, then `Enter` (or `S`), also searches Project Gutenberg and Standard Ebooks; `Enter` on a book downloads its EPUB and opens it. `tomes URL-OF-AN-EPUB` works too.
+- **Highlights and notes**: `v` selects lines, then `h` highlights them (whole paragraphs, so they survive a change of width) or `n` adds a note (also `:note TEXT`). `Space h` lists them, and `tomes notes` prints them as Markdown. Their colors are the style elements `highlight` and `highlight.note`.
+- **Hacker News and Slashdot**: `tomes hn` (the front page, New, Ask HN, and Show HN in one book; `tomes hn ask` opens it there) and `tomes slashdot`, also `:hn` and `:slashdot`. A story's page has the comments, a heading per thread (`za` folds it), replies in quotes. Both are in the library under Feeds. An address like `news.ycombinator.com/item?id=…` opens that story.
+- **A command palette**: `Ctrl-p`, then `>` (or `Space p`), lists every command and setting with its name, keys, and whether it's on; type to narrow it down, `Enter` runs one. The ones you used last come first. `?` opens it too, with every command by group; `F1` shows the keys on one page, as `?` did. Light or dark is in `Space T` now too.
+- **`[keys]` is written action = keys**: `next-chapter = ["ctrl-n", "g t"]` gives the action these keys instead of its own, and `[]` none. The way 0.2.0 had it (`"ctrl-n" = "next-chapter"`) still works and adds a key; `tomes config --check` shows the new way.
+- More settings in the reader and the palette: `:set hyperlinks=off`, `:set terminal=right`, `:set clipboard=osc52`, `:set keys=less`, with what they are now. `:save` writes the settings you changed into `config.toml` (only those lines).
+- `tomes keys` lists every action with its keys. `tomes config --check` says when a key keeps others from working (`g` alone hides `gg`), and when an action lost all its keys.
+- **Lobsters and Reddit**, like Hacker News: `tomes lobsters` and `tomes reddit rust` (or `r/rust`, a reddit.com address), with the comments. Reddit needs an API key of your own in `config.toml` (`[reddit]`); tomes says how to get one.
+- **Wikipedia**: `tomes wikipedia Rust`, `tomes wikipedia fr:Paris`, or a Wikipedia address: the article (its sections in the outline, without the navigation boxes and edit links), links to other articles open in tomes; `:wikipedia TITLE`.
+- **arXiv**: `tomes arxiv 2401.04088` (or an arxiv.org address): the paper's HTML version, with its sections, math, and figures, and its abstract.
+- Math in MathML (arXiv's, Wikipedia's, EPUBs') is shown as math.
+- **Sphinx and MkDocs** sites read as books (Python's documentation, pytest, requests, Typer, MkDocs' own): the outline is the site's table of contents. `format = "sphinx"` and `"mkdocs"` in `books.toml`.
+- **`tomes help rg`**: a command's `--help` as a page, with its options as a list (`:help rg` while you read).
+- A link to a folder (`guide/`) is that folder's `index.html`.
+- **Reading time**: the status line says how long the rest of the chapter and of the book take to read (`8 min · 3.4 h left`); `Space T` or `reading_time = false` turns it off.
+- **Highlights out, and back**: `tomes notes --format obsidian` (front matter, a file per book with `--out DIR`) and `--format readwise` (its CSV). `tomes review` shows a few highlights again, at growing intervals (1, 2, 4, … days).
+- **Read aloud**: `Space a` reads the page from the cursor (not its code) with the system's speech (`say`, `espeak-ng`, `spd-say`); again stops.
+- `gr` fetches the book again now (a feed, Hacker News, a book on the web), like `:refresh`.
+- Images on other sites (in web articles and feeds) are shown, and cached.
+- Books with a very long outline (like the man pages) open quickly: the outline was slow to build for 29,000 entries.
+- When you jump to a page that's out of view in the outline, the outline puts it in the middle.
+
 ## v0.2.0
 
 *2026-12-04* · [GitHub](https://github.com/jeroenjanssens/tomes/releases/tag/v0.2.0)

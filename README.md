@@ -52,8 +52,8 @@ offline once it has read a book, and also works over SSH.
   (`tomes man`, `gm` on a command), and a command’s `--help`
   (`tomes help rg`). Wikipedia (`tomes wikipedia Rust`) and arXiv papers
   with their math (`tomes arxiv 2401.04088`). Feeds, and Hacker News,
-  Lobsters, Slashdot, and Reddit with their comments (`tomes hn`). Any
-  other web article, in reader mode.
+  Lobsters, and Slashdot with their comments (`tomes hn`). Any other web
+  article, in reader mode.
 - **Getting around.** The outline (`Space e`) follows you as you read.
   Fold sections, callouts, and long output with `za`; jump back with
   `Ctrl-o`; set marks and bookmarks. The status line says how long the

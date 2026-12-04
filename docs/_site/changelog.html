@@ -120,7 +120,7 @@ ul.task-list li input[type="checkbox"] {
     <img src="./logo.svg" alt="tomes" class="navbar-logo dark-content">
     </a>
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">tomes <span class="version-badge" title="Released 2026-12-04">v0.2.0</span></span>
+    <span class="navbar-title">tomes <span class="version-badge" title="Released 2026-12-04">v0.3.0</span></span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -167,7 +167,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Releases</h2>
    
   <ul>
-  <li><a href="#v0.2.0" id="toc-v0.2.0" class="nav-link active" data-scroll-target="#v0.2.0">v0.2.0</a></li>
+  <li><a href="#v0.3.0" id="toc-v0.3.0" class="nav-link active" data-scroll-target="#v0.3.0">v0.3.0</a></li>
+  <li><a href="#v0.2.0" id="toc-v0.2.0" class="nav-link" data-scroll-target="#v0.2.0">v0.2.0</a></li>
   <li><a href="#v0.1.0" id="toc-v0.1.0" class="nav-link" data-scroll-target="#v0.1.0">v0.1.0</a></li>
   </ul>
 </nav>
@@ -195,6 +196,40 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>This changelog is generated automatically from <a href="https://github.com/jeroenjanssens/tomes/releases">GitHub Releases</a>.</p>
+<section id="v0.3.0" class="level1 changelog-version">
+<h1 class="changelog-version">v0.3.0</h1>
+<p><em>2026-12-04</em> · <a href="https://github.com/jeroenjanssens/tomes/releases/tag/v0.3.0">GitHub</a></p>
+<ul>
+<li><strong>All tldr pages as one book</strong>: <code>tomes tldr</code> (or <code>:tldr</code>) has every page, by platform in the outline, and <code>Ctrl-p</code> searches them all; <code>tomes tldr tar</code> opens it at tar. Without a tldr client, tomes downloads the pages once.</li>
+<li><strong>All man pages as one book</strong>: <code>tomes man</code> (or <code>:man</code>) has every man page on your computer, by section in the outline; <code>Ctrl-p</code> searches the text of the commands, file formats, overviews, and administration pages. Rendered pages are cached, so that’s quick after the first time. <code>tomes man jq</code> opens the book at jq.</li>
+<li><strong>All info manuals as one book</strong>: <code>tomes info</code> (or <code>:info</code> with a name) has every manual, with their chapters in the outline; <code>Ctrl-p</code> searches all of them, and references to another manual are links.</li>
+<li><strong>On this computer</strong>, a part of the library (<code>Space o</code>, then <code>Tab</code>): the man pages, the tldr pages, and the info manuals, one entry each, with the page you were on. Man pages and tldr pages you read no longer show up one by one under Your books.</li>
+<li><strong>Reader mode for web articles</strong>: a page that isn’t a book (a blog post, a news article) shows only the article, with its title, author, and date, without the menus, sidebars, share buttons, comments, and footers. A page that redirects elsewhere is followed, and an address without <code>.html</code> (<code>…/2026/dec/02/a-story</code>) is read as the page itself.</li>
+<li><strong>Feeds</strong>: RSS, Atom, and JSON Feed. A feed reads like a book: the items, newest first, with <code>✓</code> for the ones you’ve opened; <code>gf</code> fetches an item’s full article in reader mode. Keep feeds in your <code>books.toml</code> (<code>format = "feed"</code>, and <code>full_text = true</code> to always get the full article); the library shows them under Feeds with how many you haven’t read. <code>tomes feeds</code> lists them, and <code>tomes feeds --import FILE.opml</code> adds the ones another feed reader exported. Feeds are fetched again when they’re more than an hour old, and items are kept after they drop out of the feed.</li>
+<li><strong>GitHub repos</strong>: <code>tomes github.com/user/repo</code> reads the README and the other docs (the Markdown files at the top, and those in <code>docs/</code>) as a book, cached.</li>
+<li><strong>Free ebook catalogs</strong>: in the library’s Discover, <code>/</code> and a title or an author, then <code>Enter</code> (or <code>S</code>), also searches Project Gutenberg and Standard Ebooks; <code>Enter</code> on a book downloads its EPUB and opens it. <code>tomes URL-OF-AN-EPUB</code> works too.</li>
+<li><strong>Highlights and notes</strong>: <code>v</code> selects lines, then <code>h</code> highlights them (whole paragraphs, so they survive a change of width) or <code>n</code> adds a note (also <code>:note TEXT</code>). <code>Space h</code> lists them, and <code>tomes notes</code> prints them as Markdown. Their colors are the style elements <code>highlight</code> and <code>highlight.note</code>.</li>
+<li><strong>Hacker News and Slashdot</strong>: <code>tomes hn</code> (the front page, New, Ask HN, and Show HN in one book; <code>tomes hn ask</code> opens it there) and <code>tomes slashdot</code>, also <code>:hn</code> and <code>:slashdot</code>. A story’s page has the comments, a heading per thread (<code>za</code> folds it), replies in quotes. Both are in the library under Feeds. An address like <code>news.ycombinator.com/item?id=…</code> opens that story.</li>
+<li><strong>A command palette</strong>: <code>Ctrl-p</code>, then <code>&gt;</code> (or <code>Space p</code>), lists every command and setting with its name, keys, and whether it’s on; type to narrow it down, <code>Enter</code> runs one. The ones you used last come first. <code>?</code> opens it too, with every command by group; <code>F1</code> shows the keys on one page, as <code>?</code> did. Light or dark is in <code>Space T</code> now too.</li>
+<li><strong><code>[keys]</code> is written action = keys</strong>: <code>next-chapter = ["ctrl-n", "g t"]</code> gives the action these keys instead of its own, and <code>[]</code> none. The way 0.2.0 had it (<code>"ctrl-n" = "next-chapter"</code>) still works and adds a key; <code>tomes config --check</code> shows the new way.</li>
+<li>More settings in the reader and the palette: <code>:set hyperlinks=off</code>, <code>:set terminal=right</code>, <code>:set clipboard=osc52</code>, <code>:set keys=less</code>, with what they are now. <code>:save</code> writes the settings you changed into <code>config.toml</code> (only those lines).</li>
+<li><code>tomes keys</code> lists every action with its keys. <code>tomes config --check</code> says when a key keeps others from working (<code>g</code> alone hides <code>gg</code>), and when an action lost all its keys.</li>
+<li><strong>Lobsters and Reddit</strong>, like Hacker News: <code>tomes lobsters</code> and <code>tomes reddit rust</code> (or <code>r/rust</code>, a reddit.com address), with the comments. Reddit needs an API key of your own in <code>config.toml</code> (<code>[reddit]</code>); tomes says how to get one.</li>
+<li><strong>Wikipedia</strong>: <code>tomes wikipedia Rust</code>, <code>tomes wikipedia fr:Paris</code>, or a Wikipedia address: the article (its sections in the outline, without the navigation boxes and edit links), links to other articles open in tomes; <code>:wikipedia TITLE</code>.</li>
+<li><strong>arXiv</strong>: <code>tomes arxiv 2401.04088</code> (or an arxiv.org address): the paper’s HTML version, with its sections, math, and figures, and its abstract.</li>
+<li>Math in MathML (arXiv’s, Wikipedia’s, EPUBs’) is shown as math.</li>
+<li><strong>Sphinx and MkDocs</strong> sites read as books (Python’s documentation, pytest, requests, Typer, MkDocs’ own): the outline is the site’s table of contents. <code>format = "sphinx"</code> and <code>"mkdocs"</code> in <code>books.toml</code>.</li>
+<li><strong><code>tomes help rg</code></strong>: a command’s <code>--help</code> as a page, with its options as a list (<code>:help rg</code> while you read).</li>
+<li>A link to a folder (<code>guide/</code>) is that folder’s <code>index.html</code>.</li>
+<li><strong>Reading time</strong>: the status line says how long the rest of the chapter and of the book take to read (<code>8 min · 3.4 h left</code>); <code>Space T</code> or <code>reading_time = false</code> turns it off.</li>
+<li><strong>Highlights out, and back</strong>: <code>tomes notes --format obsidian</code> (front matter, a file per book with <code>--out DIR</code>) and <code>--format readwise</code> (its CSV). <code>tomes review</code> shows a few highlights again, at growing intervals (1, 2, 4, … days).</li>
+<li><strong>Read aloud</strong>: <code>Space a</code> reads the page from the cursor (not its code) with the system’s speech (<code>say</code>, <code>espeak-ng</code>, <code>spd-say</code>); again stops.</li>
+<li><code>gr</code> fetches the book again now (a feed, Hacker News, a book on the web), like <code>:refresh</code>.</li>
+<li>Images on other sites (in web articles and feeds) are shown, and cached.</li>
+<li>Books with a very long outline (like the man pages) open quickly: the outline was slow to build for 29,000 entries.</li>
+<li>When you jump to a page that’s out of view in the outline, the outline puts it in the middle.</li>
+</ul>
+</section>
 <section id="v0.2.0" class="level1 changelog-version">
 <h1 class="changelog-version">v0.2.0</h1>
 <p><em>2026-12-04</em> · <a href="https://github.com/jeroenjanssens/tomes/releases/tag/v0.2.0">GitHub</a></p>

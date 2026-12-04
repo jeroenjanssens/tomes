@@ -156,7 +156,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <img src="../../logo.svg" alt="tomes" class="navbar-logo dark-content">
     </a>
     <a class="navbar-brand" href="../../index.html">
-    <span class="navbar-title">tomes <span class="version-badge" title="Released 2026-12-04">v0.2.0</span></span>
+    <span class="navbar-title">tomes <span class="version-badge" title="Released 2026-12-04">v0.3.0</span></span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -296,12 +296,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../../reference/cli/reddit.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes reddit</span></span></a>
-  </div>
-</li>
-        <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="../../reference/cli/notes.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes notes</span></span></a>
   </div>
@@ -426,7 +420,6 @@ Commands:
   lobsters   Read Lobsters (lobste.rs), with the discussions
   arxiv      Read an arXiv paper: `tomes arxiv 2401.04088` (its HTML version, with the math, or its abstract)
   wikipedia  Read a Wikipedia article: `tomes wikipedia Rust`, `tomes wikipedia fr:Paris` (another language)
-  reddit     Read a subreddit, with the comments (`tomes reddit rust`); needs an API key of yours in config.toml (see the user guide)
   notes      Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books
   review     A few highlights to look at again: the ones that are due (after 1, 2, 4, … days), then the ones you saw least lately
   feeds      List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list
@@ -621,10 +614,6 @@ Optional.
 <dt><code><span class="doc-parameter-name">wikipedia</span></code></dt>
 <dd>
 <a href="../../reference/cli/wikipedia.html">Read a Wikipedia article: <code>tomes wikipedia Rust</code>, <code>tomes wikipedia fr:Paris</code> (another language)</a>
-</dd>
-<dt><code><span class="doc-parameter-name">reddit</span></code></dt>
-<dd>
-<a href="../../reference/cli/reddit.html">Read a subreddit, with the comments (<code>tomes reddit rust</code>); needs an API key of yours in config.toml (see the user guide)</a>
 </dd>
 <dt><code><span class="doc-parameter-name">notes</span></code></dt>
 <dd>

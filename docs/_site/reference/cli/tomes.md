@@ -26,7 +26,6 @@ Full `--help` output
       lobsters   Read Lobsters (lobste.rs), with the discussions
       arxiv      Read an arXiv paper: `tomes arxiv 2401.04088` (its HTML version, with the math, or its abstract)
       wikipedia  Read a Wikipedia article: `tomes wikipedia Rust`, `tomes wikipedia fr:Paris` (another language)
-      reddit     Read a subreddit, with the comments (`tomes reddit rust`); needs an API key of yours in config.toml (see the user guide)
       notes      Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books
       review     A few highlights to look at again: the ones that are due (after 1, 2, 4, … days), then the ones you saw least lately
       feeds      List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list
@@ -181,9 +180,6 @@ Optional.
 
 `wikipedia`  
 [Read a Wikipedia article: `tomes wikipedia Rust`, `tomes wikipedia fr:Paris` (another language)](wikipedia.md)
-
-`reddit`  
-[Read a subreddit, with the comments (`tomes reddit rust`); needs an API key of yours in config.toml (see the user guide)](reddit.md)
 
 `notes`  
 [Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books](notes.md)

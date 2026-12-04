@@ -180,28 +180,19 @@ tomes https://arxiv.org/abs/2401.04088
 
 A paper opens at its HTML version, when arXiv has one (most papers since December 2023): the sections in the outline, the math as math, figures, and the bibliography. Its abstract (with the authors, the date, and the categories) is the page before it, and the only one for a paper without an HTML version; it links to the PDF. `:arxiv NUMBER` opens one while you read.
 
-## Hacker News, Slashdot, Lobsters, and Reddit
+## Hacker News, Slashdot, and Lobsters
 
 ``` bash
 tomes hn                 # Hacker News, at the front page
 tomes hn ask             # … at Ask HN (or: new, show)
 tomes slashdot
 tomes lobsters
-tomes reddit rust        # r/rust (needs an API key, see below)
 tomes https://news.ycombinator.com/item?id=42   # one story
 ```
 
 Hacker News is one book: the outline has the front page, New, Ask HN, and Show HN, with their stories below each. Slashdot is its stories. A story's page has its points or summary, links to the article (`gf` reads it in reader mode) and to the story on the site, and the comments: a heading per thread, so the outline lists the threads and `za` folds one, with the replies in quotes below it. Both are in the library under Feeds, with how many stories you haven't read.
 
-Lobsters and a subreddit read the same way, with their points and comments. Reddit can only be read with an API key of your own (it's free): make a "script" app at <https://www.reddit.com/prefs/apps> (any name, and `http://localhost` as its redirect URI), then put its id (under its name) and its secret in `config.toml`:
-
-``` toml
-[reddit]
-client_id = "…"
-client_secret = "…"
-```
-
-A subreddit can also go in your `books.toml`, like a feed (`url = "https://www.reddit.com/r/rust/"`, `format = "feed"`).
+Lobsters reads the same way, with its points, tags, and comments.
 
 The stories and the comments are fetched again after ten minutes, and `gr` fetches them now. The comments come when you open a story (not in the background), so `Ctrl-p` searches the titles of the stories, and the comments of the stories you've opened.
 

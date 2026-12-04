@@ -41,9 +41,6 @@ Read an arXiv paper: `tomes arxiv 2401.04088` (its HTML version, with the math, 
 [tomes wikipedia](wikipedia.md)  
 Read a Wikipedia article: `tomes wikipedia Rust`, `tomes wikipedia fr:Paris` (another language)
 
-[tomes reddit](reddit.md)  
-Read a subreddit, with the comments (`tomes reddit rust`); needs an API key of yours in config.toml (see the user guide)
-
 [tomes notes](notes.md)  
 Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books
 
