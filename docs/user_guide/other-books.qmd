@@ -144,6 +144,21 @@ fill in the paths. In the reader, `:tldr tar` opens a page (`:tldr` all of
 them), and `ge` opens
 the tldr page of a command on the line you're on; `Ctrl-o` goes back.
 
+## GitHub repos
+
+`tomes github.com/user/repo` reads a repo's docs as a book: the README
+first, then the other Markdown files at the top (the changelog last), then
+the ones in `docs/` (or `doc/`, `documentation/`, `guide/`), nested by
+folder. Links between them work, and images show.
+
+```bash
+tomes github.com/BurntSushi/ripgrep
+```
+
+tomes asks GitHub for the list of files and reads the files themselves;
+everything is cached, so the repo opens offline later. Only public repos
+work.
+
 ## Feeds
 
 RSS and Atom feeds and JSON Feeds read like a book: the outline lists the

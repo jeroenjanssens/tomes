@@ -1488,3 +1488,52 @@ fn a_feed_as_a_book() {
     assert!(links.contains(&"https://example.org/science/black-holes"), "{links:?}");
     assert!(links.iter().any(|l| l.starts_with("full/")), "{links:?}");
 }
+
+// ---------------------------------------------------------------- GitHub
+
+#[test]
+fn a_github_repo_as_a_book() {
+    let dir = root().join("tests/fixtures/github");
+    let mut paths = Vec::new();
+    fn walk(d: &std::path::Path, base: &std::path::Path, out: &mut Vec<String>) {
+        for e in std::fs::read_dir(d).unwrap().flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                walk(&p, base, out);
+            } else {
+                out.push(p.strip_prefix(base).unwrap().to_string_lossy().replace('\\', "/"));
+            }
+        }
+    }
+    walk(&dir, &dir, &mut paths);
+    let files = dir.clone();
+    let source = crate::github::GitHubSource::from_parts(
+        "someone/hello",
+        Some("Says hello".into()),
+        &paths,
+        Box::new(move |p| std::fs::read(files.join(p)).ok()),
+    )
+    .unwrap();
+    use crate::source::Source;
+    assert_eq!(source.key(), "github:someone/hello");
+    let mut book = Book::open(Arc::new(source)).unwrap();
+    assert_eq!(book.format.name(), "Markdown");
+    assert_eq!(book.info.title, "someone/hello — Says hello");
+    let outline: Vec<(&str, &str, u8)> =
+        book.entries().iter().map(|c| (c.href.as_str(), c.title.as_str(), c.depth)).collect();
+    assert_eq!(
+        outline,
+        [
+            ("README.md", "hello", 0),
+            ("FAQ.md", "FAQ", 0),
+            ("docs/index.md", "Docs", 0),
+            ("docs/usage/advanced.md", "Advanced", 1),
+        ]
+    );
+    // Links between the docs are pages of the book, and images are read
+    let readme = book.page("README.md").unwrap();
+    let links: Vec<&str> = readme.links.iter().map(|l| l.href.as_str()).collect();
+    assert!(links.contains(&"docs/index.md") && links.contains(&"FAQ.md"), "{links:?}");
+    assert!(book.source.read("docs/circle.svg").is_some_and(|d| d.starts_with(b"<svg") || d.starts_with(b"<?xml")));
+    assert!(book.page("docs/usage/advanced.md").is_some());
+}

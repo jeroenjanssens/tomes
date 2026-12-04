@@ -32,6 +32,9 @@
   adds the ones another feed reader exported. Feeds are fetched again
   when they're more than an hour old, and items are kept after they drop
   out of the feed.
+- **GitHub repos**: `tomes github.com/user/repo` reads the README and the
+  other docs (the Markdown files at the top, and those in `docs/`) as a
+  book, cached.
 - Images on other sites (in web articles and feeds) are shown, and cached.
 - Books with a very long outline (like the man pages) open quickly: the
   outline was slow to build for 29,000 entries.

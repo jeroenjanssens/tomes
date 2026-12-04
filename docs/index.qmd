@@ -114,6 +114,7 @@ tomes book.epub                  # an EPUB
 tomes man jq                     # a man page
 tomes tldr tar                   # a tldr page: the common uses of tar
 tomes https://jvns.ca/atom.xml   # a feed
+tomes github.com/BurntSushi/ripgrep   # a repo's README and docs
 tomes -b ./_book toc             # the outline
 tomes -b ./_book cat 3 | less -R # print chapter 3
 tomes -b ./_book commands 3      # every command of chapter 3

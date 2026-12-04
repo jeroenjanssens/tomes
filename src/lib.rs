@@ -33,6 +33,7 @@ mod clipboard;
 mod config;
 mod feed;
 mod formats;
+mod github;
 mod images;
 mod info;
 mod keys;

@@ -518,6 +518,10 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
             return Ok(b);
         }
     }
+    // A GitHub repo: its README and docs
+    if let Some(repo) = crate::github::repo_of(location) {
+        return Ok(std::sync::Arc::new(crate::github::GitHubSource::new(&repo)?));
+    }
     if location.starts_with("http://") || location.starts_with("https://") {
         return Ok(std::sync::Arc::new(UrlSource::new(location)));
     }
