@@ -90,6 +90,8 @@
   matter, a file per book with `--out DIR`) and `--format readwise` (its
   CSV). `tomes review` shows a few highlights again, at growing intervals
   (1, 2, 4, … days).
+- **Read aloud**: `Space a` reads the page from the cursor (not its code)
+  with the system's speech (`say`, `espeak-ng`, `spd-say`); again stops.
 - `gr` fetches the book again now (a feed, Hacker News, a book on the
   web), like `:refresh`.
 - Images on other sites (in web articles and feeds) are shown, and cached.

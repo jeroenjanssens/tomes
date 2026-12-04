@@ -1907,3 +1907,11 @@ fn reading_time() {
     app.action(crate::keys::Action::ToggleReadingTime, None);
     assert_eq!(app.reading_time_label(), None);
 }
+
+#[test]
+fn reading_aloud_never_speaks_in_tests() {
+    let mut app = reader("tests/fixtures/quarto-book/_book", "index.html", 80);
+    app.action(crate::keys::Action::ReadAloud, None);
+    assert!(app.speech.is_none());
+    assert!(app.toast.as_ref().is_some_and(|(t, _)| t.starts_with("Nothing")), "{:?}", app.toast);
+}

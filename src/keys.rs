@@ -96,6 +96,7 @@ actions! {
     Visual => "visual", "Select lines (y copies, h highlights, n adds a note)";
     Highlights => "highlights", "Your highlights and notes in this book";
     Command => "command", "Command line";
+    ReadAloud => "read-aloud", "Read the page aloud from the cursor (again: stop)";
     Commands => "commands", "Every command, by name and group (also Ctrl-p, then >)";
     Help => "help", "The keys on one page (also in the outline, the library, the terminal)";
     Quit => "quit", "Quit";
@@ -252,6 +253,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
             "Copying and running commands",
             &[
                 Action::YankCommands,
+                Action::ReadAloud,
                 Action::YankOutput,
                 Action::YankBlock,
                 Action::YankLine,
@@ -412,6 +414,7 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> T", Action::Toggles),
     ("<leader> h", Action::Highlights),
     ("<leader> p", Action::Commands),
+    ("<leader> a", Action::ReadAloud),
 ];
 
 const LESS: &[(&str, Action)] = &[

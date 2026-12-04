@@ -61,6 +61,12 @@ Long titles are cut off with `…`; to see them in full, let them wrap
 (`sidebar_wrap = true`, or in `Space T`). The `✓` marks can go too
 (`sidebar_marks = false`).
 
+## Reading aloud
+
+`Space a` reads the page aloud from the cursor, without its code blocks,
+with your computer's speech: `say` on macOS, `espeak-ng` (or `spd-say`) on
+Linux. `Space a` again stops it.
+
 ## Reading time
 
 The status line says how long the rest of the chapter takes to read, and

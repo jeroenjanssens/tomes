@@ -276,6 +276,8 @@ pub struct App {
     pub sidebar_wrap: bool,
     pub sidebar_marks: bool,
     pub reading_time: bool,
+    /// Reading aloud (`Space a`): the speech program, while it speaks
+    pub speech: Option<std::process::Child>,
     /// The words of the pages that loaded (for the reading time)
     pub page_words: HashMap<String, usize>,
     /// The width the text had when tomes started (`Space 0` goes back to it)
@@ -410,6 +412,7 @@ impl App {
             sidebar_marks,
             reading_time,
             page_words: HashMap::new(),
+            speech: None,
             default_width,
             term: None,
             term_visible: false,
@@ -2246,6 +2249,38 @@ impl App {
         }
     }
 
+    /// `Space a`: read the page aloud from the cursor (not its code), with
+    /// the system's speech; again: stop
+    fn read_aloud(&mut self) {
+        if let Some(mut c) = self.speech.take() {
+            if c.try_wait().ok().flatten().is_none() {
+                let _ = c.kill();
+                self.toast("Stopped reading aloud");
+                return;
+            }
+        }
+        let text: String = self
+            .layout
+            .lines
+            .iter()
+            .skip(self.cursor)
+            .filter(|l| l.fill.is_none() && l.edge.is_none())
+            .map(|l| l.text())
+            .collect::<Vec<_>>()
+            .join("\n");
+        if text.trim().is_empty() {
+            self.toast("Nothing to read here");
+            return;
+        }
+        match speak(&text) {
+            Some((child, how)) => {
+                self.speech = Some(child);
+                self.toast(format!("Reading aloud ({how}) · Space a stops"));
+            }
+            None => self.toast("Nothing here reads aloud: install espeak-ng (or spd-say), or use macOS's say"),
+        }
+    }
+
     /// `8 min · 5 h left`: the rest of the chapter (from the top of the
     /// screen), and of the book (the pages that loaded), at 230 words a
     /// minute
@@ -3892,6 +3927,7 @@ impl App {
                     "Long titles in the outline are cut off"
                 });
             }
+            Action::ReadAloud => self.read_aloud(),
             Action::ToggleReadingTime => {
                 self.reading_time = !self.reading_time;
                 self.state.reading_time = Some(self.reading_time);
@@ -4929,4 +4965,48 @@ fn complete_command(input: &str) -> Option<String> {
 /// How many words a page has (for the reading time)
 pub fn words_of(page: &Page) -> usize {
     crate::search::flat_layout(page).lines.iter().map(|l| l.text().split_whitespace().count()).sum()
+}
+
+/// Speak text with the system's speech: macOS's `say`, `espeak-ng`,
+/// `espeak`, or `spd-say`; the program, and which one
+fn speak(text: &str) -> Option<(std::process::Child, &'static str)> {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    // Tests never speak
+    if cfg!(test) {
+        return None;
+    }
+    let tries: [(&str, &[&str], bool); 4] = [
+        ("say", &["-f", "-"], true),
+        ("espeak-ng", &["--stdin"], true),
+        ("espeak", &["--stdin"], true),
+        ("spd-say", &["--wait"], false),
+    ];
+    for (prog, args, stdin) in tries {
+        let mut cmd = Command::new(prog);
+        cmd.args(args).stdout(Stdio::null()).stderr(Stdio::null());
+        if !stdin {
+            cmd.arg(text);
+        }
+        let Ok(mut child) = cmd.stdin(if stdin { Stdio::piped() } else { Stdio::null() }).spawn() else { continue };
+        if stdin {
+            if let Some(mut s) = child.stdin.take() {
+                let t = text.to_string();
+                std::thread::spawn(move || {
+                    let _ = s.write_all(t.as_bytes());
+                });
+            }
+        }
+        return Some((child, prog));
+    }
+    None
+}
+
+impl Drop for App {
+    /// Quitting stops reading aloud
+    fn drop(&mut self) {
+        if let Some(mut c) = self.speech.take() {
+            let _ = c.kill();
+        }
+    }
 }
