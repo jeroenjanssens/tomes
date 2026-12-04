@@ -2223,7 +2223,7 @@ impl App {
                 let names: Vec<&str> = changed.iter().map(|(k, _)| *k).collect();
                 self.toast(format!("Saved {} in {}", names.join(", "), path.display()));
                 if let (c, None) = Config::load() {
-                    self.loaded = Box::new(c);
+                    *self.loaded = c;
                 }
             }
             Err(e) => self.toast(format!("Can't save: {e}")),
@@ -4334,10 +4334,7 @@ impl App {
                         }
                         _ => self.toast("The keys: vim or less"),
                     },
-                    other => {
-                        self.toast(format!("Unknown setting {other}"));
-                        return;
-                    }
+                    other => self.toast(format!("Unknown setting {other}")),
                 }
             }
             "mouse" => {
