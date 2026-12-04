@@ -1318,3 +1318,36 @@ fn info_files_one_and_split() {
             .any(|b| matches!(b, Block::DefList(items) if items.len() == 2)));
     }
 }
+
+// ---------------------------------------------------------------- tldr
+
+#[test]
+fn tldr_pages_as_one_book() {
+    let dirs = [root().join("tests/fixtures/tldr/pages.en")];
+    let source = crate::tldr::TldrSource::from_dirs(&dirs, None, "tar").unwrap();
+    assert_eq!(crate::source::Source::wanted(&source).as_deref(), Some("common/tar.md"));
+    assert_eq!(crate::source::Source::key(&source), "tldr:");
+    let mut book = Book::open(Arc::new(source)).unwrap();
+    assert_eq!(book.format.name(), "Markdown");
+    assert_eq!(book.info.title, "tldr pages");
+    // The platforms (common first, then this computer's), their commands below
+    let outline: Vec<(&str, u8)> = book.entries().iter().map(|c| (c.title.as_str(), c.depth)).collect();
+    assert_eq!(outline[..5], [("tldr pages", 0), ("Common", 0), ("%", 1), ("git-commit", 1), ("tar", 1)]);
+    let own = if cfg!(target_os = "macos") { "macOS" } else { "Linux" };
+    assert_eq!(outline[5], (own, 0));
+    // A command's examples are code blocks without the `{{ }}`
+    let tar = book.page("common/tar.md").unwrap();
+    let code: Vec<String> = tar
+        .blocks
+        .iter()
+        .filter_map(|b| match b {
+            Block::Code { lines, .. } => Some(lines.iter().flatten().map(|r| r.text.as_str()).collect::<String>()),
+            _ => None,
+        })
+        .collect();
+    assert!(code.iter().any(|c| c.starts_with("tar cf path/to/target.tar")), "{code:?}");
+    // The platform's page links to every command, also `%`
+    let common = book.page("common/index.md").unwrap();
+    assert!(common.links.iter().any(|l| l.href.ends_with("%25.md")), "{:?}", common.links);
+    assert!(book.page("common/%25.md").is_some());
+}

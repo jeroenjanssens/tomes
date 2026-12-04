@@ -113,18 +113,25 @@ to render the page, and reads what `man` prints when neither is there.
 ## tldr pages
 
 [tldr pages](https://tldr.sh) show a command's common uses in a few
-examples. tomes reads them from the cache of
-[tealdeer](https://github.com/tealdeer-rs/tealdeer) (and its custom pages)
-or another tldr client, and otherwise fetches them from tldr-pages and keeps
-them in its own cache, so they open offline the next time.
+examples. tomes reads all of them as one book: the outline lists the
+commands by platform (the common ones first, then your computer's), and
+`Ctrl-p` searches every page.
 
 ```bash
-tomes tldr tar               # or: tomes tldr git commit
+tomes tldr                   # all pages
+tomes tldr tar               # the book, open at tar (or: tomes tldr git commit)
 ```
+
+The pages come from the cache of
+[tealdeer](https://github.com/tealdeer-rs/tealdeer) (with your custom
+pages) or another tldr client. Without one, tomes downloads all pages once
+(3.5 MB), and fetches a page that's newer than that from tldr-pages; both
+stay in its cache, so they open offline.
 
 Each example's command is a code block without the `{{ }}` around its
 placeholders, so `yc` copies it and `s` sends it to a terminal, where you
-fill in the paths. In the reader, `:tldr tar` opens a page, and `ge` opens
+fill in the paths. In the reader, `:tldr tar` opens a page (`:tldr` all of
+them), and `ge` opens
 the tldr page of a command on the line you're on; `Ctrl-o` goes back.
 
 ## Books made with other tools

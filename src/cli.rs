@@ -105,10 +105,10 @@ enum Cmd {
     Library,
     /// Read an info manual: `tomes info sed` (or a file, `tomes info sed.info`)
     Info { manual: String },
-    /// Read a command's tldr page: `tomes tldr tar` (from tealdeer's cache, or
-    /// the web)
+    /// Read the tldr pages, the common uses of commands: all of them (`tomes
+    /// tldr`), or one (`tomes tldr tar`); from tealdeer's cache, or the web
     Tldr {
-        #[arg(required = true, num_args = 1..)]
+        #[arg(num_args = 0..)]
         name: Vec<String>,
     },
     /// Read a man page: `tomes man jq`, `tomes man 1 printf`
@@ -351,11 +351,13 @@ fn make_theme(cli: &Cli, config: &Config, state: &State, book: &Book, detect: bo
 fn chapter_of(book: &Book, arg: Option<&str>, state: &State) -> Result<String> {
     match arg {
         Some(a) => book.find(a).with_context(|| format!("no chapter {a:?} (try `{} toc`)", config::app_name())),
-        None => Ok(state
-            .books
-            .get(&book.source.key())
-            .and_then(|b| b.at.as_ref().map(|l| l.page.clone()))
-            .unwrap_or_else(|| book.start())),
+        None => Ok(book.source.wanted().unwrap_or_else(|| {
+            state
+                .books
+                .get(&book.source.key())
+                .and_then(|b| b.at.as_ref().map(|l| l.page.clone()))
+                .unwrap_or_else(|| book.start())
+        })),
     }
 }
 
@@ -857,6 +859,8 @@ fn run(profile: &Profile) -> Result<()> {
     } else if let Some(c) = &cli.chapter {
         let href = book.find(c).with_context(|| format!("no chapter {c:?} (try `{} toc`)", profile.name))?;
         start = Some((href, None));
+    } else if let Some(w) = book.source.wanted() {
+        start = Some((w, None));
     }
 
     library::refresh_in_background(&config.library_url, config.cache_days);

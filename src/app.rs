@@ -1765,7 +1765,9 @@ impl App {
             self.toast(format!("No tldr page for {name}"));
             return;
         }
-        self.remember_book();
+        if self.book.source.key() != crate::tldr::PREFIX {
+            self.remember_book();
+        }
         self.open_book(&format!("{}{}", crate::tldr::PREFIX, crate::tldr::normalize(name)));
     }
 
@@ -2353,7 +2355,10 @@ impl App {
             }
         };
         if source.key() == self.book.source.key() {
-            self.toast("That's the book you're reading");
+            match source.wanted() {
+                Some(w) if w != self.page.href => self.goto(&w, None, true),
+                _ => self.toast("That's the book you're reading"),
+            }
             return;
         }
         self.toast(format!("Opening {location} …"));
@@ -2403,7 +2408,8 @@ impl App {
         {
             let st = self.state.books.entry(key.clone()).or_default();
             st.title = Some(book.info.title.clone());
-            st.location = Some(location.to_string());
+            // A page of a collection (`tldr:tar`): the collection
+            st.location = Some(if book.source.wanted().is_some() { key.clone() } else { location.to_string() });
         }
         self.images.reset(book.source.clone(), gen);
         self.theme.set_palettes(&book.info.palettes);
@@ -2429,7 +2435,9 @@ impl App {
         self.total_pages_loaded = 0;
         self.needs_clear = true;
         self.book.load_all(self.tx.clone(), move |p| Msg::Page(gen, p));
-        if let Some(loc) = resume {
+        if let Some(w) = self.book.source.wanted() {
+            self.goto(&w, None, false);
+        } else if let Some(loc) = resume {
             self.goto_location(&loc, false);
         }
         self.mark_visited();
@@ -3710,6 +3718,10 @@ impl App {
             }
             "man" => self.open_mans(),
             "tldr" if !arg.is_empty() => self.open_tldr(arg),
+            "tldr" => {
+                self.remember_book();
+                self.open_book(crate::tldr::PREFIX);
+            }
             "tool" => match self.book.tool(arg) {
                 Some((href, anchor)) => {
                     self.goto(&href, Some(&anchor), true);

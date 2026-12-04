@@ -1002,3 +1002,51 @@ Each step ends with tests passing and a commit; a release after each group.
   each command as a `bash` code block; `{{ }}` go, and `{{[-C|--dir]}}`
   becomes the long option, so `yc` copies a command you only have to fill
   in. `ge` was free, and "e" for examples.
+
+## 5. Collections, feeds, and more (2026-12-04, after 0.2.0)
+
+Jeroen's choices: man pages, tldr pages, and info manuals are one book
+each, in a section "On this computer" of the library (not an entry per
+page); feeds are listed in your `books.toml` (`format = "feed"`, and
+`tomes feeds --import FILE.opml`), with the feed's text and the full
+article on request (`full_text = true` for always); and then any web
+article in reader mode, the docs of a GitHub repo, the free ebook
+catalogs, and highlights and notes.
+
+Steps, each with tests, docs, the changelog (`## Unreleased`), and a
+commit:
+
+1. **A page asked for.** `Source::wanted()`: the page a location asks for
+   (`tldr:tar`), which wins over where you left off; the key is the
+   collection's (`tldr:`), so the state and the library have one book.
+2. **tldr as one book.** `tomes tldr`: every page, the outline by platform
+   (`common` first, then this computer's, then the others), `Ctrl-p`
+   searches them all. `tomes tldr tar` opens it at tar.
+3. **man as one book.** `tomes man`: the outline is every page (`man -k`),
+   by section, with a page per section listing its pages; `tomes man jq`
+   opens it at jq. Only sections 1, 5, 7, and 8 load in the background (so
+   `Ctrl-p` searches their text; the others are 20,000 library functions,
+   found by name); rendered pages are cached by path and modification
+   time.
+4. **Info manuals as one book**, `tomes info`: the manuals at depth 0,
+   their nodes below.
+5. **The library's "On this computer"**: Man pages, tldr pages, Info
+   manuals, one entry each (when there are any), with where you were.
+   Old per-page entries (`man:jq.1`) are left out.
+6. **Reader mode** for any web page that isn't a book: the main text
+   (the element with the most paragraph text, without nav, aside,
+   header, footer, forms), its title, author, and date.
+7. **Feeds**: RSS 2.0, Atom, and JSON Feed. A feed is a book: the items,
+   newest first, a page each; unread ones without ✓; a key for the full
+   article (reader mode, cached); refreshed when older than an hour. In
+   the library: a section "Feeds" with unread counts. `tomes feeds
+   --import` reads OPML.
+8. **A GitHub repo's docs**: `tomes github.com/user/repo` reads its README
+   and `docs/` Markdown (raw files, cached), as a Markdown book.
+9. **Free ebook catalogs**: Project Gutenberg (its OPDS search) and
+   Standard Ebooks (its OPDS/HTML listing) in the library's Discover
+   section; Enter downloads the EPUB into the cache and opens it.
+10. **Highlights and notes**: `v` selects lines, `m h` highlights, `m n`
+    adds a note; `Space h` lists them for the book; `tomes notes BOOK`
+    prints them as Markdown. Kept in the state, by page and text (so they
+    survive a changed width).

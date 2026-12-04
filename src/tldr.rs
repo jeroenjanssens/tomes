@@ -4,7 +4,8 @@
 //! which tomes then keeps in its own cache. Each example's command becomes a
 //! code block, so `yc` and `s` work on it.
 
-use std::path::PathBuf;
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 
 use crate::source::Source;
 
@@ -88,31 +89,101 @@ fn page_dirs() -> Vec<PathBuf> {
     out
 }
 
-/// Where tomes keeps the pages it fetched
+/// Where tomes keeps the pages it fetched (like tealdeer's: a folder per
+/// platform)
 fn own_cache() -> Option<PathBuf> {
-    crate::config::cache_dir().map(|d| d.join("tldr"))
+    crate::config::cache_dir().map(|d| d.join("tldr/pages.en"))
 }
 
-/// A page on this computer: tealdeer's custom page, or one from a cache
-/// (with tealdeer's custom additions to it)
+/// tealdeer's custom pages: `NAME.page.md` replaces a page, `NAME.patch.md`
+/// adds to it
+fn custom_dir() -> Option<PathBuf> {
+    tealdeer_dirs().1.filter(|d| d.is_dir())
+}
+
+/// Every page there is: (platform, name) → file, the first directory that
+/// has it winning
+fn collect(dirs: &[PathBuf], custom: Option<&Path>) -> BTreeMap<(usize, String), PathBuf> {
+    let order = platforms();
+    let mut pages = BTreeMap::new();
+    let mut seen = std::collections::HashSet::new();
+    for d in dirs {
+        let Ok(entries) = std::fs::read_dir(d) else { continue };
+        for e in entries.flatten() {
+            let platform = e.file_name().to_string_lossy().to_string();
+            let i = match order.iter().position(|p| *p == platform) {
+                Some(i) => i,
+                None if e.path().is_dir() => order.len(),
+                None => continue,
+            };
+            let Ok(files) = std::fs::read_dir(e.path()) else { continue };
+            for f in files.flatten() {
+                let n = f.file_name().to_string_lossy().to_string();
+                let Some(name) = n.strip_suffix(".md") else { continue };
+                if seen.insert((platform.clone(), name.to_string())) {
+                    pages.insert((i, format!("{platform}/{name}")), f.path());
+                }
+            }
+        }
+    }
+    // Custom pages that replace none are common ones
+    if let Some(c) = custom {
+        for f in std::fs::read_dir(c).into_iter().flatten().flatten() {
+            let n = f.file_name().to_string_lossy().to_string();
+            let Some(name) = n.strip_suffix(".page.md") else { continue };
+            if !pages.keys().any(|(_, k)| k.rsplit('/').next() == Some(name)) {
+                pages.insert((0, format!("common/{name}")), f.path());
+            }
+        }
+    }
+    pages
+}
+
+/// Download all pages (tldr-pages' archive, 3.5 MB) into tomes' cache, for
+/// a computer without a tldr client
+fn download_all() -> anyhow::Result<()> {
+    let dir = own_cache().ok_or_else(|| anyhow::anyhow!("no cache directory"))?;
+    let data =
+        crate::source::http_get("https://github.com/tldr-pages/tldr/releases/latest/download/tldr-pages.en.zip")?;
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(data))?;
+    for i in 0..zip.len() {
+        let mut f = zip.by_index(i)?;
+        let Some(path) = f.enclosed_name() else { continue };
+        if !f.is_file() || path.extension().is_none_or(|e| e != "md") {
+            continue;
+        }
+        let out = dir.join(path);
+        if let Some(p) = out.parent() {
+            std::fs::create_dir_all(p)?;
+        }
+        let mut buf = Vec::new();
+        std::io::Read::read_to_end(&mut f, &mut buf)?;
+        std::fs::write(out, buf)?;
+    }
+    Ok(())
+}
+
+/// A page on this computer, by name: its text (with tealdeer's custom
+/// additions)
 pub fn find(name: &str) -> Option<String> {
     let name = normalize(name);
     if name.is_empty() || name.contains('/') {
         return None;
     }
-    let (_, custom) = tealdeer_dirs();
-    if let Some(c) = &custom {
-        if let Ok(t) = std::fs::read_to_string(c.join(format!("{name}.page.md"))) {
-            return Some(t);
-        }
+    if let Some(t) = custom_dir().and_then(|c| std::fs::read_to_string(c.join(format!("{name}.page.md"))).ok()) {
+        return Some(t);
     }
     let dirs = page_dirs();
     let page = platforms()
         .iter()
         .find_map(|p| dirs.iter().find_map(|d| std::fs::read_to_string(d.join(p).join(format!("{name}.md"))).ok()))?;
+    Some(with_patch(custom_dir().as_deref(), &name, page))
+}
+
+fn with_patch(custom: Option<&Path>, name: &str, page: String) -> String {
     match custom.and_then(|c| std::fs::read_to_string(c.join(format!("{name}.patch.md"))).ok()) {
-        Some(patch) => Some(format!("{}\n\n{patch}", page.trim_end())),
-        None => Some(page),
+        Some(patch) => format!("{}\n\n{patch}", page.trim_end()),
+        None => page,
     }
 }
 
@@ -167,32 +238,158 @@ pub fn to_markdown(page: &str) -> String {
     out
 }
 
-/// One tldr page, as a book of one page
+/// A page's description: its first `>` line
+fn description(path: &std::path::Path) -> String {
+    let text = std::fs::read_to_string(path).unwrap_or_default();
+    text.lines().find_map(|l| l.strip_prefix("> ")).unwrap_or("").trim().to_string()
+}
+
+/// `osx` is macOS
+fn platform_name(p: &str) -> String {
+    match p {
+        "common" => "Common".into(),
+        "osx" => "macOS".into(),
+        "linux" => "Linux".into(),
+        "windows" => "Windows".into(),
+        "freebsd" => "FreeBSD".into(),
+        "openbsd" => "OpenBSD".into(),
+        "netbsd" => "NetBSD".into(),
+        "sunos" => "SunOS".into(),
+        "android" => "Android".into(),
+        "cisco-ios" => "Cisco IOS".into(),
+        "dos" => "DOS".into(),
+        other => other.to_string(),
+    }
+}
+
+/// All tldr pages, as one book: a page per command (`common/tar.md`), and
+/// one per platform listing its commands
 pub struct TldrSource {
-    name: String,
-    markdown: String,
+    /// (platform/name, file), in the outline's order
+    pages: Vec<(String, PathBuf)>,
+    wanted: Option<String>,
+    custom: Option<PathBuf>,
 }
 
 impl TldrSource {
+    /// All pages, opened at `name` if there is one
     pub fn new(name: &str) -> anyhow::Result<Self> {
-        let name = normalize(name);
-        let page = find(&name).or_else(|| fetch(&name)).ok_or_else(|| anyhow::anyhow!("no tldr page for {name}"))?;
-        Ok(TldrSource { markdown: to_markdown(&page), name })
+        Self::from_dirs(&page_dirs(), custom_dir(), name)
     }
+
+    /// The pages in these directories (each with `common/`, `linux/`, …)
+    pub fn from_dirs(dirs: &[PathBuf], custom: Option<PathBuf>, name: &str) -> anyhow::Result<Self> {
+        let name = normalize(name);
+        let mut pages = collect(dirs, custom.as_deref());
+        if pages.is_empty() {
+            download_all()?;
+            pages = collect(dirs, custom.as_deref());
+        }
+        let path_of = |pages: &BTreeMap<(usize, String), PathBuf>| {
+            pages.keys().find(|(_, k)| k.rsplit('/').next() == Some(name.as_str())).map(|(_, k)| format!("{k}.md"))
+        };
+        let mut wanted = None;
+        if !name.is_empty() {
+            wanted = path_of(&pages);
+            if wanted.is_none() {
+                fetch(&name).ok_or_else(|| anyhow::anyhow!("no tldr page for {name}"))?;
+                pages = collect(dirs, custom.as_deref());
+                wanted = path_of(&pages);
+            }
+        }
+        Ok(TldrSource { pages: pages.into_iter().map(|((_, k), v)| (k, v)).collect(), wanted, custom })
+    }
+
+    fn platforms(&self) -> Vec<&str> {
+        let mut v: Vec<&str> = Vec::new();
+        for (k, _) in &self.pages {
+            let p = k.split('/').next().unwrap_or("");
+            if v.last() != Some(&p) {
+                v.push(p);
+            }
+        }
+        v
+    }
+
+    fn html(&self, markdown: &str, nav: &str) -> Vec<u8> {
+        crate::formats::markdown::to_html(markdown, &[]).replacen("<body>", &format!("<body>{nav}"), 1).into_bytes()
+    }
+}
+
+/// A name in a link: `%`, `#`, and `?` would mean something else
+fn encode(name: &str) -> String {
+    name.replace('%', "%25").replace('#', "%23").replace('?', "%3F")
+}
+
+fn decode(href: &str) -> String {
+    href.replace("%23", "#").replace("%3F", "?").replace("%25", "%")
+}
+
+fn escape(s: &str) -> String {
+    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
 impl Source for TldrSource {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
-        (path == self.start()).then(|| {
-            let title = crate::formats::markdown::title_of(&self.markdown).unwrap_or_else(|| self.name.clone());
-            crate::formats::markdown::to_html(&self.markdown, &[(self.start(), title)]).into_bytes()
-        })
+        if path == "index.md" {
+            // The outline: the platforms, their commands below
+            let mut nav = String::from("<nav id=\"tomes-files\"><ul>");
+            nav.push_str("<li data-depth=\"0\"><a href=\"index.md\">tldr pages</a></li>");
+            let mut md = format!(
+                "# tldr pages\n\nThe common uses of {} commands, from [tldr-pages](https://tldr.sh).\n\n",
+                self.pages.len()
+            );
+            for p in self.platforms() {
+                let n = self.pages.iter().filter(|(k, _)| k.split('/').next() == Some(p)).count();
+                nav.push_str(&format!(
+                    "<li data-depth=\"0\"><a href=\"{p}/index.md\">{}</a></li>",
+                    escape(&platform_name(p))
+                ));
+                md.push_str(&format!("- [{}]({p}/index.md): {n} commands\n", platform_name(p)));
+                for (k, _) in self.pages.iter().filter(|(k, _)| k.split('/').next() == Some(p)) {
+                    let name = k.rsplit('/').next().unwrap_or(k);
+                    nav.push_str(&format!(
+                        "<li data-depth=\"1\"><a href=\"{}.md\">{}</a></li>",
+                        escape(&encode(k)),
+                        escape(name)
+                    ));
+                }
+            }
+            nav.push_str("</ul></nav>");
+            return Some(self.html(&md, &nav));
+        }
+        if let Some(p) = path.strip_suffix("/index.md") {
+            // As HTML: names like `$` and `((` aren't Markdown links
+            let code = regex::Regex::new(r"`([^`]+)`").expect("a regex");
+            let mut list = String::from("<ul>");
+            for (k, f) in self.pages.iter().filter(|(k, _)| k.split('/').next() == Some(p)) {
+                let name = k.rsplit('/').next().unwrap_or(k);
+                list.push_str(&format!(
+                    "<li><a href=\"{}.md\"><code>{}</code></a>: {}</li>",
+                    escape(&encode(name)),
+                    escape(name),
+                    code.replace_all(&escape(&description(f)), "<code>$1</code>")
+                ));
+            }
+            list.push_str("</ul>");
+            let html = self.html(&format!("# {}\n\n<!-- list -->\n", platform_name(p)), "");
+            return Some(String::from_utf8_lossy(&html).replacen("<!-- list -->", &list, 1).into_bytes());
+        }
+        let key = decode(path.strip_suffix(".md")?);
+        let key = key.as_str();
+        let (_, file) = self.pages.iter().find(|(k, _)| k == key)?;
+        let name = key.rsplit('/').next().unwrap_or(key);
+        let text = std::fs::read_to_string(file).ok()?;
+        Some(self.html(&to_markdown(&with_patch(self.custom.as_deref(), name, text)), ""))
     }
     fn key(&self) -> String {
-        format!("{PREFIX}{}", self.name)
+        PREFIX.to_string()
     }
     fn start(&self) -> String {
-        format!("{}.md", self.name)
+        "index.md".to_string()
+    }
+    fn wanted(&self) -> Option<String> {
+        self.wanted.clone()
     }
 }
 

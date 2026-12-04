@@ -597,6 +597,12 @@ impl App {
         // Keep the item (all its lines) in view
         let first_row = lines.iter().position(|r| r.item == anchor).unwrap_or(0);
         let last_row = lines.iter().rposition(|r| r.item == anchor).unwrap_or(0);
+        let out_of_view = first_row < self.sidebar_scroll || last_row >= self.sidebar_scroll + rows;
+        if out_of_view && !focus {
+            // Reading moved to a page out of view (a jump): it goes in the
+            // middle, with what's around it
+            self.sidebar_scroll = first_row.saturating_sub(rows.saturating_sub(last_row + 1 - first_row) / 2);
+        }
         if first_row < self.sidebar_scroll {
             self.sidebar_scroll = first_row;
         }

@@ -56,6 +56,11 @@ pub trait Source: Send + Sync {
     fn start(&self) -> String {
         "index.html".to_string()
     }
+    /// The page the location asked for (`tldr:tar` in the book of all tldr
+    /// pages), which wins over where you left off
+    fn wanted(&self) -> Option<String> {
+        None
+    }
     /// The URL of a page on the web, if known
     fn web_url(&self, _path: &str) -> Option<String> {
         None

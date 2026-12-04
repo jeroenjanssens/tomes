@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **All tldr pages as one book**: `tomes tldr` (or `:tldr`) has every
+  page, by platform in the outline, and `Ctrl-p` searches them all;
+  `tomes tldr tar` opens it at tar. Without a tldr client, tomes
+  downloads the pages once.
+- When you jump to a page that's out of view in the outline, the outline
+  puts it in the middle.
+
 ## 0.2.0 (2026-12-04)
 
 - **The list of books is `books.toml`.** It's built in, and tomes fetches
