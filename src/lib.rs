@@ -46,6 +46,7 @@ mod man;
 #[cfg(feature = "math")]
 mod mathjax;
 mod model;
+mod news;
 mod notes;
 mod schemes;
 mod search;

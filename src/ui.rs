@@ -1147,6 +1147,7 @@ impl App {
                     Action::ManPages,
                     Action::Tldr,
                     Action::FullArticle,
+                    Action::Refresh,
                 ],
             ),
             (

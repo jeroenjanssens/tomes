@@ -119,6 +119,11 @@ enum Cmd {
         #[arg(num_args = 0..=2)]
         page: Vec<String>,
     },
+    /// Read Hacker News, with the discussions: the front page, or `new`,
+    /// `ask`, `show`
+    Hn { list: Option<String> },
+    /// Read Slashdot, with the discussions
+    Slashdot,
     /// Print your highlights and notes as Markdown: of one book (a URL or a
     /// path), or of all your books
     Notes { book: Option<String> },
@@ -245,6 +250,12 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
     let man;
     let location = match &cli.command {
         Some(Cmd::Open { location }) => Some(location.as_str()),
+        Some(Cmd::Hn { list }) => {
+            let l = list.as_deref().unwrap_or("");
+            man = crate::news::hn_list(l).with_context(|| format!("no list {l:?} (top, new, ask, show)"))?;
+            Some(man.as_str())
+        }
+        Some(Cmd::Slashdot) => Some("https://slashdot.org/"),
         Some(Cmd::Info { manual }) => {
             man = format!("{}{}", crate::info::PREFIX, manual.as_deref().unwrap_or(""));
             Some(man.as_str())

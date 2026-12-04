@@ -298,6 +298,39 @@ impl Library {
             it.current = key == current;
             feeds.push(it);
         }
+        // Hacker News and Slashdot are always there
+        for (url, title, about) in [
+            ("https://news.ycombinator.com/", "Hacker News", "Stories and their discussions (tomes hn)"),
+            ("https://slashdot.org/", "Slashdot", "News for nerds, with the comments (tomes slashdot)"),
+        ] {
+            let key = format!("{}{url}", crate::feed::PREFIX);
+            if feeds.iter().any(|f| f.key.as_deref() == Some(key.as_str())) {
+                continue;
+            }
+            let mut it = item(&Entry {
+                title: title.into(),
+                edition: None,
+                authors: Vec::new(),
+                publisher: None,
+                year: None,
+                url: url.into(),
+                format: Some(Kind::Feed),
+                topics: Vec::new(),
+                language: None,
+                license: None,
+                cover: None,
+                description: Some(about.into()),
+                full_text: None,
+                mine: false,
+            });
+            it.key = Some(key.clone());
+            it.current = key == current;
+            if let Some(b) = state.books.get(&key) {
+                it.opened = b.opened;
+                it.in_state = b.location.is_some();
+            }
+            feeds.push(it);
+        }
         for f in &mut feeds {
             let visited =
                 f.key.as_ref().and_then(|k| state.books.get(k)).map(|b| b.visited.clone()).unwrap_or_default();

@@ -70,7 +70,8 @@ a book, and also works over SSH.
   (Bash, Coreutils, Gawk, Make, …). Man pages (`tomes man jq`, or `gm` on a
   command): `SEE ALSO` links open the other page. tldr pages (`tomes tldr
   tar`, or `ge`), info files, and Markdown files. Feeds (RSS, Atom, JSON
-  Feed), and any web article in reader mode.
+  Feed), Hacker News and Slashdot with their comments (`tomes hn`), and
+  any web article in reader mode.
 - **Getting around.** The outline (`Space e`) follows you as you read. Fold
   sections, callouts, and long output with `za`; jump back with `Ctrl-o`;
   set marks and bookmarks.

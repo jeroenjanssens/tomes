@@ -287,8 +287,19 @@ fn cache_dir(url: &str) -> Option<PathBuf> {
     crate::config::cache_dir().map(|d| d.join("feeds").join(name))
 }
 
-fn fresh(file: &Path) -> bool {
-    file.metadata().ok().and_then(|m| m.modified().ok()).and_then(|t| t.elapsed().ok()).is_some_and(|age| age < FRESH)
+fn fresh(file: &Path, max: Duration) -> bool {
+    file.metadata().ok().and_then(|m| m.modified().ok()).and_then(|t| t.elapsed().ok()).is_some_and(|age| age < max)
+}
+
+/// The items of `new` in their order, then the archive's others (newest
+/// first); at most 300 (a news site's stories go quickly)
+pub fn merge_ranked(archive: &[Item], new: &[Item]) -> Vec<Item> {
+    let mut rest: Vec<Item> = archive.iter().filter(|o| !new.iter().any(|n| n.id == o.id)).cloned().collect();
+    rest.sort_by(|a, b| b.date.cmp(&a.date));
+    let mut out = new.to_vec();
+    out.extend(rest);
+    out.truncate(300);
+    out
 }
 
 /// The archive of a feed, as the library shows it (no fetching)
@@ -312,6 +323,39 @@ pub fn unread(url: &str, visited: &[String]) -> Option<(usize, usize)> {
     Some((n, feed.items.len()))
 }
 
+/// A feed: the archive, with what's new when it's older than an hour (ten
+/// minutes for a news site), or when `refresh`
+fn load(url: &str, site: Option<crate::news::Site>, refresh: bool) -> anyhow::Result<Feed> {
+    let dir = cache_dir(url);
+    let archive_file = dir.as_ref().map(|d| d.join("feed.json"));
+    let archive: Option<Feed> =
+        archive_file.as_ref().and_then(|f| std::fs::read(f).ok()).and_then(|d| serde_json::from_slice(&d).ok());
+    let max_age = if site.is_some() { crate::news::FRESH } else { FRESH };
+    let stale = refresh || archive_file.as_ref().is_none_or(|f| !fresh(f, max_age));
+    if let (Some(a), false) = (&archive, stale) {
+        return Ok(a.clone());
+    }
+    let fetched = match site {
+        Some(s) => crate::news::fetch(s),
+        None => crate::source::http_get(url).ok().and_then(|d| parse(&d)),
+    };
+    match fetched {
+        Some(mut new) => {
+            let old = archive.as_ref().map(|a| a.items.as_slice()).unwrap_or(&[]);
+            // A site's own order (Hacker News' front page), then what dropped
+            // off it
+            new.items = if site.is_some() { merge_ranked(old, &new.items) } else { merge(old, &new.items) };
+            if let (Some(d), Some(f)) = (&dir, &archive_file) {
+                let _ = std::fs::create_dir_all(d);
+                let _ = std::fs::write(f, serde_json::to_vec(&new).unwrap_or_default());
+            }
+            Ok(new)
+        }
+        // Offline: the archive
+        None => archive.ok_or_else(|| anyhow::anyhow!("{url}: not a feed, or can't be read")),
+    }
+}
+
 /// A feed as a book
 pub struct FeedSource {
     url: String,
@@ -319,37 +363,87 @@ pub struct FeedSource {
     dir: Option<PathBuf>,
     /// Items open as their full article
     full_text: bool,
+    /// Hacker News or Slashdot: the stories' pages have the discussion
+    site: Option<crate::news::Site>,
+    /// The story an address asked for (`news.ycombinator.com/item?id=…`)
+    wanted: Option<String>,
+    /// Hacker News' lists: (slug, title, the ids of their stories)
+    lists: Vec<(String, String, Vec<String>)>,
 }
 
 impl FeedSource {
     /// A feed from the web: the archive, with what's new when it's older
     /// than an hour (or `refresh`)
     pub fn new(url: &str, full_text: bool, refresh: bool) -> anyhow::Result<Self> {
-        let dir = cache_dir(url);
-        let archive_file = dir.as_ref().map(|d| d.join("feed.json"));
-        let archive: Option<Feed> =
-            archive_file.as_ref().and_then(|f| std::fs::read(f).ok()).and_then(|d| serde_json::from_slice(&d).ok());
-        let stale = refresh || archive_file.as_ref().is_none_or(|f| !fresh(f));
-        let mut feed = match (&archive, stale) {
-            (Some(a), false) => a.clone(),
-            _ => match crate::source::http_get(url).ok().and_then(|d| parse(&d)) {
-                Some(mut new) => {
-                    let old = archive.as_ref().map(|a| a.items.as_slice()).unwrap_or(&[]);
-                    new.items = merge(old, &new.items);
-                    if let (Some(d), Some(f)) = (&dir, &archive_file) {
-                        let _ = std::fs::create_dir_all(d);
-                        let _ = std::fs::write(f, serde_json::to_vec(&new).unwrap_or_default());
+        // A story on Hacker News: the front page, open at it
+        let story = crate::news::hn_item_of(url);
+        let site = crate::news::site_of(url).or(story.map(|_| crate::news::Site::Hn("")));
+        let mut lists = Vec::new();
+        let mut wanted = None;
+        let (url, mut feed) = match site {
+            // Hacker News: its lists (top, new, ask, show) in one book
+            Some(crate::news::Site::Hn(path)) => {
+                let loads: Vec<_> = crate::news::HN_LISTS
+                    .iter()
+                    .map(|(slug, p, title)| {
+                        let s = crate::news::Site::Hn(p);
+                        let a = crate::news::address(s);
+                        (*slug, *title, std::thread::spawn(move || load(&a, Some(s), refresh)))
+                    })
+                    .collect();
+                let mut all = Feed {
+                    title: "Hacker News".into(),
+                    link: Some(crate::news::address(crate::news::Site::Hn(""))),
+                    description: Some("Stories from news.ycombinator.com, with their discussions".into()),
+                    items: Vec::new(),
+                };
+                for (slug, title, h) in loads {
+                    let Ok(Ok(f)) = h.join() else { continue };
+                    let ids: Vec<String> = f.items.iter().map(|i| i.id.clone()).collect();
+                    for it in f.items {
+                        if !all.items.iter().any(|x| x.id == it.id) {
+                            all.items.push(it);
+                        }
                     }
-                    new
+                    lists.push((slug.to_string(), title.to_string(), ids));
                 }
-                // Offline: the archive
-                None => archive.ok_or_else(|| anyhow::anyhow!("{url}: not a feed, or can't be read"))?,
-            },
+                if lists.is_empty() {
+                    anyhow::bail!("Hacker News can't be read (offline?)");
+                }
+                if story.is_none() && !path.is_empty() {
+                    wanted = crate::news::HN_LISTS
+                        .iter()
+                        .find(|(_, p, _)| *p == path)
+                        .map(|(s, _, _)| format!("list/{s}.html"));
+                }
+                (crate::news::address(crate::news::Site::Hn("")), all)
+            }
+            Some(s) => {
+                let a = crate::news::address(s);
+                let f = load(&a, Some(s), refresh)?;
+                (a, f)
+            }
+            None => (url.to_string(), load(url, None, refresh)?),
         };
         if feed.title.is_empty() {
-            feed.title = url.to_string();
+            feed.title = url.clone();
         }
-        Ok(FeedSource { url: url.to_string(), feed, dir, full_text })
+        if let Some(n) = story {
+            let id = format!("hn:{n}");
+            if !feed.items.iter().any(|i| i.id == id) {
+                let it = crate::news::hn_item(n).ok_or_else(|| anyhow::anyhow!("no story {n} on Hacker News"))?;
+                feed.items.insert(0, it);
+            }
+            wanted = Some(format!("items/{}.html", page_id(&id)));
+        }
+        let dir = cache_dir(&url);
+        // A refresh is for the discussions too
+        if refresh && site.is_some() {
+            if let Some(d) = &dir {
+                let _ = std::fs::remove_dir_all(d.join("comments"));
+            }
+        }
+        Ok(FeedSource { url, feed, dir, full_text, site, wanted, lists })
     }
 
     /// A feed from its bytes (for tests)
@@ -357,7 +451,15 @@ impl FeedSource {
     pub fn from_bytes(url: &str, data: &[u8]) -> Option<Self> {
         let mut feed = parse(data)?;
         feed.items = merge(&[], &feed.items);
-        Some(FeedSource { url: url.to_string(), feed, dir: None, full_text: false })
+        Some(FeedSource {
+            url: url.to_string(),
+            feed,
+            dir: None,
+            full_text: false,
+            site: None,
+            wanted: None,
+            lists: Vec::new(),
+        })
     }
 
     fn item(&self, page: &str) -> Option<&Item> {
@@ -417,6 +519,44 @@ pub fn absolute_links(html: &str, base: &str) -> String {
 
 impl Source for FeedSource {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
+        if path == "index.html" && !self.lists.is_empty() {
+            // The lists, their stories below them
+            let mut nav = String::from("<nav id=\"tomes-files\"><ul>");
+            nav.push_str(&format!("<li data-depth=\"0\"><a href=\"index.html\">{}</a></li>", escape(&self.feed.title)));
+            let mut body = format!("<h1>{}</h1><ul>", escape(&self.feed.title));
+            for (slug, title, ids) in &self.lists {
+                nav.push_str(&format!("<li data-depth=\"0\"><a href=\"list/{slug}.html\">{}</a></li>", escape(title)));
+                body.push_str(&format!(
+                    "<li><a href=\"list/{slug}.html\">{}</a>: {} stories</li>",
+                    escape(title),
+                    ids.len()
+                ));
+                for it in ids.iter().filter_map(|id| self.feed.items.iter().find(|i| &i.id == id)) {
+                    let t = if it.title.is_empty() { "(untitled)" } else { &it.title };
+                    nav.push_str(&format!(
+                        "<li data-depth=\"1\"><a href=\"{}\">{}</a></li>",
+                        self.page_of(it),
+                        escape(t)
+                    ));
+                }
+            }
+            nav.push_str("</ul></nav>");
+            body.push_str("</ul>");
+            return Some(Self::page(&self.feed.title, "", &nav, &body));
+        }
+        if let Some(slug) = path.strip_prefix("list/").and_then(|p| p.strip_suffix(".html")) {
+            let (_, title, ids) = self.lists.iter().find(|(s, _, _)| s == slug)?;
+            let mut body = format!("<h1>{}</h1><ul>", escape(title));
+            // Its points and comments: the first line of the item's text
+            let first = regex::Regex::new(r"^<p[^>]*>([^<]*)</p>").expect("a regex");
+            for it in ids.iter().filter_map(|id| self.feed.items.iter().find(|i| &i.id == id)) {
+                let t = if it.title.is_empty() { "(untitled)" } else { &it.title };
+                let score = first.captures(&it.html).map(|c| format!(" <em>{}</em>", &c[1])).unwrap_or_default();
+                body.push_str(&format!("<li><a href=\"../{}\">{}</a>{score}</li>", self.page_of(it), escape(t)));
+            }
+            body.push_str("</ul>");
+            return Some(Self::page(title, "", "", &body));
+        }
         if path == "index.html" {
             let mut nav = String::from("<nav id=\"tomes-files\"><ul>");
             nav.push_str(&format!("<li data-depth=\"0\"><a href=\"index.html\">{}</a></li>", escape(&self.feed.title)));
@@ -464,6 +604,31 @@ impl Source for FeedSource {
         }
         // The feed's links as full URLs (not the one to the full article)
         let mut body = it.link.as_deref().map(|l| absolute_links(&it.html, l)).unwrap_or_else(|| it.html.clone());
+        if let Some(site) = self.site {
+            // Hacker News or Slashdot: the article, the story on the site, and
+            // its discussion
+            let (name, on_site) = match site {
+                crate::news::Site::Hn(_) => (
+                    "Hacker News",
+                    it.id.strip_prefix("hn:").map(|n| format!("https://news.ycombinator.com/item?id={n}")),
+                ),
+                crate::news::Site::Slashdot => ("Slashdot", it.link.clone()),
+            };
+            let article = it
+                .link
+                .as_deref()
+                .filter(|l| !l.starts_with("https://news.ycombinator.com/"))
+                .map(|_| format!("<a href=\"../full/{}.html\">The article</a> (<code>gf</code>) · ", page_id(&it.id)))
+                .unwrap_or_default();
+            if let Some(s) = on_site {
+                body.push_str(&format!("<p>{article}<a href=\"{}\">On {name}</a></p>", escape(&s)));
+            }
+            match crate::news::discussion(site, it, self.dir.as_deref()) {
+                Some(d) => body.push_str(&d),
+                None => body.push_str("<p><em>The comments can't be read now (offline?).</em></p>"),
+            }
+            return Some(Self::page(&it.title, &head, "", &body));
+        }
         if let Some(l) = &it.link {
             body.push_str(&format!(
                 "<hr><p><a href=\"../full/{}.html\">The full article</a> (<code>gf</code>) · <a href=\"{}\">on the web</a></p>",
@@ -486,8 +651,12 @@ impl Source for FeedSource {
         self.item(path).and_then(|i| i.link.clone())
     }
     fn preload(&self, path: &str) -> bool {
-        // Not the full articles: each one is a download
-        !path.starts_with("full/")
+        // Not the full articles, nor a news site's discussions: each one is
+        // a download
+        !path.starts_with("full/") && !(self.site.is_some() && path.starts_with("items/"))
+    }
+    fn wanted(&self) -> Option<String> {
+        self.wanted.clone()
     }
 }
 

@@ -44,6 +44,14 @@
   note (also `:note TEXT`). `Space h` lists them, and `tomes notes` prints
   them as Markdown. Their colors are the style elements `highlight` and
   `highlight.note`.
+- **Hacker News and Slashdot**: `tomes hn` (the front page, New, Ask HN,
+  and Show HN in one book; `tomes hn ask` opens it there) and `tomes
+  slashdot`, also `:hn` and `:slashdot`. A story's page has the comments,
+  a heading per thread (`za` folds it), replies in quotes. Both are in the
+  library under Feeds. An address like `news.ycombinator.com/item?id=…`
+  opens that story.
+- `gr` fetches the book again now (a feed, Hacker News, a book on the
+  web), like `:refresh`.
 - Images on other sites (in web articles and feeds) are shown, and cached.
 - Books with a very long outline (like the man pages) open quickly: the
   outline was slow to build for 29,000 entries.

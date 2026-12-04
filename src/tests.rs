@@ -1625,3 +1625,42 @@ fn highlights_and_notes() {
     press(&mut app, 'h');
     assert!(app.state.books[&key].highlights.is_empty());
 }
+
+// ---------------------------------------------------------------- news
+
+#[test]
+fn hacker_news_and_slashdot_discussions() {
+    let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
+    // Hacker News: the tree, without deleted comments nobody answered
+    let v: serde_json::Value = serde_json::from_str(&read("hn-item.json")).unwrap();
+    let hn = crate::news::hn_comments(&v);
+    assert_eq!(hn.len(), 2);
+    assert_eq!((hn[0].author.as_str(), hn[0].when.as_str()), ("bob", "2026-12-04 09:30"));
+    assert_eq!(hn[0].replies[0].html, "<p>Yes: <code>tomes man</code>.<p>And tldr pages.</p>");
+    assert_eq!((hn[1].author.as_str(), hn[1].html.as_str()), ("[deleted]", "<p>[deleted]</p>"));
+    assert_eq!(hn[1].replies[0].author, "carol");
+    // Slashdot: subjects, scores, replies; hidden ones have no text
+    let sd = crate::news::parse_slashdot(&read("slashdot-comments.html"));
+    assert_eq!(sd.len(), 2);
+    assert_eq!(sd[0].author, "thephydes");
+    assert_eq!(sd[0].title.as_deref(), Some("Colour me old"));
+    assert_eq!(sd[0].score.as_deref(), Some("Score:4, Insightful"));
+    assert_eq!(sd[0].when, "Thursday December 03, 2026 @10:33PM");
+    assert_eq!(sd[0].replies.len(), 1);
+    assert_eq!(sd[0].replies[0].author, "lawnboy");
+    assert_eq!(sd[1].author, "Anonymous Coward");
+    // As a page: a heading per thread (the outline lists them, `za` folds
+    // them), replies in quotes
+    let html = format!(
+        "<html><head><meta name=\"generator\" content=\"tomes feed\"></head><body><main id=\"tomes-feed\">{}</main></body></html>",
+        crate::news::discussion_html(&sd)
+    );
+    let fmt = crate::formats::detect(&scraper::Html::parse_document(&html));
+    let page = crate::formats::parse_page("items/x.html", &html, fmt);
+    let l = lay(&page, 80);
+    let titles: Vec<&str> = l.headings.iter().map(|h| h.title.as_str()).collect();
+    assert_eq!(titles, ["Comments (3)", "thephydes: Colour me old", "Anonymous Coward: Another"]);
+    let text = l.lines.iter().map(|x| x.text()).collect::<Vec<_>>().join("\n");
+    assert!(text.contains("Thursday December 03, 2026 @10:33PM · Score:4, Insightful · 1 reply"), "{text}");
+    assert!(text.contains("│ lawnboy · Score:5, Informative"), "{text}");
+}

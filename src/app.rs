@@ -3509,6 +3509,7 @@ impl App {
             Action::ManPages => self.open_mans(),
             Action::Tldr => self.tldr_at_cursor(),
             Action::FullArticle => self.toggle_full_article(),
+            Action::Refresh => self.refresh_book(),
             Action::ToggleMouse => {
                 self.mouse = !self.mouse;
                 self.mouse_changed = true;
@@ -3933,6 +3934,17 @@ impl App {
                 let (a, b) = self.pending_note.take().unwrap_or((self.cursor, self.cursor));
                 let note = arg.trim();
                 self.highlight(a, b, Some(note.to_string()).filter(|n| !n.is_empty()));
+            }
+            "hn" => match crate::news::hn_list(arg.trim()) {
+                Some(url) => {
+                    self.remember_book();
+                    self.open_book(&url);
+                }
+                None => self.toast("Lists of Hacker News: top, new, ask, show"),
+            },
+            "slashdot" => {
+                self.remember_book();
+                self.open_book("https://slashdot.org/");
             }
             "tldr" if !arg.is_empty() => self.open_tldr(arg),
             "tldr" => {
@@ -4458,6 +4470,8 @@ const COMMANDS: &[&str] = &[
     "tool",
     "man",
     "tldr",
+    "hn",
+    "slashdot",
     "find",
     "colors",
     "scheme",

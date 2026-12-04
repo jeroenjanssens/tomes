@@ -518,6 +518,10 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
             return Ok(b);
         }
     }
+    // Hacker News and Slashdot: their stories, with the discussions
+    if crate::news::site_of(location).is_some() || crate::news::hn_item_of(location).is_some() {
+        return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(location, false, take_refresh())?));
+    }
     // An EPUB on the web (from a catalog): downloaded once
     if crate::catalog::is_epub_url(location) {
         return Ok(std::sync::Arc::new(EpubSource::new(&crate::catalog::download_epub(location)?)?));
