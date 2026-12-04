@@ -61,11 +61,18 @@ Long titles are cut off with `…`; to see them in full, let them wrap
 (`sidebar_wrap = true`, or in `Space T`). The `✓` marks can go too
 (`sidebar_marks = false`).
 
+## Reading time
+
+The status line says how long the rest of the chapter takes to read, and
+the rest of the book (`8 min · 3.4 h left`), at 230 words a minute, from
+where you are. `Space T` (or `reading_time = false`) turns it off.
+
 ## Settings to switch
 
 `Space T` lists the settings you can switch on and off while you read:
 images, the mouse, the outline, wrapping long titles in it, its `✓` marks,
-code blocks with a border, and smooth scrolling. `Enter` switches the one
+the reading time, code blocks with a border, smooth scrolling, and light or
+dark. `Enter` switches the one
 you're on, and the list stays open, so you can switch several; `Esc`
 closes it. tomes remembers what you chose.
 

@@ -1891,3 +1891,19 @@ fn sphinx_and_mkdocs_sites() {
         assert!(book_text(&b).contains("fixture.run(42)"), "{site}");
     }
 }
+
+#[test]
+fn reading_time() {
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 80);
+    // The book's other pages, as they load in the background
+    let hrefs = app.book.order.clone();
+    for h in hrefs {
+        if let Some(p) = app.book.page(&h) {
+            app.page_words.insert(h.clone(), crate::app::words_of(&p));
+        }
+    }
+    let t = app.reading_time_label().unwrap();
+    assert!(t.ends_with(" left") && t.contains(" · "), "{t}");
+    app.action(crate::keys::Action::ToggleReadingTime, None);
+    assert_eq!(app.reading_time_label(), None);
+}

@@ -275,6 +275,9 @@ pub struct App {
     pub sidebar_rows: Vec<usize>,
     pub sidebar_wrap: bool,
     pub sidebar_marks: bool,
+    pub reading_time: bool,
+    /// The words of the pages that loaded (for the reading time)
+    pub page_words: HashMap<String, usize>,
     /// The width the text had when tomes started (`Space 0` goes back to it)
     pub default_width: usize,
 
@@ -354,6 +357,7 @@ impl App {
         let sidebar_width = state.sidebar_width.or(theme.props(crate::style::Element::Sidebar).width).unwrap_or(34);
         let sidebar_wrap = config.sidebar_wrap.or(state.sidebar_wrap).unwrap_or(false);
         let sidebar_marks = config.sidebar_marks.or(state.sidebar_marks).unwrap_or(true);
+        let reading_time = config.reading_time.or(state.reading_time).unwrap_or(true);
         let default_width = config.width;
         let images_on = images.enabled();
         let mut app = App {
@@ -404,6 +408,8 @@ impl App {
             sidebar_rows: Vec::new(),
             sidebar_wrap,
             sidebar_marks,
+            reading_time,
+            page_words: HashMap::new(),
             default_width,
             term: None,
             term_visible: false,
@@ -2160,6 +2166,7 @@ impl App {
             (Action::ToggleSidebar, "Outline", self.sidebar_visible),
             (Action::ToggleOutlineWrap, "Outline: wrap long titles", self.sidebar_wrap),
             (Action::ToggleOutlineMarks, "Outline: ✓ after chapters you've read", self.sidebar_marks),
+            (Action::ToggleReadingTime, "Reading time in the status line", self.reading_time),
             (Action::ToggleCodeStyle, "Code blocks with a border", self.theme.code_border),
             (Action::ToggleSmoothScroll, "Smooth scrolling", self.config.smooth_scroll),
             (Action::ToggleDark, "Dark", self.theme.dark),
@@ -2180,6 +2187,7 @@ impl App {
             ("sidebar", B(self.sidebar_visible), c.sidebar.map(B)),
             ("sidebar_wrap", B(self.sidebar_wrap), c.sidebar_wrap.map(B)),
             ("sidebar_marks", B(self.sidebar_marks), c.sidebar_marks.map(B)),
+            ("reading_time", B(self.reading_time), c.reading_time.map(B)),
             ("dark", B(self.theme.dark), c.dark.map(B)),
             (
                 "code_blocks",
@@ -2228,6 +2236,35 @@ impl App {
             }
             Err(e) => self.toast(format!("Can't save: {e}")),
         }
+    }
+
+    /// `8 min · 5 h left`: the rest of the chapter (from the top of the
+    /// screen), and of the book (the pages that loaded), at 230 words a
+    /// minute
+    pub fn reading_time_label(&self) -> Option<String> {
+        if !self.reading_time {
+            return None;
+        }
+        let here: usize = self.layout.lines.iter().skip(self.top).map(|l| l.text().split_whitespace().count()).sum();
+        let after: usize = match self.book.index_of(&self.page.href) {
+            Some(i) => self.book.order[i + 1..].iter().filter_map(|h| self.page_words.get(h)).sum(),
+            None => 0,
+        };
+        let minutes = |w: usize| (w as f64 / 230.0).ceil() as usize;
+        let human = |m: usize| match m {
+            0 => "<1 min".to_string(),
+            m if m < 60 => format!("{m} min"),
+            m if m < 600 => format!("{}.{} h", m / 60, (m % 60) / 6),
+            m => format!("{} h", m / 60),
+        };
+        if here < 50 && after == 0 {
+            return None;
+        }
+        Some(if after == 0 {
+            format!("{} left", human(minutes(here)))
+        } else {
+            format!("{} · {} left", human(minutes(here)), human(minutes(here + after)))
+        })
     }
 
     /// What a setting is now, for the command palette (`on`, `dark`, …)
@@ -3139,6 +3176,7 @@ impl App {
                 }
                 let label = self.book.label(&p.href);
                 self.index.add(&p, &label);
+                self.page_words.insert(p.href.clone(), words_of(&p));
                 self.book.parsed.entry(p.href.clone()).or_insert(p);
                 if matches!(&self.mode, Mode::Picker(pk) if pk.kind == PickerKind::Find) {
                     self.update_find();
@@ -3845,6 +3883,12 @@ impl App {
                 } else {
                     "Long titles in the outline are cut off"
                 });
+            }
+            Action::ToggleReadingTime => {
+                self.reading_time = !self.reading_time;
+                self.state.reading_time = Some(self.reading_time);
+                self.state.save();
+                self.toast(if self.reading_time { "Reading time in the status line" } else { "No reading time" });
             }
             Action::ToggleOutlineMarks => {
                 self.sidebar_marks = !self.sidebar_marks;
@@ -4872,4 +4916,9 @@ fn complete_command(input: &str) -> Option<String> {
         return Some(format!("{} ", m[0]));
     }
     None
+}
+
+/// How many words a page has (for the reading time)
+pub fn words_of(page: &Page) -> usize {
+    crate::search::flat_layout(page).lines.iter().map(|l| l.text().split_whitespace().count()).sum()
 }

@@ -1058,7 +1058,7 @@ fn run(profile: &Profile) -> Result<()> {
     } else if no_book {
         app.toast("Welcome! Pick a book with Enter; q quits");
     } else if app.state.books.get(&app.book.source.key()).is_none_or(|b| b.visited.len() <= 1) {
-        app.toast("Welcome! Press ? for the keys, Space e for the outline, Ctrl-p to search");
+        app.toast("Welcome! Press ? for every command, Space e for the outline, Ctrl-p to search");
     }
 
     // Read input on a thread, so everything arrives on one channel

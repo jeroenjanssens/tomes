@@ -796,6 +796,9 @@ impl App {
             }
             ColorMode::Scheme => self.theme.scheme_name().to_string(),
         });
+        if let Some(t) = self.reading_time_label() {
+            right.push(t);
+        }
         if let Some(i) = self.book.index_of(&self.page.href) {
             right.push(format!("{}/{}", i + 1, self.book.order.len()));
         }

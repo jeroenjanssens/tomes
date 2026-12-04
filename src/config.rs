@@ -56,6 +56,8 @@ pub struct Config {
     pub sidebar_wrap: Option<bool>,
     /// A ✓ after the chapters you've read
     pub sidebar_marks: Option<bool>,
+    /// How long the chapter and the book take to read, in the status line
+    pub reading_time: Option<bool>,
     /// Fold the output of terminal blocks with more lines than this (0: never)
     pub fold_output_after: usize,
     pub clipboard: Method,
@@ -109,6 +111,7 @@ impl Default for Config {
             sidebar: None,
             sidebar_wrap: None,
             sidebar_marks: None,
+            reading_time: None,
             fold_output_after: 30,
             clipboard: Method::Auto,
             send: SendTo::Auto,
@@ -310,6 +313,8 @@ pub struct State {
     pub sidebar: Option<bool>,
     pub sidebar_wrap: Option<bool>,
     pub sidebar_marks: Option<bool>,
+    /// How long the chapter and the book take to read, in the status line
+    pub reading_time: Option<bool>,
     /// The command palette's commands you used, the last first
     pub recent_commands: Vec<String>,
     pub run_in: Option<RunIn>,
@@ -366,6 +371,7 @@ pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are
 # sidebar = true
 # sidebar_wrap = false       # wrap long titles in the outline instead of cutting them off
 # sidebar_marks = true       # a ✓ after chapters you've read
+# reading_time = true        # how long the chapter and the book take to read
 # fold_output_after = 30     # fold long output (0: never)
 # cache_days = 7             # read books from the web from the cache for 7 days (0: always check the web)
 # library_url = "https://tomes.jeroenjanssens.com/books.toml"  # the list of books ("": don't fetch it)

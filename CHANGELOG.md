@@ -83,6 +83,9 @@
 - **`tomes help rg`**: a command's `--help` as a page, with its options as
   a list (`:help rg` while you read).
 - A link to a folder (`guide/`) is that folder's `index.html`.
+- **Reading time**: the status line says how long the rest of the chapter
+  and of the book take to read (`8 min · 3.4 h left`); `Space T` or
+  `reading_time = false` turns it off.
 - `gr` fetches the book again now (a feed, Hacker News, a book on the
   web), like `:refresh`.
 - Images on other sites (in web articles and feeds) are shown, and cached.

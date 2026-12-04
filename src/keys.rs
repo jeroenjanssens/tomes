@@ -110,6 +110,7 @@ actions! {
     ToggleMouse => "toggle-mouse", "Mouse on or off";
     ToggleImages => "toggle-images", "Images on or off";
     ToggleOutlineWrap => "toggle-outline-wrap", "Long titles in the outline: wrapped or cut off";
+    ToggleReadingTime => "toggle-reading-time", "How long the chapter and the book take to read, in the status line, or not";
     ToggleOutlineMarks => "toggle-outline-marks", "A ✓ after chapters you've read, or not";
     ResetWidth => "reset-width", "The text as wide as it was when tomes started";
     Toggles => "toggles", "Settings to switch on and off (images, the mouse, the outline, …)";
@@ -284,6 +285,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::ToggleCodeStyle,
                 Action::ToggleMouse,
                 Action::ToggleSmoothScroll,
+                Action::ToggleReadingTime,
                 Action::WiderText,
                 Action::NarrowerText,
             ],
