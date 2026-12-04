@@ -1845,3 +1845,49 @@ fn an_arxiv_paper() {
     let m = doc.select(&scraper::Selector::parse("math").unwrap()).next().unwrap();
     assert_eq!(crate::formats::html::mathml_tex(*m, m.value()).as_deref(), Some("e^{i \\pi} + 1 = 0"));
 }
+
+// ---------------------------------------------------------------- Sphinx and MkDocs
+
+#[test]
+fn sphinx_and_mkdocs_sites() {
+    let outline = |b: &Book| -> Vec<(Option<String>, String, u8, bool)> {
+        b.info.chapters.iter().map(|c| (c.number.clone(), c.title.clone(), c.depth, c.is_part)).collect()
+    };
+    let mut sphinx = open(&root().join("tests/fixtures/sphinx/html"));
+    assert_eq!(sphinx.format.name(), "Sphinx");
+    assert_eq!(sphinx.info.title, "Fixture Docs");
+    assert_eq!(
+        outline(&sphinx),
+        [
+            (None, "Fixture Docs".into(), 0, false),
+            (Some("1".into()), "Introduction".into(), 0, false),
+            (Some("2".into()), "Usage".into(), 0, false),
+        ]
+    );
+    sphinx.load_all_now();
+    let text = book_text(&sphinx);
+    assert!(!text.contains('¶'), "no heading links: {text}");
+    assert!(text.contains("pip install fixture") && text.contains("fixture.run(42)"));
+    for site in ["site", "site-material"] {
+        let mut b = open(&root().join("tests/fixtures/mkdocs").join(site));
+        assert_eq!(b.format.name(), "MkDocs", "{site}");
+        let titles: Vec<(String, bool)> = b.info.chapters.iter().map(|c| (c.title.clone(), c.is_part)).collect();
+        assert_eq!(
+            titles,
+            [
+                ("Fixture Site".into(), false),
+                ("Guide".into(), true),
+                ("Installation".into(), false),
+                ("Usage".into(), false)
+            ],
+            "{site}"
+        );
+        // Pages are folders: their index.html, also when a page links to one
+        let usage = b.info.chapters[3].href.clone();
+        assert_eq!(usage, "guide/usage/index.html", "{site}");
+        let page = b.page(&usage).unwrap();
+        assert!(page.links.iter().any(|l| l.href == "guide/install/index.html"), "{site}: {:?}", page.links);
+        b.load_all_now();
+        assert!(book_text(&b).contains("fixture.run(42)"), "{site}");
+    }
+}

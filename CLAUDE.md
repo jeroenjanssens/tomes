@@ -39,7 +39,8 @@ there what turned out differently, as `notes/plan-0.2-formats.md` does.
 - `tests/fixtures/`: a copy of DSatCL's HTML, and one small book per format
   (`src/` plus the rendered HTML, committed). `tests/fixtures/render.sh`
   renders them again (needs quarto; R with bookdown; `uvx --from
-  'jupyter-book<2'`; mdbook); the tests don't need those tools.
+  'jupyter-book<2'`; mdbook; groff, mandoc, Homebrew's texinfo; `uvx` for
+  Sphinx and MkDocs); the tests don't need those tools.
 
 ## Commands
 

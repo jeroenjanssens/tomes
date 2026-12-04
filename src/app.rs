@@ -2275,6 +2275,7 @@ impl App {
             ("lobsters", "Lobsters (lobste.rs), with the comments", false),
             ("reddit SUBREDDIT", "A subreddit, with the comments (needs an API key)", true),
             ("wikipedia TITLE", "A Wikipedia article (fr:Paris for another language)", true),
+            ("help COMMAND", "A command's --help, as a page", true),
             ("arxiv NUMBER", "An arXiv paper (2401.04088): its HTML version, with the math", true),
             ("scheme NAME", "Use a color scheme", true),
             ("style NAME", "Use a style preset", true),
@@ -4390,6 +4391,11 @@ impl App {
             },
             "terminal" | "term" => self.toggle_terminal(),
             "sidebar" | "outline" => self.action(Action::ToggleSidebar, None),
+            // `:help rg`: its --help; `:help` alone: the keys
+            "help" | "h" if !arg.is_empty() => {
+                self.remember_book();
+                self.open_book(&format!("{}{}", crate::cmdhelp::PREFIX, arg.trim()));
+            }
             "help" | "h" | "keys" => self.mode = Mode::Help { scroll: 0 },
             "fold" => self.fold_all(true),
             "unfold" => self.fold_all(false),

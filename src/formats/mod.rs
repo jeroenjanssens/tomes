@@ -15,6 +15,7 @@ mod man;
 pub mod markdown;
 mod mdbook;
 pub mod quarto;
+mod sphinx;
 mod texinfo;
 mod wikipedia;
 
@@ -150,6 +151,8 @@ pub fn all() -> &'static [&'static dyn Format] {
         &markdown::Markdown,
         &markdown::Info,
         &texinfo::Texinfo,
+        &sphinx::Sphinx,
+        &sphinx::MkDocs,
         &feed::Feed,
         &wikipedia::Wikipedia,
         &arxiv::Arxiv,

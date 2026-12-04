@@ -553,6 +553,9 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
         let full_text = crate::library::books().0.iter().any(|e| e.url == url && e.full_text == Some(true));
         return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(url, full_text, take_refresh())?));
     }
+    if let Some(cmd) = location.strip_prefix(crate::cmdhelp::PREFIX) {
+        return Ok(std::sync::Arc::new(crate::cmdhelp::HelpSource::new(cmd)?));
+    }
     if let Some(name) = location.strip_prefix(crate::tldr::PREFIX) {
         return Ok(std::sync::Arc::new(crate::tldr::TldrSource::new(name)?));
     }

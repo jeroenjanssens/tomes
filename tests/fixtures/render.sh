@@ -6,7 +6,7 @@
 # temporary library); uv (for Jupyter Book 1); mdbook; python3 (for the
 # EPUB 2, zipped from epub/epub2).
 #
-#   tests/fixtures/render.sh [quarto|bookdown|jupyterbook|mdbook|epub|texinfo|man]...
+#   tests/fixtures/render.sh [quarto|bookdown|jupyterbook|mdbook|epub|texinfo|man|sphinx|mkdocs]...
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -99,6 +99,23 @@ man() {
     MANWIDTH=80 MANPAGER=cat command man sed > man/text/sed.1.txt
 }
 
-for f in "${@:-quarto bookdown jupyterbook mdbook epub texinfo man}"; do
+# Sphinx (its default theme) and MkDocs (its own theme, and Material)
+sphinx() {
+    rm -rf sphinx/html
+    uvx --from sphinx sphinx-build -q -b html sphinx/src sphinx/html
+    rm -rf sphinx/html/_sources sphinx/html/.doctrees sphinx/html/.buildinfo
+    prune sphinx/html
+}
+
+mkdocs() {
+    rm -rf mkdocs/site mkdocs/site-material
+    export NO_MKDOCS_2_WARNING=1
+    (cd mkdocs/src && uvx mkdocs build -q -d ../site)
+    (cd mkdocs/src && uvx --from mkdocs-material mkdocs build -q -t material -d ../site-material)
+    prune mkdocs/site
+    prune mkdocs/site-material
+}
+
+for f in "${@:-quarto bookdown jupyterbook mdbook epub texinfo man sphinx mkdocs}"; do
     for g in $f; do "$g"; done
 done

@@ -23,6 +23,9 @@ books=(
   tests/fixtures/bookdown/_book-bs4_book
   tests/fixtures/jupyterbook/html
   tests/fixtures/mdbook/book
+  tests/fixtures/sphinx/html
+  tests/fixtures/mkdocs/site
+  tests/fixtures/mkdocs/site-material
 )
 for book in "${books[@]}"; do
   [[ -d $book ]] || continue

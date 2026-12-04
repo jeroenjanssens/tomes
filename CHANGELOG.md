@@ -77,6 +77,12 @@
   paper's HTML version, with its sections, math, and figures, and its
   abstract.
 - Math in MathML (arXiv's, Wikipedia's, EPUBs') is shown as math.
+- **Sphinx and MkDocs** sites read as books (Python's documentation,
+  pytest, requests, Typer, MkDocs' own): the outline is the site's table
+  of contents. `format = "sphinx"` and `"mkdocs"` in `books.toml`.
+- **`tomes help rg`**: a command's `--help` as a page, with its options as
+  a list (`:help rg` while you read).
+- A link to a folder (`guide/`) is that folder's `index.html`.
 - `gr` fetches the book again now (a feed, Hacker News, a book on the
   web), like `:refresh`.
 - Images on other sites (in web articles and feeds) are shown, and cached.

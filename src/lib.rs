@@ -32,6 +32,7 @@ mod book;
 mod catalog;
 mod cli;
 mod clipboard;
+mod cmdhelp;
 mod config;
 mod feed;
 mod formats;

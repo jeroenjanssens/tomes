@@ -571,6 +571,8 @@ impl Library {
                         Kind::Epub,
                         Kind::Texinfo,
                         Kind::Markdown,
+                        Kind::Sphinx,
+                        Kind::Mkdocs,
                     ]
                     .into_iter()
                     .find(|k| format!("{k:?}") == v)

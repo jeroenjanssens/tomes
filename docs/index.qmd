@@ -124,7 +124,7 @@ tomes search --all 'left join'   # search all your books
 ```
 
 tomes finds out how a book is made: Quarto, bookdown (GitBook and
-`bs4_book`), Jupyter Book 1, mdBook, or Texinfo. Any other web page, like
+`bs4_book`), Jupyter Book 1, mdBook, Sphinx, MkDocs, or Texinfo. Any other web page, like
 a blog post, is read in reader mode: just the article. See [the command
 line](https://tomes.jeroenjanssens.com/user-guide/command-line.html) and
 [Supported formats](https://tomes.jeroenjanssens.com/user-guide/formats.html).

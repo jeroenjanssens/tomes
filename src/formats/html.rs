@@ -249,6 +249,8 @@ impl<'f> Conv<'f> {
             let page =
                 [".html", ".xhtml", ".htm", ".md", ".markdown"].iter().any(|e| path.to_ascii_lowercase().ends_with(e));
             if page || path.ends_with('/') || path.is_empty() {
+                // `getting-started/` (MkDocs's addresses) is its index.html
+                let path = if path.ends_with('/') { format!("{path}index.html") } else { path };
                 Target::Internal { page: path, anchor }
             } else {
                 Target::File(path)

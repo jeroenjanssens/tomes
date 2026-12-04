@@ -1,0 +1,6 @@
+site_name: Fixture Site
+nav:
+  - Home: index.md
+  - Guide:
+      - Installation: guide/install.md
+      - Usage: guide/usage.md

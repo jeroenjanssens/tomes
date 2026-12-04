@@ -126,6 +126,8 @@ enum Cmd {
     Hn { list: Option<String> },
     /// Read Slashdot, with the discussions
     Slashdot,
+    /// A command's --help as a page: `tomes help rg`
+    Help { command: String },
     /// Read Lobsters (lobste.rs), with the discussions
     Lobsters,
     /// Read an arXiv paper: `tomes arxiv 2401.04088` (its HTML version, with
@@ -273,6 +275,10 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
         }
         Some(Cmd::Slashdot) => Some("https://slashdot.org/"),
         Some(Cmd::Lobsters) => Some("https://lobste.rs/"),
+        Some(Cmd::Help { command }) => {
+            man = format!("{}{command}", crate::cmdhelp::PREFIX);
+            Some(man.as_str())
+        }
         Some(Cmd::Arxiv { paper }) => {
             let id = crate::arxiv::paper_of(paper)
                 .with_context(|| format!("{paper:?} isn't an arXiv paper's number (like 2401.04088)"))?;
