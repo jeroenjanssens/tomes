@@ -43,11 +43,13 @@ tomes ~/Books/frankenstein.epub   # an EPUB
 
 `Space o` opens the library, also while you read (and `tomes library`
 from the command line; the first time, `tomes` opens it by itself). It has
-two parts, and `Tab` switches between them:
+three parts, and `Tab` goes to the next one (`Shift-Tab` back):
 
 - **Your books**: the ones you've read, newest first, with how far you are
   (`ch. 5 of 29`, and `✓` when you've reached the last chapter), and the
   ones in your own list and in the cache.
+- **On this computer**: the man pages, the tldr pages, and the info
+  manuals, each one book, with the page you were on (`at jq(1)`).
 - **Discover**: the list of free books.
 
 `j` and `k` move, `Enter` opens a book, and `o` opens it in the browser.

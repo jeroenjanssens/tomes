@@ -430,6 +430,11 @@ fn manuals(dirs: &[PathBuf]) -> (Vec<PathBuf>, std::collections::HashMap<String,
     (found, about)
 }
 
+/// Whether there are info manuals here
+pub fn available() -> bool {
+    !manuals(&info_dirs()).0.is_empty()
+}
+
 /// All info manuals, as one book: `bash/Top.html` is the Top node of the
 /// Bash manual, and references between manuals are links
 pub struct InfoCollection {

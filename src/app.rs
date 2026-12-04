@@ -2458,6 +2458,10 @@ impl App {
     /// The library page: your books and the list of free books
     pub fn open_library(&mut self) {
         let key = self.book.source.key();
+        // Where you are, so the page shows it
+        if key != crate::source::NO_BOOK {
+            self.save_state();
+        }
         let lib = crate::libpage::Library::new(&self.state, &key, key == crate::source::NO_BOOK);
         self.mode = Mode::Library(Box::new(lib));
         self.needs_clear = true;

@@ -412,6 +412,11 @@ fn manpath() -> Vec<PathBuf> {
     path.split(':').filter(|d| !d.is_empty()).map(PathBuf::from).collect()
 }
 
+/// Whether there are man pages here (a directory in the man path exists)
+pub fn available() -> bool {
+    manpath().iter().any(|d| d.is_dir())
+}
+
 /// Every man page file: `name.section` → path, the first in the man path
 /// winning (as `man` does)
 fn index(dirs: &[PathBuf]) -> BTreeMap<(String, String), PathBuf> {

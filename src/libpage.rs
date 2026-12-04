@@ -16,7 +16,66 @@ use crate::theme::Theme;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Section {
     Yours,
+    /// Man pages, tldr pages, info manuals
+    Computer,
     Discover,
+}
+
+impl Section {
+    const ALL: [Section; 3] = [Section::Yours, Section::Computer, Section::Discover];
+
+    fn name(self) -> &'static str {
+        match self {
+            Section::Yours => "Your books",
+            Section::Computer => "On this computer",
+            Section::Discover => "Discover",
+        }
+    }
+
+    /// The next tab (or the one before)
+    fn step(self, back: bool) -> Section {
+        let i = Self::ALL.iter().position(|s| *s == self).unwrap_or(0);
+        let n = Self::ALL.len();
+        Self::ALL[if back { (i + n - 1) % n } else { (i + 1) % n }]
+    }
+}
+
+/// The collections on this computer: (location, title, what)
+fn collections() -> Vec<(&'static str, &'static str, &'static str)> {
+    let mut v = Vec::new();
+    if crate::man::available() {
+        v.push((crate::man::PREFIX, "Man pages", "Every man page on this computer, by section"));
+    }
+    v.push((crate::tldr::PREFIX, "tldr pages", "The common uses of commands, with examples"));
+    if crate::info::available() {
+        v.push((crate::info::PREFIX, "Info manuals", "The GNU manuals and others that `info` reads"));
+    }
+    v
+}
+
+/// The page you were on in a collection: `jq.1.html` is `jq(1)`,
+/// `common/tar.md` is `tar`, `bash/Shell-Syntax.html` is `bash: Shell Syntax`
+fn page_label(page: &str) -> Option<String> {
+    let stem = page.trim_end_matches(".html").trim_end_matches(".md");
+    if stem == "index" || stem.ends_with("/index") || stem.starts_with("section-") {
+        return None;
+    }
+    if page.ends_with(".md") {
+        return stem.rsplit('/').next().map(String::from);
+    }
+    if let Some((manual, node)) = stem.split_once('/') {
+        return Some(format!("{manual}: {}", node.replace('-', " ")));
+    }
+    let (name, section) = crate::man::parse_spec(stem);
+    Some(match section {
+        Some(s) => format!("{name}({s})"),
+        None => name,
+    })
+}
+
+/// Keys of collections (and of their pages, as older versions saved them)
+fn is_collection(key: &str) -> bool {
+    key == crate::info::PREFIX || key.starts_with(crate::man::PREFIX) || key.starts_with(crate::tldr::PREFIX)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -65,6 +124,7 @@ pub struct Library {
     pub section: Section,
     pub view: View,
     pub yours: Vec<Item>,
+    pub computer: Vec<Item>,
     pub discover: Vec<Item>,
     pub query: String,
     /// Typing in the filter (after `/`)
@@ -164,7 +224,7 @@ impl Library {
         let known: Vec<Item> = books.iter().map(item).collect();
         for (key, b) in &state.books {
             let Some(location) = &b.location else { continue };
-            if location == crate::source::NO_BOOK {
+            if location == crate::source::NO_BOOK || is_collection(key) {
                 continue;
             }
             let mut it = match known.iter().find(|it| it.key.as_deref() == Some(key)) {
@@ -205,7 +265,50 @@ impl Library {
             }
         }
         yours.sort_by_key(|it| std::cmp::Reverse((it.current, it.opened)));
-        let section = if yours.iter().any(|it| it.in_state) { Section::Yours } else { Section::Discover };
+        // On this computer: one entry per collection, with where you were
+        let computer: Vec<Item> = collections()
+            .into_iter()
+            .map(|(location, title, what)| {
+                let b = state.books.get(location);
+                Item {
+                    entry: Entry {
+                        title: title.into(),
+                        edition: None,
+                        authors: Vec::new(),
+                        publisher: None,
+                        year: None,
+                        url: location.into(),
+                        format: None,
+                        topics: Vec::new(),
+                        language: None,
+                        license: None,
+                        cover: None,
+                        description: Some(what.into()),
+                        mine: false,
+                    },
+                    location: location.into(),
+                    key: Some(location.into()),
+                    progress: b
+                        .and_then(|b| b.at.as_ref())
+                        .and_then(|at| page_label(&at.page))
+                        .map(|p| format!("at {p}")),
+                    finished: false,
+                    built_in: false,
+                    current: current == location,
+                    in_state: b.is_some_and(|b| b.location.is_some()),
+                    cached: false,
+                    opened: b.map(|b| b.opened).unwrap_or(0),
+                }
+            })
+            .collect();
+        // The tab with the book you're reading, or your books if you have any
+        let section = if computer.iter().any(|it| it.current) {
+            Section::Computer
+        } else if yours.iter().any(|it| it.in_state) {
+            Section::Yours
+        } else {
+            Section::Discover
+        };
         let view = match state.library_view.as_deref() {
             Some("grid") => View::Grid,
             _ => View::List,
@@ -214,6 +317,7 @@ impl Library {
             section,
             view,
             yours,
+            computer,
             discover,
             query: String::new(),
             typing: false,
@@ -238,8 +342,13 @@ impl Library {
     }
 
     pub fn items(&self) -> &[Item] {
-        match self.section {
+        self.section_items(self.section)
+    }
+
+    fn section_items(&self, section: Section) -> &[Item] {
+        match section {
             Section::Yours => &self.yours,
+            Section::Computer => &self.computer,
             Section::Discover => &self.discover,
         }
     }
@@ -447,7 +556,7 @@ impl Library {
                 }
             }
             KeyCode::Tab | KeyCode::BackTab => {
-                self.section = if self.section == Section::Yours { Section::Discover } else { Section::Yours };
+                self.section = self.section.step(k.code == KeyCode::BackTab);
                 self.selected = 0;
                 self.scroll = 0;
             }
@@ -549,9 +658,8 @@ impl Library {
         }
         // The tabs
         let mut x = put(buf, x0, area.y, w, "Library  ", accent.add_modifier(Modifier::BOLD));
-        for (s, name, n) in
-            [(Section::Yours, "Your books", self.yours.len()), (Section::Discover, "Discover", self.discover.len())]
-        {
+        for s in Section::ALL {
+            let (name, n) = (s.name(), self.section_items(s).len());
             let st = if s == self.section { base.add_modifier(Modifier::BOLD | Modifier::UNDERLINED) } else { dim };
             x = put(buf, x, area.y, (x0 + w).saturating_sub(x), &format!("{name} ({n})"), st);
             x = put(buf, x, area.y, (x0 + w).saturating_sub(x), "   ", base);
@@ -604,6 +712,8 @@ impl Library {
                 "No books match. Esc clears the filters.".to_string()
             } else if self.section == Section::Yours {
                 "No books yet. Tab shows the list of free books; / and a URL or a path opens any book.".to_string()
+            } else if self.section == Section::Computer {
+                "No man pages or info manuals found.".to_string()
             } else {
                 "No books in the list.".to_string()
             };
@@ -678,7 +788,13 @@ impl Library {
                 detail.push(it.entry.topics.join(", "));
             }
             if detail.is_empty() {
-                detail.push(it.location.clone());
+                detail.push(
+                    it.entry
+                        .description
+                        .clone()
+                        .filter(|_| self.section == Section::Computer)
+                        .unwrap_or_else(|| it.location.clone()),
+                );
             }
             let dw = w.saturating_sub(3) as usize;
             put(buf, x0 + 3, y + 1, dw as u16, &truncate(&detail.join(" · "), dw), st.patch(theme.dim()));
@@ -695,10 +811,7 @@ impl Library {
             None => {
                 let close = if self.no_book { "q quit" } else { "q back to the book" };
                 let remove = if self.section == Section::Yours { " · d remove" } else { "" };
-                let other = match self.section {
-                    Section::Yours => "Discover",
-                    Section::Discover => "Your books",
-                };
+                let other = self.section.step(false).name();
                 let view = if self.view == View::List { "grid" } else { "list" };
                 format!("Enter open · Ctrl-p search your books · Tab {other} · v {view}{remove} · {close}")
             }
@@ -952,6 +1065,34 @@ mod tests {
         for c in s.chars() {
             key(lib, KeyCode::Char(c));
         }
+    }
+
+    #[test]
+    fn collections_on_this_computer() {
+        let mut state = State::default();
+        for key in ["tldr:", "man:", "man:jq.1", "tldr:tar"] {
+            let st = state.books.entry(key.into()).or_default();
+            st.location = Some(key.into());
+        }
+        state.books.get_mut("tldr:").unwrap().at =
+            Some(crate::config::Location { page: "common/tar.md".into(), unit: 0, offset: 0 });
+        let mut lib = Library::new(&state, "tldr:", false);
+        // The collections, and their pages as older versions saved them,
+        // aren't your books
+        assert!(lib.yours.iter().all(|it| !it.key.as_deref().is_some_and(is_collection)));
+        assert_eq!(lib.section, Section::Computer);
+        let tldr = lib.computer.iter().find(|it| it.location == "tldr:").unwrap();
+        assert!(tldr.current);
+        assert_eq!(tldr.progress.as_deref(), Some("at tar"));
+        // Tab goes through the three, Shift-Tab back
+        key(&mut lib, KeyCode::Tab);
+        assert_eq!(lib.section, Section::Discover);
+        key(&mut lib, KeyCode::BackTab);
+        key(&mut lib, KeyCode::BackTab);
+        assert_eq!(lib.section, Section::Yours);
+        assert_eq!(page_label("jq.1.html").as_deref(), Some("jq(1)"));
+        assert_eq!(page_label("bash/Shell-Syntax.html").as_deref(), Some("bash: Shell Syntax"));
+        assert_eq!(page_label("index.html"), None);
     }
 
     #[test]

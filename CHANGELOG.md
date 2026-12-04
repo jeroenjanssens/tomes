@@ -14,6 +14,10 @@
 - **All info manuals as one book**: `tomes info` (or `:info` with a
   name) has every manual, with their chapters in the outline; `Ctrl-p`
   searches all of them, and references to another manual are links.
+- **On this computer**, a part of the library (`Space o`, then `Tab`):
+  the man pages, the tldr pages, and the info manuals, one entry each,
+  with the page you were on. Man pages and tldr pages you read no longer
+  show up one by one under Your books.
 - Books with a very long outline (like the man pages) open quickly: the
   outline was slow to build for 29,000 entries.
 - When you jump to a page that's out of view in the outline, the outline
