@@ -71,6 +71,10 @@
   a table that's wider than the text scrolls, `zh` and `zl` the one at the
   cursor, the mouse the one under it. It gets a scroll bar at its bottom,
   and the line with its language and buttons stays put.
+- **Info files**: `tomes info bash` (or `tomes sed.info`) reads the
+  manuals that `info` and Emacs read, also split ones, with their
+  outline, menus and cross-references as links, examples, tables, and
+  footnotes.
 - **Markdown files**: `tomes notes.md`, or a directory of Markdown files
   as a book (a page per file).
 - **Your own list**: a `books.toml` next to `config.toml` adds private

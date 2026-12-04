@@ -33,6 +33,7 @@ mod clipboard;
 mod config;
 mod formats;
 mod images;
+mod info;
 mod keys;
 mod layout;
 mod libpage;

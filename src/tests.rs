@@ -1281,3 +1281,40 @@ fn plain_markdown_files() {
     assert_eq!(one.order, ["guide.md"]);
     assert_eq!(one.info.title, "The Guide");
 }
+
+// ---------------------------------------------------------------- info
+
+#[test]
+fn info_files_one_and_split() {
+    for f in ["tests/fixtures/texinfo/info/fixture.info", "tests/fixtures/texinfo/info-split/fixture.info"] {
+        let path = root().join(f);
+        let mut book = Book::open(crate::source::open_location(path.to_str().unwrap()).unwrap()).unwrap();
+        book.load_all_now();
+        assert_eq!(book.format.name(), "Info", "{f}");
+        assert_eq!(book.info.title, "The Fixture Manual", "{f}");
+        let entries: Vec<(Option<&str>, &str, u8)> =
+            book.entries().iter().map(|c| (c.number.as_deref(), c.title.as_str(), c.depth)).collect();
+        assert_eq!(
+            entries,
+            [
+                (None, "The Fixture Manual", 0),
+                (Some("1"), "Introduction", 0),
+                (Some("1.1"), "Details", 1),
+                (Some("2"), "Usage", 0)
+            ],
+            "{f}: the index isn't in the outline"
+        );
+        let intro = &book.parsed["Introduction.html"];
+        assert!(intro.blocks.iter().any(|b| matches!(b, Block::Heading { number: Some(n), .. } if n == "1")));
+        assert!(intro.blocks.iter().any(|b| matches!(b, Block::Code { .. })), "the example");
+        assert_eq!(intro.footnotes.len(), 1, "{f}");
+        assert!(intro
+            .links
+            .iter()
+            .any(|l| matches!(&l.target, Target::Internal { page, .. } if page == "Details.html")));
+        assert!(book.parsed["Details.html"]
+            .blocks
+            .iter()
+            .any(|b| matches!(b, Block::DefList(items) if items.len() == 2)));
+    }
+}

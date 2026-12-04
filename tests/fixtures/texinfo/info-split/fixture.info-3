@@ -1,0 +1,14 @@
+This is fixture.info, produced by makeinfo version 7.3 from
+fixture.texi.
+
+
+File: fixture.info,  Node: Details,  Up: Introduction
+
+1.1 Details
+===========
+
+‘-n’
+     Do nothing.
+‘-v’
+     Say what happens.
+

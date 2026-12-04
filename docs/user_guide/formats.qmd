@@ -67,6 +67,15 @@ navigation panels and the index are left out. A manual as one page
 (`makeinfo --no-split`) works too. Several GNU manuals are in the
 library's list.
 
+## Info files
+
+The manuals that `info` and Emacs read are on your computer too, as
+`.info` files (also split in parts, or `.gz`). `tomes info bash` finds the
+manual in `INFOPATH` and the usual places (Homebrew's too), and `tomes
+sed.info` reads a file. Every node is a page, the outline follows the
+manual's chapters and sections, and menus and cross-references are links;
+`:info bash` opens one while you read.
+
 ## Man pages
 
 `tomes man jq` reads a man page; see [Other books](other-books.qmd#man-pages).

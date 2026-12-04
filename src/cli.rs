@@ -103,6 +103,8 @@ enum Cmd {
     },
     /// Open the library: your books, and free books to read
     Library,
+    /// Read an info manual: `tomes info sed` (or a file, `tomes info sed.info`)
+    Info { manual: String },
     /// Read a man page: `tomes man jq`, `tomes man 1 printf`
     Man {
         /// The page, after its section if you like
@@ -225,6 +227,10 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
     let man;
     let location = match &cli.command {
         Some(Cmd::Open { location }) => Some(location.as_str()),
+        Some(Cmd::Info { manual }) => {
+            man = format!("{}{manual}", crate::info::PREFIX);
+            Some(man.as_str())
+        }
         Some(Cmd::Man { page }) => {
             man = match page.as_slice() {
                 [section, name] if section.chars().next().is_some_and(|c| c.is_ascii_digit()) => {

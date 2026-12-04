@@ -139,6 +139,7 @@ pub fn all() -> &'static [&'static dyn Format] {
         &mdbook::MdBook,
         &man::Man,
         &markdown::Markdown,
+        &markdown::Info,
         &texinfo::Texinfo,
         &generic::Generic,
     ]

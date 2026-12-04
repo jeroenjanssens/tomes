@@ -503,6 +503,9 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
     if let Some(spec) = location.strip_prefix(crate::man::PREFIX) {
         return Ok(std::sync::Arc::new(crate::man::ManSource::new(spec)?));
     }
+    if let Some(spec) = location.strip_prefix(crate::info::PREFIX) {
+        return Ok(std::sync::Arc::new(crate::info::InfoSource::new(spec)?));
+    }
     let expanded = match location.strip_prefix("~/") {
         Some(rest) => dirs::home_dir().map(|h| h.join(rest)).unwrap_or_else(|| PathBuf::from(location)),
         None => PathBuf::from(location),
@@ -515,6 +518,10 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
     }
     if let Some(epub) = expanded.is_dir().then(|| single_epub(&expanded)).flatten() {
         return Ok(std::sync::Arc::new(EpubSource::new(&epub)?));
+    }
+    let name = expanded.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    if expanded.is_file() && (name.ends_with(".info") || name.ends_with(".info.gz")) {
+        return Ok(std::sync::Arc::new(crate::info::InfoSource::new(&expanded.display().to_string())?));
     }
     if expanded.is_file() && is_markdown(&expanded) || expanded.is_dir() && markdown_dir(&expanded) {
         return Ok(std::sync::Arc::new(MarkdownSource::new(&expanded)?));

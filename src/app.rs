@@ -3653,6 +3653,10 @@ impl App {
             "toc" | "chapters" => self.open_chapters(),
             "refresh" => self.refresh_book(),
             "reload" => self.reload_config(),
+            "info" if !arg.is_empty() => {
+                self.remember_book();
+                self.open_book(&format!("{}{arg}", crate::info::PREFIX));
+            }
             "info" => {
                 let b = &self.book;
                 let pages = b.order.len();

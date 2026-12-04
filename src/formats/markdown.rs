@@ -13,6 +13,9 @@ use crate::source::Source;
 
 pub struct Markdown;
 
+/// Info files (`info.rs` makes their HTML the same way)
+pub struct Info;
+
 /// Markdown as an HTML page, with `files` (path, title) listed for the outline
 pub fn to_html(markdown: &str, files: &[(String, String)]) -> String {
     use pulldown_cmark::{html, Options, Parser};
@@ -112,26 +115,7 @@ impl Format for Markdown {
     }
 
     fn book_info(&self, doc: &Html, href: &str, _source: &dyn Source) -> BookInfo {
-        let mut info = BookInfo::default();
-        for a in doc.select(&sel("nav#tomes-files a")) {
-            let Some(link) = a.value().attr("href") else { continue };
-            let title = squash(&text_of(*a));
-            info.chapters.push(Chapter {
-                href: resolve_path(href, link),
-                number: None,
-                title,
-                is_part: false,
-                depth: 0,
-                anchor: None,
-            });
-        }
-        info.title = doc
-            .select(&sel("title"))
-            .next()
-            .map(|t| squash(&text_of(*t)))
-            .filter(|t| !t.is_empty())
-            .unwrap_or_else(|| href.trim_end_matches(".md").to_string());
-        info
+        book_info(doc, href)
     }
 
     fn content<'a>(&self, doc: &'a Html) -> Option<NodeRef<'a, Node>> {
@@ -158,6 +142,77 @@ impl Format for Markdown {
 
     fn highlighting(&self) -> super::highlight::Highlighting {
         super::highlight::Highlighting::None
+    }
+}
+
+impl Format for Info {
+    fn name(&self) -> &'static str {
+        "Info"
+    }
+
+    fn detect(&self, doc: &Html) -> u8 {
+        let made = doc.select(&sel("meta[name=generator]")).any(|m| m.value().attr("content") == Some("tomes info"));
+        if made {
+            100
+        } else {
+            0
+        }
+    }
+
+    fn book_info(&self, doc: &Html, href: &str, _source: &dyn Source) -> BookInfo {
+        book_info(doc, href)
+    }
+
+    fn content<'a>(&self, doc: &'a Html) -> Option<NodeRef<'a, Node>> {
+        doc.select(&sel("main")).next().map(|m| *m)
+    }
+
+    fn highlighting(&self) -> super::highlight::Highlighting {
+        super::highlight::Highlighting::None
+    }
+}
+
+/// `2.1 Overview` → (`2.1`, `Overview`)
+fn split_number(t: &str) -> (Option<String>, String) {
+    match t.split_once(' ') {
+        Some((n, rest))
+            if n.chars().next().is_some_and(|c| c.is_ascii_digit())
+                && n.chars().all(|c| c.is_ascii_digit() || c == '.') =>
+        {
+            (Some(n.trim_end_matches('.').to_string()), rest.trim().to_string())
+        }
+        _ => (None, t.to_string()),
+    }
+}
+
+/// The outline from `nav#tomes-files`: a link per page, with its depth
+fn book_info(doc: &Html, href: &str) -> BookInfo {
+    {
+        let mut info = BookInfo::default();
+        for a in doc.select(&sel("nav#tomes-files a")) {
+            let Some(link) = a.value().attr("href") else { continue };
+            let depth = a
+                .parent()
+                .and_then(|li| li.value().as_element().and_then(|e| e.attr("data-depth")))
+                .and_then(|d| d.parse().ok())
+                .unwrap_or(0);
+            let (number, title) = split_number(&squash(&text_of(*a)));
+            info.chapters.push(Chapter {
+                href: resolve_path(href, link),
+                number,
+                title,
+                is_part: false,
+                depth,
+                anchor: None,
+            });
+        }
+        info.title = doc
+            .select(&sel("title"))
+            .next()
+            .map(|t| squash(&text_of(*t)))
+            .filter(|t| !t.is_empty())
+            .unwrap_or_else(|| href.trim_end_matches(".md").to_string());
+        info
     }
 }
 

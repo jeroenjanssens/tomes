@@ -1,0 +1,21 @@
+This is fixture.info, produced by makeinfo version 7.3 from
+fixture.texi.
+
+
+File: fixture.info,  Node: Introduction,  Next: Usage,  Prev: Top,  Up: Top
+
+1 Introduction
+**************
+
+The fixture has an example and a footnote(1).  See *note Details::.
+
+     fixture --run input.txt
+
+* Menu:
+
+* Details::
+
+   ---------- Footnotes ----------
+
+   (1) The footnote's text.
+

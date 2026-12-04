@@ -77,6 +77,11 @@ texinfo() {
     "$makeinfo" --html -o texinfo/html texinfo/src/fixture.texi
     mkdir -p texinfo/mono
     "$makeinfo" --html --no-split -o texinfo/mono/fixture.html texinfo/src/fixture.texi
+    # As info files: one, and split in parts (with an indirect table)
+    rm -rf texinfo/info texinfo/info-split
+    mkdir -p texinfo/info texinfo/info-split
+    "$makeinfo" --no-split -o texinfo/info/fixture.info texinfo/src/fixture.texi
+    "$makeinfo" --split-size=300 -o texinfo/info-split/fixture.info texinfo/src/fixture.texi
 }
 
 # Man pages: mandoc's HTML of grep(1) and sed(1) (one links the other),
