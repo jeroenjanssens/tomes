@@ -15,7 +15,6 @@ use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
 use crate::app::{dialog_rect, picker_rect, App, Focus, Mode, PickerKind, ScreenLink};
-use crate::keys::Action;
 use crate::layout::{Edge, Layout, Line};
 use crate::search;
 use crate::style::Element;
@@ -1105,115 +1104,7 @@ impl App {
 
     pub fn help_lines(&self) -> Vec<(String, String)> {
         let mut out = Vec::new();
-        let groups: &[(&str, &[Action])] = &[
-            (
-                "Moving",
-                &[
-                    Action::Down,
-                    Action::Up,
-                    Action::HalfDown,
-                    Action::HalfUp,
-                    Action::PageDown,
-                    Action::PageUp,
-                    Action::ScrollDown,
-                    Action::ScrollUp,
-                    Action::Top,
-                    Action::Bottom,
-                    Action::Percent,
-                    Action::ScreenTop,
-                    Action::ScreenMiddle,
-                    Action::ScreenBottom,
-                    Action::Center,
-                    Action::CursorTop,
-                    Action::CursorBottom,
-                    Action::NextPara,
-                    Action::PrevPara,
-                    Action::NextSection,
-                    Action::PrevSection,
-                    Action::NextBlock,
-                    Action::PrevBlock,
-                    Action::NextFigure,
-                    Action::PrevFigure,
-                    Action::NextChapter,
-                    Action::PrevChapter,
-                    Action::ScrollLeft,
-                    Action::ScrollRight,
-                ],
-            ),
-            (
-                "Searching",
-                &[
-                    Action::Search,
-                    Action::SearchNext,
-                    Action::SearchPrev,
-                    Action::SearchWord,
-                    Action::Find,
-                    Action::FindAll,
-                    Action::Chapters,
-                    Action::OpenBook,
-                    Action::ManPage,
-                    Action::ManPages,
-                    Action::Tldr,
-                    Action::FullArticle,
-                    Action::Refresh,
-                ],
-            ),
-            (
-                "Links and references",
-                &[
-                    Action::Open,
-                    Action::LinkHints,
-                    Action::CopyUrlHints,
-                    Action::NextLink,
-                    Action::PrevLink,
-                    Action::Peek,
-                    Action::Back,
-                    Action::Forward,
-                    Action::OpenWeb,
-                ],
-            ),
-            (
-                "Copying and running commands",
-                &[
-                    Action::YankCommands,
-                    Action::YankOutput,
-                    Action::YankBlock,
-                    Action::YankLine,
-                    Action::CopyHints,
-                    Action::Visual,
-                    Action::Highlights,
-                    Action::Commands,
-                    Action::Send,
-                    Action::SendRun,
-                    Action::ChooseTarget,
-                    Action::ToggleTerminal,
-                    Action::FocusTerminal,
-                ],
-            ),
-            ("Folding", &[Action::FoldToggle, Action::FoldOpen, Action::FoldClose, Action::FoldAll, Action::UnfoldAll]),
-            ("Marks and bookmarks", &[Action::SetMark, Action::GotoMark, Action::Bookmark, Action::Bookmarks]),
-            (
-                "Looks",
-                &[
-                    Action::ToggleSidebar,
-                    Action::FocusSidebar,
-                    Action::ToggleColors,
-                    Action::ToggleDark,
-                    Action::PickScheme,
-                    Action::PickStyle,
-                    Action::ToggleImages,
-                    Action::ToggleOutlineWrap,
-                    Action::ToggleOutlineMarks,
-                    Action::ResetWidth,
-                    Action::Toggles,
-                    Action::ToggleCodeStyle,
-                    Action::ToggleMouse,
-                    Action::WiderText,
-                    Action::NarrowerText,
-                ],
-            ),
-            ("Other", &[Action::Command, Action::Help, Action::Quit]),
-        ];
+        let groups = crate::keys::groups();
         for (title, actions) in groups {
             out.push((format!("# {title}"), String::new()));
             for a in *actions {

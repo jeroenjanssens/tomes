@@ -93,7 +93,7 @@ a book, and also works over SSH.
 - **Math** drawn as images where the terminal shows them, and as Unicode
   everywhere else (∑ᵢ₌₁ⁿ xᵢ, α ≤ β).
 - **Vim keys**, and the mouse when you want it (`Space m` turns it off).
-  Press `?` for all keys.
+  Press `?` for every command (type to find one).
 
 ## Install
 

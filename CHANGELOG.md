@@ -52,7 +52,8 @@
   opens that story.
 - **A command palette**: `Ctrl-p`, then `>` (or `Space p`), lists every
   command and setting with its name, keys, and whether it's on; type to
-  narrow it down, `Enter` runs one. The ones you used last come first. Light or dark is in `Space T` now too.
+  narrow it down, `Enter` runs one. The ones you used last come first. `?` opens it too, with every command
+  by group; `F1` shows the keys on one page, as `?` did. Light or dark is in `Space T` now too.
 - **`[keys]` is written action = keys**: `next-chapter = ["ctrl-n", "g
   t"]` gives the action these keys instead of its own, and `[]` none. The
   way 0.2.0 had it (`"ctrl-n" = "next-chapter"`) still works and adds a

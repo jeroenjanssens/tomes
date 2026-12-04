@@ -2297,30 +2297,28 @@ impl App {
             words.iter().all(|w| hay.contains(w.as_str()))
         };
         let mut found: Vec<(bool, PickItem)> = Vec::new();
-        for &a in Action::ALL {
+        let groups = crate::keys::groups();
+        // In the help screen's groups, in their order
+        for (group, &a) in groups.iter().flat_map(|(g, acts)| acts.iter().map(move |a| (*g, a))) {
             if matches!(a, Action::Commands | Action::Command) {
                 continue;
             }
+            // `Looks · toggle-dark · Space l · dark`
             let keys = self.keymap.keys_for(a);
-            let mut detail = vec![a.name().to_string()];
+            let mut detail = vec![group.to_string(), a.name().to_string()];
             if !keys.is_empty() {
                 detail.push(keys.join("  "));
             }
             if let Some(s) = self.setting_of(a) {
                 detail.push(s);
             }
-            let hay = format!("{} {}", a.help(), detail.join(" "));
-            if matches(&hay) {
+            let detail = detail.join(" · ");
+            if matches(&format!("{} {detail}", a.help())) {
                 let first = words.first().is_some_and(|w| a.name().starts_with(w.as_str()));
                 let icon = if self.setting_of(a).is_some() { "⚙" } else { "›" };
                 found.push((
                     first,
-                    PickItem {
-                        icon: icon.into(),
-                        text: a.help().into(),
-                        detail: detail.join(" · "),
-                        action: PickAction::Run(a),
-                    },
+                    PickItem { icon: icon.into(), text: a.help().into(), detail, action: PickAction::Run(a) },
                 ));
             }
         }

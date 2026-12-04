@@ -55,14 +55,15 @@ chapter:
 ctrl-d #! literal: false, hold: 1.5
 ```
 
-Press `?` for all keys:
+Press `?` for every command, with its keys; type a few words to find one,
+and `Enter` runs it (`F1` shows all keys on one page):
 
 ```{term}
 #| fullscreen: true
-? #! enter: false, hold: 1
+? #! enter: false, hold: 1.5
 ```
 
-`Esc` closes the help, `q` quits. Next time, `tomes` without arguments opens
+`Esc` closes it, `q` quits. Next time, `tomes` without arguments opens
 the book where you left off. Without any book, it shows a list of free books
 to pick from (see [Other books](other-books.qmd)).
 
@@ -84,7 +85,7 @@ The essential keys:
 | `gf` `gr` | A feed item's full article; fetch the feed again |
 | `v` then `h` or `n` `Space h` | Highlight lines or add a note, list them |
 | `Space T` | Settings to switch on and off |
-| `?` `q` | Help, quit |
+| `?` `F1` `q` | Every command, all keys, quit |
 
 ```{term}
 #| include: false

@@ -96,8 +96,8 @@ actions! {
     Visual => "visual", "Select lines (y copies, h highlights, n adds a note)";
     Highlights => "highlights", "Your highlights and notes in this book";
     Command => "command", "Command line";
-    Commands => "commands", "Every command, by name (also Ctrl-p, then >)";
-    Help => "help", "Show the keys";
+    Commands => "commands", "Every command, by name and group (also Ctrl-p, then >)";
+    Help => "help", "The keys on one page (also in the outline, the library, the terminal)";
     Quit => "quit", "Quit";
     ToggleSidebar => "toggle-sidebar", "Show or hide the outline";
     FocusSidebar => "focus-sidebar", "Move to the outline";
@@ -175,6 +175,121 @@ impl KeyValue {
             KeyValue::Many(ks) => ks.clone(),
         }
     }
+}
+
+/// The actions by group, as the help screen and the command palette show
+/// them
+pub fn groups() -> &'static [(&'static str, &'static [Action])] {
+    &[
+        (
+            "Moving",
+            &[
+                Action::Down,
+                Action::Up,
+                Action::HalfDown,
+                Action::HalfUp,
+                Action::PageDown,
+                Action::PageUp,
+                Action::ScrollDown,
+                Action::ScrollUp,
+                Action::Top,
+                Action::Bottom,
+                Action::Percent,
+                Action::ScreenTop,
+                Action::ScreenMiddle,
+                Action::ScreenBottom,
+                Action::Center,
+                Action::CursorTop,
+                Action::CursorBottom,
+                Action::NextPara,
+                Action::PrevPara,
+                Action::NextSection,
+                Action::PrevSection,
+                Action::NextBlock,
+                Action::PrevBlock,
+                Action::NextFigure,
+                Action::PrevFigure,
+                Action::NextChapter,
+                Action::PrevChapter,
+                Action::ScrollLeft,
+                Action::ScrollRight,
+            ],
+        ),
+        (
+            "Searching",
+            &[
+                Action::Search,
+                Action::SearchNext,
+                Action::SearchPrev,
+                Action::SearchWord,
+                Action::Find,
+                Action::FindAll,
+                Action::Chapters,
+                Action::OpenBook,
+                Action::ManPage,
+                Action::ManPages,
+                Action::Tldr,
+                Action::FullArticle,
+                Action::Refresh,
+            ],
+        ),
+        (
+            "Links and references",
+            &[
+                Action::Open,
+                Action::LinkHints,
+                Action::CopyUrlHints,
+                Action::NextLink,
+                Action::PrevLink,
+                Action::Peek,
+                Action::Back,
+                Action::Forward,
+                Action::OpenWeb,
+            ],
+        ),
+        (
+            "Copying and running commands",
+            &[
+                Action::YankCommands,
+                Action::YankOutput,
+                Action::YankBlock,
+                Action::YankLine,
+                Action::CopyHints,
+                Action::Visual,
+                Action::Highlights,
+                Action::Commands,
+                Action::Send,
+                Action::SendRun,
+                Action::ChooseTarget,
+                Action::ToggleTerminal,
+                Action::FocusTerminal,
+            ],
+        ),
+        ("Folding", &[Action::FoldToggle, Action::FoldOpen, Action::FoldClose, Action::FoldAll, Action::UnfoldAll]),
+        ("Marks and bookmarks", &[Action::SetMark, Action::GotoMark, Action::Bookmark, Action::Bookmarks]),
+        (
+            "Looks",
+            &[
+                Action::ToggleSidebar,
+                Action::FocusSidebar,
+                Action::ToggleColors,
+                Action::ToggleDark,
+                Action::PickScheme,
+                Action::PickStyle,
+                Action::ToggleImages,
+                Action::ToggleOutlineWrap,
+                Action::ToggleOutlineMarks,
+                Action::ResetWidth,
+                Action::Toggles,
+                Action::ToggleCodeStyle,
+                Action::ToggleMouse,
+                Action::ToggleSmoothScroll,
+                Action::WiderText,
+                Action::NarrowerText,
+            ],
+        ),
+        ("Other", &[Action::Command, Action::Help, Action::Quit]),
+    ]
 }
 
 pub struct Keymap {
@@ -260,7 +375,7 @@ const VIM: &[(&str, Action)] = &[
     ("V", Action::Visual),
     ("v", Action::Visual),
     (":", Action::Command),
-    ("?", Action::Help),
+    ("?", Action::Commands),
     ("f1", Action::Help),
     ("q", Action::Quit),
     ("<leader> e", Action::ToggleSidebar),
@@ -560,5 +675,16 @@ mod tests {
         assert!(p.iter().any(|x| x.starts_with("[keys]: open-web has no key")), "{p:?}");
         assert!(!p.iter().any(|x| x.contains("half-up")), "[] on purpose: {p:?}");
         assert!(Keymap::problems("vim", &HashMap::new()).is_empty());
+    }
+
+    #[test]
+    fn every_action_is_in_a_group() {
+        let grouped: Vec<Action> = groups().iter().flat_map(|(_, a)| a.iter().copied()).collect();
+        let missing: Vec<&str> = Action::ALL.iter().filter(|a| !grouped.contains(a)).map(|a| a.name()).collect();
+        assert!(missing.is_empty(), "not in a group: {missing:?}");
+        let mut twice: Vec<&str> =
+            grouped.iter().filter(|a| grouped.iter().filter(|b| b == a).count() > 1).map(|a| a.name()).collect();
+        twice.dedup();
+        assert!(twice.is_empty(), "in two groups: {twice:?}");
     }
 }
