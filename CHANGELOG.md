@@ -61,6 +61,9 @@
   `:set terminal=right`, `:set clipboard=osc52`, `:set keys=less`, with
   what they are now. `:save` writes the settings you changed into
   `config.toml` (only those lines).
+- `tomes keys` lists every action with its keys. `tomes config --check`
+  says when a key keeps others from working (`g` alone hides `gg`), and
+  when an action lost all its keys.
 - `gr` fetches the book again now (a feed, Hacker News, a book on the
   web), like `:refresh`.
 - Images on other sites (in web articles and feeds) are shown, and cached.

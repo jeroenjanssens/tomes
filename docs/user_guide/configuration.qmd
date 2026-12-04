@@ -61,6 +61,11 @@ spaces between its keys (`"g g"`, `"z a"`). `<leader>` is `Space` (or `,`
 with the `less` preset). A key you give an action does nothing else
 anymore.
 
+`tomes keys` lists every action with its keys, as they are after your
+`[keys]`. `tomes config --check` also says when a key of yours keeps others
+from working (`g` alone would make `gg` impossible), and when an action
+lost all its keys to other actions.
+
 `[keys]` written the way 0.2.0 had it, a key and its action (`"ctrl-n" =
 "next-chapter"`), still works and adds that key; `tomes config --check`
 shows how to write it the new way.

@@ -119,6 +119,8 @@ enum Cmd {
         #[arg(num_args = 0..=2)]
         page: Vec<String>,
     },
+    /// List every action with its keys (after `[keys]` in the configuration)
+    Keys,
     /// Read Hacker News, with the discussions: the front page, or `new`,
     /// `ask`, `show`
     Hn { list: Option<String> },
@@ -642,6 +644,19 @@ fn run(profile: &Profile) -> Result<()> {
             }
             return Ok(());
         }
+        Some(Cmd::Keys) => {
+            let (km, _) = keys::Keymap::new(&config.keys_preset, &config.keys);
+            for &a in keys::Action::ALL {
+                let ks = km.keys_for(a);
+                say!(
+                    "{:<22} {:<24} {}",
+                    a.name(),
+                    if ks.is_empty() { "—".to_string() } else { ks.join("  ") },
+                    a.help()
+                );
+            }
+            return Ok(());
+        }
         Some(Cmd::Notes { book }) => {
             let state = State::load();
             let key = match book {
@@ -724,6 +739,7 @@ fn run(profile: &Profile) -> Result<()> {
             problems.extend(config_error.clone());
             problems.extend(keys::Keymap::new(&config.keys_preset, &config.keys).1);
             problems.extend(keys::Keymap::older_form(&config.keys));
+            problems.extend(keys::Keymap::problems(&config.keys_preset, &config.keys));
             problems.extend(library::books().1);
             problems.extend(schemes::warnings());
             problems.extend(config.style_sheet_with(cli.style.as_deref(), None).1.iter().map(|w| w.to_string()));

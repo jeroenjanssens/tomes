@@ -362,6 +362,49 @@ impl Keymap {
         (Keymap { map }, errors)
     }
 
+    /// What's wrong with `[keys]` beyond unknown names: a key of yours that
+    /// hides a sequence (`g` alone keeps `g g` from working), and an action
+    /// that lost all its keys to others (not one you gave `[]`)
+    pub fn problems(preset: &str, extra: &HashMap<String, KeyValue>) -> Vec<String> {
+        let (defaults, _) = Keymap::new(preset, &HashMap::new());
+        let (km, _) = Keymap::new(preset, extra);
+        let leader = if preset == "less" { "," } else { "space" };
+        let mine: Vec<String> = extra
+            .iter()
+            .flat_map(|(k, v)| match Action::from_name(k) {
+                Some(_) => v.keys(),
+                None => vec![k.clone()],
+            })
+            .map(|k| k.trim().replace("<leader>", leader))
+            .collect();
+        let mut out = Vec::new();
+        for k in &mine {
+            let longer: Vec<&String> = km.map.keys().filter(|o| o.starts_with(&format!("{k} "))).collect();
+            if let (Some(a), Some(o)) = (km.map.get(k), longer.first()) {
+                out.push(format!(
+                    "[keys]: {} ({}) keeps {} ({}) from working: a key that starts a sequence can't be one too",
+                    pretty(k),
+                    a.name(),
+                    pretty(o),
+                    km.map[*o].name()
+                ));
+            }
+        }
+        for &a in Action::ALL {
+            let had = !defaults.keys_for(a).is_empty();
+            if had && km.keys_for(a).is_empty() && !extra.contains_key(a.name()) {
+                out.push(format!(
+                    "[keys]: {} has no key anymore (its keys went to other actions); give it one, or `{} = []` if that's what you want",
+                    a.name(),
+                    a.name()
+                ));
+            }
+        }
+        out.sort();
+        out.dedup();
+        out
+    }
+
     /// `[keys]` written the older way (`"key" = "action"`), as it's written
     /// now: for `tomes config --check`
     pub fn older_form(extra: &HashMap<String, KeyValue>) -> Vec<String> {
@@ -504,5 +547,18 @@ mod tests {
             toml::from_str("[keys]\nnext-chapter = [\"ctrl-n\"]\n\"ctrl-q\" = \"quit\"\n").unwrap();
         assert_eq!(cfg.keys["next-chapter"], many(&["ctrl-n"]));
         assert_eq!(cfg.keys["ctrl-q"], one("quit"));
+        // Keys that keep others from working, and an action left without one
+        let extra: HashMap<String, KeyValue> = [
+            ("g".to_string(), one("top")),
+            ("refresh".to_string(), many(&["g x"])),
+            ("half-up".to_string(), many(&[])),
+        ]
+        .into_iter()
+        .collect();
+        let p = Keymap::problems("vim", &extra);
+        assert!(p.iter().any(|x| x.starts_with("[keys]: g (top) keeps g")), "{p:?}");
+        assert!(p.iter().any(|x| x.starts_with("[keys]: open-web has no key")), "{p:?}");
+        assert!(!p.iter().any(|x| x.contains("half-up")), "[] on purpose: {p:?}");
+        assert!(Keymap::problems("vim", &HashMap::new()).is_empty());
     }
 }
