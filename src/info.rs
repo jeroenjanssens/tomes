@@ -53,14 +53,16 @@ pub fn find(name: &str) -> Option<PathBuf> {
     None
 }
 
+/// A file's text, unpacked if it's `.gz`, with `\n` line ends (a file
+/// copied on Windows has `\r\n`)
 fn read_maybe_gz(path: &Path) -> Option<String> {
-    let data = std::fs::read(path).ok()?;
+    let mut data = std::fs::read(path).ok()?;
     if data.starts_with(&[0x1f, 0x8b]) {
         let mut out = Vec::new();
         flate2::read::GzDecoder::new(&data[..]).read_to_end(&mut out).ok()?;
-        return Some(String::from_utf8_lossy(&out).to_string());
+        data = out;
     }
-    Some(String::from_utf8_lossy(&data).to_string())
+    Some(String::from_utf8_lossy(&data).replace("\r\n", "\n"))
 }
 
 /// `File: sed.info,  Node: Overview,  Next: …,  Up: Invoking sed`
@@ -433,5 +435,17 @@ mod tests {
         assert!(html.contains("See <a href=\"Details.html\">Details</a>"), "{html}");
         assert!(html.contains("or <a href=\"Usage.html\">the usage</a>."), "{html}");
         assert!(link_notes("a footnote(1).").contains("href=\"#fn1\""));
+    }
+
+    #[test]
+    fn windows_line_ends() {
+        let dir = std::env::temp_dir().join(format!("tomes-info-crlf-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("crlf.info");
+        let text = "This is crlf.info\n\u{1f}\nFile: crlf.info,  Node: Top,  Next: Usage\n\nCRLF\n****\n\n\u{1f}\nFile: crlf.info,  Node: Usage,  Up: Top\n\n1 Usage\n*******\n";
+        std::fs::write(&f, text.replace('\n', "\r\n")).unwrap();
+        let names: Vec<String> = nodes(&f).unwrap().into_iter().map(|n| n.name).collect();
+        std::fs::remove_dir_all(&dir).ok();
+        assert_eq!(names, ["Top", "Usage"]);
     }
 }
