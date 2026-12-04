@@ -2274,6 +2274,7 @@ impl App {
             ("slashdot", "Slashdot, with the comments", false),
             ("lobsters", "Lobsters (lobste.rs), with the comments", false),
             ("reddit SUBREDDIT", "A subreddit, with the comments (needs an API key)", true),
+            ("wikipedia TITLE", "A Wikipedia article (fr:Paris for another language)", true),
             ("scheme NAME", "Use a color scheme", true),
             ("style NAME", "Use a style preset", true),
             ("colors terminal", "Colors: the terminal's", false),
@@ -4233,6 +4234,12 @@ impl App {
                 self.remember_book();
                 self.open_book("https://lobste.rs/");
             }
+            "wikipedia" | "wp" | "wiki" if !arg.is_empty() => {
+                if !self.book.source.key().starts_with(crate::wikipedia::PREFIX) {
+                    self.remember_book();
+                }
+                self.open_book(&format!("{}{}", crate::wikipedia::PREFIX, arg.trim()));
+            }
             "reddit" if !arg.is_empty() => {
                 self.remember_book();
                 self.open_book(&format!("https://www.reddit.com/r/{}/", arg.trim().trim_start_matches("r/")));
@@ -4791,6 +4798,7 @@ const COMMANDS: &[&str] = &[
     "slashdot",
     "lobsters",
     "reddit",
+    "wikipedia",
     "find",
     "colors",
     "scheme",

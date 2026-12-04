@@ -128,6 +128,12 @@ enum Cmd {
     Slashdot,
     /// Read Lobsters (lobste.rs), with the discussions
     Lobsters,
+    /// Read a Wikipedia article: `tomes wikipedia Rust`, `tomes wikipedia
+    /// fr:Paris` (another language)
+    Wikipedia {
+        #[arg(required = true, num_args = 1..)]
+        title: Vec<String>,
+    },
     /// Read a subreddit, with the comments (`tomes reddit rust`); needs an
     /// API key of yours in config.toml (see the user guide)
     Reddit { subreddit: String },
@@ -264,6 +270,10 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
         }
         Some(Cmd::Slashdot) => Some("https://slashdot.org/"),
         Some(Cmd::Lobsters) => Some("https://lobste.rs/"),
+        Some(Cmd::Wikipedia { title }) => {
+            man = format!("{}{}", crate::wikipedia::PREFIX, title.join(" "));
+            Some(man.as_str())
+        }
         Some(Cmd::Reddit { subreddit }) => {
             man = format!("https://www.reddit.com/r/{}/", subreddit.trim_start_matches("r/").trim_matches('/'));
             Some(man.as_str())

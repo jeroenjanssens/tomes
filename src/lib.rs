@@ -57,6 +57,7 @@ mod theme;
 mod tldr;
 mod ui;
 mod unimath;
+mod wikipedia;
 
 #[cfg(test)]
 mod tests;

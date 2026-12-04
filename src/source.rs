@@ -518,6 +518,10 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
             return Ok(b);
         }
     }
+    // Wikipedia: an article, in the book of its language
+    if let Some((lang, title)) = crate::wikipedia::article_of(location) {
+        return Ok(std::sync::Arc::new(crate::wikipedia::WikipediaSource::new(&lang, &title)?));
+    }
     // Hacker News and Slashdot: their stories, with the discussions
     // (`r/rust` is a subreddit unless it's a folder here)
     if (crate::news::site_of(location).is_some() && !Path::new(location).exists())

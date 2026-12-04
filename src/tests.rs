@@ -482,8 +482,8 @@ fn formats_are_detected() {
 fn library_formats_exist() {
     for f in crate::formats::all() {
         let kind = crate::library::Kind::of_format(f.name());
-        // Plain HTML and man pages aren't in books.toml
-        assert_eq!(kind.is_none(), matches!(f.name(), "HTML" | "man page"), "{}", f.name());
+        // Plain HTML, man pages, and Wikipedia aren't in books.toml
+        assert_eq!(kind.is_none(), matches!(f.name(), "HTML" | "man page" | "Wikipedia"), "{}", f.name());
     }
 }
 
@@ -1785,4 +1785,27 @@ fn settings_changed_and_saved() {
         text,
         "# My settings\nwidth = 90\n# hyperlinks = true\nhyperlinks = false\nterminal_position = \"right\"\nkeys_preset = \"less\"\n\n[keys]\nrefresh = \"g R\"\n"
     );
+}
+
+// ---------------------------------------------------------------- Wikipedia
+
+#[test]
+fn a_wikipedia_article() {
+    let raw = std::fs::read_to_string(root().join("tests/fixtures/wikipedia/Rust.html")).unwrap();
+    let html = crate::wikipedia::tidy(&raw, "en", "Rust_(programming_language)");
+    let fmt = crate::formats::detect(&scraper::Html::parse_document(&html));
+    assert_eq!(fmt.name(), "Wikipedia");
+    let page = crate::formats::parse_page("Rust_(programming_language).html", &html, fmt);
+    assert_eq!(page.title, "Rust (programming language)");
+    // Articles are pages of the book (with their anchor); files go to the web
+    let hrefs: Vec<&str> = page.links.iter().map(|l| l.href.as_str()).collect();
+    assert!(hrefs.contains(&"General-purpose_programming_language.html"), "{hrefs:?}");
+    assert!(hrefs.contains(&"OCaml.html#History"), "{hrefs:?}");
+    assert!(!hrefs.iter().any(|h| h.starts_with("File:")), "files aren't articles: {hrefs:?}");
+    let text = lay(&page, 80).lines.iter().map(|l| l.text()).collect::<Vec<_>>().join("\n");
+    assert!(text.contains("Rust is a general-purpose language"), "{text}");
+    assert!(text.contains("History") && text.contains("It began in 2006."));
+    for clutter in ["Edit this on Wikidata", "edit", "Mozilla projects", "General-purpose programming language\n"] {
+        assert!(!text.contains(clutter), "{clutter:?} in {text}");
+    }
 }

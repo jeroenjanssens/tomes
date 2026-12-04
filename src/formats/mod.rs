@@ -15,6 +15,7 @@ pub mod markdown;
 mod mdbook;
 pub mod quarto;
 mod texinfo;
+mod wikipedia;
 
 use ego_tree::NodeRef;
 use scraper::{node::Element, Html, Node};
@@ -149,6 +150,7 @@ pub fn all() -> &'static [&'static dyn Format] {
         &markdown::Info,
         &texinfo::Texinfo,
         &feed::Feed,
+        &wikipedia::Wikipedia,
         &generic::Generic,
     ]
 }

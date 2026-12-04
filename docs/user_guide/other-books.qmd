@@ -200,6 +200,21 @@ tomes fetches a feed again when it's more than an hour old; `gr` (or
 `:refresh`, or `tomes --refresh`) does it now. It keeps the items it has
 seen, also after they drop out of the feed.
 
+## Wikipedia
+
+```bash
+tomes wikipedia Rust programming language
+tomes wikipedia fr:Paris                      # another language
+tomes https://de.wikipedia.org/wiki/Berlin
+```
+
+An article reads like a page of a book: its sections are in the outline,
+the infobox is a table, and footnotes open with `K`. A link to another
+article opens it in tomes (`Ctrl-o` comes back), and `gx` opens it in the
+browser. A title that isn't an article's goes to the first one Wikipedia
+finds for it; `:wikipedia TITLE` opens another one while you read.
+Articles you've read are in the cache, also for offline.
+
 ## Hacker News, Slashdot, Lobsters, and Reddit
 
 ```bash

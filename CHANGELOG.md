@@ -69,6 +69,10 @@
   reddit rust` (or `r/rust`, a reddit.com address), with the comments.
   Reddit needs an API key of your own in `config.toml` (`[reddit]`); tomes
   says how to get one.
+- **Wikipedia**: `tomes wikipedia Rust`, `tomes wikipedia fr:Paris`, or a
+  Wikipedia address: the article (its sections in the outline, without
+  the navigation boxes and edit links), links to other articles open in
+  tomes; `:wikipedia TITLE`.
 - `gr` fetches the book again now (a feed, Hacker News, a book on the
   web), like `:refresh`.
 - Images on other sites (in web articles and feeds) are shown, and cached.
