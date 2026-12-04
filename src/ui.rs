@@ -939,11 +939,16 @@ impl App {
         let schemes = &self.schemes;
         let Mode::Picker(p) = &mut self.mode else { return };
         let area = picker_rect(&geo, p);
+        // `>`: the command palette, in the same popup
+        let commands = p.kind == PickerKind::Find && p.input.starts_with('>');
         let footer = if p.kind == PickerKind::Toggles {
             " ↑↓ choose · Enter on/off · Esc close "
+        } else if commands {
+            " ↑↓ choose · Enter run · without > it searches the book · Esc close "
         } else {
             " ↑↓ choose · Enter go · Esc close "
         };
+        let title = if commands { " Commands ".to_string() } else { p.title.clone() };
         let inner = {
             Clear.render(area, buf);
             let base = theme.base();
@@ -952,7 +957,7 @@ impl App {
                 .borders(Borders::ALL)
                 .border_set(border_set)
                 .border_style(border)
-                .title(Span::styled(p.title.clone(), border.add_modifier(Modifier::BOLD)))
+                .title(Span::styled(title, border.add_modifier(Modifier::BOLD)))
                 .title_bottom(
                     TLine::from(Span::styled(footer, base.patch(theme.el(Element::PopupDetail)))).right_aligned(),
                 )
@@ -977,6 +982,8 @@ impl App {
             } else {
                 format!("{progress}{} results ", visible.len())
             }
+        } else if commands {
+            format!("{} commands ", visible.len())
         } else if p.kind == PickerKind::Find {
             if p.input.trim().is_empty() {
                 if loaded < total {

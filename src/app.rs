@@ -1704,7 +1704,7 @@ impl App {
         }
         self.mode = Mode::Picker(Picker {
             kind: PickerKind::Find,
-            title: " Search the book (#headings $commands @tools !figures ^footnotes) · > commands ".into(),
+            title: " Search the book (#headings $code @tools !figures ^footnotes) · > commands ".into(),
             input: String::new(),
             items: Vec::new(),
             selected: 0,
