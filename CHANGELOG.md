@@ -65,6 +65,10 @@
 - `tomes keys` lists every action with its keys. `tomes config --check`
   says when a key keeps others from working (`g` alone hides `gg`), and
   when an action lost all its keys.
+- **Lobsters and Reddit**, like Hacker News: `tomes lobsters` and `tomes
+  reddit rust` (or `r/rust`, a reddit.com address), with the comments.
+  Reddit needs an API key of your own in `config.toml` (`[reddit]`); tomes
+  says how to get one.
 - `gr` fetches the book again now (a feed, Hacker News, a book on the
   web), like `:refresh`.
 - Images on other sites (in web articles and feeds) are shown, and cached.

@@ -519,7 +519,10 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
         }
     }
     // Hacker News and Slashdot: their stories, with the discussions
-    if crate::news::site_of(location).is_some() || crate::news::hn_item_of(location).is_some() {
+    // (`r/rust` is a subreddit unless it's a folder here)
+    if (crate::news::site_of(location).is_some() && !Path::new(location).exists())
+        || crate::news::hn_item_of(location).is_some()
+    {
         return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(location, false, take_refresh())?));
     }
     // An EPUB on the web (from a catalog): downloaded once

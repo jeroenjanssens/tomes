@@ -126,6 +126,11 @@ enum Cmd {
     Hn { list: Option<String> },
     /// Read Slashdot, with the discussions
     Slashdot,
+    /// Read Lobsters (lobste.rs), with the discussions
+    Lobsters,
+    /// Read a subreddit, with the comments (`tomes reddit rust`); needs an
+    /// API key of yours in config.toml (see the user guide)
+    Reddit { subreddit: String },
     /// Print your highlights and notes as Markdown: of one book (a URL or a
     /// path), or of all your books
     Notes { book: Option<String> },
@@ -258,6 +263,11 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
             Some(man.as_str())
         }
         Some(Cmd::Slashdot) => Some("https://slashdot.org/"),
+        Some(Cmd::Lobsters) => Some("https://lobste.rs/"),
+        Some(Cmd::Reddit { subreddit }) => {
+            man = format!("https://www.reddit.com/r/{}/", subreddit.trim_start_matches("r/").trim_matches('/'));
+            Some(man.as_str())
+        }
         Some(Cmd::Info { manual }) => {
             man = format!("{}{}", crate::info::PREFIX, manual.as_deref().unwrap_or(""));
             Some(man.as_str())

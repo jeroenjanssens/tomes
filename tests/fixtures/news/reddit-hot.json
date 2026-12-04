@@ -1,0 +1,4 @@
+{"kind": "Listing", "data": {"children": [
+ {"kind": "t3", "data": {"id": "1abc", "title": "Rust 2.0 is out", "url": "https://blog.rust-lang.org/x", "is_self": false, "permalink": "/r/rust/comments/1abc/rust_20/", "score": 1200, "num_comments": 2, "author": "ferris", "created_utc": 1796378400.0, "selftext_html": null}},
+ {"kind": "t3", "data": {"id": "1def", "title": "What are you working on?", "url": "https://www.reddit.com/r/rust/comments/1def/x/", "is_self": true, "permalink": "/r/rust/comments/1def/x/", "score": 1, "num_comments": 1, "author": "mod", "created_utc": 1796378400.0, "selftext_html": "<div class=\"md\"><p>Tell us.</p></div>"}}
+]}}

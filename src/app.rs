@@ -2272,6 +2272,8 @@ impl App {
             ("hn", "Hacker News, with the comments", false),
             ("hn LIST", "Hacker News at a list: top, new, ask, show", true),
             ("slashdot", "Slashdot, with the comments", false),
+            ("lobsters", "Lobsters (lobste.rs), with the comments", false),
+            ("reddit SUBREDDIT", "A subreddit, with the comments (needs an API key)", true),
             ("scheme NAME", "Use a color scheme", true),
             ("style NAME", "Use a style preset", true),
             ("colors terminal", "Colors: the terminal's", false),
@@ -4227,6 +4229,14 @@ impl App {
                 self.remember_book();
                 self.open_book("https://slashdot.org/");
             }
+            "lobsters" => {
+                self.remember_book();
+                self.open_book("https://lobste.rs/");
+            }
+            "reddit" if !arg.is_empty() => {
+                self.remember_book();
+                self.open_book(&format!("https://www.reddit.com/r/{}/", arg.trim().trim_start_matches("r/")));
+            }
             "tldr" if !arg.is_empty() => self.open_tldr(arg),
             "tldr" => {
                 self.remember_book();
@@ -4779,6 +4789,8 @@ const COMMANDS: &[&str] = &[
     "tldr",
     "hn",
     "slashdot",
+    "lobsters",
+    "reddit",
     "find",
     "colors",
     "scheme",

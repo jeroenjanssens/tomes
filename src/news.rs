@@ -16,10 +16,26 @@ pub enum Site {
     /// Hacker News: the front page, `newest`, `ask`, `show`
     Hn(&'static str),
     Slashdot,
+    Lobsters,
+    /// A subreddit (needs an API key: `[reddit]` in config.toml)
+    Reddit(&'static str),
+}
+
+/// The site's name, and a story's page on it
+pub fn story_on_site(site: Site, it: &Item) -> (&'static str, Option<String>) {
+    match site {
+        Site::Hn(_) => ("Hacker News", it.id.strip_prefix("hn:").map(|n| format!("{HN}item?id={n}"))),
+        Site::Slashdot => ("Slashdot", it.link.clone()),
+        Site::Lobsters => ("Lobsters", it.id.strip_prefix("lobsters:").map(|n| format!("{LOBSTERS}s/{n}"))),
+        Site::Reddit(sub) => {
+            ("Reddit", it.id.strip_prefix("reddit:").map(|n| format!("https://www.reddit.com/r/{sub}/comments/{n}/")))
+        }
+    }
 }
 
 const HN: &str = "https://news.ycombinator.com/";
 const SLASHDOT: &str = "https://slashdot.org/";
+const LOBSTERS: &str = "https://lobste.rs/";
 
 /// The lists of Hacker News: (name in `tomes hn NAME`, its address's path,
 /// its title)
@@ -41,6 +57,19 @@ pub fn site_of(url: &str) -> Option<Site> {
     }
     let host = u.split('/').next().unwrap_or(u);
     let path = u.strip_prefix(host).unwrap_or("");
+    if host == "lobste.rs" && (path.is_empty() || path == "/hottest" || path == "/hottest.json") {
+        return Some(Site::Lobsters);
+    }
+    // reddit.com/r/rust (www., old.), or `r/rust`
+    let sub = if ["reddit.com", "old.reddit.com", "new.reddit.com"].contains(&host) {
+        path.strip_prefix("/r/").map(|r| r.split('/').next().unwrap_or(r))
+    } else {
+        u.strip_prefix("r/").filter(|r| !r.contains('/'))
+    };
+    if let Some(sub) = sub.filter(|s| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')) {
+        // A site is small and `Copy`; a subreddit's name lives as long as tomes
+        return Some(Site::Reddit(Box::leak(sub.to_string().into_boxed_str())));
+    }
     if (host == "slashdot.org" || host == "rss.slashdot.org") && (path.is_empty() || path.starts_with("/Slashdot")) {
         return Some(Site::Slashdot);
     }
@@ -59,6 +88,8 @@ pub fn address(site: Site) -> String {
     match site {
         Site::Hn(path) => format!("{HN}{path}"),
         Site::Slashdot => SLASHDOT.to_string(),
+        Site::Lobsters => LOBSTERS.to_string(),
+        Site::Reddit(sub) => format!("https://www.reddit.com/r/{sub}/"),
     }
 }
 
@@ -107,6 +138,25 @@ pub fn fetch(site: Site) -> Option<Feed> {
                 items,
             })
         }
+        Site::Reddit(sub) => {
+            let v = reddit_get(&format!("/r/{sub}/hot?limit=50&raw_json=1")).ok()?;
+            Some(Feed {
+                title: format!("r/{sub}"),
+                link: Some(address(site)),
+                description: Some(format!("The hot posts of r/{sub} on Reddit, with their comments")),
+                items: reddit_posts(&v),
+            })
+        }
+        Site::Lobsters => {
+            let v = http_json(&format!("{LOBSTERS}hottest.json"))?;
+            let items = v.as_array()?.iter().filter_map(lobsters_story).collect();
+            Some(Feed {
+                title: "Lobsters".into(),
+                link: Some(LOBSTERS.into()),
+                description: Some("A computing-focused community, with its discussions".into()),
+                items,
+            })
+        }
         Site::Slashdot => {
             let data = crate::source::http_get("https://rss.slashdot.org/Slashdot/slashdotMain").ok()?;
             let mut feed = crate::feed::parse(&data)?;
@@ -147,6 +197,224 @@ fn hn_story(h: &serde_json::Value) -> Option<Item> {
         author: s("author"),
         html,
     })
+}
+
+// ---------------------------------------------------------------- Reddit
+
+/// What to do without a key
+pub const REDDIT_HOW: &str = "Reddit can only be read with an API key of your own (it's free): make a \
+\"script\" app at https://www.reddit.com/prefs/apps (any name, and http://localhost as its \
+redirect URI), then put its id (under its name) and its secret in config.toml:\n\n\
+[reddit]\nclient_id = \"…\"\nclient_secret = \"…\"";
+
+/// A token for Reddit's API (an hour or a day long), cached
+fn reddit_token() -> anyhow::Result<String> {
+    let (config, _) = crate::config::Config::load();
+    let key = config.reddit.ok_or_else(|| anyhow::anyhow!("{REDDIT_HOW}"))?;
+    let file = crate::config::cache_dir().map(|d| d.join("reddit/token.json"));
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    if let Some(v) = file
+        .as_ref()
+        .and_then(|f| std::fs::read(f).ok())
+        .and_then(|d| serde_json::from_slice::<serde_json::Value>(&d).ok())
+    {
+        let until = v.get("until").and_then(|u| u.as_u64()).unwrap_or(0);
+        if let (true, Some(t)) = (until > now + 60, v.get("token").and_then(|t| t.as_str())) {
+            return Ok(t.to_string());
+        }
+    }
+    use base64::Engine;
+    let basic = base64::engine::general_purpose::STANDARD.encode(format!("{}:{}", key.client_id, key.client_secret));
+    let mut resp = ureq::post("https://www.reddit.com/api/v1/access_token")
+        .header("Authorization", &format!("Basic {basic}"))
+        .header("User-Agent", concat!("tomes/", env!("CARGO_PKG_VERSION"), " (a terminal reader)"))
+        .send_form([("grant_type", "client_credentials")])
+        .map_err(|e| anyhow::anyhow!("Reddit didn't give a token ({e}); is the key in config.toml right?"))?;
+    let v: serde_json::Value = serde_json::from_slice(&resp.body_mut().read_to_vec()?)?;
+    let token = v
+        .get("access_token")
+        .and_then(|t| t.as_str())
+        .ok_or_else(|| anyhow::anyhow!("Reddit didn't give a token: {v}"))?;
+    let until = now + v.get("expires_in").and_then(|e| e.as_u64()).unwrap_or(3600);
+    if let Some(f) = &file {
+        let _ = std::fs::create_dir_all(f.parent().unwrap_or(Path::new(".")));
+        let _ = std::fs::write(f, serde_json::json!({ "token": token, "until": until }).to_string());
+    }
+    Ok(token.to_string())
+}
+
+/// A request to Reddit's API (`/r/rust/hot`)
+fn reddit_get(path: &str) -> anyhow::Result<serde_json::Value> {
+    let token = reddit_token()?;
+    let mut resp = ureq::get(&format!("https://oauth.reddit.com{path}"))
+        .header("Authorization", &format!("bearer {token}"))
+        .header("User-Agent", concat!("tomes/", env!("CARGO_PKG_VERSION"), " (a terminal reader)"))
+        .call()?;
+    Ok(serde_json::from_slice(&resp.body_mut().with_config().limit(64 * 1024 * 1024).read_to_vec()?)?)
+}
+
+/// `2026-12-04 09:30` from seconds since 1970 (UTC)
+fn date_of_epoch(secs: f64) -> String {
+    let secs = secs as i64;
+    let days = secs.div_euclid(86400);
+    let rem = secs.rem_euclid(86400);
+    // The civil calendar from days since 1970
+    let z = days + 719468;
+    let era = z.div_euclid(146097);
+    let doe = z - era * 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!("{y:04}-{m:02}-{d:02} {:02}:{:02}", rem / 3600, rem % 3600 / 60)
+}
+
+/// The posts of a subreddit's listing
+pub fn reddit_posts(v: &serde_json::Value) -> Vec<Item> {
+    let Some(children) = v.pointer("/data/children").and_then(|c| c.as_array()) else { return Vec::new() };
+    children
+        .iter()
+        .filter_map(|c| {
+            let d = c.get("data")?;
+            let st = |k: &str| d.get(k).and_then(|x| x.as_str()).map(String::from);
+            let n = |k: &str| d.get(k).and_then(|x| x.as_i64()).unwrap_or(0);
+            let id = st("id")?;
+            let is_self = d.get("is_self").and_then(|x| x.as_bool()).unwrap_or(false);
+            let permalink = st("permalink").map(|p| format!("https://www.reddit.com{p}"));
+            let link = if is_self { permalink } else { st("url").or(permalink) };
+            let plural = |n: i64, one: &str| if n == 1 { format!("1 {one}") } else { format!("{n} {one}s") };
+            let site = if is_self {
+                String::new()
+            } else {
+                link.as_deref().map(|l| format!(" · {}", escape(&domain(l)))).unwrap_or_default()
+            };
+            let mut html = format!(
+                "<p class=\"hn-score\">{} · {}{site}</p>",
+                plural(n("score"), "point"),
+                plural(n("num_comments"), "comment")
+            );
+            if let Some(t) = st("selftext_html") {
+                html.push_str(&t);
+            }
+            Some(Item {
+                id: format!("reddit:{id}"),
+                title: st("title").unwrap_or_default(),
+                link,
+                date: d.get("created_utc").and_then(|x| x.as_f64()).map(date_of_epoch),
+                author: st("author"),
+                html,
+            })
+        })
+        .collect()
+}
+
+/// A post's comments: the second listing of `/comments/ID`, replies nested
+pub fn reddit_comments(v: &serde_json::Value) -> Vec<Comment> {
+    fn listing(l: &serde_json::Value) -> Vec<Comment> {
+        let Some(children) = l.pointer("/data/children").and_then(|c| c.as_array()) else { return Vec::new() };
+        children
+            .iter()
+            // `more`: the ones Reddit leaves out of a long thread
+            .filter(|c| c.get("kind").and_then(|k| k.as_str()) == Some("t1"))
+            .filter_map(|c| {
+                let d = c.get("data")?;
+                let st = |k: &str| d.get(k).and_then(|x| x.as_str()).map(String::from);
+                let score = d.get("score").and_then(|x| x.as_i64()).map(|n| {
+                    if n == 1 {
+                        "1 point".to_string()
+                    } else {
+                        format!("{n} points")
+                    }
+                });
+                Some(Comment {
+                    author: st("author").unwrap_or_else(|| "[deleted]".into()),
+                    when: d.get("created_utc").and_then(|x| x.as_f64()).map(date_of_epoch).unwrap_or_default(),
+                    score,
+                    title: None,
+                    html: st("body_html").unwrap_or_default(),
+                    replies: d.get("replies").map(listing).unwrap_or_default(),
+                })
+            })
+            .collect()
+    }
+    v.as_array().and_then(|a| a.get(1)).map(listing).unwrap_or_default()
+}
+
+/// A story from Lobsters' `hottest.json`
+pub fn lobsters_story(s: &serde_json::Value) -> Option<Item> {
+    let st = |k: &str| s.get(k).and_then(|x| x.as_str()).map(String::from);
+    let num = |k: &str| s.get(k).and_then(|x| x.as_u64().or_else(|| x.as_str().and_then(|t| t.parse().ok())));
+    let id = st("short_id")?;
+    let link = st("url").filter(|u| !u.is_empty()).or_else(|| st("short_id_url"));
+    let plural = |n: u64, one: &str| if n == 1 { format!("1 {one}") } else { format!("{n} {one}s") };
+    let site = st("url").filter(|u| !u.is_empty()).map(|l| format!(" · {}", escape(&domain(&l)))).unwrap_or_default();
+    let tags: Vec<String> = s
+        .get("tags")
+        .and_then(|t| t.as_array())
+        .map(|t| t.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+        .unwrap_or_default();
+    let tags = if tags.is_empty() { String::new() } else { format!(" · {}", escape(&tags.join(", "))) };
+    let mut html = format!(
+        "<p class=\"hn-score\">{} · {}{site}{tags}</p>",
+        plural(num("score").unwrap_or(0), "point"),
+        plural(num("comment_count").unwrap_or(0), "comment")
+    );
+    if let Some(d) = st("description").filter(|d| !d.trim().is_empty()) {
+        html.push_str(&d);
+    }
+    // `submitter_user`: a name, or (in older answers) an object with one
+    let author = s.get("submitter_user").and_then(|u| {
+        u.as_str().map(String::from).or_else(|| u.get("username").and_then(|n| n.as_str()).map(String::from))
+    });
+    Some(Item {
+        id: format!("lobsters:{id}"),
+        title: st("title").unwrap_or_default(),
+        link,
+        date: st("created_at").and_then(|d| crate::feed::date(&d)),
+        author,
+        html,
+    })
+}
+
+/// Lobsters' comments: a flat list with each one's depth, in thread order
+pub fn lobsters_comments(v: &serde_json::Value) -> Vec<Comment> {
+    let Some(list) = v.get("comments").and_then(|c| c.as_array()) else { return Vec::new() };
+    let mut roots: Vec<Comment> = Vec::new();
+    for c in list {
+        let st = |k: &str| c.get(k).and_then(|x| x.as_str()).map(String::from);
+        let depth = c.get("depth").and_then(|d| d.as_u64()).unwrap_or(0) as usize;
+        let deleted = c.get("is_deleted").and_then(|d| d.as_bool()).unwrap_or(false);
+        let user = c.get("commenting_user").and_then(|u| {
+            u.as_str().map(String::from).or_else(|| u.get("username").and_then(|n| n.as_str()).map(String::from))
+        });
+        let score = c.get("score").and_then(|x| x.as_i64()).map(|n| {
+            if n == 1 {
+                "1 point".to_string()
+            } else {
+                format!("{n} points")
+            }
+        });
+        let comment = Comment {
+            author: if deleted { "[deleted]".into() } else { user.unwrap_or_else(|| "[deleted]".into()) },
+            when: st("created_at").and_then(|d| crate::feed::date(&d)).unwrap_or_default(),
+            score,
+            title: None,
+            html: if deleted { "<p>[deleted]</p>".into() } else { st("comment").unwrap_or_default() },
+            replies: Vec::new(),
+        };
+        // Under the last comment one level up
+        let mut level = &mut roots;
+        for _ in 0..depth {
+            if level.is_empty() {
+                break;
+            }
+            level = &mut level.last_mut().expect("not empty").replies;
+        }
+        level.push(comment);
+    }
+    roots
 }
 
 /// Hacker News' ranking, roughly: points, less for age (`(p - 1) / (h + 2)^1.8`)
@@ -313,6 +581,14 @@ pub fn discussion(site: Site, it: &Item, dir: Option<&Path>) -> Option<String> {
             http_json(&format!("https://hn.algolia.com/api/v1/items/{id}")).map(|v| hn_comments(&v))
         }
         Site::Slashdot => it.link.as_deref().and_then(slashdot_comments),
+        Site::Lobsters => {
+            let id = it.id.strip_prefix("lobsters:")?;
+            http_json(&format!("{LOBSTERS}s/{id}.json")).map(|v| lobsters_comments(&v))
+        }
+        Site::Reddit(sub) => {
+            let id = it.id.strip_prefix("reddit:")?;
+            reddit_get(&format!("/r/{sub}/comments/{id}?limit=300&raw_json=1")).ok().map(|v| reddit_comments(&v))
+        }
     };
     match comments {
         Some(c) => {

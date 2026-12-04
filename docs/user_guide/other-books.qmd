@@ -200,12 +200,14 @@ tomes fetches a feed again when it's more than an hour old; `gr` (or
 `:refresh`, or `tomes --refresh`) does it now. It keeps the items it has
 seen, also after they drop out of the feed.
 
-## Hacker News and Slashdot
+## Hacker News, Slashdot, Lobsters, and Reddit
 
 ```bash
 tomes hn                 # Hacker News, at the front page
 tomes hn ask             # … at Ask HN (or: new, show)
 tomes slashdot
+tomes lobsters
+tomes reddit rust        # r/rust (needs an API key, see below)
 tomes https://news.ycombinator.com/item?id=42   # one story
 ```
 
@@ -216,6 +218,21 @@ reader mode) and to the story on the site, and the comments: a heading per
 thread, so the outline lists the threads and `za` folds one, with the
 replies in quotes below it. Both are in the library under Feeds, with how
 many stories you haven't read.
+
+Lobsters and a subreddit read the same way, with their points and
+comments. Reddit can only be read with an API key of your own (it's free):
+make a "script" app at <https://www.reddit.com/prefs/apps> (any name, and
+`http://localhost` as its redirect URI), then put its id (under its name)
+and its secret in `config.toml`:
+
+```toml
+[reddit]
+client_id = "…"
+client_secret = "…"
+```
+
+A subreddit can also go in your `books.toml`, like a feed (`url =
+"https://www.reddit.com/r/rust/"`, `format = "feed"`).
 
 The stories and the comments are fetched again after ten minutes, and `gr`
 fetches them now. The comments come when you open a story (not in the

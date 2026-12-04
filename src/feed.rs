@@ -419,6 +419,9 @@ impl FeedSource {
                 (crate::news::address(crate::news::Site::Hn("")), all)
             }
             Some(s) => {
+                if matches!(s, crate::news::Site::Reddit(_)) && crate::config::Config::load().0.reddit.is_none() {
+                    anyhow::bail!("{}", crate::news::REDDIT_HOW);
+                }
                 let a = crate::news::address(s);
                 let f = load(&a, Some(s), refresh)?;
                 (a, f)
@@ -607,17 +610,11 @@ impl Source for FeedSource {
         if let Some(site) = self.site {
             // Hacker News or Slashdot: the article, the story on the site, and
             // its discussion
-            let (name, on_site) = match site {
-                crate::news::Site::Hn(_) => (
-                    "Hacker News",
-                    it.id.strip_prefix("hn:").map(|n| format!("https://news.ycombinator.com/item?id={n}")),
-                ),
-                crate::news::Site::Slashdot => ("Slashdot", it.link.clone()),
-            };
+            let (name, on_site) = crate::news::story_on_site(site, it);
             let article = it
                 .link
                 .as_deref()
-                .filter(|l| !l.starts_with("https://news.ycombinator.com/"))
+                .filter(|l| Some(*l) != on_site.as_deref() && !l.starts_with("https://news.ycombinator.com/"))
                 .map(|_| format!("<a href=\"../full/{}.html\">The article</a> (<code>gf</code>) · ", page_id(&it.id)))
                 .unwrap_or_default();
             if let Some(s) = on_site {

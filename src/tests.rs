@@ -1663,6 +1663,47 @@ fn hacker_news_and_slashdot_discussions() {
     let text = l.lines.iter().map(|x| x.text()).collect::<Vec<_>>().join("\n");
     assert!(text.contains("Thursday December 03, 2026 @10:33PM · Score:4, Insightful · 1 reply"), "{text}");
     assert!(text.contains("│ lawnboy · Score:5, Informative"), "{text}");
+    // Lobsters: a story, and its flat list of comments as a tree
+    let v: serde_json::Value = serde_json::from_str(&read("lobsters-story.json")).unwrap();
+    let story = crate::news::lobsters_story(&v).unwrap();
+    assert_eq!((story.id.as_str(), story.author.as_deref()), ("lobsters:abc123", Some("rs86")));
+    assert!(
+        story.html.starts_with("<p class=\"hn-score\">42 points · 3 comments · tarides.com · wasm</p>"),
+        "{}",
+        story.html
+    );
+    let lc = crate::news::lobsters_comments(&v);
+    assert_eq!(lc.len(), 2);
+    assert_eq!((lc[0].author.as_str(), lc[0].score.as_deref()), ("andyferris", Some("4 points")));
+    assert_eq!(lc[0].replies[0].author, "toastal");
+    assert_eq!((lc[1].author.as_str(), lc[1].html.as_str()), ("[deleted]", "<p>[deleted]</p>"));
+    assert_eq!(crate::news::site_of("https://lobste.rs/"), Some(crate::news::Site::Lobsters));
+    // Reddit: a listing of posts, and a post's comments (without `more`)
+    let v: serde_json::Value = serde_json::from_str(&read("reddit-hot.json")).unwrap();
+    let posts = crate::news::reddit_posts(&v);
+    assert_eq!(posts.len(), 2);
+    assert_eq!(posts[0].link.as_deref(), Some("https://blog.rust-lang.org/x"));
+    assert_eq!(posts[0].date.as_deref(), Some("2026-12-04 10:00"));
+    assert!(posts[0].html.starts_with("<p class=\"hn-score\">1200 points · 2 comments · blog.rust-lang.org</p>"));
+    assert_eq!(
+        posts[1].link.as_deref(),
+        Some("https://www.reddit.com/r/rust/comments/1def/x/"),
+        "a text post: its page"
+    );
+    assert!(posts[1].html.contains("<p>Tell us.</p>"));
+    let v: serde_json::Value = serde_json::from_str(&read("reddit-comments.json")).unwrap();
+    let rc = crate::news::reddit_comments(&v);
+    assert_eq!(rc.len(), 1);
+    assert_eq!((rc[0].author.as_str(), rc[0].score.as_deref()), ("alice", Some("50 points")));
+    assert_eq!(rc[0].replies.len(), 1);
+    assert_eq!(rc[0].replies[0].author, "bob");
+    for (u, sub) in [
+        ("https://www.reddit.com/r/rust/", "rust"),
+        ("old.reddit.com/r/rust/comments/x", "rust"),
+        ("r/commandline", "commandline"),
+    ] {
+        assert_eq!(crate::news::site_of(u), Some(crate::news::Site::Reddit(sub)), "{u}");
+    }
 }
 
 // ---------------------------------------------------------------- the command palette

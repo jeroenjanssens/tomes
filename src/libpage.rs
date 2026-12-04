@@ -302,6 +302,7 @@ impl Library {
         for (url, title, about) in [
             ("https://news.ycombinator.com/", "Hacker News", "Stories and their discussions (tomes hn)"),
             ("https://slashdot.org/", "Slashdot", "News for nerds, with the comments (tomes slashdot)"),
+            ("https://lobste.rs/", "Lobsters", "Computing, with the discussions (tomes lobsters)"),
         ] {
             let key = format!("{}{url}", crate::feed::PREFIX);
             if feeds.iter().any(|f| f.key.as_deref() == Some(key.as_str())) {
