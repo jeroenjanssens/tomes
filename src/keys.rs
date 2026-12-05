@@ -124,6 +124,10 @@ actions! {
     OpenWeb => "open-web", "Open this section in the browser";
     WiderText => "wider", "Wider text";
     NarrowerText => "narrower", "Narrower text";
+    CommentParent => "comment-parent", "Go to the parent comment";
+    CommentNext => "comment-next", "Next comment at the same level";
+    CommentPrev => "comment-prev", "Previous comment at the same level";
+    CommentRoot => "comment-root", "Go to the root of this thread";
 }
 
 pub fn key_token(k: &KeyEvent) -> String {
@@ -289,6 +293,10 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
             ],
         ),
         ("Folding", &[Action::FoldToggle, Action::FoldOpen, Action::FoldClose, Action::FoldAll, Action::UnfoldAll]),
+        (
+            "Discussion comments",
+            &[Action::CommentParent, Action::CommentNext, Action::CommentPrev, Action::CommentRoot],
+        ),
         ("Marks and bookmarks", &[Action::SetMark, Action::GotoMark, Action::Bookmark, Action::Bookmarks]),
         (
             "Looks",
@@ -386,6 +394,10 @@ const VIM: &[(&str, Action)] = &[
     ("z c", Action::FoldClose),
     ("z M", Action::FoldAll),
     ("z R", Action::UnfoldAll),
+    ("[ p", Action::CommentParent),
+    ("] n", Action::CommentNext),
+    ("[ n", Action::CommentPrev),
+    ("] r", Action::CommentRoot),
     ("ctrl-o", Action::Back),
     ("backspace", Action::Back),
     ("alt-left", Action::Back),

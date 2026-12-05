@@ -131,6 +131,27 @@ dim = true
 rule = "─"
 rule_width = "full"
 
+# ── Discussion comments ─────────────────────────────────────────────────
+
+[style.comment]
+
+[style.comment.author]
+bold = true
+
+[style.comment.op]
+bold = true
+color = "yellow"
+
+[style.comment.meta]
+dim = true
+
+[style.comment.guide]
+# bar = "│"           # the guide-line character
+# color = "dim"       # override per-level palette cycling with one color
+
+[style.comment.fold]
+dim = true
+
 [style.tabset]
 
 [style.tabset.title]

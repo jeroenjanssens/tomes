@@ -1116,9 +1116,11 @@ fn run(profile: &Profile) -> Result<()> {
                 let theme = make_theme(&cli, &config, &state, &book, false);
                 let none = std::collections::HashSet::new();
                 let size = |_: &str| None;
+                let none_str: std::collections::HashSet<String> = std::collections::HashSet::new();
                 let opts = layout::Options {
                     width,
                     folded: &none,
+                    folded_comments: &none_str,
                     toggled: &none,
                     fold_output_after: 0,
                     images: false,

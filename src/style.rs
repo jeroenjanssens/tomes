@@ -25,6 +25,7 @@ pub enum Group {
     Footnotes,
     Outline,
     Around,
+    Comments,
 }
 
 impl Group {
@@ -39,6 +40,7 @@ impl Group {
             Group::Footnotes => "Footnotes",
             Group::Outline => "The outline",
             Group::Around => "Around the text",
+            Group::Comments => "Discussion comments",
         }
     }
 }
@@ -196,6 +198,13 @@ elements! {
     LibraryCover => "library.cover", Some(E::Library), Around, "A generated cover";
     LibraryTitle => "library.title", Some(E::Library), Around, "A title under a cover";
     LibrarySelected => "library.selected", Some(E::Library), Around, "The selected book";
+
+    CommentBlock => "comment", None, Comments, "A discussion comment (Hacker News, Lobsters, Slashdot)";
+    CommentAuthor => "comment.author", Some(E::CommentBlock), Comments, "The author of a comment";
+    CommentOp => "comment.op", Some(E::CommentAuthor), Comments, "The story's original poster";
+    CommentMeta => "comment.meta", Some(E::CommentBlock), Comments, "The timestamp, score, and reply count";
+    CommentGuide => "comment.guide", Some(E::CommentBlock), Comments, "The vertical guide line beside a reply";
+    CommentFold => "comment.fold", Some(E::CommentBlock), Comments, "The fold marker ([–] or [+N])";
 }
 
 impl Element {

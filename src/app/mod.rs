@@ -223,6 +223,14 @@ pub struct ScreenLink {
     pub line: usize,
 }
 
+/// Direction for comment navigation
+pub enum CommentNav {
+    Parent,
+    Next,
+    Prev,
+    Root,
+}
+
 #[derive(Clone, Debug)]
 pub struct SidebarItem {
     pub depth: u8,
@@ -233,6 +241,8 @@ pub struct SidebarItem {
     pub heading_line: Option<usize>,
     pub is_part: bool,
     pub current: bool,
+    /// True when this item is a discussion comment (not a chapter/section)
+    pub is_comment: bool,
 }
 
 pub struct SearchState {
@@ -283,6 +293,8 @@ pub struct App {
     pub layout: Layout,
     pub layout_dirty: bool,
     pub folded: HashMap<String, HashSet<u32>>,
+    /// Comment ids (e.g. `hn:42`) that are folded, per page href
+    pub folded_comments: HashMap<String, HashSet<String>>,
     pub toggled: HashMap<String, HashSet<u32>>,
     pub top: usize,
     pub cursor: usize,
@@ -305,6 +317,11 @@ pub struct App {
     pub sidebar_width: u16,
     pub sidebar_sel: usize,
     pub sidebar_scroll: usize,
+    /// For discussion pages: the comment the cursor was in when the outline
+    /// was last built. The comment subtree is only rebuilt when this changes.
+    pub sidebar_comment_id: Option<String>,
+    /// Cached comment items for the outline (valid as long as sidebar_comment_id matches)
+    pub sidebar_comment_cache: Vec<SidebarItem>,
     /// What the outline last kept in view: (item, lines, rows, focus). Only
     /// when that changes does it scroll to the item again, so scrolling it
     /// with the mouse stays.
@@ -485,6 +502,7 @@ impl App {
             layout: Layout::default(),
             layout_dirty: true,
             folded: HashMap::new(),
+            folded_comments: HashMap::new(),
             toggled: HashMap::new(),
             top: 0,
             cursor: 0,
@@ -503,6 +521,8 @@ impl App {
             sidebar_width,
             sidebar_sel: 0,
             sidebar_scroll: 0,
+            sidebar_comment_id: None,
+            sidebar_comment_cache: Vec::new(),
             sidebar_kept: None,
             sidebar_scrolled: false,
             sidebar_items: Vec::new(),

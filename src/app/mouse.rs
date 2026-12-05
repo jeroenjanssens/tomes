@@ -274,6 +274,14 @@ impl App {
                 }
                 self.cursor = line;
                 self.clamp();
+                // Click on a comment author line (or its fold marker) folds/unfolds it.
+                if let Some(hidx) = self.layout.lines.get(line).and_then(|l| l.heading) {
+                    if let crate::layout::HeadingKind::Comment { id } = &self.layout.headings[hidx].kind {
+                        let id = id.clone();
+                        self.fold_comment_id(&id, None);
+                        return;
+                    }
+                }
                 if let Some(t) = self.layout.target_at(line) {
                     match self.layout.targets[t].kind {
                         TargetKind::Heading | TargetKind::Callout => {

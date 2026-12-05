@@ -329,30 +329,96 @@ impl App {
                 }
             }
             "enter" | "l" | "right" | "o" => {
-                self.sidebar_open(self.sidebar_sel);
-                if tok == "enter" || tok == "o" {
-                    self.sidebar_filter.clear();
-                    self.sidebar_typing = false;
-                    self.focus = Focus::Text;
-                    if self.geo.sidebar_overlay {
-                        self.sidebar_visible = true;
+                let i = self.sidebar_sel;
+                let is_comment = self.sidebar_items.get(i).is_some_and(|it| it.is_comment);
+                if is_comment && (tok == "l" || tok == "right") {
+                    // For comment items: l moves the selection to the first visible
+                    // child without navigating the text cursor.
+                    let visible = self.sidebar_visible_items();
+                    if let Some(pos) = visible.iter().position(|&vi| vi == i) {
+                        let next_deeper = visible[pos + 1..]
+                            .iter()
+                            .find(|&&vi| {
+                                self.sidebar_items
+                                    .get(vi)
+                                    .is_some_and(|x| x.is_comment && x.depth > self.sidebar_items[i].depth)
+                            })
+                            .copied();
+                        if let Some(child) = next_deeper {
+                            self.sidebar_sel = child;
+                        }
+                        // If no children visible, the branch is collapsed: unfold it
+                        // by navigating (which makes the outline show its children)
+                        else if let Some(it) = self.sidebar_items.get(i).cloned() {
+                            if let Some(l) = it.heading_line {
+                                if let Some(anchor) = &it.anchor {
+                                    self.fold_comment_id(anchor, Some(false));
+                                    self.cursor = l;
+                                    self.clamp();
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    self.sidebar_open(i);
+                    if tok == "enter" || tok == "o" {
+                        self.sidebar_filter.clear();
+                        self.sidebar_typing = false;
+                        self.focus = Focus::Text;
+                        if self.geo.sidebar_overlay {
+                            self.sidebar_visible = true;
+                        }
                     }
                 }
             }
             "h" | "left" => {
-                // Go to the chapter of this item
                 let i = self.sidebar_sel;
-                if let Some(it) = self.sidebar_items.get(i) {
-                    if it.depth > 0 {
-                        if let Some(p) = self.sidebar_items[..i].iter().rposition(|x| x.depth == 0) {
-                            self.sidebar_sel = p;
+                let is_comment = self.sidebar_items.get(i).is_some_and(|it| it.is_comment);
+                if is_comment {
+                    // h: fold the current comment and move to its parent in the outline
+                    if let Some(it) = self.sidebar_items.get(i).cloned() {
+                        if let Some(anchor) = &it.anchor {
+                            if it.depth > 0 {
+                                // fold this comment and move up to parent
+                                self.fold_comment_id(anchor, Some(true));
+                                let visible = self.sidebar_visible_items();
+                                if let Some(pos) = visible.iter().position(|&vi| vi == i) {
+                                    if pos > 0 {
+                                        self.sidebar_sel = visible[pos - 1];
+                                        // Find the parent by depth
+                                        let parent_depth = it.depth.saturating_sub(1);
+                                        for &vi in visible[..pos].iter().rev() {
+                                            if self.sidebar_items.get(vi).is_some_and(|x| x.depth == parent_depth) {
+                                                self.sidebar_sel = vi;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                // Top-level: fold without moving
+                                self.fold_comment_id(anchor, Some(true));
+                            }
+                        }
+                    }
+                } else {
+                    // Go to the chapter of this item
+                    if let Some(it) = self.sidebar_items.get(i) {
+                        if it.depth > 0 {
+                            if let Some(p) = self.sidebar_items[..i].iter().rposition(|x| x.depth == 0) {
+                                self.sidebar_sel = p;
+                            }
                         }
                     }
                 }
             }
             "za" | "space" => {
                 if let Some(it) = self.sidebar_items.get(self.sidebar_sel).cloned() {
-                    if let Some(l) = it.heading_line {
+                    if it.is_comment {
+                        if let Some(anchor) = &it.anchor {
+                            self.fold_comment_id(anchor, None);
+                        }
+                    } else if let Some(l) = it.heading_line {
                         if let Some(h) = self.layout.headings.iter().position(|h| h.line == l) {
                             self.fold_heading(h, None);
                         }
@@ -608,6 +674,10 @@ impl App {
                     self.fold_all(false);
                 }
             }
+            Action::CommentParent => self.comment_navigate(CommentNav::Parent),
+            Action::CommentNext => self.comment_navigate(CommentNav::Next),
+            Action::CommentPrev => self.comment_navigate(CommentNav::Prev),
+            Action::CommentRoot => self.comment_navigate(CommentNav::Root),
             Action::Back => self.back(),
             Action::Forward => self.forward(),
             Action::History => self.open_history_picker(),

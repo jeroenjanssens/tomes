@@ -10,9 +10,11 @@ impl App {
     pub(crate) fn popup_layout(&self, page: &Page, width: usize) -> Layout {
         let none = HashSet::new();
         let size = |_: &str| None;
+        let none_str: HashSet<String> = HashSet::new();
         let opts = Options {
             width,
             folded: &none,
+            folded_comments: &none_str,
             toggled: &none,
             fold_output_after: 0,
             images: false,

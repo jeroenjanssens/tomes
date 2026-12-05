@@ -214,7 +214,10 @@ the default, then the preset (and what it extends), then your `[style]`.
 `[style.heading.h1]` for chapter titles only; what `h1` doesn't set comes
 from `heading`. The same for callouts (`[style.callout]`,
 `[style.callout.warning]`), code (`[style.syntax]`,
-`[style.syntax.comment]`), and the outline (`[style.sidebar]`).
+`[style.syntax.comment]`), the outline (`[style.sidebar]`), and
+discussion comments (`[style.comment]`, `[style.comment.author]`,
+`[style.comment.op]`, `[style.comment.meta]`, `[style.comment.guide]`,
+`[style.comment.fold]`).
 
 **Modes**: `[style.light.…]` and `[style.dark.…]` apply in light or dark
 mode only; `[style.terminal.…]`, `[style.book.…]`, and `[style.scheme.…]`

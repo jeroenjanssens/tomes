@@ -66,7 +66,9 @@ impl App {
         let keep_top = self.location_of(self.top);
         let keep_cursor = self.location_of(self.cursor);
         let empty = HashSet::new();
+        let empty_str = HashSet::new();
         let folded = self.folded.get(&self.page.href).unwrap_or(&empty);
+        let folded_comments = self.folded_comments.get(&self.page.href).unwrap_or(&empty_str);
         let toggled = self.toggled.get(&self.page.href).unwrap_or(&empty);
         let images = &self.images;
         let size = |s: &str| images.dims(s);
@@ -90,6 +92,7 @@ impl App {
         let opts = Options {
             width: self.width.max(20),
             folded,
+            folded_comments,
             toggled,
             fold_output_after: self.config.fold_output_after,
             images: self.images_on,
@@ -105,6 +108,9 @@ impl App {
         let had = !self.layout.lines.is_empty() && self.layout.width > 0;
         self.layout = layout::layout(&self.page, &opts);
         self.layout_dirty = false;
+        // Invalidate the comment sidebar cache on any layout change
+        self.sidebar_comment_id = None;
+        self.sidebar_comment_cache.clear();
         // The formulas that aren't drawn yet: they show as TeX until they are
         for src in self.layout.math.clone() {
             self.images.request(&src, &self.tx, Msg::Image);

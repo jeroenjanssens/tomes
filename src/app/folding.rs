@@ -1,3 +1,5 @@
+use crate::layout::HeadingKind;
+
 use super::*;
 
 impl App {
@@ -39,7 +41,56 @@ impl App {
         }
     }
 
+    /// Fold or unfold a comment by its id
+    pub(crate) fn fold_comment_id(&mut self, id: &str, want: Option<bool>) {
+        let set = self.folded_comments.entry(self.page.href.clone()).or_default();
+        let is = set.contains(id);
+        let fold = want.unwrap_or(!is);
+        if fold {
+            set.insert(id.to_string());
+        } else {
+            set.remove(id);
+        }
+        self.layout_dirty = true;
+        self.ensure_layout();
+        // Keep cursor on the comment's author line
+        if let Some(h) = self
+            .layout
+            .headings
+            .iter()
+            .find(|h| matches!(&h.kind, crate::layout::HeadingKind::Comment { id: cid } if cid == id))
+        {
+            self.cursor = h.line;
+            self.clamp();
+        }
+    }
+
     pub(crate) fn fold_at_cursor(&mut self, want: Option<bool>) {
+        // Check if the cursor is on a comment author line
+        if let Some(h) =
+            self.layout.lines.get(self.cursor).and_then(|l| l.heading).and_then(|hi| self.layout.headings.get(hi))
+        {
+            if let crate::layout::HeadingKind::Comment { id } = &h.kind {
+                let id = id.clone();
+                self.fold_comment_id(&id, want);
+                return;
+            }
+        }
+        // Also check the nearest comment heading above
+        if let Some(hi) = self.layout.headings
+            [..=self.layout.headings.iter().rposition(|h| h.line <= self.cursor).unwrap_or(0)]
+            .iter()
+            .rposition(|h| matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }) && h.line <= self.cursor)
+        {
+            let h = &self.layout.headings[hi];
+            if let crate::layout::HeadingKind::Comment { id } = &h.kind {
+                // Only fold if cursor is within this comment's region
+                let id = id.clone();
+                self.fold_comment_id(&id, want);
+                return;
+            }
+        }
+
         if let Some(t) = self.layout.target_at(self.cursor) {
             let tg = &self.layout.targets[t];
             let unit = tg.unit;
@@ -81,6 +132,25 @@ impl App {
     }
 
     pub(crate) fn fold_all(&mut self, fold: bool) {
+        // Check if the page has comments
+        let has_comments =
+            self.layout.headings.iter().any(|h| matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }));
+        if has_comments {
+            let set = self.folded_comments.entry(self.page.href.clone()).or_default();
+            set.clear();
+            if fold {
+                for h in &self.layout.headings {
+                    if matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }) && h.level == 1 {
+                        if let crate::layout::HeadingKind::Comment { id } = &h.kind {
+                            set.insert(id.clone());
+                        }
+                    }
+                }
+            }
+            self.layout_dirty = true;
+            self.ensure_layout();
+            return;
+        }
         let set = self.folded.entry(self.page.href.clone()).or_default();
         set.clear();
         if fold {
@@ -94,5 +164,79 @@ impl App {
         }
         self.layout_dirty = true;
         self.ensure_layout();
+    }
+
+    // ---------------------------------------------------------------- comment navigation
+
+    /// Navigate through comments: parent, next/prev at the same level, root
+    pub(crate) fn comment_navigate(&mut self, dir: CommentNav) {
+        // Find the comment the cursor is currently in
+        let cur_hi = self.layout.headings[..]
+            .iter()
+            .rposition(|h| matches!(&h.kind, HeadingKind::Comment { .. }) && h.line <= self.cursor);
+        let Some(cur_hi) = cur_hi else {
+            self.toast("Not in a comment");
+            return;
+        };
+        let cur_level = self.layout.headings[cur_hi].level;
+
+        match dir {
+            CommentNav::Parent => {
+                let target = self.layout.headings[..cur_hi]
+                    .iter()
+                    .rposition(|h| matches!(&h.kind, HeadingKind::Comment { .. }) && h.level < cur_level);
+                match target {
+                    Some(i) => {
+                        self.push_jump();
+                        self.cursor = self.layout.headings[i].line;
+                        self.top = self.cursor.saturating_sub(1);
+                        self.clamp();
+                    }
+                    None => self.toast("No parent comment"),
+                }
+            }
+            CommentNav::Root => {
+                let target = self.layout.headings[..=cur_hi]
+                    .iter()
+                    .rposition(|h| matches!(&h.kind, HeadingKind::Comment { .. }) && h.level == 1);
+                match target {
+                    Some(i) => {
+                        self.push_jump();
+                        self.cursor = self.layout.headings[i].line;
+                        self.top = self.cursor.saturating_sub(1);
+                        self.clamp();
+                    }
+                    None => self.toast("Already at the root"),
+                }
+            }
+            CommentNav::Next => {
+                let target = self.layout.headings[cur_hi + 1..]
+                    .iter()
+                    .position(|h| matches!(&h.kind, HeadingKind::Comment { .. }) && h.level == cur_level);
+                match target {
+                    Some(rel) => {
+                        self.push_jump();
+                        self.cursor = self.layout.headings[cur_hi + 1 + rel].line;
+                        self.top = self.cursor.saturating_sub(1);
+                        self.clamp();
+                    }
+                    None => self.toast("No next comment at this level"),
+                }
+            }
+            CommentNav::Prev => {
+                let target = self.layout.headings[..cur_hi]
+                    .iter()
+                    .rposition(|h| matches!(&h.kind, HeadingKind::Comment { .. }) && h.level == cur_level);
+                match target {
+                    Some(i) => {
+                        self.push_jump();
+                        self.cursor = self.layout.headings[i].line;
+                        self.top = self.cursor.saturating_sub(1);
+                        self.clamp();
+                    }
+                    None => self.toast("No previous comment at this level"),
+                }
+            }
+        }
     }
 }

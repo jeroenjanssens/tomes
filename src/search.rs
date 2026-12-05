@@ -74,10 +74,12 @@ pub struct Hit {
 /// One layout without wrapping, so a paragraph is one line
 pub fn flat_layout(page: &Page) -> Layout {
     let none = HashSet::new();
+    let none_str: HashSet<String> = HashSet::new();
     let size = |_: &str| None;
     let opts = Options {
         width: 100_000,
         folded: &none,
+        folded_comments: &none_str,
         toggled: &none,
         fold_output_after: 0,
         images: false,
@@ -105,6 +107,9 @@ impl Index {
         let lay = flat_layout(page);
         let tools_page = crate::book::is_tools_page(&page.href);
         let mut section = chapter.to_string();
+        // Stack of (level, section_label) for comment section path reconstruction.
+        // Level 0 = not in any comment.
+        let mut comment_stack: Vec<(u8, String)> = Vec::new();
         for (i, line) in lay.lines.iter().enumerate() {
             if line.segs.iter().all(|s| {
                 matches!(
@@ -129,17 +134,35 @@ impl Index {
             }
             let kind = if let Some(h) = line.heading {
                 let h = &lay.headings[h];
-                section = match &h.number {
-                    Some(n) => format!("{chapter} › {n} {}", h.title),
-                    None => format!("{chapter} › {}", h.title),
-                };
-                if h.level == 1 {
-                    section = chapter.to_string();
-                }
-                if tools_page && h.level == 2 {
-                    Kind::Tool
-                } else {
-                    Kind::Heading
+                match &h.kind {
+                    layout::HeadingKind::Comment { .. } => {
+                        // For a comment, build a section path: parent › author.
+                        // Pop any entries that are at the same or deeper level.
+                        while comment_stack.last().is_some_and(|(l, _)| *l >= h.level) {
+                            comment_stack.pop();
+                        }
+                        section = if let Some((_, parent_section)) = comment_stack.last() {
+                            format!("{} › {}", parent_section, h.title)
+                        } else {
+                            format!("{chapter} › {}", h.title)
+                        };
+                        comment_stack.push((h.level, section.clone()));
+                        Kind::Heading
+                    }
+                    layout::HeadingKind::Heading => {
+                        section = match &h.number {
+                            Some(n) => format!("{chapter} › {n} {}", h.title),
+                            None => format!("{chapter} › {}", h.title),
+                        };
+                        if h.level == 1 {
+                            section = chapter.to_string();
+                        }
+                        if tools_page && h.level == 2 {
+                            Kind::Tool
+                        } else {
+                            Kind::Heading
+                        }
+                    }
                 }
             } else if lay.footnotes_start.is_some_and(|f| i > f) {
                 Kind::Footnote

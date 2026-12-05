@@ -55,6 +55,16 @@ pub enum Role {
     DefinitionTerm,
     /// The border of a box around an element
     Border(Element),
+    /// The author of a comment (not OP)
+    CommentAuthor,
+    /// The original poster's name
+    CommentOp,
+    /// Comment metadata (timestamp, score, reply count)
+    CommentMeta,
+    /// A vertical guide line beside a reply; the u8 is the level (0-7)
+    CommentGuide(u8),
+    /// The fold marker `[–]` or `[+N]`
+    CommentFold,
 }
 
 pub fn callout_kind(kind: &str) -> u8 {
@@ -473,6 +483,20 @@ impl Theme {
                 let p = self.props(e);
                 self.line_style(p.border_color.or(p.color))
             }
+            Role::CommentAuthor => self.el(Element::CommentAuthor),
+            Role::CommentOp => self.el(Element::CommentOp),
+            Role::CommentMeta => self.el(Element::CommentMeta),
+            Role::CommentGuide(level) => {
+                let p = self.props(Element::CommentGuide);
+                if let Some(c) = p.color {
+                    self.line_style(Some(c))
+                } else {
+                    // Cycle through palette colors 1-6 (skip 0=black,7=white), dimmed
+                    let palette_idx = (level % 6) + 1;
+                    TStyle::default().fg(self.ansi(palette_idx)).add_modifier(Modifier::DIM)
+                }
+            }
+            Role::CommentFold => self.el(Element::CommentFold),
         }
     }
 

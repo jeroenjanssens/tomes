@@ -121,6 +121,10 @@ M #! enter: false, hold: 1
 Long output of terminal sessions is folded from the start, with a line that
 says how much is hidden; `za` on it (or a click) shows it.
 
+On a discussion page (Hacker News, Lobsters, Slashdot), `za` folds a
+comment and all its replies. `]n` goes to the next top-level comment, `[n`
+to the previous, `[p` to the parent comment, and `]r` back to the root.
+
 ## Going back
 
 Following a link, searching, and jumping to a section remember where you

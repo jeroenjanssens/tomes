@@ -212,6 +212,16 @@ pub fn lobsters_story(s: &serde_json::Value) -> Option<Item> {
 
 /// Lobsters' comments: a flat list with each one's depth, in thread order
 pub fn lobsters_comments(v: &serde_json::Value) -> Vec<Comment> {
+    let op = v
+        .get("submitter_user")
+        .and_then(|u| {
+            u.as_str().map(String::from).or_else(|| u.get("username").and_then(|n| n.as_str()).map(String::from))
+        })
+        .unwrap_or_default();
+    lobsters_comments_inner(v, &op)
+}
+
+fn lobsters_comments_inner(v: &serde_json::Value, op: &str) -> Vec<Comment> {
     let Some(list) = v.get("comments").and_then(|c| c.as_array()) else { return Vec::new() };
     let mut roots: Vec<Comment> = Vec::new();
     for c in list {
@@ -228,13 +238,18 @@ pub fn lobsters_comments(v: &serde_json::Value) -> Vec<Comment> {
                 format!("{n} points")
             }
         });
+        let raw_id = st("short_id").unwrap_or_default();
+        let author_str: String = if deleted { "[deleted]".into() } else { user.unwrap_or_else(|| "[deleted]".into()) };
+        let is_op = !op.is_empty() && author_str == op;
         let comment = Comment {
-            author: if deleted { "[deleted]".into() } else { user.unwrap_or_else(|| "[deleted]".into()) },
+            id: if raw_id.is_empty() { raw_id } else { format!("lobsters:{raw_id}") },
+            author: author_str,
             when: st("created_at").and_then(|d| crate::feed::date(&d)).unwrap_or_default(),
             score,
             title: None,
             html: if deleted { "<p>[deleted]</p>".into() } else { st("comment").unwrap_or_default() },
             replies: Vec::new(),
+            op: is_op,
         };
         // Under the last comment one level up
         let mut level = &mut roots;
@@ -313,6 +328,8 @@ fn count(v: &serde_json::Value) -> u64 {
 /// A comment and its replies
 #[derive(Debug, Default, PartialEq)]
 pub struct Comment {
+    /// Unique id (e.g. `hn:42`), used as anchor and fold key
+    pub id: String,
     pub author: String,
     pub when: String,
     /// Slashdot's: `Score: 5, Insightful`
@@ -321,10 +338,13 @@ pub struct Comment {
     pub title: Option<String>,
     pub html: String,
     pub replies: Vec<Comment>,
+    /// Is this the story's original poster?
+    pub op: bool,
 }
 
-/// The discussion of a story as HTML: a heading per thread (so `za` folds
-/// it and the outline lists them), replies in quotes inside it
+/// The discussion of a story as HTML. Each comment becomes an
+/// `<article class="tomes-comment">` so `formats/html.rs` turns it into
+/// `Block::Comment`.
 pub fn discussion_html(comments: &[Comment]) -> String {
     let total: usize = comments.iter().map(|c| 1 + replies_of(c)).sum();
     if total == 0 {
@@ -332,33 +352,7 @@ pub fn discussion_html(comments: &[Comment]) -> String {
     }
     let mut out = format!("<h2>Comments ({total})</h2>");
     for c in comments {
-        let n = replies_of(c);
-        let replies = match n {
-            0 => String::new(),
-            1 => " · 1 reply".into(),
-            n => format!(" · {n} replies"),
-        };
-        let subject = c
-            .title
-            .as_deref()
-            .filter(|t| !t.is_empty() && *t != "Re:")
-            .map(|t| format!(": {}", escape(t)))
-            .unwrap_or_default();
-        out.push_str(&format!("<h3>{}{subject}</h3>", escape(&c.author)));
-        let details =
-            [c.when.clone(), c.score.clone().unwrap_or_default(), replies.trim_start_matches(" · ").to_string()]
-                .into_iter()
-                .filter(|d| !d.is_empty())
-                .map(|d| escape(&d))
-                .collect::<Vec<_>>()
-                .join(" · ");
-        if !details.is_empty() {
-            out.push_str(&format!("<p><em>{details}</em></p>"));
-        }
-        out.push_str(&c.html);
-        for r in &c.replies {
-            reply_html(r, 1, &mut out);
-        }
+        comment_html(c, &mut out);
     }
     out
 }
@@ -367,34 +361,48 @@ fn replies_of(c: &Comment) -> usize {
     c.replies.iter().map(|r| 1 + replies_of(r)).sum()
 }
 
-/// A reply, in a quote one deeper than its parent (at most 6 deep: deeper
-/// ones stay at 6, so the text keeps some room)
-fn reply_html(c: &Comment, depth: usize, out: &mut String) {
-    let nest = depth <= 6;
-    if nest {
-        out.push_str("<blockquote>");
-    }
+/// Write one comment (and its replies) as an `<article class="tomes-comment">`.
+fn comment_html(c: &Comment, out: &mut String) {
+    let n = replies_of(c);
+    let op_attr = if c.op { " data-op=\"\"" } else { "" };
+    let id_attr = if c.id.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&c.id)) };
+    out.push_str(&format!("<article class=\"tomes-comment\"{id_attr}{op_attr}>"));
+    // Header: author and meta
+    out.push_str("<header>");
     let subject = c
         .title
         .as_deref()
-        .filter(|t| !t.is_empty() && !t.starts_with("Re:"))
+        .filter(|t| !t.is_empty() && *t != "Re:")
         .map(|t| format!(": {}", escape(t)))
         .unwrap_or_default();
-    let details = [c.when.as_str(), c.score.as_deref().unwrap_or("")]
-        .into_iter()
-        .filter(|d| !d.is_empty())
-        .map(escape)
-        .collect::<Vec<_>>()
-        .join(" · ");
-    let details = if details.is_empty() { String::new() } else { format!(" <em>· {details}</em>") };
-    out.push_str(&format!("<p><strong>{}</strong>{subject}{details}</p>", escape(&c.author)));
-    out.push_str(&c.html);
+    let author_text = format!("{}{}", escape(&c.author), subject);
+    out.push_str(&format!("<span class=\"tomes-author\">{author_text}</span>"));
+    let meta_parts: Vec<String> =
+        [c.when.as_str(), c.score.as_deref().unwrap_or("")].into_iter().filter(|d| !d.is_empty()).map(escape).collect();
+    let replies_str = match n {
+        0 => String::new(),
+        1 => " · 1 reply".into(),
+        m => format!(" · {m} replies"),
+    };
+    let mut meta = meta_parts.join(" · ");
+    if !replies_str.is_empty() {
+        if meta.is_empty() {
+            meta = replies_str.trim_start_matches(" · ").to_string();
+        } else {
+            meta.push_str(&replies_str);
+        }
+    }
+    if !meta.is_empty() {
+        out.push_str(&format!("<span class=\"tomes-meta\">{meta}</span>"));
+    }
+    out.push_str("</header>");
+    // Body
+    out.push_str(&format!("<div class=\"tomes-body\">{}</div>", c.html));
+    // Replies
     for r in &c.replies {
-        reply_html(r, depth + 1, out);
+        comment_html(r, out);
     }
-    if nest {
-        out.push_str("</blockquote>");
-    }
+    out.push_str("</article>");
 }
 
 /// A story's discussion, from the site (cached for ten minutes in `dir`)
@@ -434,11 +442,16 @@ pub fn discussion(site: Site, it: &Item, dir: Option<&Path>) -> Option<String> {
 
 /// Algolia's tree of a story's comments
 pub fn hn_comments(v: &serde_json::Value) -> Vec<Comment> {
+    let op = v.get("author").and_then(|a| a.as_str()).unwrap_or("").to_string();
+    hn_comments_inner(v, &op)
+}
+
+fn hn_comments_inner(v: &serde_json::Value, op: &str) -> Vec<Comment> {
     let Some(children) = v.get("children").and_then(|c| c.as_array()) else { return Vec::new() };
     children
         .iter()
         .filter_map(|c| {
-            let replies = hn_comments(c);
+            let replies = hn_comments_inner(c, op);
             let text = c.get("text").and_then(|t| t.as_str()).unwrap_or("");
             let author = c.get("author").and_then(|a| a.as_str());
             // Deleted, with nobody answering: gone
@@ -453,8 +466,13 @@ pub fn hn_comments(v: &serde_json::Value) -> Vec<Comment> {
                 // Algolia's text: the first paragraph without a <p>
                 format!("<p>{text}")
             };
+            let comment_id = c.get("objectID").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            let author_str = author.unwrap_or("[deleted]").to_string();
+            let is_op = !op.is_empty() && author_str == op;
             Some(Comment {
-                author: author.unwrap_or("[deleted]").to_string(),
+                id: if comment_id.is_empty() { comment_id } else { format!("hn:{comment_id}") },
+                op: is_op,
+                author: author_str,
                 when: c.get("created_at").and_then(|d| d.as_str()).and_then(crate::feed::date).unwrap_or_default(),
                 score: None,
                 title: None,
@@ -501,7 +519,16 @@ pub fn parse_slashdot(html: &str) -> Vec<Comment> {
                 .unwrap_or_default();
             let replies =
                 li.select(&sel(&format!("#commtree_{id}"))).next().map(|ul| comments(ul, sel)).unwrap_or_default();
-            out.push(Comment { author, when, score, title, html: body.inner_html(), replies });
+            out.push(Comment {
+                id: format!("slashdot:{id}"),
+                author,
+                when,
+                score,
+                title,
+                html: body.inner_html(),
+                replies,
+                op: false,
+            });
         }
         out
     }

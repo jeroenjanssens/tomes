@@ -233,6 +233,19 @@ pub enum Block {
         panes: Vec<Vec<Block>>,
     },
     Rule,
+    /// A discussion comment with its replies (Hacker News, Lobsters, Slashdot)
+    Comment {
+        /// Unique id for the comment (e.g. `hn:42`), used as anchor and fold key
+        id: String,
+        author: Vec<Run>,
+        /// When · score · N replies
+        meta: Vec<Run>,
+        /// The story's original poster
+        op: bool,
+        body: Vec<Block>,
+        /// Nested Block::Comment
+        replies: Vec<Block>,
+    },
     /// Something we can't show (a widget, video, …)
     Unsupported(String),
 }

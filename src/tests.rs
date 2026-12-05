@@ -39,6 +39,7 @@ fn lay(page: &Page, width: usize) -> layout::Layout {
     let opts = Options {
         width,
         folded: &none,
+        folded_comments: &HashSet::new(),
         toggled: &none,
         fold_output_after: 30,
         images: true,
@@ -62,6 +63,10 @@ fn walk<'a>(blocks: &'a [Block], out: &mut Vec<&'a Block>) {
             Block::Quote(bs) | Block::Callout { body: bs, .. } => walk(bs, out),
             Block::DefList(items) => items.iter().for_each(|(_, d)| walk(d, out)),
             Block::Tabset { panes, .. } => panes.iter().for_each(|p| walk(p, out)),
+            Block::Comment { body, replies, .. } => {
+                walk(body, out);
+                walk(replies, out);
+            }
             _ => {}
         }
     }
@@ -266,6 +271,7 @@ fn folding_keeps_units_stable() {
     let opts = Options {
         width: 80,
         folded: &folded,
+        folded_comments: &HashSet::new(),
         toggled: &none,
         fold_output_after: 30,
         images: false,
@@ -528,6 +534,7 @@ fn lay_styled(page: &Page, width: usize, theme: &crate::theme::Theme) -> layout:
     let opts = Options {
         width,
         folded: &none,
+        folded_comments: &HashSet::new(),
         toggled: &none,
         fold_output_after: 30,
         images: false,
@@ -1111,6 +1118,7 @@ fn math_is_tex_until_its_image_is_there() {
         let opts = Options {
             width: 60,
             folded: &none,
+            folded_comments: &HashSet::new(),
             toggled: &none,
             fold_output_after: 0,
             images: true,
@@ -1227,6 +1235,7 @@ fn a_page_defines_macros_for_its_math() {
     let opts = Options {
         width: 60,
         folded: &none,
+        folded_comments: &HashSet::new(),
         toggled: &none,
         fold_output_after: 0,
         images: false,
@@ -1680,10 +1689,13 @@ fn hacker_news_and_slashdot_discussions() {
     let page = crate::formats::parse_page("items/x.html", &html, fmt);
     let l = lay(&page, 80);
     let titles: Vec<&str> = l.headings.iter().map(|h| h.title.as_str()).collect();
-    assert_eq!(titles, ["Comments (3)", "thephydes: Colour me old", "Anonymous Coward: Another"]);
+    assert_eq!(
+        titles,
+        ["Comments (3)", "thephydes: Colour me old", "lawnboy: Re:Colour me old", "Anonymous Coward: Another"]
+    );
     let text = l.lines.iter().map(|x| x.text()).collect::<Vec<_>>().join("\n");
     assert!(text.contains("Thursday December 03, 2026 @10:33PM · Score:4, Insightful · 1 reply"), "{text}");
-    assert!(text.contains("│ lawnboy · Score:5, Informative"), "{text}");
+    assert!(text.contains("│ lawnboy: Re:Colour me old · Score:5, Informative"), "{text}");
     // Lobsters: a story, and its flat list of comments as a tree
     let v: serde_json::Value = serde_json::from_str(&read("lobsters-story.json")).unwrap();
     let story = crate::news::lobsters_story(&v).unwrap();
@@ -1700,6 +1712,279 @@ fn hacker_news_and_slashdot_discussions() {
     assert_eq!((lc[1].author.as_str(), lc[1].html.as_str()), ("[deleted]", "<p>[deleted]</p>"));
     assert_eq!(crate::news::site_of("https://lobste.rs/"), Some(crate::news::Site::Lobsters));
     assert_eq!(crate::news::site_of("https://www.reddit.com/r/rust/"), None, "Reddit is a web page");
+}
+
+// ---------------------------------------------------------------- discussion comment tests (A.5)
+
+/// Helper: lay out a page with specific comments folded.
+fn lay_folded(page: &Page, width: usize, folded_comments: &HashSet<String>) -> layout::Layout {
+    let none = HashSet::new();
+    let size = |_: &str| Some((400, 200));
+    let opts = Options {
+        width,
+        folded: &none,
+        folded_comments,
+        toggled: &none,
+        fold_output_after: 30,
+        images: false,
+        image_size: &size,
+        cell_aspect: 2.0,
+        max_image_rows: 20,
+        buttons: true,
+        theme: crate::theme::Theme::default_ref(),
+        math: None,
+        cell_px: (10, 20),
+        unicode_math: false,
+    };
+    layout::layout(page, &opts)
+}
+
+/// Helper: build a minimal discussion page from Block::Comment blocks.
+fn discussion_page(html: &str) -> Page {
+    let wrapped = format!(
+        "<html><head><meta name=\"generator\" content=\"tomes feed\"></head>\
+         <body><main id=\"tomes-feed\">{html}</main></body></html>"
+    );
+    let fmt = crate::formats::detect(&scraper::Html::parse_document(&wrapped));
+    crate::formats::parse_page("items/discussion.html", &wrapped, fmt)
+}
+
+#[test]
+fn comment_block_structure_from_hn_fixture() {
+    let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&read("hn-item.json")).unwrap();
+
+    // hn_comments returns the comment tree; deleted with no replies are pruned
+    let hn = crate::news::hn_comments(&v);
+    // bob (id=101) is not OP; alice (id=102) replies to bob and IS OP
+    assert_eq!(hn[0].author, "bob");
+    assert!(!hn[0].op, "bob is not the submitter");
+    assert_eq!(hn[0].replies.len(), 1);
+    let alice_reply = &hn[0].replies[0];
+    assert_eq!(alice_reply.author, "alice");
+    assert!(alice_reply.op, "alice is the submitter → op");
+    assert_eq!(alice_reply.id, "hn:102");
+    assert_eq!(hn[0].id, "hn:101");
+
+    // Build the HTML and parse it into Block::Comment
+    let html = crate::news::discussion_html(&hn);
+    let page = discussion_page(&html);
+
+    // Walk to find Block::Comment blocks
+    let mut blocks = Vec::new();
+    walk(&page.blocks, &mut blocks);
+    let comments: Vec<_> = blocks.iter().filter(|b| matches!(b, Block::Comment { .. })).collect();
+    // bob, alice (op), [deleted]+carol
+    assert!(comments.len() >= 2, "at least 2 top-level comments");
+
+    // Check top-level bob comment
+    if let Block::Comment { id, author, op, replies, .. } = comments[0] {
+        assert_eq!(id, "hn:101");
+        assert!(!op, "bob is not op");
+        let author_text: String = author.iter().map(|r| r.text.as_str()).collect();
+        assert_eq!(author_text, "bob");
+        // alice's reply is nested
+        assert_eq!(replies.len(), 1);
+        if let Block::Comment { id: rid, op: rop, .. } = &replies[0] {
+            assert_eq!(rid, "hn:102");
+            assert!(rop, "alice's reply is op");
+        } else {
+            panic!("expected Block::Comment reply");
+        }
+    } else {
+        panic!("expected Block::Comment");
+    }
+}
+
+#[test]
+fn comment_layout_guide_lines_and_depth() {
+    // Build a 3-deep discussion from the slashdot fixture (thephydes → lawnboy)
+    let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
+    let sd = crate::news::parse_slashdot(&read("slashdot-comments.html"));
+    let html = crate::news::discussion_html(&sd);
+    let page = discussion_page(&html);
+    let l = lay(&page, 80);
+
+    // Level 1 comment (thephydes) has no guide prefix
+    let level1 = l.headings.iter().find(|h| h.title.contains("thephydes")).unwrap();
+    assert_eq!(level1.level, 1);
+    let line1 = &l.lines[level1.line];
+    // No CommentGuide segments on the author line of a top-level comment
+    assert!(
+        !line1.segs.iter().any(|s| matches!(s.role, crate::theme::Role::CommentGuide(_))),
+        "top-level has no guide"
+    );
+
+    // Level 2 comment (lawnboy) should have one guide segment
+    let level2 = l.headings.iter().find(|h| h.title.contains("lawnboy")).unwrap();
+    assert_eq!(level2.level, 2);
+    let line2 = &l.lines[level2.line];
+    let guide_count = line2.segs.iter().filter(|s| matches!(s.role, crate::theme::Role::CommentGuide(_))).count();
+    assert_eq!(guide_count, 1, "depth-1 reply has one guide segment");
+
+    // Fold marker [–] appears on the author line
+    assert!(
+        line1.segs.iter().any(|s| s.role == crate::theme::Role::CommentFold && s.text == "[–]"),
+        "unfolded author line has [–]"
+    );
+}
+
+#[test]
+fn comment_fold_marker_plus_n() {
+    // Fold a comment that has 1 reply → shows [+1]
+    let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
+    let sd = crate::news::parse_slashdot(&read("slashdot-comments.html"));
+    let html = crate::news::discussion_html(&sd);
+    let page = discussion_page(&html);
+
+    // Find the id of thephydes' comment
+    let unfolded = lay(&page, 80);
+    let thephydes_h = unfolded.headings.iter().find(|h| h.title.contains("thephydes")).unwrap();
+    let comment_id = if let crate::layout::HeadingKind::Comment { id } = &thephydes_h.kind {
+        id.clone()
+    } else {
+        panic!("expected comment heading");
+    };
+
+    // Lay out with thephydes' comment folded
+    let mut folded = HashSet::new();
+    folded.insert(comment_id.clone());
+    let l = lay_folded(&page, 80, &folded);
+
+    // Find the author line for thephydes in the new layout
+    let h = l.headings.iter().find(|h| h.title.contains("thephydes")).unwrap();
+    let line = &l.lines[h.line];
+    // Should have [+1] (1 reply: lawnboy)
+    let fold_seg = line.segs.iter().find(|s| s.role == crate::theme::Role::CommentFold).unwrap();
+    assert_eq!(fold_seg.text, "[+1]", "folded with 1 child shows [+1]");
+
+    // The lawnboy reply should not appear in the layout
+    let has_lawnboy = l.headings.iter().any(|h| h.title.contains("lawnboy"));
+    assert!(!has_lawnboy, "folded parent hides lawnboy reply");
+}
+
+#[test]
+fn comment_fold_stable_across_relayout() {
+    // Fold a comment, add a sibling comment, relayout — same comment is still folded
+    let sd_html_base = {
+        let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
+        let mut sd = crate::news::parse_slashdot(&read("slashdot-comments.html"));
+        // Remove lawnboy's reply so thephydes is standalone for this test
+        sd[0].replies.clear();
+        crate::news::discussion_html(&sd)
+    };
+
+    let page1 = discussion_page(&sd_html_base);
+    let l1 = lay(&page1, 80);
+    let thephydes_id = l1
+        .headings
+        .iter()
+        .find(|h| h.title.contains("thephydes"))
+        .and_then(|h| if let crate::layout::HeadingKind::Comment { id } = &h.kind { Some(id.clone()) } else { None })
+        .unwrap();
+
+    // Fold thephydes
+    let mut folded = HashSet::new();
+    folded.insert(thephydes_id.clone());
+    let l1f = lay_folded(&page1, 80, &folded);
+    let h1f = l1f.headings.iter().find(|h| {
+        if let crate::layout::HeadingKind::Comment { id } = &h.kind {
+            id == &thephydes_id
+        } else {
+            false
+        }
+    });
+    assert!(h1f.map(|h| h.folded).unwrap_or(false), "thephydes folded in first layout");
+
+    // Now build a page with an extra comment after Anonymous Coward (simulate new comment)
+    let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
+    let mut sd2 = crate::news::parse_slashdot(&read("slashdot-comments.html"));
+    sd2[0].replies.clear(); // same: no replies under thephydes
+                            // Add a new top-level comment
+    sd2.push(crate::news::Comment {
+        id: "slashdot:new".into(),
+        author: "newcomer".into(),
+        title: Some("New thread".into()),
+        score: None,
+        when: "Friday December 04, 2026 @01:00AM".into(),
+        html: "<p>Fresh comment.</p>".into(),
+        op: false,
+        replies: Vec::new(),
+    });
+    let page2 = discussion_page(&crate::news::discussion_html(&sd2));
+    let l2f = lay_folded(&page2, 80, &folded);
+
+    // thephydes should still be folded even after adding the new comment
+    let h2f = l2f.headings.iter().find(|h| {
+        if let crate::layout::HeadingKind::Comment { id } = &h.kind {
+            id == &thephydes_id
+        } else {
+            false
+        }
+    });
+    assert!(h2f.map(|h| h.folded).unwrap_or(false), "thephydes still folded after adding newcomer");
+    // newcomer should not be folded
+    let newcomer_h = l2f.headings.iter().find(|h| h.title == "newcomer");
+    assert!(newcomer_h.map(|h| !h.folded).unwrap_or(true), "newcomer is not folded");
+}
+
+#[test]
+fn comment_navigation_keys() {
+    // Build a 3-level discussion: root → child → grandchild
+    // Then verify [p, ]n, [n, ]r navigate correctly through headings.
+    let v: serde_json::Value = serde_json::from_str(
+        r#"{
+            "id": 200, "author": "op", "title": "Test", "url": "https://x.com",
+            "points": 1, "created_at": "2026-12-05T10:00:00.000Z", "text": null,
+            "children": [
+                {"id": 201, "author": "a", "created_at": "2026-12-05T10:01:00.000Z",
+                 "text": "<p>Top A</p>",
+                 "children": [
+                     {"id": 203, "author": "c", "created_at": "2026-12-05T10:03:00.000Z",
+                      "text": "<p>Child of A</p>", "children": []}
+                 ]},
+                {"id": 202, "author": "b", "created_at": "2026-12-05T10:02:00.000Z",
+                 "text": "<p>Top B</p>", "children": []}
+            ]
+        }"#,
+    )
+    .unwrap();
+    let comments = crate::news::hn_comments(&v);
+    let html = crate::news::discussion_html(&comments);
+    let page = discussion_page(&html);
+    let l = lay(&page, 80);
+
+    // Filter to comment headings
+    let comment_hs: Vec<_> =
+        l.headings.iter().filter(|h| matches!(&h.kind, crate::layout::HeadingKind::Comment { .. })).collect();
+    // Expected: a (level 1), c (level 2), b (level 1)
+    assert_eq!(comment_hs.len(), 3, "3 comment headings");
+    assert_eq!(comment_hs[0].title, "a");
+    assert_eq!(comment_hs[0].level, 1);
+    assert_eq!(comment_hs[1].title, "c");
+    assert_eq!(comment_hs[1].level, 2); // child of a
+    assert_eq!(comment_hs[2].title, "b");
+    assert_eq!(comment_hs[2].level, 1);
+
+    // Navigation checks (simulate comment_navigate logic):
+    // If cursor is at "c" (index 1, level 2):
+    let cur_idx = 1_usize; // c
+    let cur_level = comment_hs[cur_idx].level;
+    // ]r → find level-1 ancestor: a (index 0)
+    let root_idx = comment_hs[..=cur_idx]
+        .iter()
+        .rposition(|h| matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }) && h.level == 1);
+    assert_eq!(root_idx, Some(0), "]r goes to root a");
+    // [p → find nearest shallower: a (index 0)
+    let parent_idx = comment_hs[..cur_idx].iter().rposition(|h| h.level < cur_level);
+    assert_eq!(parent_idx, Some(0), "[p goes to parent a");
+    // ]n at level 2 → no next at same level after c
+    let next_at_level = comment_hs[cur_idx + 1..].iter().position(|h| h.level == cur_level);
+    assert_eq!(next_at_level, None, "]n at level 2: no next sibling");
+    // If cursor is at "a" (level 1):
+    let cur_idx_a = 0_usize;
+    let next_top = comment_hs[cur_idx_a + 1..].iter().position(|h| h.level == 1);
+    assert_eq!(next_top, Some(1), "]n at a goes to b (index 1 relative → actual 2)");
 }
 
 // ---------------------------------------------------------------- the command palette

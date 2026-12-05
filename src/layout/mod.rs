@@ -3,6 +3,7 @@
 //! again only when the width, folds, or image settings change.
 
 mod code;
+pub mod comment;
 mod table;
 
 use std::collections::{HashMap, HashSet};
@@ -104,6 +105,14 @@ pub struct BlockTarget {
     pub unit: u32,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum HeadingKind {
+    /// A regular heading (h1–h6)
+    Heading,
+    /// A discussion comment; the String is the comment's id (for folding)
+    Comment { id: String },
+}
+
 #[derive(Clone, Debug)]
 pub struct HeadingInfo {
     pub line: usize,
@@ -113,6 +122,10 @@ pub struct HeadingInfo {
     pub id: Option<String>,
     pub unit: u32,
     pub folded: bool,
+    pub kind: HeadingKind,
+    /// For comment headings: total number of descendant comments (all depths).
+    /// Zero for section headings.
+    pub comment_children: usize,
 }
 
 #[derive(Clone, Debug)]
@@ -173,6 +186,8 @@ pub struct Options<'a> {
     pub width: usize,
     /// Headings (by unit) whose sections are folded
     pub folded: &'a HashSet<u32>,
+    /// Comments (by id string) whose replies are folded
+    pub folded_comments: &'a HashSet<String>,
     /// Blocks (by unit) toggled from their default (long output, callouts)
     pub toggled: &'a HashSet<u32>,
     /// Fold output of terminal blocks longer than this (0: never)
@@ -297,6 +312,9 @@ fn count_units(b: &Block) -> u32 {
         Block::Quote(bs) => bs.iter().map(count_units).sum(),
         Block::Callout { body, .. } => body.iter().map(count_units).sum(),
         Block::Tabset { panes, .. } => panes.iter().flatten().map(count_units).sum(),
+        Block::Comment { body, replies, .. } => {
+            body.iter().map(count_units).sum::<u32>() + replies.iter().map(count_units).sum::<u32>()
+        }
         _ => 0,
     }
 }
@@ -437,6 +455,13 @@ impl<'a> Builder<'a> {
             }
             prev = Some(el);
             if top {
+                // Comment blocks handle their own folding via folded_comments
+                if let Block::Comment { .. } = b {
+                    self.cur_unit = self.next_seq();
+                    self.comment(b, 0, ctx);
+                    i += 1;
+                    continue;
+                }
                 if let Block::Heading { level, .. } = b {
                     let unit = self.seq + 1;
                     let folded = self.opts.folded.contains(&unit);
@@ -553,6 +578,8 @@ impl<'a> Builder<'a> {
                     id: id.clone(),
                     unit,
                     folded,
+                    kind: HeadingKind::Heading,
+                    comment_children: 0,
                 });
                 let t = self.add_target(TargetKind::Heading, self.out.lines.len());
                 self.cur_target = Some(t);
@@ -941,6 +968,12 @@ impl<'a> Builder<'a> {
                     LineOpts::default(),
                 );
             }
+            // Comments at the top level are handled by the `blocks` function
+            // calling `comment()` directly. When called from `block()` (e.g.
+            // nested inside another block), render inline.
+            Block::Comment { .. } => {
+                self.comment(b, 0, ctx);
+            }
         }
     }
 }
@@ -971,6 +1004,7 @@ fn element_of(b: &Block) -> Element {
         Block::Math(_) => Element::MathDisplay,
         Block::Tabset { .. } => Element::Tabset,
         Block::Rule => Element::Rule,
+        Block::Comment { .. } => Element::CommentBlock,
         _ => Element::Paragraph,
     }
 }
@@ -1254,6 +1288,12 @@ pub fn plain_text(blocks: &[Block]) -> String {
                 for p in panes {
                     out.push(plain_text(p));
                 }
+            }
+            Block::Comment { author, meta, body, replies, .. } => {
+                out.push(runs_text(author));
+                out.push(runs_text(meta));
+                out.push(plain_text(body));
+                out.push(plain_text(replies));
             }
             _ => {}
         }

@@ -271,12 +271,25 @@ tomes https://news.ycombinator.com/item?id=42   # one story
 Hacker News is one book: the outline has the front page, New, Ask HN, and
 Show HN, with their stories below each. Slashdot is its stories. A story's
 page has its points or summary, links to the article (`gf` reads it in
-reader mode) and to the story on the site, and the comments: a heading per
-thread, so the outline lists the threads and `za` folds one, with the
-replies in quotes below it. Both are in the library under Feeds, with how
-many stories you haven't read.
+reader mode) and to the story on the site, and the threaded comments. Both
+are in the library under Feeds, with how many stories you haven't read.
 
 Lobsters reads the same way, with its points, tags, and comments.
+
+**Threads**: each comment is indented under its parent, with a vertical
+guide line on the left. The original poster's comments are highlighted. The
+outline shows the top-level comments with their reply counts, the path to
+the comment you're reading, and its direct replies.
+
+**Folding**: `za` or a click on the author line folds or unfolds a comment
+and all its replies. `[–]` on the author line means it is open; `[+N]`
+shows how many comments are hidden inside it. Folded comments show `▸`
+in the outline. `zM` and `zR` fold and unfold the whole thread.
+
+**Navigation**: `]n` goes to the next top-level comment, `[n` to the
+previous one, `]r` back to the root comment, `[p` to the parent. In the
+outline, `l` or `→` on a comment opens its replies in the outline without
+going there; `h` or `←` closes them or goes to the parent comment.
 
 The stories and the comments are fetched again after ten minutes, and `gr`
 fetches them now. The comments come when you open a story (not in the

@@ -27,6 +27,17 @@
   version`) switches versions at the same page, and Backspace goes back.
   `tomes docs python@3.12` opens a version; `D` removes a download, or all
   of a doc's. Your books has a doc once, at your version.
+- **Discussions as threaded comments**: Hacker News, Lobsters, and
+  Slashdot discussions now show as a nested comment tree with per-level
+  guide lines (│ at each depth). Each comment has an author line showing
+  name, timestamp, score, and reply count, right-aligned fold marker
+  `[–]`. Folding: `za` on a comment folds or unfolds it; `zM`/`zR` fold
+  or unfold all; `zo`/`zc` open or close. Navigate between comments:
+  `[p` jumps to the parent comment, `]n`/`[n` to the next/previous
+  comment at the same level, `]r` to the root comment of the current
+  thread. Style keys: `comment.author`, `comment.op` (the original
+  poster, in yellow by default), `comment.meta`, `comment.guide`,
+  `comment.fold`.
 - **Unified navigation history**: `Backspace` goes back (books, chapters,
   the library), `Shift-Backspace` goes forward. Every page you open is
   remembered automatically; `g Backspace` (or `:history`) shows the full
