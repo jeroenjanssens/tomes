@@ -7,7 +7,7 @@ pub mod bookdown;
 pub mod css;
 pub mod epub;
 mod feed;
-mod generic;
+pub mod generic;
 pub mod highlight;
 pub mod html;
 mod jupyterbook;

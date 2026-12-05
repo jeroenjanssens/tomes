@@ -6,7 +6,10 @@
 use std::path::Path;
 use std::time::Duration;
 
+use serde::{Deserialize, Serialize};
+
 use crate::feed::{Feed, Item};
+use crate::model::{Block, Run};
 
 /// How long a list of stories, and a discussion, are fresh
 pub const FRESH: Duration = Duration::from_secs(600);
@@ -328,7 +331,7 @@ fn count(v: &serde_json::Value) -> u64 {
 // ---------------------------------------------------------------- discussions
 
 /// A comment and its replies
-#[derive(Debug, Default, PartialEq)]
+#[derive(Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Comment {
     /// Unique id (e.g. `hn:42`), used as anchor and fold key
     pub id: String,
@@ -344,77 +347,94 @@ pub struct Comment {
     pub op: bool,
 }
 
-/// The discussion of a story as HTML. Each comment becomes an
-/// `<article class="tomes-comment">` so `formats/html.rs` turns it into
-/// `Block::Comment`.
-pub fn discussion_html(comments: &[Comment]) -> String {
-    let total: usize = comments.iter().map(|c| 1 + replies_of(c)).sum();
-    if total == 0 {
-        return "<h2>Comments</h2><p>No comments yet.</p>".into();
-    }
-    let mut out = format!("<h2>Comments ({total})</h2>");
-    for c in comments {
-        comment_html(c, &mut out);
-    }
-    out
-}
-
 fn replies_of(c: &Comment) -> usize {
     c.replies.iter().map(|r| 1 + replies_of(r)).sum()
 }
 
-/// Write one comment (and its replies) as an `<article class="tomes-comment">`.
-fn comment_html(c: &Comment, out: &mut String) {
-    let n = replies_of(c);
-    let op_attr = if c.op { " data-op=\"\"" } else { "" };
-    let id_attr = if c.id.is_empty() { String::new() } else { format!(" id=\"{}\"", escape(&c.id)) };
-    out.push_str(&format!("<article class=\"tomes-comment\"{id_attr}{op_attr}>"));
-    // Header: author and meta
-    out.push_str("<header>");
-    let subject = c
-        .title
-        .as_deref()
-        .filter(|t| !t.is_empty() && *t != "Re:")
-        .map(|t| format!(": {}", escape(t)))
-        .unwrap_or_default();
-    let author_text = format!("{}{}", escape(&c.author), subject);
-    out.push_str(&format!("<span class=\"tomes-author\">{author_text}</span>"));
-    let meta_parts: Vec<String> =
-        [c.when.as_str(), c.score.as_deref().unwrap_or("")].into_iter().filter(|d| !d.is_empty()).map(escape).collect();
-    let replies_str = match n {
-        0 => String::new(),
-        1 => " · 1 reply".into(),
-        m => format!(" · {m} replies"),
-    };
-    let mut meta = meta_parts.join(" · ");
-    if !replies_str.is_empty() {
-        if meta.is_empty() {
-            meta = replies_str.trim_start_matches(" · ").to_string();
-        } else {
-            meta.push_str(&replies_str);
-        }
+/// The discussion of a story as `Block::Comment` blocks.
+///
+/// This is the model-native replacement for the old `discussion_html()` path
+/// that wrote `<article class="tomes-comment">` and re-parsed it.
+pub fn discussion_blocks(comments: &[Comment]) -> Vec<Block> {
+    let total: usize = comments.iter().map(|c| 1 + replies_of(c)).sum();
+    let mut blocks: Vec<Block> = Vec::new();
+    if total == 0 {
+        blocks.push(Block::Heading { level: 2, number: None, runs: vec![Run::plain("Comments")], id: None });
+        blocks.push(Block::Para(vec![Run::plain("No comments yet.")]));
+        return blocks;
     }
-    if !meta.is_empty() {
-        out.push_str(&format!("<span class=\"tomes-meta\">{meta}</span>"));
+    blocks.push(Block::Heading {
+        level: 2,
+        number: None,
+        runs: vec![Run::plain(format!("Comments ({total})"))],
+        id: None,
+    });
+    for c in comments {
+        blocks.push(comment_block(c));
     }
-    out.push_str("</header>");
-    // Body
-    out.push_str(&format!("<div class=\"tomes-body\">{}</div>", c.html));
-    // Replies
-    for r in &c.replies {
-        comment_html(r, out);
-    }
-    out.push_str("</article>");
+    blocks
 }
 
-/// A story's discussion, from the site (cached for ten minutes in `dir`)
-pub fn discussion(site: Site, it: &Item, dir: Option<&Path>) -> Option<String> {
-    let file = dir.map(|d| d.join("comments").join(format!("{}.html", crate::feed::page_id(&it.id))));
+/// Build one `Block::Comment` (and its replies) from a [`Comment`].
+fn comment_block(c: &Comment) -> Block {
+    let n = replies_of(c);
+    // Author: "Name" or "Name: Subject"
+    let author_text = match c.title.as_deref().filter(|t| !t.is_empty() && *t != "Re:") {
+        Some(title) => format!("{}: {title}", c.author),
+        None => c.author.clone(),
+    };
+    let author = vec![Run::plain(author_text)];
+    // Meta: when · score · N replies
+    let mut meta_parts: Vec<String> = [c.when.as_str(), c.score.as_deref().unwrap_or("")]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .map(String::from)
+        .collect();
+    let replies_str = match n {
+        0 => String::new(),
+        1 => "1 reply".into(),
+        m => format!("{m} replies"),
+    };
+    if !replies_str.is_empty() {
+        meta_parts.push(replies_str);
+    }
+    let meta = if meta_parts.is_empty() { vec![] } else { vec![Run::plain(meta_parts.join(" · "))] };
+    // Body: convert the comment's own HTML (from the site) through formats/html.rs
+    let body = html_to_blocks(&c.html);
+    // Replies: recursive
+    let replies: Vec<Block> = c.replies.iter().map(comment_block).collect();
+    Block::Comment { id: c.id.clone(), author, meta, op: c.op, body, replies }
+}
+
+/// Convert a snippet of body HTML (from a comment or item) into a [`Page`].
+///
+/// The HTML comes from the site — it isn't generated by tomes — so it still
+/// goes through `formats/html.rs`.  The caller uses
+/// [`PageBuilder::append_page`] to merge the result into the page being built,
+/// which correctly remaps link indices.
+pub fn html_to_page(html: &str) -> crate::model::Page {
+    use crate::formats;
+    use crate::formats::generic::Generic;
+    let wrapped = format!("<html><body><main>{html}</main></body></html>");
+    formats::parse_page("", &wrapped, &Generic)
+}
+
+/// A convenience wrapper when only blocks are needed (no link merging required,
+/// e.g. inside a `Block::Comment` where links are not clickable).
+pub fn html_to_blocks(html: &str) -> Vec<Block> {
+    html_to_page(html).blocks
+}
+
+/// A story's discussion as model blocks (cached as JSON for ten minutes).
+pub fn discussion(site: Site, it: &Item, dir: Option<&Path>) -> Option<Vec<Block>> {
+    let file = dir.map(|d| d.join("comments").join(format!("{}.json", crate::feed::page_id(&it.id))));
     let fresh =
         file.as_ref().and_then(|f| f.metadata().ok()?.modified().ok()?.elapsed().ok()).is_some_and(|a| a < FRESH);
     if fresh {
-        if let Some(h) = file.as_ref().and_then(|f| std::fs::read_to_string(f).ok()) {
-            return Some(h);
+        if let Some(data) = file.as_ref().and_then(|f| std::fs::read(f).ok()) {
+            if let Ok(c) = serde_json::from_slice::<Vec<Comment>>(&data) {
+                return Some(discussion_blocks(&c));
+            }
         }
     }
     let comments = match site {
@@ -430,15 +450,19 @@ pub fn discussion(site: Site, it: &Item, dir: Option<&Path>) -> Option<String> {
     };
     match comments {
         Some(c) => {
-            let html = discussion_html(&c);
             if let Some(f) = &file {
                 let _ = std::fs::create_dir_all(f.parent().unwrap_or(Path::new(".")));
-                let _ = std::fs::write(f, &html);
+                if let Ok(json) = serde_json::to_vec(&c) {
+                    let _ = std::fs::write(f, json);
+                }
             }
-            Some(html)
+            Some(discussion_blocks(&c))
         }
-        // Offline: the discussion as it was
-        None => file.and_then(|f| std::fs::read_to_string(f).ok()),
+        // Offline: use the cached JSON (even if stale)
+        None => file
+            .and_then(|f| std::fs::read(f).ok())
+            .and_then(|data| serde_json::from_slice::<Vec<Comment>>(&data).ok())
+            .map(|c| discussion_blocks(&c)),
     }
 }
 

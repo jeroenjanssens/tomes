@@ -13,6 +13,8 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
+use crate::model::build::{dim, linked, PageBuilder};
+use crate::model::{Block, Run, Style};
 use crate::source::Source;
 
 /// Locations like `feed:https://jvns.ca/atom.xml`
@@ -690,12 +692,135 @@ impl FeedSource {
         Some(html)
     }
 
-    fn page(title: &str, head: &str, nav: &str, body: &str) -> Vec<u8> {
+    fn html_page(title: &str, head: &str, nav: &str, body: &str) -> Vec<u8> {
         format!(
             "<html><head><meta name=\"generator\" content=\"tomes feed\"><title>{}</title>{head}</head><body>{nav}<main id=\"tomes-feed\">{body}</main></body></html>",
             escape(title)
         )
         .into_bytes()
+    }
+
+    /// Build an item page as a model `Page` (no HTML round-trip).
+    fn item_page(&self, path: &str, it: &Item) -> crate::model::Page {
+        // Byline: author · date · feed_title
+        let byline = {
+            let mut parts: Vec<String> = Vec::new();
+            if let Some(a) = &it.author {
+                if !a.is_empty() {
+                    parts.push(a.clone());
+                }
+            }
+            if let Some(d) = &it.date {
+                parts.push(d[..d.len().min(10)].to_string());
+            }
+            parts.push(self.feed.title.clone());
+            parts.join(" · ")
+        };
+
+        let mut pb = PageBuilder::new(path);
+        // Title heading
+        pb = pb.h(1, it.title.as_str());
+        // Byline (dim)
+        if !byline.is_empty() {
+            pb = pb.para(vec![dim(byline)]);
+        }
+        // Item body HTML → model page (links made absolute first), then merged
+        let body_html = it.link.as_deref().map(|l| absolute_links(&it.html, l)).unwrap_or_else(|| it.html.clone());
+        pb = pb.append_page(crate::news::html_to_page(&body_html));
+
+        if let Some(site) = self.site {
+            // News site item: link to full article / on-site link, then discussion
+            let (name, on_site) = crate::news::story_on_site(site, it);
+            let full_id = page_id(&it.id);
+            let has_article = it
+                .link
+                .as_deref()
+                .filter(|l| Some(*l) != on_site.as_deref() && !l.starts_with("https://news.ycombinator.com/"))
+                .is_some();
+            let mut footer_runs: Vec<Run> = Vec::new();
+            if has_article {
+                let full_href = format!("full/{full_id}.html");
+                let idx = pb.internal(&full_href);
+                footer_runs.push(linked("The article", idx));
+                footer_runs.push(Run { text: " (".into(), style: Style::default(), link: None });
+                footer_runs.push(Run {
+                    text: "gf".into(),
+                    style: Style { code: true, ..Default::default() },
+                    link: None,
+                });
+                footer_runs.push(Run { text: ")".into(), style: Style::default(), link: None });
+                if on_site.is_some() {
+                    footer_runs.push(Run::plain(" · "));
+                }
+            }
+            if let Some(s) = &on_site {
+                let idx = pb.external(s.as_str());
+                footer_runs.push(linked(format!("On {name}"), idx));
+            }
+            if !footer_runs.is_empty() {
+                pb = pb.para(footer_runs);
+            }
+            match crate::news::discussion(site, it, self.dir.as_deref()) {
+                Some(blocks) => {
+                    for block in blocks {
+                        pb = pb.push(block);
+                    }
+                }
+                None => {
+                    pb = pb.p("The comments can't be read now (offline?).");
+                }
+            }
+        } else {
+            // Regular feed item: enclosures and full article link
+            if !it.enclosures.is_empty() {
+                pb = pb.rule();
+                let mut enc_items: Vec<Vec<Block>> = Vec::new();
+                for enc in &it.enclosures {
+                    let name = enc.url.split('/').next_back().unwrap_or(&enc.url);
+                    let icon = match enc.mime_type.as_deref().unwrap_or("") {
+                        t if t.starts_with("audio/") || t.starts_with("video/") => "▶",
+                        _ => "⬇",
+                    };
+                    let kind = enc
+                        .mime_type
+                        .as_deref()
+                        .map(|t| format!(" · {}", t.split('/').next_back().unwrap_or(t)))
+                        .unwrap_or_default();
+                    let size = enc
+                        .size
+                        .map(|n| {
+                            if n >= 1_000_000 {
+                                format!(" · {} MB", n / 1_000_000)
+                            } else if n >= 1_000 {
+                                format!(" · {} KB", n / 1_000)
+                            } else {
+                                format!(" · {n} B")
+                            }
+                        })
+                        .unwrap_or_default();
+                    let link_text = format!("{icon} {name}{kind}{size}");
+                    let idx = pb.external(enc.url.as_str());
+                    enc_items.push(vec![Block::Para(vec![linked(link_text, idx)])]);
+                }
+                pb = pb.list(false, enc_items);
+            }
+            if let Some(l) = &it.link {
+                pb = pb.rule();
+                let full_href = format!("full/{}.html", page_id(&it.id));
+                let full_idx = pb.internal(&full_href);
+                let web_idx = pb.external(l.as_str());
+                let runs = vec![
+                    linked("The full article", full_idx),
+                    Run::plain(" ("),
+                    Run { text: "gf".into(), style: Style { code: true, ..Default::default() }, link: None },
+                    Run::plain(") · "),
+                    linked("on the web", web_idx),
+                ];
+                pb = pb.para(runs);
+            }
+        }
+
+        pb.build()
     }
 }
 
@@ -746,7 +871,7 @@ impl Source for FeedSource {
             }
             nav.push_str("</ul></nav>");
             body.push_str("</ul>");
-            return Some(Self::page(&self.feed.title, "", &nav, &body));
+            return Some(Self::html_page(&self.feed.title, "", &nav, &body));
         }
         if let Some(slug) = path.strip_prefix("list/").and_then(|p| p.strip_suffix(".html")) {
             let (_, title, ids) = self.lists.iter().find(|(s, _, _)| s == slug)?;
@@ -759,7 +884,7 @@ impl Source for FeedSource {
                 body.push_str(&format!("<li><a href=\"../{}\">{}</a>{score}</li>", self.page_of(it), escape(t)));
             }
             body.push_str("</ul>");
-            return Some(Self::page(title, "", "", &body));
+            return Some(Self::html_page(title, "", "", &body));
         }
         if path == "index.html" {
             let mut nav = String::from("<nav id=\"tomes-files\"><ul>");
@@ -793,90 +918,16 @@ impl Source for FeedSource {
             if let Some(l) = &self.feed.link {
                 body.push_str(&format!("<p><a href=\"{}\">{}</a></p>", escape(l), escape(l)));
             }
-            return Some(Self::page(&self.feed.title, "", &nav, &body));
+            return Some(Self::html_page(&self.feed.title, "", &nav, &body));
         }
         let it = self.item(path)?;
         if path.starts_with("full/") {
             return self.full(it).map(String::into_bytes);
         }
-        // The title and byline from the head (as an article's)
-        let mut head = format!(
-            "<meta property=\"og:title\" content=\"{}\"><meta property=\"og:site_name\" content=\"{}\">",
-            escape(&it.title),
-            escape(&self.feed.title)
-        );
-        if let Some(a) = &it.author {
-            head.push_str(&format!("<meta name=\"author\" content=\"{}\">", escape(a)));
-        }
-        if let Some(d) = &it.date {
-            head.push_str(&format!(
-                "<meta property=\"article:published_time\" content=\"{}\">",
-                escape(&d[..d.len().min(10)])
-            ));
-        }
-        // The feed's links as full URLs (not the one to the full article)
-        let mut body = it.link.as_deref().map(|l| absolute_links(&it.html, l)).unwrap_or_else(|| it.html.clone());
-        if let Some(site) = self.site {
-            // Hacker News or Slashdot: the article, the story on the site, and
-            // its discussion
-            let (name, on_site) = crate::news::story_on_site(site, it);
-            let article = it
-                .link
-                .as_deref()
-                .filter(|l| Some(*l) != on_site.as_deref() && !l.starts_with("https://news.ycombinator.com/"))
-                .map(|_| format!("<a href=\"../full/{}.html\">The article</a> (<code>gf</code>) · ", page_id(&it.id)))
-                .unwrap_or_default();
-            if let Some(s) = on_site {
-                body.push_str(&format!("<p>{article}<a href=\"{}\">On {name}</a></p>", escape(&s)));
-            }
-            match crate::news::discussion(site, it, self.dir.as_deref()) {
-                Some(d) => body.push_str(&d),
-                None => body.push_str("<p><em>The comments can't be read now (offline?).</em></p>"),
-            }
-            return Some(Self::page(&it.title, &head, "", &body));
-        }
-        if !it.enclosures.is_empty() {
-            body.push_str("<hr><ul>");
-            for enc in &it.enclosures {
-                let name = enc.url.split('/').next_back().unwrap_or(&enc.url);
-                let icon = match enc.mime_type.as_deref().unwrap_or("") {
-                    t if t.starts_with("audio/") => "▶",
-                    t if t.starts_with("video/") => "▶",
-                    _ => "⬇",
-                };
-                let kind = enc
-                    .mime_type
-                    .as_deref()
-                    .map(|t| format!(" · {}", t.split('/').next_back().unwrap_or(t)))
-                    .unwrap_or_default();
-                let size = enc
-                    .size
-                    .map(|n| {
-                        if n >= 1_000_000 {
-                            format!(" · {} MB", n / 1_000_000)
-                        } else if n >= 1_000 {
-                            format!(" · {} KB", n / 1_000)
-                        } else {
-                            format!(" · {n} B")
-                        }
-                    })
-                    .unwrap_or_default();
-                body.push_str(&format!(
-                    "<li>{icon} <a href=\"{}\">{}</a>{kind}{size}</li>",
-                    escape(&enc.url),
-                    escape(name)
-                ));
-            }
-            body.push_str("</ul>");
-        }
-        if let Some(l) = &it.link {
-            body.push_str(&format!(
-                "<hr><p><a href=\"../full/{}.html\">The full article</a> (<code>gf</code>) · <a href=\"{}\">on the web</a></p>",
-                page_id(&it.id),
-                escape(l)
-            ));
-        }
-        Some(Self::page(&it.title, &head, "", &body))
+        // Item pages are built as model pages in `page()`; return None so
+        // Book::page() uses that path instead.
+        let _ = it;
+        None
     }
     fn key(&self) -> String {
         format!("{PREFIX}{}", self.url)
@@ -897,6 +948,16 @@ impl Source for FeedSource {
     }
     fn wanted(&self) -> Option<String> {
         self.wanted.clone()
+    }
+
+    fn page(&self, path: &str) -> Option<crate::model::Page> {
+        // Index and list pages still use read() for the outline nav;
+        // full articles are HTML from the web and use read() too.
+        if path == "index.html" || path.starts_with("list/") || path.starts_with("full/") {
+            return None;
+        }
+        let it = self.item(path)?;
+        Some(self.item_page(path, it))
     }
 }
 

@@ -1,6 +1,7 @@
 //! The "Starred" virtual book: items you starred with `g s`, across all feeds.
 
 use crate::feed::{escape, page_id};
+use crate::model::build::{dim, PageBuilder};
 use crate::source::Source;
 
 /// Location for the starred book
@@ -84,27 +85,10 @@ impl Source for StarredSource {
             nav.push_str("</ul></nav>");
             return Some(Self::page(title, &format!("{nav}{body}")));
         }
-        // `items/N.html`
-        let i: usize =
-            path.strip_prefix("items/").and_then(|p| p.strip_suffix(".html")).and_then(|n| n.parse().ok())?;
-        let (_, feed_title, it) = self.items.get(i)?;
-        let mut head = format!(
-            "<meta property=\"og:title\" content=\"{}\"><meta property=\"og:site_name\" content=\"{}\">",
-            escape(&it.title),
-            escape(feed_title)
-        );
-        if let Some(a) = &it.author {
-            head.push_str(&format!("<meta name=\"author\" content=\"{}\">", escape(a)));
-        }
-        if let Some(d) = &it.date {
-            head.push_str(&format!(
-                "<meta property=\"article:published_time\" content=\"{}\">",
-                escape(&d[..d.len().min(10)])
-            ));
-        }
-        let body =
-            it.link.as_deref().map(|l| crate::feed::absolute_links(&it.html, l)).unwrap_or_else(|| it.html.clone());
-        Some(Self::page(&it.title, &format!("<article>{head}{body}</article>")))
+        // `items/N.html` — built as a model page in `page()`; return None
+        // so Book::page() uses that path.
+        let _ = path;
+        None
     }
 
     fn key(&self) -> String {
@@ -117,5 +101,35 @@ impl Source for StarredSource {
         let (feed_key, _, it) = self.items.get(i)?;
         let id = page_id(&it.id);
         Some((feed_key.clone(), format!("items/{id}.html")))
+    }
+
+    fn page(&self, path: &str) -> Option<crate::model::Page> {
+        let i: usize =
+            path.strip_prefix("items/").and_then(|p| p.strip_suffix(".html")).and_then(|n| n.parse().ok())?;
+        let (_, feed_title, it) = self.items.get(i)?;
+        // Byline: author · date · feed_title
+        let byline = {
+            let mut parts: Vec<String> = Vec::new();
+            if let Some(a) = &it.author {
+                if !a.is_empty() {
+                    parts.push(a.clone());
+                }
+            }
+            if let Some(d) = &it.date {
+                parts.push(d[..d.len().min(10)].to_string());
+            }
+            parts.push(feed_title.clone());
+            parts.join(" · ")
+        };
+        let mut pb = PageBuilder::new(path);
+        pb = pb.h(1, it.title.as_str());
+        if !byline.is_empty() {
+            pb = pb.para(vec![dim(byline)]);
+        }
+        // Item body HTML → model page (links made absolute first), then merged
+        let body_html =
+            it.link.as_deref().map(|l| crate::feed::absolute_links(&it.html, l)).unwrap_or_else(|| it.html.clone());
+        pb = pb.append_page(crate::news::html_to_page(&body_html));
+        Some(pb.build())
     }
 }

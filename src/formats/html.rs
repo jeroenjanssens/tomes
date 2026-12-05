@@ -358,14 +358,6 @@ impl<'f> Conv<'f> {
     pub fn block(&mut self, node: NodeRef<Node>, el: &Element, out: &mut Vec<Block>) {
         let name = el.name();
         let fmt = self.fmt;
-        // Check for our own comment block before the format's skip filter,
-        // because "comment" is in the generic format's SKIP_WORDS list.
-        if name == "article" && has_class(el, "tomes-comment") {
-            if let Some(c) = self.tomes_comment(node, el) {
-                out.push(c);
-            }
-            return;
-        }
         if fmt.skip(el) {
             return;
         }
@@ -558,41 +550,6 @@ impl<'f> Conv<'f> {
             }
             out.push(Block::Para(caption));
         }
-    }
-
-    /// Parse `<article class="tomes-comment">` into `Block::Comment`
-    fn tomes_comment(&mut self, node: NodeRef<Node>, el: &Element) -> Option<Block> {
-        let id = el.id().unwrap_or("").to_string();
-        let op = el.attr("data-op").is_some();
-        let mut author = Vec::new();
-        let mut meta = Vec::new();
-        let mut body = Vec::new();
-        let mut replies = Vec::new();
-        for child in node.children() {
-            let Node::Element(ce) = child.value() else { continue };
-            match ce.name() {
-                "header" => {
-                    for hc in child.children() {
-                        let Node::Element(he) = hc.value() else { continue };
-                        if he.name() == "span" && has_class(he, "tomes-author") {
-                            author = self.inline_runs(hc);
-                        } else if he.name() == "span" && has_class(he, "tomes-meta") {
-                            meta = self.inline_runs(hc);
-                        }
-                    }
-                }
-                "div" if has_class(ce, "tomes-body") => {
-                    body = self.blocks(child);
-                }
-                "article" if has_class(ce, "tomes-comment") => {
-                    if let Some(reply) = self.tomes_comment(child, ce) {
-                        replies.push(reply);
-                    }
-                }
-                _ => {}
-            }
-        }
-        Some(Block::Comment { id, author, meta, op, body, replies })
     }
 
     pub fn list(&mut self, node: NodeRef<Node>, el: &Element, markers: Option<Vec<String>>) -> Block {

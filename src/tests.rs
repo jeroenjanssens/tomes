@@ -1572,6 +1572,119 @@ fn toggle_star_adds_and_removes() {
     assert!(!st.starred.contains(&item_href), "item should be unstarred after second toggle");
 }
 
+// ---------------------------------------------------------------- G.3 model pages vs old HTML path
+//
+// These tests verify that the new model-native path (Source::page) produces
+// the same visible output as the old HTML round-trip path (Source::read +
+// formats::parse_page).  One test covers a regular feed item; a second covers
+// a discussion page (news site item and comments).
+
+/// Reconstruct the HTML that FeedSource::read() used to produce for a regular
+/// (non-news-site) item — the old path before G.1.
+fn feed_item_old_html(it: &crate::feed::Item, feed_title: &str) -> String {
+    fn esc(s: &str) -> String {
+        s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
+    }
+    let mut head = format!(
+        "<meta property=\"og:title\" content=\"{}\"><meta property=\"og:site_name\" content=\"{}\">",
+        esc(&it.title),
+        esc(feed_title)
+    );
+    if let Some(a) = &it.author {
+        head.push_str(&format!("<meta name=\"author\" content=\"{}\">", esc(a)));
+    }
+    if let Some(d) = &it.date {
+        head.push_str(&format!(
+            "<meta property=\"article:published_time\" content=\"{}\">",
+            esc(&d[..d.len().min(10)])
+        ));
+    }
+    let body_html = it
+        .link
+        .as_deref()
+        .map(|l| crate::feed::absolute_links(&it.html, l))
+        .unwrap_or_else(|| it.html.clone());
+    let mut body = body_html;
+    if let Some(l) = &it.link {
+        body.push_str(&format!(
+            "<hr><p><a href=\"../full/{}.html\">The full article</a> (<code>gf</code>) · <a href=\"{}\">on the web</a></p>",
+            crate::feed::page_id(&it.id),
+            esc(l)
+        ));
+    }
+    format!(
+        "<html><head><meta name=\"generator\" content=\"tomes feed\"><title>{}</title>{head}</head><body><main id=\"tomes-feed\">{body}</main></body></html>",
+        esc(&it.title)
+    )
+}
+
+#[test]
+fn g3_feed_item_model_matches_html_path() {
+    // Build the "Gaia & the Milky Way" item both ways and compare visible text.
+    let data = feed_fixture("rss.xml");
+    let source =
+        crate::feed::FeedSource::from_bytes("https://example.org/science/rss", &data).unwrap();
+    let feed = crate::feed::parse(&data).unwrap();
+    let gaia = &feed.items[1]; // "Gaia & the Milky Way"
+    let path = format!("items/{}.html", crate::feed::page_id(&gaia.id));
+
+    use crate::source::Source;
+    let model_page = source.page(&path).expect("model page");
+
+    // Old HTML path: build the HTML string as the old read() did, then parse it.
+    let html = feed_item_old_html(gaia, &feed.title);
+    let old_doc = scraper::Html::parse_document(&html);
+    let old_page = crate::formats::parse_page(&path, &html, crate::formats::detect(&old_doc));
+
+    let text_lines = |page: &Page| {
+        lay(page, 100)
+            .lines
+            .into_iter()
+            .map(|l| l.text().trim().to_string())
+            .filter(|l| !l.is_empty() && !l.chars().all(|c| c == '━'))
+            .collect::<Vec<_>>()
+    };
+    let model_lines = text_lines(&model_page);
+    let old_lines = text_lines(&old_page);
+
+    assert_eq!(model_lines, old_lines, "model page and old HTML path differ");
+}
+
+#[test]
+fn g3_discussion_page_has_expected_content() {
+    // The old path built HTML with <article class="tomes-comment"> which
+    // html.rs parsed with tomes_comment().  The new model path builds
+    // Block::Comment directly via discussion_blocks().  Verify the visible
+    // text the new path produces matches the expected output from the fixture.
+    let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
+    let sd = crate::news::parse_slashdot(&read("slashdot-comments.html"));
+    let page = discussion_page(crate::news::discussion_blocks(&sd));
+    let l = lay(&page, 80);
+
+    let text = l.lines.iter().map(|x| x.text()).collect::<Vec<_>>().join("\n");
+    // Heading
+    assert!(text.contains("Comments (3)"), "heading");
+    // Top-level author line with metadata
+    assert!(
+        text.contains("thephydes: Colour me old · Thursday December 03, 2026 @10:33PM · Score:4, Insightful · 1 reply"),
+        "thephydes meta"
+    );
+    // Body text
+    assert!(text.contains("I find this quite disturbing"), "thephydes body");
+    // Nested reply with guide
+    assert!(text.contains("│ lawnboy"), "lawnboy guide");
+    assert!(text.contains("Beyond disturbing"), "lawnboy body");
+    // Second top-level thread
+    assert!(text.contains("Anonymous Coward: Another"), "anonymous coward");
+    assert!(text.contains("A second thread"), "anonymous coward body");
+    // Outline headings mirror the comment tree
+    let titles: Vec<&str> = l.headings.iter().map(|h| h.title.as_str()).collect();
+    assert_eq!(
+        titles,
+        ["Comments (3)", "thephydes: Colour me old", "lawnboy: Re:Colour me old", "Anonymous Coward: Another"]
+    );
+}
+
 // ---------------------------------------------------------------- GitHub
 
 #[test]
@@ -1734,12 +1847,7 @@ fn hacker_news_and_slashdot_discussions() {
     assert_eq!(sd[1].author, "Anonymous Coward");
     // As a page: a heading per thread (the outline lists them, `za` folds
     // them), replies in quotes
-    let html = format!(
-        "<html><head><meta name=\"generator\" content=\"tomes feed\"></head><body><main id=\"tomes-feed\">{}</main></body></html>",
-        crate::news::discussion_html(&sd)
-    );
-    let fmt = crate::formats::detect(&scraper::Html::parse_document(&html));
-    let page = crate::formats::parse_page("items/x.html", &html, fmt);
+    let page = discussion_page(crate::news::discussion_blocks(&sd));
     let l = lay(&page, 80);
     let titles: Vec<&str> = l.headings.iter().map(|h| h.title.as_str()).collect();
     assert_eq!(
@@ -1792,14 +1900,9 @@ fn lay_folded(page: &Page, width: usize, folded_comments: &HashSet<String>) -> l
     layout::layout(page, &opts)
 }
 
-/// Helper: build a minimal discussion page from Block::Comment blocks.
-fn discussion_page(html: &str) -> Page {
-    let wrapped = format!(
-        "<html><head><meta name=\"generator\" content=\"tomes feed\"></head>\
-         <body><main id=\"tomes-feed\">{html}</main></body></html>"
-    );
-    let fmt = crate::formats::detect(&scraper::Html::parse_document(&wrapped));
-    crate::formats::parse_page("items/discussion.html", &wrapped, fmt)
+/// Helper: build a discussion page from model blocks (the model-native path).
+fn discussion_page(blocks: Vec<Block>) -> Page {
+    Page { href: "items/discussion.html".into(), blocks, ..Default::default() }
 }
 
 #[test]
@@ -1819,9 +1922,8 @@ fn comment_block_structure_from_hn_fixture() {
     assert_eq!(alice_reply.id, "hn:102");
     assert_eq!(hn[0].id, "hn:101");
 
-    // Build the HTML and parse it into Block::Comment
-    let html = crate::news::discussion_html(&hn);
-    let page = discussion_page(&html);
+    // Build the page from Block::Comment blocks directly
+    let page = discussion_page(crate::news::discussion_blocks(&hn));
 
     // Walk to find Block::Comment blocks
     let mut blocks = Vec::new();
@@ -1854,8 +1956,7 @@ fn comment_layout_guide_lines_and_depth() {
     // Build a 3-deep discussion from the slashdot fixture (thephydes → lawnboy)
     let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
     let sd = crate::news::parse_slashdot(&read("slashdot-comments.html"));
-    let html = crate::news::discussion_html(&sd);
-    let page = discussion_page(&html);
+    let page = discussion_page(crate::news::discussion_blocks(&sd));
     let l = lay(&page, 80);
 
     // Level 1 comment (thephydes) has no guide prefix
@@ -1887,8 +1988,7 @@ fn comment_fold_marker_plus_n() {
     // Fold a comment that has 1 reply → shows [+1]
     let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
     let sd = crate::news::parse_slashdot(&read("slashdot-comments.html"));
-    let html = crate::news::discussion_html(&sd);
-    let page = discussion_page(&html);
+    let page = discussion_page(crate::news::discussion_blocks(&sd));
 
     // Find the id of thephydes' comment
     let unfolded = lay(&page, 80);
@@ -1919,15 +2019,13 @@ fn comment_fold_marker_plus_n() {
 #[test]
 fn comment_fold_stable_across_relayout() {
     // Fold a comment, add a sibling comment, relayout — same comment is still folded
-    let sd_html_base = {
+    let page1 = {
         let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
         let mut sd = crate::news::parse_slashdot(&read("slashdot-comments.html"));
         // Remove lawnboy's reply so thephydes is standalone for this test
         sd[0].replies.clear();
-        crate::news::discussion_html(&sd)
+        discussion_page(crate::news::discussion_blocks(&sd))
     };
-
-    let page1 = discussion_page(&sd_html_base);
     let l1 = lay(&page1, 80);
     let thephydes_id = l1
         .headings
@@ -1964,7 +2062,7 @@ fn comment_fold_stable_across_relayout() {
         op: false,
         replies: Vec::new(),
     });
-    let page2 = discussion_page(&crate::news::discussion_html(&sd2));
+    let page2 = discussion_page(crate::news::discussion_blocks(&sd2));
     let l2f = lay_folded(&page2, 80, &folded);
 
     // thephydes should still be folded even after adding the new comment
@@ -2003,8 +2101,7 @@ fn comment_navigation_keys() {
     )
     .unwrap();
     let comments = crate::news::hn_comments(&v);
-    let html = crate::news::discussion_html(&comments);
-    let page = discussion_page(&html);
+    let page = discussion_page(crate::news::discussion_blocks(&comments));
     let l = lay(&page, 80);
 
     // Filter to comment headings
