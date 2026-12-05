@@ -426,3 +426,74 @@ source; snapshots before/after identical; all tests pass; clippy clean.
 model page (via `source.page()`) against the HTML round-trip
 (via `source.read()` + `formats::parse_page()`) at 100 columns.
 
+---
+
+## PLAN.md E.1 done (2026-12-05)
+
+**Three sub-structs extracted from `App` as pure refactors.**
+
+`App` had ~87 fields. Three clusters were moved to their own files in
+`src/app/`; each has private or public fields (pub because `App` and
+submodules set them directly), unit tests that run without `App`, and
+`#[derive(Default)]`.
+
+### `History` (`src/app/history.rs`)
+
+Owns the unified navigation history (session-only, not saved): an
+`entries: Vec<HistoryEntry>` and `idx: usize` (both private). App holds
+`pub history: History`.
+
+Public API: `new()`, `record(entry)` (adds entry, deduplicates consecutive
+duplicates, caps at 100), `anchor_tip(entry)` (inserts a new tip entry when
+at tip and entries differ — called by `back()` to save position before going
+back), `step_back() -> Option<HistoryEntry>`, `step_forward() ->
+Option<HistoryEntry>`, `at_tip() -> bool`, `idx()`, `set_idx(usize)`,
+`entries() -> &[HistoryEntry]`, `len()`, `is_empty()`.
+
+The `going_back: bool` field is gone. `load_book()` takes a `from_history:
+bool` parameter instead, and `switch_book()` matches on it to decide whether
+to call `goto_location` (suppress history recording) or `pick` (record normally).
+
+8 unit tests; 3 fields removed from App.
+
+### `Loader` (`src/app/loader.rs`)
+
+Owns: `opening: Option<Opening>`, `startup: Option<Startup>`,
+`pending_goto: Option<PickAction>`, `pending_picker: Option<Picker>`,
+`fatal: Option<String>`. App holds `pub loader: Loader`.
+
+Public API: `new()`, `is_loading() -> bool`.
+
+1 unit test; 5 fields removed from App.
+
+### `Outline` (`src/app/outline.rs`)
+
+Owns the 14 `sidebar_*` fields: `visible`, `width`, `sel`, `scroll`,
+`comment_id`, `comment_cache`, `kept`, `scrolled`, `items`, `rows`, `wrap`,
+`marks`, `filter`, `typing`. App holds `pub outline: Outline`.
+
+Public API: `new(visible, width, wrap, marks)`, `visible_items() ->
+Vec<usize>` (filtering logic), `current_item(page_href, cursor, top) ->
+usize` (scrollspy). Building items and drawing stay in `App` and `ui.rs`.
+
+4 unit tests; 14 fields removed from App.
+
+### Field count
+
+App went from ~87 fields to ~68 fields (87 → 84 → 79 → 68, one commit per
+sub-struct). Snapshots identical before and after each commit; `cargo
+clippy --all-targets` clean throughout.
+
+### What's left in App
+
+Fields that don't cluster as tightly or need `App` context to do their
+work: terminal pane (`term`, `term_visible`, `term_ratio`, `send_to`,
+`tmux_pane`, `pending_send`), search (`index`, `search`, `last_search_scope`,
+`far_search_handle`, `hn_sort`), display state (`top`, `cursor`, `hscroll`,
+`width`, `geo`, `folded`, `folded_comments`, `toggled`), UI state (`mode`,
+`focus`, `drag`, `anim`, `pending`, `count`, `toast`, `screen_links`,
+`selected_link`, `which_key_start`), book (`book`, `page`, `layout`,
+`layout_dirty`, `book_gen`), and misc (`config`, `state`, `theme`, `keymap`,
+`images`, `covers`, `schemes`, `lib_index`, `lib_total`, `lib_done`).
+E.2 (Search, FeedView, View) is feasible but lower priority now that the
+three biggest clusters are out.
