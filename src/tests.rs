@@ -3440,3 +3440,17 @@ mod which_key {
         });
     }
 }
+
+#[test]
+fn the_which_key_panel_shows_every_key() {
+    // The last column fit nowhere (one cell short), so its keys were left out
+    let mut app = reader("tests/fixtures/mdbook/book", "index.html", 82);
+    app.pending = vec!["g".into()];
+    app.which_key_start = Some(std::time::Instant::now() - std::time::Duration::from_secs(1));
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(110, 30)).unwrap();
+    term.draw(|f| app.draw(f)).unwrap();
+    let screen: String = term.backend().buffer().content().iter().map(|c| c.symbol()).collect();
+    for label in ["top", "next chapter", "previous chapter", "history", "API docs of the word"] {
+        assert!(screen.contains(label), "{label} isn't in the panel");
+    }
+}

@@ -936,10 +936,20 @@ impl App {
 
         // Column layout
         let max_key_w = entries.iter().map(|(k, _)| k.width()).max().unwrap_or(1).max(1);
-        let desc_w: usize = 24;
-        // col_w: padding(1) + key + padding(1) + desc + padding(1)
+        // As wide as the longest label (at most 28: then they're cut)
+        let desc_w = entries
+            .iter()
+            .map(|(_, c)| match c {
+                crate::keys::Continuation::Action(a) => a.label().width(),
+                crate::keys::Continuation::Group(g) => g.width() + 1,
+            })
+            .max()
+            .unwrap_or(8)
+            .min(28);
+        // A column: a space, the key, a space, the label, a space; inside
+        // the border, after a space
         let col_w = 1 + max_key_w + 1 + desc_w + 1;
-        let n_cols = ((frame.width as usize).saturating_sub(2) / col_w).max(1);
+        let n_cols = ((frame.width as usize).saturating_sub(3) / col_w).max(1);
         let n_rows_needed = entries.len().div_ceil(n_cols);
         let max_rows = (frame.height as usize / 2).max(1);
         let n_rows = n_rows_needed.min(max_rows);
@@ -997,7 +1007,7 @@ impl App {
                     put(buf, x, y, kw as u16, key, key_st);
                     let dx = x + max_key_w as u16 + 1;
                     let dw = (inner.x + inner.width).saturating_sub(dx).min(desc_w as u16);
-                    put(buf, dx, y, dw, &truncate(a.label(), desc_w), desc_st);
+                    put(buf, dx, y, dw, &truncate(&a.label(), desc_w), desc_st);
                 }
                 crate::keys::Continuation::Group(name) => {
                     let kw = key.width().min(max_key_w);

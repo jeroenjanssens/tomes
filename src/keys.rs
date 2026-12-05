@@ -666,35 +666,55 @@ fn sort_key_rank(k: &str) -> (u8, &str) {
 }
 
 impl Action {
-    /// Short label for the which-key panel (may equal `help()`)
-    pub fn label(self) -> &'static str {
-        match self {
-            Action::YankCommands => "copy commands",
-            Action::YankOutput => "copy output",
-            Action::YankBlock => "copy block",
-            Action::ManPage => "man page",
-            Action::Tldr => "tldr page",
-            Action::DocLookup => "doc lookup",
-            Action::DocVersion => "doc version",
-            Action::FullArticle => "full article",
-            Action::Peek => "show footnote/ref",
-            Action::FindAll => "search all books",
+    /// A few words for the which-key panel: the action's name (`next-chapter`
+    /// is "next chapter"), unless that says too little
+    pub fn label(self) -> String {
+        let custom = match self {
+            Action::Find => "search",
+            Action::FindAll => "search your library",
             Action::FindWikipedia => "search Wikipedia",
-            Action::ToggleOutlineWrap => "toggle outline wrap",
-            Action::ToggleOutlineMarks => "toggle chapter marks",
-            Action::ToggleReadingTime => "toggle reading time",
-            Action::MarkFeedRead => "mark feed read",
-            Action::MarkAllFeedsRead => "mark all feeds read",
-            Action::RefreshAllFeeds => "refresh all feeds",
-            Action::HideReadItems => "hide read items",
-            Action::ChooseTarget => "choose send target",
-            Action::ToggleCodeStyle => "toggle code style",
-            Action::ToggleSmoothScroll => "smooth scroll on/off",
-            Action::CommentParent => "parent comment",
-            Action::CommentNext => "next comment",
-            Action::CommentPrev => "prev comment",
-            Action::CommentRoot => "comment root",
-            _ => self.help(),
+            Action::ToggleSidebar => "show or hide the outline",
+            Action::FocusSidebar => "go to the outline",
+            Action::ToggleTerminal => "show or hide the terminal",
+            Action::FocusTerminal => "go to the terminal",
+            Action::YankCommands => "copy the commands",
+            Action::YankOutput => "copy the output",
+            Action::YankBlock => "copy the block",
+            Action::YankLine => "copy the line",
+            Action::CopyHints => "copy (pick a block)",
+            Action::CopyUrlHints => "copy a link",
+            Action::LinkHints => "open a link",
+            Action::OpenBook => "library",
+            Action::Toggles => "settings",
+            Action::Percent => "go to a percentage",
+            Action::Peek => "show the footnote",
+            Action::Visual => "select lines",
+            Action::Command => "a command",
+            Action::Commands => "every command",
+            Action::PickScheme => "color scheme",
+            Action::PickStyle => "style",
+            Action::ToggleDark => "light or dark",
+            Action::ChooseTarget => "where s sends",
+            Action::OpenWeb => "open on the web",
+            Action::WiderText => "wider text",
+            Action::NarrowerText => "narrower text",
+            Action::ManPage => "man page of the word",
+            Action::ManPages => "all man pages",
+            Action::Tldr => "tldr page of the word",
+            Action::DocLookup => "API docs of the word",
+            Action::DocVersion => "another version",
+            Action::StarItem => "star or unstar",
+            Action::MarkUnread => "mark unread",
+            Action::CommentRoot => "start of the thread",
+            _ => "",
+        };
+        if !custom.is_empty() {
+            return custom.to_string();
+        }
+        let words = self.name().replace('-', " ");
+        match words.strip_prefix("prev ") {
+            Some(rest) => format!("previous {rest}"),
+            None => words,
         }
     }
 }
