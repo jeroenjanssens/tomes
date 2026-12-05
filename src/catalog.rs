@@ -139,8 +139,8 @@ pub fn is_epub_url(url: &str) -> bool {
         && url.split(['?', '#']).next().unwrap_or(url).rsplit('/').next().is_some_and(|f| f.contains(".epub"))
 }
 
-/// Download an EPUB into the cache (once), and say where it is
-pub fn download_epub(url: &str) -> anyhow::Result<std::path::PathBuf> {
+/// Where an EPUB from the web is kept (downloaded or not)
+pub fn epub_file(url: &str) -> Option<std::path::PathBuf> {
     let name: String = url
         .split("://")
         .nth(1)
@@ -148,8 +148,14 @@ pub fn download_epub(url: &str) -> anyhow::Result<std::path::PathBuf> {
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' })
         .collect();
-    let dir = crate::config::cache_dir().ok_or_else(|| anyhow::anyhow!("no cache directory"))?.join("epubs");
-    let file = dir.join(format!("{}.epub", name.trim_end_matches(".epub")));
+    let dir = crate::config::cache_dir()?.join("epubs");
+    Some(dir.join(format!("{}.epub", name.trim_end_matches(".epub"))))
+}
+
+/// Download an EPUB into the cache (once), and say where it is
+pub fn download_epub(url: &str) -> anyhow::Result<std::path::PathBuf> {
+    let file = epub_file(url).ok_or_else(|| anyhow::anyhow!("no cache directory"))?;
+    let dir = file.parent().map(std::path::Path::to_path_buf).unwrap_or_default();
     if file.exists() {
         return Ok(file);
     }

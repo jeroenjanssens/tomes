@@ -80,7 +80,8 @@ fn page_label(page: &str) -> Option<String> {
 
 /// The Docs tab: the API docs you downloaded, then all of DevDocs
 fn docs_items(state: &State, current: &str) -> Vec<Item> {
-    let catalog = crate::devdocs::catalog();
+    // From the cache: the reader downloads a newer one on a thread
+    let catalog = crate::devdocs::catalog_cached();
     let have = crate::devdocs::downloaded();
     let item = |slug: &str, title: String, about: String, size: Option<u64>| {
         let location = format!("{}{slug}", crate::devdocs::PREFIX);
@@ -485,6 +486,14 @@ impl Library {
             cell: (1, 1),
             spots: Vec::new(),
             moved: false,
+        }
+    }
+
+    /// The Docs tab again (DevDocs' catalog came in)
+    pub fn reload_docs(&mut self, state: &State, current: &str) {
+        self.docs = docs_items(state, current);
+        if self.section == Section::Docs {
+            self.selected = self.selected.min(self.docs.len().saturating_sub(1));
         }
     }
 

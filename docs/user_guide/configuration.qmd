@@ -141,5 +141,5 @@ when it can't reach it.
 |---|---|
 | `TOMES_HOME` | Directory for the configuration and the state |
 | `TOMES_NO_QUERY=1` | Ask the terminal nothing at startup (for terminals that don't answer) |
-| `TOMES_TIMING=1` | Print how long the first frame took |
+| `TOMES_TIMING=1` | Print how long the first frame took, and when the book was open |
 | `NO_COLOR` | `cat` prints without colors |

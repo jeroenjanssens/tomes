@@ -35,8 +35,15 @@ scripts/snapshot.sh /tmp/before      # every fixture page, to compare before and
 
 `TOMES_NO_QUERY=1` makes tomes ask the terminal nothing at startup (for
 terminals that don't answer); `TOMES_TIMING=1` prints how long the first
-frame took; `TOMES_HOME` keeps the configuration, state, and cache in one
-directory.
+frame took, and when the book was open; `TOMES_HOME` keeps the
+configuration, state, and cache in one directory.
+
+The reader starts at once: it opens the book on a thread, with a popup
+that says what's loading. Keep it that way: nothing slow (downloading,
+running a program, reading a whole book) before the first frame.
+`tests/startup.rs` checks this, in a terminal of its own: the first frame
+comes while the book's web server hasn't answered yet, and in less than
+500 ms (in a debug build).
 
 ## The website
 

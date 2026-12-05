@@ -245,6 +245,18 @@ fn fill(buf: &mut Buffer, area: Rect, style: TStyle) {
     }
 }
 
+/// The spinner's frames, one every 80 ms
+const SPINNER: [&str; 10] = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+
+/// What the loading popup says after this long: "⠹ Loading Hacker News …",
+/// and its footer (the seconds, once there are a few)
+pub fn opening_text(name: &str, elapsed: Duration) -> (String, String) {
+    let frame = SPINNER[(elapsed.as_millis() / 80) as usize % SPINNER.len()];
+    let secs = elapsed.as_secs();
+    let footer = if secs >= 2 { format!(" {secs} s · Esc stops ") } else { " Esc stops ".to_string() };
+    (format!("{frame} Loading {name} …"), footer)
+}
+
 fn put(buf: &mut Buffer, x: u16, y: u16, max_w: u16, text: &str, style: TStyle) -> u16 {
     if max_w == 0 {
         return x;
@@ -326,7 +338,9 @@ impl App {
                 tx: self.tx.clone(),
             };
             lib.draw(buf, area, &self.theme, toast, Some(grid));
-            if std::mem::take(&mut lib.moved) {
+            let moved = std::mem::take(&mut lib.moved);
+            self.draw_opening(buf, area);
+            if moved {
                 let pixels = self.images.picker.as_ref().is_some_and(|p| {
                     matches!(
                         p.protocol_type(),
@@ -337,6 +351,11 @@ impl App {
                     self.needs_clear = true;
                 }
             }
+            return;
+        }
+        // Nothing to show behind the popup yet (the reader just started)
+        if self.opening.is_some() && self.book.source.key() == crate::source::NO_BOOK {
+            self.draw_opening(buf, area);
             return;
         }
         self.draw_text(buf);
@@ -358,6 +377,26 @@ impl App {
             Mode::Image { .. } => self.draw_image_full(buf),
             _ => {}
         }
+        self.draw_opening(buf, area);
+    }
+
+    /// The book that's loading: a popup with a spinner
+    fn draw_opening(&self, buf: &mut Buffer, area: Rect) {
+        let Some(o) = &self.opening else { return };
+        let (text, footer) = opening_text(&o.name, o.since.elapsed());
+        let w = (text.width() as u16 + 6).max(footer.width() as u16 + 4).min(area.width.saturating_sub(4)).max(10);
+        let r = Rect {
+            x: area.x + area.width.saturating_sub(w) / 2,
+            y: area.y + area.height.saturating_sub(5) / 3,
+            width: w.min(area.width),
+            height: 5.min(area.height),
+        };
+        let inner = self.popup_box(buf, r, "", &footer);
+        let st = self.theme.base().bg(match self.theme.mode {
+            ColorMode::Terminal => ratatui::style::Color::Reset,
+            ColorMode::Book | ColorMode::Scheme => self.theme.tint(0.04),
+        });
+        put(buf, inner.x + 2, inner.y + 1, inner.width.saturating_sub(3), &text, st);
     }
 
     fn draw_text(&mut self, buf: &mut Buffer) {

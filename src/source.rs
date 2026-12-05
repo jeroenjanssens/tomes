@@ -435,9 +435,134 @@ pub fn cache_dir_of(url: &str) -> Option<PathBuf> {
     dir.exists().then_some(dir)
 }
 
-/// The key that a book at this location is saved under (without reading it)
+/// The key that a book at this location is saved under (without reading it,
+/// and without downloading anything)
 pub fn key_of(location: &str) -> Option<String> {
-    open_location(location).ok().map(|s| s.key())
+    match key_from_address(location) {
+        Some(k) => k,
+        None => open_location(location).ok().map(|s| s.key()),
+    }
+}
+
+/// The key of a book from its address alone (nothing is opened): for the
+/// name of a book that's loading. A book on disk: its path (as its key
+/// usually is).
+pub fn key_of_address(location: &str) -> Option<String> {
+    match key_from_address(location) {
+        Some(k) => k,
+        None => expand(location).canonicalize().ok().map(|p| p.display().to_string()),
+    }
+}
+
+fn expand(location: &str) -> PathBuf {
+    match location.strip_prefix("~/") {
+        Some(rest) => dirs::home_dir().map(|h| h.join(rest)).unwrap_or_else(|| PathBuf::from(location)),
+        None => PathBuf::from(location),
+    }
+}
+
+/// What to call a book that isn't open yet, from its location:
+/// `Hacker News`, `man ls`, `r4ds.hadley.nz`, `_book`
+pub fn describe(location: &str) -> String {
+    let l = location.trim();
+    if let Some(site) = crate::news::site_of(l) {
+        return match site {
+            crate::news::Site::Hn(_) => "Hacker News",
+            crate::news::Site::Slashdot => "Slashdot",
+            crate::news::Site::Lobsters => "Lobsters",
+        }
+        .to_string();
+    }
+    if crate::news::hn_item_of(l).is_some() {
+        return "Hacker News".to_string();
+    }
+    if let Some(id) = crate::arxiv::paper_of(l).filter(|_| !Path::new(l).exists()) {
+        return format!("arXiv {id}");
+    }
+    if let Some((_, title)) = crate::wikipedia::article_of(l) {
+        return title.replace('_', " ");
+    }
+    if let Some(repo) = crate::github::repo_of(l) {
+        return repo;
+    }
+    let prefixed = [
+        (crate::man::PREFIX, "man", "the man pages"),
+        (crate::tldr::PREFIX, "tldr", "the tldr pages"),
+        (crate::info::PREFIX, "info", "the GNU manuals"),
+        (crate::devdocs::PREFIX, "the docs of", "DevDocs"),
+        (crate::cmdhelp::PREFIX, "the help of", "the help"),
+    ];
+    for (prefix, what, all) in prefixed {
+        if let Some(rest) = l.strip_prefix(prefix) {
+            let rest = rest.trim();
+            return if rest.is_empty() { all.to_string() } else { format!("{what} {rest}") };
+        }
+    }
+    let l = l.strip_prefix(crate::feed::PREFIX).unwrap_or(l);
+    if let Some(rest) = l.strip_prefix("https://").or_else(|| l.strip_prefix("http://")) {
+        let rest = rest.strip_prefix("www.").unwrap_or(rest);
+        let rest = rest.split(['?', '#']).next().unwrap_or(rest).trim_end_matches('/');
+        let rest = rest.strip_suffix("/index.html").unwrap_or(rest);
+        return rest.to_string();
+    }
+    let path = expand(l);
+    let path = path.canonicalize().unwrap_or(path);
+    path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| l.to_string())
+}
+
+/// The key of a book on the web from its address alone (opening it would
+/// download it); `None` when the address doesn't tell (a book on disk is
+/// quick to open). In the order `open_location` tries them.
+fn key_from_address(location: &str) -> Option<Option<String>> {
+    if let Some(b) = built_in() {
+        if location == b.key || location == b.url {
+            return None;
+        }
+    }
+    if let Some(id) = crate::arxiv::paper_of(location).filter(|_| !Path::new(location).exists()) {
+        return Some(Some(format!("{}{id}", crate::arxiv::PREFIX)));
+    }
+    if let Some((lang, _)) = crate::wikipedia::article_of(location) {
+        return Some(Some(format!("{}{lang}", crate::wikipedia::PREFIX)));
+    }
+    let feed = |url: &str| {
+        let site = crate::news::site_of(url).or(crate::news::hn_item_of(url).map(|_| crate::news::Site::Hn("")));
+        let url = match site {
+            Some(crate::news::Site::Hn(_)) => crate::news::address(crate::news::Site::Hn("")),
+            Some(s) => crate::news::address(s),
+            None => url.to_string(),
+        };
+        format!("{}{url}", crate::feed::PREFIX)
+    };
+    if crate::news::site_of(location).is_some() || crate::news::hn_item_of(location).is_some() {
+        return Some(Some(feed(location)));
+    }
+    if crate::catalog::is_epub_url(location) {
+        // The downloaded file's (none before it's downloaded)
+        let file = crate::catalog::epub_file(location)?;
+        return Some(file.canonicalize().ok().map(|p| p.display().to_string()));
+    }
+    if let Some(repo) = crate::github::repo_of(location) {
+        return Some(Some(format!("{}{repo}", crate::github::PREFIX)));
+    }
+    if location.starts_with("http://") || location.starts_with("https://") {
+        return Some(Some(split_url(location).0));
+    }
+    if location.starts_with(crate::man::PREFIX) {
+        return Some(Some(crate::man::PREFIX.to_string()));
+    }
+    if let Some(url) = location.strip_prefix(crate::feed::PREFIX) {
+        return Some(Some(feed(url)));
+    }
+    if location.starts_with(crate::tldr::PREFIX) {
+        return Some(Some(crate::tldr::PREFIX.to_string()));
+    }
+    if let Some(spec) = location.strip_prefix(crate::info::PREFIX) {
+        if !Path::new(spec).is_file() {
+            return Some(Some(crate::info::PREFIX.to_string()));
+        }
+    }
+    None
 }
 
 /// When the book in this cache directory was last downloaded
@@ -566,10 +691,7 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
         }
         return Ok(std::sync::Arc::new(crate::info::InfoCollection::new(spec)?));
     }
-    let expanded = match location.strip_prefix("~/") {
-        Some(rest) => dirs::home_dir().map(|h| h.join(rest)).unwrap_or_else(|| PathBuf::from(location)),
-        None => PathBuf::from(location),
-    };
+    let expanded = expand(location);
     if !expanded.exists() {
         anyhow::bail!("{location}: no such file or directory, and not a URL");
     }
@@ -617,5 +739,41 @@ mod tests {
         assert_eq!(split_url("https://r4ds.hadley.nz"), ("https://r4ds.hadley.nz/".into(), "index.html".into()));
         assert_eq!(split_url("https://x.org/book/intro.html"), ("https://x.org/book/".into(), "intro.html".into()));
         assert_eq!(cache_name("https://otexts.com/fpp3/"), "otexts.com_fpp3_");
+    }
+
+    #[test]
+    fn keys_without_opening_the_books() {
+        // As the books' own keys (opening these would download them)
+        assert_eq!(key_of("https://r4ds.hadley.nz/intro.html").as_deref(), Some("https://r4ds.hadley.nz/"));
+        assert_eq!(key_of("https://r4ds.hadley.nz").as_deref(), Some("https://r4ds.hadley.nz/"));
+        let hn = Some("feed:https://news.ycombinator.com/");
+        assert_eq!(key_of("https://news.ycombinator.com/newest").as_deref(), hn);
+        assert_eq!(key_of("https://news.ycombinator.com/item?id=42").as_deref(), hn);
+        assert_eq!(key_of("feed:https://news.ycombinator.com/ask").as_deref(), hn);
+        assert_eq!(key_of("feed:https://example.org/rss").as_deref(), Some("feed:https://example.org/rss"));
+        assert_eq!(key_of("https://lobste.rs/").as_deref(), Some("feed:https://lobste.rs/"));
+        assert_eq!(key_of("arxiv:2401.04088").as_deref(), Some("arxiv:2401.04088"));
+        assert_eq!(key_of("https://github.com/jqlang/jq").as_deref(), Some("github:jqlang/jq"));
+        assert_eq!(key_of("man:ls").as_deref(), Some("man:"));
+        assert_eq!(key_of("tldr:tar").as_deref(), Some("tldr:"));
+        // A book on disk: opened (that's quick)
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/mdbook/book");
+        assert_eq!(key_of(dir), Some(open_location(dir).unwrap().key()));
+        assert_eq!(key_of_address(dir), key_of(dir));
+    }
+
+    #[test]
+    fn names_of_books_that_are_loading() {
+        assert_eq!(describe("https://news.ycombinator.com/"), "Hacker News");
+        assert_eq!(describe("https://news.ycombinator.com/item?id=42"), "Hacker News");
+        assert_eq!(describe("https://lobste.rs/"), "Lobsters");
+        assert_eq!(describe("https://r4ds.hadley.nz/"), "r4ds.hadley.nz");
+        assert_eq!(describe("https://www.example.org/book/index.html"), "example.org/book");
+        assert_eq!(describe("man:ls"), "man ls");
+        assert_eq!(describe("man:"), "the man pages");
+        assert_eq!(describe("tldr:tar"), "tldr tar");
+        assert_eq!(describe("arxiv:2401.04088"), "arXiv 2401.04088");
+        assert_eq!(describe("github:jqlang/jq"), "jqlang/jq");
+        assert_eq!(describe("tests/fixtures/mdbook/book"), "book");
     }
 }

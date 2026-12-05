@@ -87,11 +87,8 @@ pub fn catalog() -> Vec<Doc> {
     if cfg!(test) {
         return Vec::new();
     }
-    let file = cache().map(|c| c.join("docs.json"));
-    let fresh = file
-        .as_ref()
-        .and_then(|f| f.metadata().ok()?.modified().ok()?.elapsed().ok())
-        .is_some_and(|a| a < Duration::from_secs(7 * 86400));
+    let file = catalog_file();
+    let fresh = catalog_is_fresh();
     let cached = || file.as_ref().and_then(|f| std::fs::read(f).ok());
     let data = if fresh { cached() } else { None }.or_else(|| {
         let d = get("https://devdocs.io/docs.json")?;
@@ -102,6 +99,26 @@ pub fn catalog() -> Vec<Doc> {
         Some(d)
     });
     data.or_else(cached).and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
+}
+
+fn catalog_file() -> Option<PathBuf> {
+    cache().map(|c| c.join("docs.json"))
+}
+
+/// Whether the catalog in the cache is new enough (a week old at most)
+pub fn catalog_is_fresh() -> bool {
+    catalog_file()
+        .and_then(|f| f.metadata().ok()?.modified().ok()?.elapsed().ok())
+        .is_some_and(|a| a < Duration::from_secs(7 * 86400))
+}
+
+/// The catalog as it is in the cache, however old (nothing is downloaded:
+/// for the library page, which must open at once)
+pub fn catalog_cached() -> Vec<Doc> {
+    if cfg!(test) {
+        return Vec::new();
+    }
+    catalog_file().and_then(|f| std::fs::read(f).ok()).and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
 }
 
 /// The docs downloaded into the cache: (slug, title)

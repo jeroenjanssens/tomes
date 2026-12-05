@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The reader starts at once**, however long the book takes: a popup
+  with a spinner says what's loading ("Loading Hacker News …"), and `Esc`
+  stops it. Opening a book from the library or with `:open` works the same
+  way, and the reader keeps responding meanwhile.
+- The library opens at once too: it no longer waits for DevDocs' list of
+  docs (that comes in on a thread) or for `manpath`.
 - **API docs** from DevDocs (853 of them: Python, Rust, Git, pandas, …):
   `tomes docs python` downloads a doc once and reads it like a book;
   `tomes docs python open`, `:doc open`, and `gK` on a word look things

@@ -28,8 +28,9 @@ pub enum Msg {
     /// (book generation, page)
     Page(u64, Arc<Page>),
     Image(ImageMsg),
-    /// Another book, opened on a background thread: (location, book)
-    BookOpened(String, Result<Box<Book>, String>),
+    /// Another book, opened on a background thread: (which opening, the
+    /// location, the book)
+    BookOpened(u64, String, Result<Box<Book>, String>),
     Pty(PtyMsg),
     /// A cover for the library: (key, image)
     Cover(String, Option<image::DynamicImage>),
@@ -38,6 +39,8 @@ pub enum Msg {
     LibIndexed(Option<Box<crate::libsearch::Indexed>>),
     /// What the ebook catalogs found: (the words, the books)
     Catalog(String, Vec<crate::library::Entry>),
+    /// DevDocs' list of docs was downloaded (for the library's Docs tab)
+    DocsCatalog,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -305,7 +308,38 @@ pub struct App {
     pub image_spots: Vec<(String, i16)>,
     /// Goes up when another book is opened, so late messages are ignored
     pub book_gen: u64,
-    pub opening: Option<String>,
+    /// The book being opened (on a thread), shown in a popup with a spinner
+    pub opening: Option<Opening>,
+    /// Counts the books opened, so one that's no longer wanted is ignored
+    pub opening_id: u64,
+    /// What the command line asked for, once its book is open
+    pub startup: Option<Startup>,
+    /// Why the reader stopped (the book on the command line can't be read)
+    pub fatal: Option<String>,
+}
+
+/// A book being opened
+pub struct Opening {
+    pub id: u64,
+    /// What the popup calls it ("Loading Hacker News …")
+    pub name: String,
+    pub since: Instant,
+}
+
+/// What the command line asked for, done once the book is open
+#[derive(Default)]
+pub struct Startup {
+    /// `tomes tool NAME`
+    pub tool: Option<String>,
+    /// `tomes -c CHAPTER`
+    pub chapter: Option<String>,
+    /// `tomes library`: the library, over the book
+    pub library: bool,
+    /// The book you read last: when it can't be opened, the library (not an
+    /// error)
+    pub last: bool,
+    /// A message that wins over the book's (an error in the configuration)
+    pub toast: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -435,6 +469,9 @@ impl App {
             image_spots: Vec::new(),
             book_gen: 0,
             opening: None,
+            opening_id: 0,
+            startup: None,
+            fatal: None,
         };
         let chapter = app.book.label(&app.page.href);
         let p = app.page.clone();
@@ -2996,32 +3033,58 @@ impl App {
             self.open_library();
             return;
         }
-        let source = match crate::source::open_location(&location) {
-            Ok(s) => s,
-            Err(e) => {
-                self.toast(format!("{e}"));
-                return;
-            }
-        };
-        if source.key() == self.book.source.key() {
-            match source.wanted() {
-                Some(w) if w != self.page.href => self.goto(&w, None, true),
-                _ => self.toast("That's the book you're reading"),
-            }
-            return;
-        }
-        self.toast(format!("Opening {location} …"));
-        self.load_book(source, location);
+        let l = location.clone();
+        self.load_book(location, move || crate::source::open_location(&l));
     }
 
-    /// Open a book on a thread; `Msg::BookOpened` switches to it
-    fn load_book(&mut self, source: std::sync::Arc<dyn crate::source::Source>, location: String) {
-        self.opening = Some(location.clone());
+    /// Open a book on a thread (finding it too: that can mean downloading
+    /// it); `Msg::BookOpened` switches to it. A popup says what's loading.
+    pub fn load_book(
+        &mut self,
+        location: String,
+        source: impl FnOnce() -> anyhow::Result<Arc<dyn crate::source::Source>> + Send + 'static,
+    ) {
+        self.opening_id += 1;
+        let id = self.opening_id;
+        let name = self.name_of(&location);
+        self.opening = Some(Opening { id, name, since: Instant::now() });
         let tx = self.tx.clone();
         std::thread::spawn(move || {
-            let result = Book::open(source).map(Box::new).map_err(|e| format!("{e:#}"));
-            let _ = tx.send(Msg::BookOpened(location, result));
+            let result = source().and_then(Book::open).map(Box::new).map_err(|e| format!("{e:#}"));
+            let _ = tx.send(Msg::BookOpened(id, location, result));
         });
+    }
+
+    /// What a book is called, before it's open: its title if it was read
+    /// before or is in the list of books, otherwise from its address
+    pub fn name_of(&self, location: &str) -> String {
+        let built_in = crate::source::built_in().filter(|b| location == b.key || location == b.url);
+        let key = match &built_in {
+            Some(b) => Some(b.key.to_string()),
+            None => crate::source::key_of_address(location),
+        };
+        if let Some(t) = key.as_ref().and_then(|k| self.state.books.get(k)).and_then(|b| b.title.clone()) {
+            if !t.trim().is_empty() {
+                return t;
+            }
+        }
+        let url = built_in.as_ref().map(|b| b.url).unwrap_or(location);
+        if let Some(e) = crate::library::books().0.iter().find(|e| e.url == url || e.location() == location) {
+            return e.title.clone();
+        }
+        crate::source::describe(location)
+    }
+
+    /// Stop opening a book (Esc while the popup is up)
+    fn cancel_opening(&mut self) {
+        let Some(o) = self.opening.take() else { return };
+        self.pending_goto = None;
+        self.pending_picker = None;
+        // Nothing to read yet: the library
+        if self.startup.take().is_some() && self.book.source.key() == crate::source::NO_BOOK {
+            self.open_library();
+        }
+        self.toast(format!("Stopped loading {}", o.name));
     }
 
     /// Download the book from the web again (`:refresh`)
@@ -3033,13 +3096,87 @@ impl App {
         }
         self.save_state();
         let location = self.state.books.get(&key).and_then(|b| b.location.clone()).unwrap_or(key);
-        crate::source::refresh_next();
-        match crate::source::open_location(&location) {
-            Ok(source) => {
-                self.toast(format!("Downloading {location} again …"));
-                self.load_book(source, location);
+        let l = location.clone();
+        self.load_book(location, move || {
+            crate::source::refresh_next();
+            crate::source::open_location(&l)
+        });
+    }
+
+    /// The book that opened on a thread
+    fn book_opened(&mut self, id: u64, location: String, result: Result<Box<Book>, String>) {
+        // Cancelled, or another book was asked for since
+        if self.opening.as_ref().is_none_or(|o| o.id != id) {
+            return;
+        }
+        let name = self.opening.take().map(|o| o.name).unwrap_or_default();
+        let mut book = match result {
+            Ok(b) => b,
+            Err(e) => {
+                match self.startup.take() {
+                    // The book you read last is gone: the library
+                    Some(st) if st.last => {
+                        self.open_library();
+                        self.toast(format!("Can't open the book you read last: {e}"));
+                    }
+                    // The book on the command line: an error, as before the
+                    // reader started
+                    Some(_) => {
+                        self.fatal = Some(e);
+                        self.quit = true;
+                    }
+                    None => self.toast(format!("Can't open {name}: {e}")),
+                }
+                return;
             }
-            Err(e) => self.toast(format!("{e}")),
+        };
+        // The book you're reading: the page asked for
+        if self.startup.is_none() && book.source.key() == self.book.source.key() {
+            match book.source.wanted() {
+                Some(w) if w != self.page.href => self.goto(&w, None, true),
+                _ => self.toast("That's the book you're reading"),
+            }
+            return;
+        }
+        let startup = self.startup.take();
+        // The chapter or tool asked for (before switching, so an error
+        // leaves nothing half done)
+        let mut start = None;
+        if let Some(st) = &startup {
+            if let Some(name) = &st.tool {
+                match book.tool(name) {
+                    Some((href, anchor)) => start = Some((href, Some(anchor))),
+                    None => {
+                        self.fatal = Some(format!("no tool {name:?} in the book"));
+                        self.quit = true;
+                        return;
+                    }
+                }
+            } else if let Some(c) = &st.chapter {
+                match book.find(c) {
+                    Some(href) => start = Some((href, None)),
+                    None => {
+                        self.fatal = Some(format!("no chapter {c:?} (try `{} toc`)", crate::config::app_name()));
+                        self.quit = true;
+                        return;
+                    }
+                }
+            }
+        }
+        let first_time = self.state.books.get(&book.source.key()).is_none_or(|b| b.visited.len() <= 1);
+        self.switch_book(*book, &location);
+        let Some(st) = startup else { return };
+        if let Some((href, anchor)) = start {
+            self.goto(&href, anchor.as_deref(), false);
+            self.mark_visited();
+        }
+        if st.library {
+            self.open_library();
+        }
+        if let Some(t) = st.toast {
+            self.toast(t);
+        } else if self.book.info.note.is_none() && first_time {
+            self.toast("Welcome! Press ? for every command, Space e for the outline, Ctrl-p to search");
         }
     }
 
@@ -3115,6 +3252,17 @@ impl App {
         let lib = crate::libpage::Library::new(&self.state, &key, key == crate::source::NO_BOOK);
         self.mode = Mode::Library(Box::new(lib));
         self.needs_clear = true;
+        // The Docs tab shows the list of DevDocs in the cache; a newer one
+        // comes in later (once a run)
+        static ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+        if !crate::devdocs::catalog_is_fresh() && !ASKED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            let tx = self.tx.clone();
+            std::thread::spawn(move || {
+                if !crate::devdocs::catalog().is_empty() {
+                    let _ = tx.send(Msg::DocsCatalog);
+                }
+            });
+        }
     }
 
     fn library_outcome(&mut self, lib: Box<crate::libpage::Library>, out: crate::libpage::Outcome) {
@@ -3398,11 +3546,11 @@ impl App {
                 }
                 self.images.on_decoded(gen, src, img);
             }
-            Msg::BookOpened(location, result) => {
-                self.opening = None;
-                match result {
-                    Ok(book) => self.switch_book(*book, &location),
-                    Err(e) => self.toast(format!("Can't open {location}: {e}")),
+            Msg::BookOpened(id, location, result) => self.book_opened(id, location, result),
+            Msg::DocsCatalog => {
+                let key = self.book.source.key();
+                if let Mode::Library(lib) = &mut self.mode {
+                    lib.reload_docs(&self.state, &key);
                 }
             }
             Msg::Pty(PtyMsg::Output(b)) => {
@@ -3426,6 +3574,11 @@ impl App {
 
     fn on_key(&mut self, k: KeyEvent) {
         if k.kind == crossterm::event::KeyEventKind::Release {
+            return;
+        }
+        // Esc stops loading a book (before it closes anything else)
+        if self.opening.is_some() && k.code == KeyCode::Esc && matches!(self.mode, Mode::Normal | Mode::Library(_)) {
+            self.cancel_opening();
             return;
         }
         // Ctrl-c quits from anywhere but the terminal

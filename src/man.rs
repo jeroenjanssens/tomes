@@ -412,8 +412,19 @@ fn manpath() -> Vec<PathBuf> {
     path.split(':').filter(|d| !d.is_empty()).map(PathBuf::from).collect()
 }
 
-/// Whether there are man pages here (a directory in the man path exists)
+/// Whether there are man pages here (a directory in the man path exists).
+/// Quick: the usual directories first (asking `manpath` takes a while, and
+/// the library page asks this when it opens).
 pub fn available() -> bool {
+    let set = std::env::var("MANPATH").unwrap_or_default();
+    if set.split(':').any(|d| !d.is_empty() && Path::new(d).is_dir()) {
+        return true;
+    }
+    // Empty, or with an empty part: the usual places too
+    let usual = ["/usr/share/man", "/usr/local/share/man", "/opt/homebrew/share/man"];
+    if (set.is_empty() || set.split(':').any(str::is_empty)) && usual.iter().any(|d| Path::new(d).is_dir()) {
+        return true;
+    }
     manpath().iter().any(|d| d.is_dir())
 }
 

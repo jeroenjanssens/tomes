@@ -290,7 +290,36 @@ pub fn companion() -> Option<&'static Companion> {
     COMPANION.get().copied()
 }
 
-fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Source>> {
+/// Where the book to read is. Knowing that is quick; opening it can be slow
+/// (downloading it), so the reader does that on a thread.
+enum Wanted {
+    At(String),
+    /// The built-in book, from the web (`--online`)
+    Online(&'static str),
+    /// The book you read last (the library if there's none)
+    Last(Option<String>),
+}
+
+impl Wanted {
+    fn open(&self) -> Result<Arc<dyn Source>> {
+        match self {
+            Wanted::At(l) => source::open_location(l),
+            Wanted::Online(url) => Ok(Arc::new(UrlSource::new(url))),
+            Wanted::Last(Some(l)) => source::open_location(l),
+            Wanted::Last(None) => Ok(Arc::new(source::NoBook)),
+        }
+    }
+
+    fn location(&self) -> Option<String> {
+        match self {
+            Wanted::At(l) | Wanted::Last(Some(l)) => Some(l.clone()),
+            Wanted::Online(url) => Some(url.to_string()),
+            Wanted::Last(None) => None,
+        }
+    }
+}
+
+fn wanted_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Wanted> {
     let man;
     let location = match &cli.command {
         Some(Cmd::Open { location }) => Some(location.as_str()),
@@ -340,28 +369,24 @@ fn source_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Arc<dyn Sou
         }
         _ => cli.location.as_deref().or(cli.book.as_deref()),
     };
-    match location {
-        Some(l) => source::open_location(l),
+    Ok(match location {
+        Some(l) => Wanted::At(l.to_string()),
         None => match &profile.companion {
-            Some(c) if cli.online => Ok(Arc::new(UrlSource::new(c.url))),
-            Some(c) => source::open_location(c.key),
-            None => last_or_none(state),
+            Some(c) if cli.online => Wanted::Online(c.url),
+            Some(c) => Wanted::At(c.key.to_string()),
+            None => Wanted::Last(last_read(state)),
         },
-    }
+    })
 }
 
-/// The book you read last, or an empty one (the library is shown over it)
-fn last_or_none(state: &State) -> Result<Arc<dyn Source>> {
-    let last = state
+/// The book you read last (none: the library is shown, over an empty book)
+fn last_read(state: &State) -> Option<String> {
+    state
         .books
         .values()
         .filter(|b| b.location.as_deref().is_some_and(|l| l != source::NO_BOOK))
         .max_by_key(|b| b.opened)
-        .and_then(|b| b.location.clone());
-    match last.and_then(|l| source::open_location(&l).ok()) {
-        Some(s) => Ok(s),
-        None => Ok(Arc::new(source::NoBook)),
-    }
+        .and_then(|b| b.location.clone())
 }
 
 fn truecolor() -> bool {
@@ -394,9 +419,15 @@ fn detect_dark() -> Option<bool> {
     match terminal_colorsaurus::theme_mode(opts) {
         Ok(terminal_colorsaurus::ThemeMode::Dark) => Some(true),
         Ok(terminal_colorsaurus::ThemeMode::Light) => Some(false),
-        Err(_) => None,
+        Err(_) => {
+            UNANSWERED.store(true, std::sync::atomic::Ordering::Relaxed);
+            None
+        }
     }
 }
+
+/// A question to the terminal went unanswered (its answer may still come)
+static UNANSWERED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 fn make_theme(cli: &Cli, config: &Config, state: &State, book: &Book, detect: bool) -> Theme {
     // --light and --dark are about the book's colors (in terminal colors,
@@ -926,154 +957,171 @@ fn run(profile: &Profile) -> Result<()> {
         _ => {}
     }
 
-    let source = source_for(&cli, profile, &state)?;
-    let mut book = Book::open(source)?;
+    let wanted = wanted_for(&cli, profile, &state)?;
 
-    match &cli.command {
-        Some(Cmd::Toc) => {
-            book.load_all_now();
-            for c in book.info.chapters.clone() {
-                if c.is_part {
-                    say!("\n{}", c.title);
-                    continue;
-                }
-                let indent = "  ".repeat(c.depth as usize);
-                match &c.number {
-                    Some(n) if c.depth > 0 => say!("     {indent}{n} {}", c.title),
-                    Some(n) => say!("{n:>3}  {}", c.title),
-                    None => say!("     {indent}{}", c.title),
-                }
-                // A page with several entries: they are its sections
-                let shared = book.entries().iter().filter(|e| e.href == c.href).count() > 1;
-                // (Only the pages that loaded: not every man page)
-                if let Some(p) = book.parsed.get(&c.href).cloned().filter(|_| !shared) {
-                    let lay = search::flat_layout(&p);
-                    // A page's first heading can be its title again
-                    let sections = lay
-                        .headings
-                        .iter()
-                        .enumerate()
-                        .filter(|(i, h)| h.level == 2 && !(*i <= 1 && h.title == c.title));
-                    for (_, h) in sections {
-                        match &h.number {
-                            Some(n) => say!("       {indent}{n} {}", h.title),
-                            None => say!("       {indent}{}", h.title),
-                        }
-                    }
-                }
-            }
-            return Ok(());
-        }
-        Some(Cmd::Search { query, limit, .. }) => {
-            book.load_all_now();
-            let mut index = search::Index::default();
-            for h in book.order.clone() {
-                if let Some(p) = book.page(&h) {
-                    index.add(&p, &book.label(&h));
-                }
-            }
-            let q = query.join(" ");
-            let hits = index.search(&q, *limit);
-            if hits.is_empty() {
-                eprintln!("No matches for {q:?}");
-                std::process::exit(1);
-            }
-            let tty = std::io::stdout().is_terminal();
-            for h in hits {
-                let e = index.entry(&h);
-                if tty {
-                    say!("\x1b[2m{}\x1b[0m\n  {} {}", e.section, e.kind.icon(), search::snippet(&e.text, &q, 100));
-                } else {
-                    say!("{}\t{}\t{}", e.page, e.section, e.text);
-                }
-            }
-            return Ok(());
-        }
-        Some(Cmd::Commands { chapter }) => {
-            let href = chapter_of(&book, chapter.as_deref().or(cli.chapter.as_deref()), &state)?;
-            let page = book.page(&href).context("can't read the chapter")?;
-            let lay = search::flat_layout(&page);
-            say!("# {}", book.label(&href));
-            let mut last_heading = None;
-            for t in &lay.targets {
-                if let layout::TargetKind::Term { commands, .. } = &t.kind {
-                    if commands.is_empty() {
+    // Printing: the book now
+    let printing = matches!(cli.command, Some(Cmd::Toc | Cmd::Search { .. } | Cmd::Commands { .. } | Cmd::Cat { .. }));
+    if printing {
+        let source = match &wanted {
+            // The book you read last is gone: none
+            Wanted::Last(_) => wanted.open().unwrap_or_else(|_| Arc::new(source::NoBook)),
+            _ => wanted.open()?,
+        };
+        let mut book = Book::open(source)?;
+        match &cli.command {
+            Some(Cmd::Toc) => {
+                book.load_all_now();
+                for c in book.info.chapters.clone() {
+                    if c.is_part {
+                        say!("\n{}", c.title);
                         continue;
                     }
-                    let h = lay.heading_at(t.start);
-                    if h != last_heading {
-                        if let Some(h) = h {
-                            let h = &lay.headings[h];
-                            if h.level > 1 {
-                                say!(
-                                    "\n# {}{}",
-                                    h.number.as_ref().map(|n| format!("{n} ")).unwrap_or_default(),
-                                    h.title
-                                );
+                    let indent = "  ".repeat(c.depth as usize);
+                    match &c.number {
+                        Some(n) if c.depth > 0 => say!("     {indent}{n} {}", c.title),
+                        Some(n) => say!("{n:>3}  {}", c.title),
+                        None => say!("     {indent}{}", c.title),
+                    }
+                    // A page with several entries: they are its sections
+                    let shared = book.entries().iter().filter(|e| e.href == c.href).count() > 1;
+                    // (Only the pages that loaded: not every man page)
+                    if let Some(p) = book.parsed.get(&c.href).cloned().filter(|_| !shared) {
+                        let lay = search::flat_layout(&p);
+                        // A page's first heading can be its title again
+                        let sections = lay
+                            .headings
+                            .iter()
+                            .enumerate()
+                            .filter(|(i, h)| h.level == 2 && !(*i <= 1 && h.title == c.title));
+                        for (_, h) in sections {
+                            match &h.number {
+                                Some(n) => say!("       {indent}{n} {}", h.title),
+                                None => say!("       {indent}{}", h.title),
                             }
                         }
-                        last_heading = h;
                     }
-                    say!("{commands}");
                 }
+                return Ok(());
             }
-            return Ok(());
+            Some(Cmd::Search { query, limit, .. }) => {
+                book.load_all_now();
+                let mut index = search::Index::default();
+                for h in book.order.clone() {
+                    if let Some(p) = book.page(&h) {
+                        index.add(&p, &book.label(&h));
+                    }
+                }
+                let q = query.join(" ");
+                let hits = index.search(&q, *limit);
+                if hits.is_empty() {
+                    eprintln!("No matches for {q:?}");
+                    std::process::exit(1);
+                }
+                let tty = std::io::stdout().is_terminal();
+                for h in hits {
+                    let e = index.entry(&h);
+                    if tty {
+                        say!("\x1b[2m{}\x1b[0m\n  {} {}", e.section, e.kind.icon(), search::snippet(&e.text, &q, 100));
+                    } else {
+                        say!("{}\t{}\t{}", e.page, e.section, e.text);
+                    }
+                }
+                return Ok(());
+            }
+            Some(Cmd::Commands { chapter }) => {
+                let href = chapter_of(&book, chapter.as_deref().or(cli.chapter.as_deref()), &state)?;
+                let page = book.page(&href).context("can't read the chapter")?;
+                let lay = search::flat_layout(&page);
+                say!("# {}", book.label(&href));
+                let mut last_heading = None;
+                for t in &lay.targets {
+                    if let layout::TargetKind::Term { commands, .. } = &t.kind {
+                        if commands.is_empty() {
+                            continue;
+                        }
+                        let h = lay.heading_at(t.start);
+                        if h != last_heading {
+                            if let Some(h) = h {
+                                let h = &lay.headings[h];
+                                if h.level > 1 {
+                                    say!(
+                                        "\n# {}{}",
+                                        h.number.as_ref().map(|n| format!("{n} ")).unwrap_or_default(),
+                                        h.title
+                                    );
+                                }
+                            }
+                            last_heading = h;
+                        }
+                        say!("{commands}");
+                    }
+                }
+                return Ok(());
+            }
+            Some(Cmd::Cat { chapter, color }) => {
+                let href = chapter_of(&book, chapter.as_deref().or(cli.chapter.as_deref()), &state)?;
+                let page = book.page(&href).context("can't read the chapter")?;
+                let tty = std::io::stdout().is_terminal();
+                let color = match color.as_str() {
+                    "always" => true,
+                    "never" => false,
+                    _ => tty && std::env::var_os("NO_COLOR").is_none(),
+                };
+                let width = cli
+                    .width
+                    .or_else(|| {
+                        if tty {
+                            terminal::size().ok().map(|(w, _)| (w as usize).saturating_sub(2))
+                        } else {
+                            None
+                        }
+                    })
+                    .unwrap_or(82)
+                    .min(config.width.max(cli.width.unwrap_or(0)));
+                let theme = make_theme(&cli, &config, &state, &book, false);
+                let none = std::collections::HashSet::new();
+                let size = |_: &str| None;
+                let opts = layout::Options {
+                    width,
+                    folded: &none,
+                    toggled: &none,
+                    fold_output_after: 0,
+                    images: false,
+                    image_size: &size,
+                    cell_aspect: 2.0,
+                    max_image_rows: 1,
+                    buttons: false,
+                    theme: &theme,
+                    math: None,
+                    cell_px: (10, 20),
+                    unicode_math: true,
+                };
+                let lay = layout::layout(&page, &opts);
+                let text = ui::ansi(&lay, &theme, color);
+                let mut out = std::io::stdout().lock();
+                let _ = out.write_all(text.as_bytes());
+                return Ok(());
+            }
+            _ => {}
         }
-        Some(Cmd::Cat { chapter, color }) => {
-            let href = chapter_of(&book, chapter.as_deref().or(cli.chapter.as_deref()), &state)?;
-            let page = book.page(&href).context("can't read the chapter")?;
-            let tty = std::io::stdout().is_terminal();
-            let color = match color.as_str() {
-                "always" => true,
-                "never" => false,
-                _ => tty && std::env::var_os("NO_COLOR").is_none(),
-            };
-            let width = cli
-                .width
-                .or_else(|| if tty { terminal::size().ok().map(|(w, _)| (w as usize).saturating_sub(2)) } else { None })
-                .unwrap_or(82)
-                .min(config.width.max(cli.width.unwrap_or(0)));
-            let theme = make_theme(&cli, &config, &state, &book, false);
-            let none = std::collections::HashSet::new();
-            let size = |_: &str| None;
-            let opts = layout::Options {
-                width,
-                folded: &none,
-                toggled: &none,
-                fold_output_after: 0,
-                images: false,
-                image_size: &size,
-                cell_aspect: 2.0,
-                max_image_rows: 1,
-                buttons: false,
-                theme: &theme,
-                math: None,
-                cell_px: (10, 20),
-                unicode_math: true,
-            };
-            let lay = layout::layout(&page, &opts);
-            let text = ui::ansi(&lay, &theme, color);
-            let mut out = std::io::stdout().lock();
-            let _ = out.write_all(text.as_bytes());
-            return Ok(());
-        }
-        _ => {}
     }
 
     // The reader
     if !std::io::stdout().is_terminal() || !std::io::stdin().is_terminal() {
         bail!("the reader needs a terminal (try `{} cat`)", profile.name);
     }
-    let mut start = None;
-    if let Some(Cmd::Tool { name }) = &cli.command {
-        let (href, anchor) = book.tool(name).with_context(|| format!("no tool {name:?} in the book"))?;
-        start = Some((href, Some(anchor)));
-    } else if let Some(c) = &cli.chapter {
-        let href = book.find(c).with_context(|| format!("no chapter {c:?} (try `{} toc`)", profile.name))?;
-        start = Some((href, None));
-    } else if let Some(w) = book.source.wanted() {
-        start = Some((w, None));
-    }
+    // The reader starts with an empty book, and opens this one on a thread
+    let mut startup = crate::app::Startup {
+        tool: match &cli.command {
+            Some(Cmd::Tool { name }) => Some(name.clone()),
+            _ => None,
+        },
+        chapter: cli.chapter.clone(),
+        library: matches!(cli.command, Some(Cmd::Library)),
+        last: matches!(wanted, Wanted::Last(_)),
+        toast: None,
+    };
+    let book = Book::open(Arc::new(source::NoBook))?;
 
     library::refresh_in_background(&config.library_url, config.cache_days);
     let config_style_warning =
@@ -1115,32 +1163,34 @@ fn run(profile: &Profile) -> Result<()> {
     // would otherwise be read as the answer about images
     let theme = make_theme(&cli, &config, &state, &book, true);
     // Drop answers that came in after their question timed out, so they
-    // aren't read as key presses
-    while event::poll(Duration::from_millis(30)).unwrap_or(false) {
-        let _ = event::read();
+    // aren't read as key presses (only then: waiting for them takes a while)
+    if UNANSWERED.load(std::sync::atomic::Ordering::Relaxed) {
+        while event::poll(Duration::from_millis(30)).unwrap_or(false) {
+            let _ = event::read();
+        }
     }
 
     let (tx, rx) = mpsc::channel::<Msg>();
-    book.load_all(tx.clone(), |p| Msg::Page(0, p));
-    let mut app = App::new(book, config, state, theme, keymap, images, tx.clone(), start);
-    let no_book = app.book.source.key() == source::NO_BOOK;
-    if no_book || matches!(cli.command, Some(Cmd::Library)) {
-        app.open_library();
-    }
-    if let Some(e) = config_error {
-        app.toast(format!("Config error: {e}"));
+    let mut app = App::new(book, config, state, theme, keymap, images, tx.clone(), None);
+    startup.toast = if let Some(e) = config_error {
+        Some(format!("Config error: {e}"))
     } else if let Some(e) = key_errors.first() {
-        app.toast(format!("Config: {e}"));
+        Some(format!("Config: {e}"))
     } else if let Some(w) = config_style_warning {
-        app.toast(format!("Style: {w}"));
-    } else if let Some(e) = library::books().1.first() {
-        app.toast(e.clone());
-    } else if let Some(note) = app.book.info.note.clone() {
-        app.toast(note);
-    } else if no_book {
-        app.toast("Welcome! Pick a book with Enter; q quits");
-    } else if app.state.books.get(&app.book.source.key()).is_none_or(|b| b.visited.len() <= 1) {
-        app.toast("Welcome! Press ? for every command, Space e for the outline, Ctrl-p to search");
+        Some(format!("Style: {w}"))
+    } else {
+        library::books().1.first().cloned()
+    };
+    match wanted.location() {
+        Some(location) => {
+            app.startup = Some(startup);
+            app.load_book(location, move || wanted.open());
+        }
+        // No book yet: the library
+        None => {
+            app.open_library();
+            app.toast(startup.toast.unwrap_or_else(|| "Welcome! Pick a book with Enter; q quits".into()));
+        }
     }
 
     // Read input on a thread, so everything arrives on one channel
@@ -1169,6 +1219,11 @@ fn run(profile: &Profile) -> Result<()> {
     }
 
     let result = event_loop(&mut app, rx);
+    // The book on the command line can't be read
+    if let Some(e) = app.fatal.take() {
+        restore_terminal();
+        bail!("{e}");
+    }
     app.save_state();
     if let Some(t) = app.term.as_mut() {
         t.kill();
@@ -1199,7 +1254,10 @@ fn image_picker() -> Picker {
             return p;
         }
     }
-    Picker::from_query_stdio().unwrap_or_else(|_| Picker::halfblocks())
+    Picker::from_query_stdio().unwrap_or_else(|_| {
+        UNANSWERED.store(true, std::sync::atomic::Ordering::Relaxed);
+        Picker::halfblocks()
+    })
 }
 
 /// `TOMES_NO_QUERY=1`: don't ask the terminal anything (what it supports,
@@ -1256,6 +1314,7 @@ fn event_loop(app: &mut App, rx: mpsc::Receiver<Msg>) -> Result<()> {
     let mut mouse_on = false;
     let mut last_toast_redraw = Instant::now();
     let mut first_frame = None;
+    let mut book_open = None;
     let timing = std::env::var_os("TOMES_TIMING").is_some();
     loop {
         if app.mouse != mouse_on {
@@ -1299,11 +1358,17 @@ fn event_loop(app: &mut App, rx: mpsc::Receiver<Msg>) -> Result<()> {
         if first_frame.is_none() {
             first_frame = START.get().map(|s| s.elapsed());
         }
+        if book_open.is_none() && app.opening.is_none() {
+            book_open = START.get().map(|s| s.elapsed());
+        }
         if app.quit {
             if timing {
                 if let Some(t) = first_frame {
                     app.toast(format!("first frame after {} ms", t.as_millis()));
                     eprintln!("{}: first frame after {} ms", config::app_name(), t.as_millis());
+                }
+                if let Some(t) = book_open {
+                    eprintln!("{}: book open after {} ms", config::app_name(), t.as_millis());
                 }
             }
             return Ok(());
@@ -1315,6 +1380,9 @@ fn event_loop(app: &mut App, rx: mpsc::Receiver<Msg>) -> Result<()> {
         // Wait for something to happen
         let timeout = if app.anim.is_some() {
             Duration::from_millis(16)
+        } else if app.opening.is_some() {
+            // The spinner
+            Duration::from_millis(80)
         } else if app.toast.as_ref().is_some_and(|(_, t)| t.elapsed() < Duration::from_millis(3600)) {
             Duration::from_millis(250)
         } else {
