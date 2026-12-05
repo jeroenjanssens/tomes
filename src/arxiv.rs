@@ -5,6 +5,8 @@
 
 use std::path::PathBuf;
 
+use crate::model::build::{linked, PageBuilder};
+use crate::model::{Run, Style};
 use crate::source::Source;
 
 /// Locations like `arxiv:2401.04088`
@@ -191,6 +193,56 @@ impl Source for ArxivSource {
             _ => None,
         }
     }
+    fn page(&self, path: &str) -> Option<crate::model::Page> {
+        if path != "abs.html" {
+            return None;
+        }
+        let p = &self.paper;
+        let mut pb = PageBuilder::new(path);
+        pb = pb.h(1, &p.title);
+        // Byline: "Authors · date · arXiv:id" (dim text, matches what formats/generic.rs adds)
+        let mut byline_parts: Vec<String> = Vec::new();
+        let authors = p.authors.join(", ");
+        if !authors.is_empty() {
+            byline_parts.push(authors);
+        }
+        if let Some(d) = &p.published {
+            byline_parts.push(d.split('T').next().unwrap_or(d).to_string());
+        }
+        byline_parts.push(format!("arXiv:{}", self.id));
+        let byline = byline_parts.join(" · ");
+        pb = pb.para(vec![Run { text: byline, style: Style { dim: true, ..Default::default() }, link: None }]);
+        pb = pb.h(2, "Abstract");
+        for para in p.summary.split("\n\n") {
+            let text = para.split_whitespace().collect::<Vec<_>>().join(" ");
+            if !text.is_empty() {
+                pb = pb.p(text);
+            }
+        }
+        // "Read the paper · PDF · arXiv" or "arXiv has no HTML version · PDF · arXiv"
+        let mut link_runs = Vec::new();
+        if self.html {
+            let paper_idx = pb.internal("paper.html");
+            link_runs.push(linked("Read the paper", paper_idx));
+        } else {
+            link_runs.push(Run::plain("arXiv has no HTML version of this paper"));
+        }
+        link_runs.push(Run::plain(" · "));
+        let pdf_idx = pb.external(format!("https://arxiv.org/pdf/{}", self.id));
+        link_runs.push(linked("PDF", pdf_idx));
+        link_runs.push(Run::plain(" · "));
+        let abs_idx = pb.external(format!("https://arxiv.org/abs/{}", self.id));
+        link_runs.push(linked("arXiv", abs_idx));
+        pb = pb.para(link_runs);
+        // Categories in italic
+        pb = pb.para(vec![Run {
+            text: p.categories.join(", "),
+            style: Style { italic: true, ..Default::default() },
+            link: None,
+        }]);
+        Some(pb.build())
+    }
+
     fn key(&self) -> String {
         format!("{PREFIX}{}", self.id)
     }

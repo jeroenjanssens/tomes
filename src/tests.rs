@@ -2402,6 +2402,40 @@ fn an_arxiv_paper() {
     assert_eq!(crate::formats::html::mathml_tex(*m, m.value()).as_deref(), Some("e^{i \\pi} + 1 = 0"));
 }
 
+#[test]
+fn g3_arxiv_abstract_page() {
+    use crate::source::Source;
+    crate::config::with_test_home(|home| {
+        // Set up fixture api.xml in the cache (ArxivSource reads it without network)
+        let id = "2401.04088";
+        let cache_dir = home.join("cache").join("arxiv").join(id);
+        std::fs::create_dir_all(&cache_dir).unwrap();
+        let api_src = root().join("tests/fixtures/arxiv/api.xml");
+        std::fs::copy(&api_src, cache_dir.join("api.xml")).unwrap();
+
+        let source = crate::arxiv::ArxivSource::new(id).expect("ArxivSource from fixture");
+        let text_lines = |page: &Page| {
+            lay(page, 100)
+                .lines
+                .iter()
+                .map(|l| l.text().trim().to_string())
+                .filter(|l| !l.is_empty() && !l.chars().all(|c| c == '━'))
+                .collect::<Vec<_>>()
+        };
+
+        let model_abs = source.page("abs.html").expect("model abs page");
+        let html_abs = source.read("abs.html").expect("HTML abs");
+        let html_str = String::from_utf8_lossy(&html_abs);
+        let doc = scraper::Html::parse_document(&html_str);
+        let old_abs = crate::formats::parse_page("abs.html", &html_str, crate::formats::detect(&doc));
+        assert_eq!(text_lines(&model_abs), text_lines(&old_abs), "abs.html model vs HTML differ");
+
+        // Links: PDF and arXiv links must be present
+        assert!(model_abs.links.iter().any(|l| l.href.contains("arxiv.org/pdf")), "PDF link missing");
+        assert!(model_abs.links.iter().any(|l| l.href.contains("arxiv.org/abs")), "arXiv link missing");
+    });
+}
+
 // ---------------------------------------------------------------- Sphinx and MkDocs
 
 #[test]
