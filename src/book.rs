@@ -110,7 +110,9 @@ impl Book {
                 order.push(href.clone());
             }
         }
-        let page = formats::parse_page(&start, &html, format);
+        // If the source can build the page model directly, prefer that; the
+        // HTML read above is still used for `book_info` / format detection.
+        let page = source.page(&start).unwrap_or_else(|| formats::parse_page(&start, &html, format));
         let mut book = Book { source, start: start.clone(), format, info, order, parsed: HashMap::new() };
         book.add_palettes(&page);
         book.parsed.insert(start, Arc::new(page));
@@ -125,6 +127,13 @@ impl Book {
     pub fn page(&mut self, href: &str) -> Option<Arc<Page>> {
         if let Some(p) = self.parsed.get(href) {
             return Some(p.clone());
+        }
+        // Try the source's native model page first (no HTML round-trip)
+        if let Some(p) = self.source.page(href) {
+            let p = Arc::new(p);
+            self.add_palettes(&p);
+            self.parsed.insert(href.to_string(), p.clone());
+            return Some(p);
         }
         let html = self.source.read(href)?;
         let page = Arc::new(formats::parse_page(href, &String::from_utf8_lossy(&html), self.format));
@@ -151,11 +160,16 @@ impl Book {
         let format = self.format;
         std::thread::spawn(move || {
             for href in todo {
-                if let Some(html) = source.read(&href) {
-                    let page = Arc::new(formats::parse_page(&href, &String::from_utf8_lossy(&html), format));
-                    if tx.send(wrap(page)).is_err() {
-                        break;
-                    }
+                // Native model page first; fall back to HTML
+                let page = if let Some(p) = source.page(&href) {
+                    Arc::new(p)
+                } else if let Some(html) = source.read(&href) {
+                    Arc::new(formats::parse_page(&href, &String::from_utf8_lossy(&html), format))
+                } else {
+                    continue;
+                };
+                if tx.send(wrap(page)).is_err() {
+                    break;
                 }
             }
         });

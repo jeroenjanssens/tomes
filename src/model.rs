@@ -1,6 +1,8 @@
 //! The document model: what the Quarto adapter makes out of the HTML, and what
 //! the layout turns into lines. It knows nothing about HTML or terminals.
 
+pub mod build;
+
 /// A color as the book specifies it
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Color {

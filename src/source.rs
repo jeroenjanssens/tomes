@@ -67,6 +67,15 @@ pub trait Source: Send + Sync {
     fn river_item_origin(&self, _href: &str) -> Option<(String, String)> {
         None
     }
+    /// A model page built directly (without an HTML round-trip).
+    ///
+    /// Return `None` to fall back to `read()` + format parsing.  Sources that
+    /// build their own pages (feeds, discussions, man pages, …) implement this
+    /// instead of writing HTML strings that `formats/html.rs` reads back.
+    fn page(&self, _path: &str) -> Option<crate::model::Page> {
+        None
+    }
+
     /// An EPUB: its format comes from the file, not from the HTML
     fn is_epub(&self) -> bool {
         false
