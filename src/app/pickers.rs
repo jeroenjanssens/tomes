@@ -81,9 +81,6 @@ impl App {
             self.toast(format!("No man page for {spec}"));
             return;
         }
-        if self.book.source.key() != crate::man::PREFIX {
-            self.remember_book();
-        }
         self.open_book(&format!("{}{spec}", crate::man::PREFIX));
     }
 
@@ -107,9 +104,6 @@ impl App {
         if crate::tldr::find(name).is_none() && crate::tldr::fetch(name).is_none() {
             self.toast(format!("No tldr page for {name}"));
             return;
-        }
-        if self.book.source.key() != crate::tldr::PREFIX {
-            self.remember_book();
         }
         self.open_book(&format!("{}{}", crate::tldr::PREFIX, crate::tldr::normalize(name)));
     }
@@ -215,7 +209,6 @@ impl App {
             if here {
                 self.pick(target);
             } else {
-                self.remember_book();
                 self.pending_goto = Some(target);
                 self.open_book(&format!("{}{slug}", crate::devdocs::PREFIX));
             }
@@ -223,7 +216,6 @@ impl App {
         }
         // Several: pick one (in this doc, or after it opens)
         if !here {
-            self.remember_book();
             self.open_book(&format!("{}{slug}", crate::devdocs::PREFIX));
         }
         let items = entries
@@ -404,16 +396,39 @@ impl App {
         }
     }
 
-    /// Where we are, for `Ctrl-o` after a switch to another book
-    pub(crate) fn remember_book(&mut self) {
-        let key = self.book.source.key();
-        if key == crate::source::NO_BOOK {
+    /// `g Backspace` / `:history`: the navigation history as a picker
+    pub(crate) fn open_history_picker(&mut self) {
+        if self.history.is_empty() {
+            self.toast("No navigation history yet");
             return;
         }
-        self.save_state();
-        if let Some(location) = self.state.books.get(&key).and_then(|b| b.location.clone()) {
-            self.book_back.push(location);
-        }
+        let items: Vec<PickItem> = self
+            .history
+            .iter()
+            .enumerate()
+            .rev()
+            .map(|(i, entry)| match entry {
+                HistoryEntry::Book { key, loc } => {
+                    let title = self.state.books.get(key).and_then(|b| b.title.clone()).unwrap_or_else(|| key.clone());
+                    let detail = loc.page.clone();
+                    PickItem { icon: "›".into(), text: title, detail, action: PickAction::HistoryIdx(i) }
+                }
+                HistoryEntry::Library { section, .. } => PickItem {
+                    icon: "󰂺".into(),
+                    text: format!("Library · {}", section.name()),
+                    detail: String::new(),
+                    action: PickAction::HistoryIdx(i),
+                },
+            })
+            .collect();
+        self.mode = Mode::Picker(Picker {
+            kind: PickerKind::Bookmarks,
+            title: " Navigation history ".into(),
+            input: String::new(),
+            items,
+            selected: 0,
+            scroll: 0,
+        });
     }
 
     /// `Space M`: every man page there is (from `apropos`)

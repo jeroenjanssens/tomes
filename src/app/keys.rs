@@ -205,15 +205,6 @@ impl App {
         }
     }
 
-    pub(crate) fn push_jump_from(&mut self, line: usize) {
-        let loc = self.location_of(line);
-        self.jumps.truncate(self.jump_idx);
-        if self.jumps.last() != Some(&loc) {
-            self.jumps.push(loc);
-        }
-        self.jump_idx = self.jumps.len();
-    }
-
     pub(crate) fn incremental(&mut self, input: &str, saved: (usize, usize)) {
         self.cursor = saved.0;
         self.top = saved.1;
@@ -619,6 +610,7 @@ impl App {
             }
             Action::Back => self.back(),
             Action::Forward => self.forward(),
+            Action::History => self.open_history_picker(),
             Action::SetMark => self.mode = Mode::Mark { set: true },
             Action::GotoMark => self.mode = Mode::Mark { set: false },
             Action::Bookmark => self.add_bookmark(),

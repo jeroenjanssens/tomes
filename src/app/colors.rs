@@ -784,6 +784,12 @@ impl App {
                 self.term = None;
                 self.spawn_terminal(r);
             }
+            PickAction::HistoryIdx(i) => {
+                if let Some(entry) = self.history.get(i).cloned() {
+                    self.history_idx = i;
+                    self.navigate_to_entry(entry);
+                }
+            }
         }
     }
 

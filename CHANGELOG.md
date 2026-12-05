@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Unified navigation history**: `Backspace` goes back (books, chapters,
+  the library), `Shift-Backspace` goes forward. Every page you open is
+  remembered automatically; `g Backspace` (or `:history`) shows the full
+  history as a list. History is per session and capped at 100 entries.
 - **`Space E` focuses the outline** (or returns to the text if you're
   already in it). `Space e` still only shows and hides it. `Ctrl-w h`
   still moves to it. A click in the outline gives it the focus so you

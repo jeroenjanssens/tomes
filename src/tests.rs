@@ -2070,3 +2070,55 @@ fn outline_filter_narrows_items() {
     app.sidebar_filter.clear();
     assert_eq!(app.sidebar_visible_items().len(), total);
 }
+
+// ---------------------------------------------------------------- E: unified navigation history
+
+#[test]
+fn back_returns_to_the_position_before_a_jump() {
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+    // Record the starting position, then jump somewhere else
+    let start_page = app.page.href.clone();
+    app.push_jump();
+    let after_first_push = app.history.len();
+    assert_eq!(after_first_push, 1, "push_jump should add one entry");
+    // Jump to a different chapter
+    app.goto("chapter-5-scrubbing-data.html", None, true);
+    let scrubbing_page = app.page.href.clone();
+    assert_ne!(start_page, scrubbing_page, "we should be on a different page");
+    // Push again from the new position, then jump again
+    app.push_jump();
+    app.goto("chapter-2-getting-started.html", None, true);
+    assert_eq!(app.history.len(), 2, "two pushes = two entries");
+    // back() goes to chapter 5
+    app.back();
+    assert_eq!(app.page.href, scrubbing_page, "back() should return to chapter 5");
+    // back() again goes to chapter 2
+    app.back();
+    assert_eq!(app.page.href, start_page, "back() again returns to the start");
+    // forward() goes to chapter 5 again
+    app.forward();
+    assert_eq!(app.page.href, scrubbing_page, "forward() goes to chapter 5");
+}
+
+#[test]
+fn history_is_capped_at_100_entries() {
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+    // Push 110 entries to history
+    for _ in 0..110 {
+        app.push_jump();
+    }
+    assert!(app.history.len() <= 100, "history capped at 100, got {}", app.history.len());
+}
+
+#[test]
+fn forward_after_back_returns_to_the_tip() {
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+    // Jump to ch5, then back to ch2
+    app.push_jump();
+    app.goto("chapter-5-scrubbing-data.html", None, true);
+    let scrubbing_page = app.page.href.clone();
+    app.back();
+    // We're now back at chapter 2; forward() must return us to chapter 5
+    app.forward();
+    assert_eq!(app.page.href, scrubbing_page, "forward() after back() returns to the tip");
+}

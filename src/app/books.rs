@@ -162,6 +162,22 @@ impl App {
     }
 
     pub(crate) fn switch_book(&mut self, book: Book, location: &str) {
+        // Push where we are before switching (unless going back/forward)
+        if !self.going_back {
+            let prev_key = self.book.source.key();
+            if prev_key != crate::source::NO_BOOK {
+                let entry = HistoryEntry::Book { key: prev_key, loc: self.here() };
+                self.history.truncate(self.history_idx);
+                if self.history.last() != Some(&entry) {
+                    self.history.push(entry);
+                    if self.history.len() > 100 {
+                        self.history.remove(0);
+                        self.history_idx = self.history_idx.saturating_sub(1);
+                    }
+                }
+                self.history_idx = self.history.len();
+            }
+        }
         if matches!(self.mode, Mode::Library(_)) {
             self.mode = Mode::Normal;
         }
@@ -192,8 +208,6 @@ impl App {
         self.layout_dirty = true;
         self.folded.clear();
         self.toggled.clear();
-        self.jumps.clear();
-        self.jump_idx = 0;
         self.search = None;
         self.selected_link = None;
         self.top = 0;
@@ -227,6 +241,10 @@ impl App {
     /// The library page: your books and the list of free books
     pub fn open_library(&mut self) {
         let key = self.book.source.key();
+        // Push current book position to history (unless going back/forward)
+        if !self.going_back && key != crate::source::NO_BOOK {
+            self.push_history();
+        }
         // Where you are, so the page shows it
         if key != crate::source::NO_BOOK {
             self.save_state();
@@ -279,6 +297,8 @@ impl App {
                     self.needs_clear = true;
                     return;
                 }
+                // Push the library's current state to history so back() returns here
+                self.push_library_history(lib.section, lib.selected, lib.query.clone());
                 // The page stays until the book is open (or can't be)
                 self.mode = Mode::Library(lib);
                 self.open_book(&location);
@@ -306,5 +326,19 @@ impl App {
                 self.mode = Mode::Library(lib);
             }
         }
+    }
+
+    /// Open the library restored to a specific position (used by back/forward)
+    pub(crate) fn open_library_at(&mut self, section: crate::libpage::Section, selected: usize, query: String) {
+        let key = self.book.source.key();
+        if key != crate::source::NO_BOOK {
+            self.save_state();
+        }
+        let mut lib = crate::libpage::Library::new(&self.state, &key, key == crate::source::NO_BOOK);
+        lib.section = section;
+        lib.query = query;
+        lib.set_selected(selected);
+        self.mode = Mode::Library(Box::new(lib));
+        self.needs_clear = true;
     }
 }

@@ -74,6 +74,8 @@ pub enum PickAction {
     Prompt(String),
     /// A man page: `grep.1`
     Man(String),
+    /// Jump to a navigation history entry by index
+    HistoryIdx(usize),
     /// A result in one of your books: (location, key, page, unit, query)
     BookGoto {
         location: String,
@@ -177,6 +179,15 @@ pub enum Mode {
     Library(Box<crate::libpage::Library>),
 }
 
+/// One entry in the unified navigation history (session-only; not saved)
+#[derive(Clone, Debug, PartialEq)]
+pub enum HistoryEntry {
+    /// A specific position in a book
+    Book { key: String, loc: Location },
+    /// The library page at a given position
+    Library { section: crate::libpage::Section, selected: usize, query: String },
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Geo {
     pub frame: Rect,
@@ -240,8 +251,14 @@ pub struct App {
     pub pending_picker: Option<Picker>,
     /// The lines a note (`v`, then `n`) is for, while it's typed
     pub pending_note: Option<(usize, usize)>,
-    /// The books we came from (a man page from a book): `Ctrl-o` goes back
-    pub book_back: Vec<String>,
+    /// Unified navigation history (books + library positions), capped at 100
+    pub history: Vec<HistoryEntry>,
+    /// Points at the current position in `history`; `history.len()` means
+    /// "at the tip" (not yet inside the list)
+    pub history_idx: usize,
+    /// True while navigating back/forward: suppresses history pushes in
+    /// `switch_book` and `open_library`
+    pub going_back: bool,
     /// A formula couldn't be drawn (said once)
     pub math_failed: bool,
     pub index: Index,
@@ -265,8 +282,6 @@ pub struct App {
     pub pending: Vec<String>,
     pub count: Option<usize>,
     pub search: Option<SearchState>,
-    pub jumps: Vec<Location>,
-    pub jump_idx: usize,
     pub toast: Option<(String, Instant)>,
     pub selected_link: Option<(usize, usize)>,
     pub screen_links: Vec<ScreenLink>,
@@ -432,7 +447,9 @@ impl App {
             pending_goto: None,
             pending_note: None,
             pending_picker: None,
-            book_back: Vec::new(),
+            history: Vec::new(),
+            history_idx: 0,
+            going_back: false,
             math_failed: false,
             index: Index::default(),
             tx,
@@ -451,8 +468,6 @@ impl App {
             pending: Vec::new(),
             count: None,
             search: None,
-            jumps: Vec::new(),
-            jump_idx: 0,
             toast: None,
             selected_link: None,
             screen_links: Vec::new(),

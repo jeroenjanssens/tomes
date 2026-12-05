@@ -88,8 +88,9 @@ actions! {
     FoldClose => "fold-close", "Fold";
     FoldAll => "fold-all", "Fold all sections";
     UnfoldAll => "unfold-all", "Unfold everything";
-    Back => "back", "Go back (jump list)";
-    Forward => "forward", "Go forward (jump list)";
+    Back => "back", "Go back (jump list and books)";
+    Forward => "forward", "Go forward";
+    History => "history", "Browse the navigation history";
     SetMark => "set-mark", "Set a mark (m + letter)";
     GotoMark => "goto-mark", "Go to a mark (' + letter)";
     Bookmark => "bookmark", "Bookmark this place";
@@ -128,13 +129,17 @@ pub fn key_token(k: &KeyEvent) -> String {
     let mut mods = String::new();
     let ctrl = k.modifiers.contains(KeyModifiers::CONTROL);
     let alt = k.modifiers.contains(KeyModifiers::ALT);
+    let shift = k.modifiers.contains(KeyModifiers::SHIFT);
     if ctrl {
         mods.push_str("ctrl-");
     }
     if alt {
         mods.push_str("alt-");
     }
+    // Shift is only included for special keys where it changes meaning
+    // (not for plain chars, where it's already reflected in the character)
     let base = match k.code {
+        KeyCode::Backspace if shift => "shift-backspace".into(),
         KeyCode::Char(' ') => "space".to_string(),
         KeyCode::Char(c) => {
             if ctrl {
@@ -248,6 +253,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::Peek,
                 Action::Back,
                 Action::Forward,
+                Action::History,
                 Action::OpenWeb,
             ],
         ),
@@ -371,8 +377,10 @@ const VIM: &[(&str, Action)] = &[
     ("ctrl-o", Action::Back),
     ("backspace", Action::Back),
     ("alt-left", Action::Back),
+    ("shift-backspace", Action::Forward),
     ("ctrl-i", Action::Forward),
     ("alt-right", Action::Forward),
+    ("g backspace", Action::History),
     ("m", Action::SetMark),
     ("'", Action::GotoMark),
     ("`", Action::GotoMark),

@@ -24,7 +24,7 @@ pub enum Section {
 impl Section {
     const ALL: [Section; 5] = [Section::Yours, Section::Feeds, Section::Computer, Section::Docs, Section::Discover];
 
-    fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> &'static str {
         match self {
             Section::Yours => "Your books",
             Section::Feeds => "Feeds",
@@ -576,6 +576,12 @@ impl Library {
 
     pub fn selected_item(&self) -> Option<&Item> {
         self.visible().get(self.selected).map(|i| &self.items()[*i])
+    }
+
+    /// Restore the selection to the given index (clamped to what's available)
+    pub fn set_selected(&mut self, selected: usize) {
+        let n = self.visible().len();
+        self.selected = selected.min(n.saturating_sub(1));
     }
 
     fn move_by(&mut self, d: isize) {

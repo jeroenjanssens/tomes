@@ -21,9 +21,6 @@ impl App {
             "refresh" => self.refresh_book(),
             "reload" => self.reload_config(),
             "info" if !arg.is_empty() => {
-                if self.book.source.key() != crate::info::PREFIX {
-                    self.remember_book();
-                }
                 self.open_book(&format!("{}{arg}", crate::info::PREFIX));
             }
             "info" => {
@@ -51,9 +48,6 @@ impl App {
                 self.open_man(&spec);
             }
             "man" => {
-                if self.book.source.key() != crate::man::PREFIX {
-                    self.remember_book();
-                }
                 self.open_book(crate::man::PREFIX);
             }
             "save" | "w" | "write" => self.save_settings(),
@@ -64,27 +58,20 @@ impl App {
             }
             "hn" => match crate::news::hn_list(arg.trim()) {
                 Some(url) => {
-                    self.remember_book();
                     self.open_book(&url);
                 }
                 None => self.toast("Lists of Hacker News: top, new, ask, show"),
             },
             "slashdot" => {
-                self.remember_book();
                 self.open_book("https://slashdot.org/");
             }
             "lobsters" => {
-                self.remember_book();
                 self.open_book("https://lobste.rs/");
             }
             "arxiv" if !arg.is_empty() => {
-                self.remember_book();
                 self.open_book(&format!("{}{}", crate::arxiv::PREFIX, arg.trim()));
             }
             "wikipedia" | "wp" | "wiki" if !arg.is_empty() => {
-                if !self.book.source.key().starts_with(crate::wikipedia::PREFIX) {
-                    self.remember_book();
-                }
                 self.open_book(&format!("{}{}", crate::wikipedia::PREFIX, arg.trim()));
             }
             "doc" | "docs" if !arg.is_empty() => {
@@ -109,7 +96,6 @@ impl App {
             }
             "tldr" if !arg.is_empty() => self.open_tldr(arg),
             "tldr" => {
-                self.remember_book();
                 self.open_book(crate::tldr::PREFIX);
             }
             "tool" => match self.book.tool(arg) {
@@ -250,10 +236,10 @@ impl App {
             "sidebar" | "outline" => self.action(Action::ToggleSidebar, None),
             // `:help rg`: its --help; `:help` alone: the keys
             "help" | "h" if !arg.is_empty() => {
-                self.remember_book();
                 self.open_book(&format!("{}{}", crate::cmdhelp::PREFIX, arg.trim()));
             }
             "help" | "h" | "keys" => self.mode = Mode::Help { scroll: 0 },
+            "history" => self.open_history_picker(),
             "fold" => self.fold_all(true),
             "unfold" => self.fold_all(false),
             "bookmark" | "mark" => self.add_bookmark(),
@@ -310,6 +296,7 @@ const COMMANDS: &[&str] = &[
     "terminal",
     "sidebar",
     "help",
+    "history",
     "fold",
     "unfold",
     "bookmark",
