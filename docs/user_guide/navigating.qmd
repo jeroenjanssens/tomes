@@ -71,17 +71,24 @@ long to wait (in milliseconds) before the panel opens.
 
 ## The outline
 
-The outline lists the chapters, and the sections of the chapter you're
-reading; the one you're in is marked with `▸`. Chapters you've read get a
-`✓`. `Space e` shows or hides it. `Space E` moves into it (or back to the
-text), as does `Ctrl-w h`. A click in the outline gives it the focus.
+The outline shows the chapter and section hierarchy as a tree with guide
+lines (`├─`, `└─`, `│`). The chapter you're reading is highlighted; the
+one you're in is marked with `▸`. Chapters you've read get a `✓`. Parts
+and chapters with sub-chapters show `▸` (closed) or `▾` (open); a closed
+group also shows how many items are inside it.
 
-In the outline: `j`, `k`, and `Enter` pick a section; `/` filters items as
-you type (Esc clears and exits); `Space`/`za` folds or unfolds a section,
-`zM`/`zR` fold or unfold all; `Esc`, `Tab`, or `q` go back to the text.
-The status line shows "Outline · j k move · Enter open · / filter · Esc
-back to the text" while the outline has the focus. In a narrow terminal the
-outline opens on top of the text.
+`Space e` shows or hides the outline. `Space E` moves into it (or back to
+the text), as does `Ctrl-w h`. A click in the outline gives it the focus.
+
+In the outline, `j`/`k` move up and down through visible items. `l`/`→`
+opens a closed group or, when it is already open, moves into its first
+child. `h`/`←` closes an open group or moves to its parent. `Enter`
+navigates to the selected item and returns focus to the text. `/` filters
+items as you type (Esc clears and exits); when filtering, matching items
+and all their ancestors are shown regardless of fold state. `zM`/`zR`
+close or open every group; `Space`/`za` toggles the selected one. `Esc`,
+`Tab`, or `q` go back to the text. Only the branch to the current page is
+open by default; the choices you make stay while the book is open.
 
 Long titles are cut off with `…`; to see them in full, let them wrap
 (`sidebar_wrap = true`, or in `Space T`). The `✓` marks can go too

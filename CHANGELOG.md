@@ -4,6 +4,17 @@
 
 The reader:
 
+- **Outline as a tree**: the outline sidebar now shows the chapter and
+  section hierarchy as a file-explorer-style tree with guide lines
+  (`├─`, `└─`, `│`). Groups (parts and chapters with sub-chapters or
+  sections) show `▸` when closed and `▾` when open, with a child count
+  when closed. `l`/`→` opens a closed group or moves into the first
+  child of an open one; `h`/`←` closes an open group or jumps to its
+  parent; `zM`/`zR` close and open everything. Only the branch to the
+  current page is open by default; your open/close choices stay while
+  the book is open. The guide lines use the new `sidebar.guide` style
+  (dim by default). With a filter (`/`), matching items and all their
+  ancestors are shown regardless of fold state.
 - **Which-key follows focus**: the which-key panel now shows context-
   correct entries when `Ctrl-w` is pending in the outline (`l`/`→` go to
   text, `w`/`j`/`↓` go to the terminal or text) or in the terminal (`.`
