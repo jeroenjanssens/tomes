@@ -1455,13 +1455,15 @@ pub fn ansi(layout: &Layout, theme: &Theme, color: bool) -> String {
                 s.push_str(&text);
             }
         }
-        if color && fill.is_some() {
-            let w = line.width();
-            let pad = layout.width.saturating_sub(w);
-            if pad > 0 {
-                s.push_str(&sgr(fill.unwrap()));
-                s.push_str(&" ".repeat(pad));
-                s.push_str("\x1b[0m");
+        if color {
+            if let Some(fill_color) = fill {
+                let w = line.width();
+                let pad = layout.width.saturating_sub(w);
+                if pad > 0 {
+                    s.push_str(&sgr(fill_color));
+                    s.push_str(&" ".repeat(pad));
+                    s.push_str("\x1b[0m");
+                }
             }
         }
         if line.image.is_some() {

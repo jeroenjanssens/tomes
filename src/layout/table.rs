@@ -52,7 +52,7 @@ impl<'a> Builder<'a> {
             let mut w: Vec<usize> = minimal
                 .iter()
                 .zip(&natural)
-                .map(|(mi, na)| mi + if want > 0 { (na - mi) * extra / want } else { 0 })
+                .map(|(mi, na)| mi + ((na - mi) * extra).checked_div(want).unwrap_or(0))
                 .collect();
             // Hand out what rounding left over
             let mut left = budget - w.iter().sum::<usize>();

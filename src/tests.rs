@@ -117,10 +117,8 @@ fn unresolved(book: &Book) -> Vec<String> {
                         }
                     }
                 }
-                Target::Footnote(id) => {
-                    if !p.footnotes.iter().any(|f| &f.id == id) {
-                        missing.push(format!("{href}: footnote {id}"));
-                    }
+                Target::Footnote(id) if !p.footnotes.iter().any(|f| &f.id == id) => {
+                    missing.push(format!("{href}: footnote {id}"));
                 }
                 _ => {}
             }
@@ -2452,6 +2450,7 @@ fn back_and_forward_across_books_and_the_library() {
     app.back();
     pump(&mut app, &rx);
     assert_eq!(app.book.source.key(), dsatcl);
+    assert_eq!(app.page.href, "chapter-2-getting-started.html", "back to the same page (pending_goto)");
     assert_eq!(app.cursor, line, "where we were");
     // Forward still goes where we went (opening it didn't cut that off)
     app.forward();
@@ -2628,6 +2627,28 @@ mod sources {
         for &svc in Service::ALL {
             assert!(names.contains(svc.name()), "names_list should contain {}", svc.name());
         }
+    }
+
+    #[test]
+    fn service_of_maps_each_prefix() {
+        use crate::source::service_of;
+        assert_eq!(service_of("man:ls.1"), Some(Service::Man));
+        assert_eq!(service_of("tldr:tar"), Some(Service::Tldr));
+        assert_eq!(service_of("info:bash"), Some(Service::Info));
+        assert_eq!(service_of("devdocs:javascript/array"), Some(Service::Devdocs));
+        assert_eq!(service_of("help:git"), Some(Service::Help));
+        assert_eq!(service_of("arxiv:2404.0001"), Some(Service::Arxiv));
+        assert_eq!(service_of("wikipedia:Rust"), Some(Service::Wikipedia));
+        assert_eq!(service_of("github:rust-lang/rust"), Some(Service::Github));
+        // Curated news feeds → specific services
+        assert_eq!(service_of("feed:https://news.ycombinator.com/"), Some(Service::HackerNews));
+        assert_eq!(service_of("feed:https://lobste.rs/"), Some(Service::Lobsters));
+        assert_eq!(service_of("feed:https://slashdot.org/"), Some(Service::Slashdot));
+        // Generic feed
+        assert_eq!(service_of("feed:https://example.com/rss.xml"), Some(Service::Feeds));
+        // Plain URL and local path have no service
+        assert_eq!(service_of("https://example.com"), None);
+        assert_eq!(service_of("/some/local/book"), None);
     }
 }
 

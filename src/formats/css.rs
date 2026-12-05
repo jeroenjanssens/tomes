@@ -111,7 +111,7 @@ pub fn xterm_index(r: u8, g: u8, b: u8) -> Option<u8> {
     if let (Some(ri), Some(gi), Some(bi)) = (pos(r), pos(g), pos(b)) {
         return Some(16 + 36 * ri as u8 + 6 * gi as u8 + bi as u8);
     }
-    if r == g && g == b && r >= 8 && (r - 8).is_multiple_of(10) && (r - 8) / 10 < 24 {
+    if r == g && g == b && r >= 8 && (r - 8) % 10 == 0 && (r - 8) / 10 < 24 {
         return Some(232 + (r - 8) / 10);
     }
     None
