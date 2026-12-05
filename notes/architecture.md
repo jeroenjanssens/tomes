@@ -177,3 +177,66 @@ bookmarks, and targets pickers. The picker-opening functions are conceptually
 closer to `app/pickers.rs`. Moving them there would put all picker setup in
 one place and trim `colors.rs` to ~600 lines. Low risk; worth doing before
 the settings UI grows (PLAN.md D adds a search-scope picker).
+
+---
+
+## Second review (2026-12-05)
+
+Applied after the first round of splits. All items are refactors; snapshots
+before and after are identical, all tests pass.
+
+**Done:**
+
+1. **`query_cache_name` now uses FNV-1a** (`src/scopes/mod.rs`). The old
+   `DefaultHasher` wasn't stable across Rust versions; old cache files are
+   silently ignored (they still expire normally).
+
+2. **`ensure_book_indexed` extracted** (`src/app/search_picker.rs`). The
+   "index the book's pages that aren't indexed yet" block was duplicated in
+   `open_search` and `switch_scope`; now one private function.
+
+3. **`cli.rs` far-scope dispatch simplified** (`src/cli.rs`). The 13-string
+   pattern guard and second dispatch match are replaced by
+   `Scope::from_name(s).is_some_and(|s| s.is_far())` and a match on `Scope`
+   variants, so a new scope is added in one place.
+
+4. **`book_aware_scope` uses `crate::news::site_of`** (`src/app/search_picker.rs`)
+   instead of a hard-coded `starts_with("feed:https://news.ycombinator.com")`.
+   **`service_of` calls `site_of` once** (`src/source.rs`) via `if let Some(site)`.
+
+5. **`update_find` removed** (`src/app/pickers.rs`). Two callers updated to
+   call `update_search` directly.
+
+6. **`going_back` narrowed to `pub(crate)`** (`src/app/mod.rs`). The other
+   `pub` fields on `App` are either read by `ui.rs` (which is in the same
+   crate but not in `app/`) or are part of the public library API; narrowing
+   them is left for later.
+
+7. **`Mode::Popup(Box<Popup>)`** (`src/app/mod.rs`). Fixes the
+   `large_enum_variant` clippy warning. All creation sites wrap with
+   `Box::new`; `ui.rs` and `mouse.rs` use auto-deref.
+
+8. **`highlighted_words` moved to the test module** (`src/scopes/mod.rs`).
+   The `#[allow(dead_code)]` is gone. The other `allow(dead_code)` attributes
+   in the crate are on `impl` blocks or deserialized structs whose fields are
+   read by serde, not Rust; not removed.
+
+9. **`service_of` test added** (`src/tests.rs`, `mod sources`): every prefix
+   → `Service` mapping, including the three curated-news cases. The existing
+   `back_and_forward_across_books_and_the_library` test now also asserts
+   `page.href` to verify that `navigate_to_entry`'s `pending_goto` path
+   restores both book and page.
+
+10. **Four clippy warnings fixed**: `css.rs` MSRV `is_multiple_of` →
+    `% 10 == 0`; `layout/table.rs` manual checked division →
+    `checked_div(...).unwrap_or(0)`; `ui.rs` `unwrap` after `is_some` →
+    `if let Some(fill_color)`; `tests.rs` collapsible `if` → match guard.
+    `cargo clippy --all-targets` is now clean.
+
+**Left for later (noted by the reviewer, not done here):**
+
+- `tests.rs` is 3 000+ lines with little structure; split into modules by
+  section.
+- `BookState::visited` is a `Vec` with O(n) lookups; use a `HashSet`.
+- Feed items: mark-read logic written three times, the refresh spawner twice,
+  once-per-session statics in `open_library` — being handled separately.
