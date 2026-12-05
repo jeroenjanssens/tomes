@@ -369,14 +369,16 @@ pub fn discussion_blocks(comments: &[Comment]) -> Vec<Block> {
         runs: vec![Run::plain(format!("Comments ({total})"))],
         id: None,
     });
-    for c in comments {
-        blocks.push(comment_block(c));
+    for (i, c) in comments.iter().enumerate() {
+        blocks.push(comment_block(c, &(i + 1).to_string()));
     }
     blocks
 }
 
-/// Build one `Block::Comment` (and its replies) from a [`Comment`].
-fn comment_block(c: &Comment) -> Block {
+/// Build one `Block::Comment` (and its replies) from a [`Comment`]. `at` is
+/// its place in the thread ("3.1.2"): its id when the site gave it none (a
+/// comment is folded by its id, so two must never share one)
+fn comment_block(c: &Comment, at: &str) -> Block {
     let n = replies_of(c);
     // Author: "Name" or "Name: Subject"
     let author_text = match c.title.as_deref().filter(|t| !t.is_empty() && *t != "Re:") {
@@ -402,8 +404,10 @@ fn comment_block(c: &Comment) -> Block {
     // Body: convert the comment's own HTML (from the site) through formats/html.rs
     let body = html_to_blocks(&c.html);
     // Replies: recursive
-    let replies: Vec<Block> = c.replies.iter().map(comment_block).collect();
-    Block::Comment { id: c.id.clone(), author, meta, op: c.op, body, replies }
+    let replies: Vec<Block> =
+        c.replies.iter().enumerate().map(|(i, r)| comment_block(r, &format!("{at}.{}", i + 1))).collect();
+    let id = if c.id.is_empty() { format!("comment:{at}") } else { c.id.clone() };
+    Block::Comment { id, author, meta, op: c.op, body, replies }
 }
 
 /// Convert a snippet of body HTML (from a comment or item) into a [`Page`].
@@ -492,7 +496,13 @@ fn hn_comments_inner(v: &serde_json::Value, op: &str) -> Vec<Comment> {
                 // Algolia's text: the first paragraph without a <p>
                 format!("<p>{text}")
             };
-            let comment_id = c.get("objectID").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            // `id` (a number) in the answer for a story with its comments;
+            // `objectID` (text) where Algolia searches
+            let comment_id = c
+                .get("id")
+                .and_then(|v| v.as_u64().map(|n| n.to_string()).or_else(|| v.as_str().map(String::from)))
+                .or_else(|| c.get("objectID").and_then(|v| v.as_str()).map(String::from))
+                .unwrap_or_default();
             let author_str = author.unwrap_or("[deleted]").to_string();
             let is_op = !op.is_empty() && author_str == op;
             Some(Comment {

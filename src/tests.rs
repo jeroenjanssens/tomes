@@ -4977,3 +4977,31 @@ fn a_click_in_the_search_box_off_a_scope_or_a_result_keeps_it_open() {
     click(&mut app, 0, r.y + r.height + 1);
     assert!(!matches!(app.mode, crate::app::Mode::Picker(_)), "closed");
 }
+
+#[test]
+fn every_comment_has_an_id_of_its_own() {
+    // Folding goes by a comment's id: one shared id folded them all
+    fn ids(b: &Block, out: &mut Vec<String>) {
+        if let Block::Comment { id, replies, .. } = b {
+            out.push(id.clone());
+            for r in replies {
+                ids(r, out);
+            }
+        }
+    }
+    let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&read("hn-item.json")).unwrap();
+    let mut comments = crate::news::hn_comments(&v);
+    // As Algolia answers for a story: `id`, a number
+    assert_eq!(comments[0].id, "hn:101");
+    // And one a site gives no id: its place in the thread
+    comments[0].id.clear();
+    let mut all = Vec::new();
+    for b in crate::news::discussion_blocks(&comments) {
+        ids(&b, &mut all);
+    }
+    assert!(all.len() > 2, "{all:?}");
+    assert!(all.iter().all(|i| !i.is_empty()), "{all:?}");
+    let unique: std::collections::HashSet<_> = all.iter().collect();
+    assert_eq!(unique.len(), all.len(), "{all:?}");
+}
