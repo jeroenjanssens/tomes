@@ -2484,6 +2484,51 @@ fn wikipedia_linked_article_has_sections_in_outline() {
     assert!(labels.contains(&"Type categories"), "Type categories section missing: {labels:?}");
     // h3 items should appear too
     assert!(labels.contains(&"Static typing"), "Static typing (h3) missing: {labels:?}");
+#[test]
+fn wikipedia_infobox_collapsed() {
+    // The Rust fixture has an infobox; it should be collapsed=true.
+    let raw = std::fs::read_to_string(root().join("tests/fixtures/wikipedia/Rust.html")).unwrap();
+    let html = crate::wikipedia::tidy(&raw, "en", "Rust_(programming_language)");
+    let page = crate::formats::parse_page(
+        "Rust_(programming_language).html",
+        &html,
+        crate::formats::detect(&scraper::Html::parse_document(&html)),
+    );
+    let infobox = page.blocks.iter().find_map(|b| {
+        if let Block::Table(t) = b {
+            if t.collapsed {
+                return Some(t);
+            }
+        }
+        None
+    });
+    assert!(infobox.is_some(), "infobox table should be collapsed by default");
+}
+
+#[test]
+fn wikipedia_short_table_open() {
+    // A short plain table (not an infobox) must NOT be collapsed.
+    use crate::formats::{html::Conv, wikipedia::Wikipedia};
+    let html = r#"<table><thead><tr><th>A</th><th>B</th></tr></thead>
+        <tbody><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></tbody></table>"#;
+    let doc = scraper::Html::parse_fragment(html);
+    let mut conv = Conv::new("test.html", &Wikipedia);
+    let node = doc.select(&scraper::Selector::parse("table").unwrap()).next().unwrap();
+    let table = conv.table(*node, Vec::new());
+    assert!(!table.collapsed, "short plain table should not be collapsed");
+}
+
+#[test]
+fn wikipedia_large_table_collapsed() {
+    // A table with more than 8 body rows is collapsed.
+    use crate::formats::{html::Conv, wikipedia::Wikipedia};
+    let rows: String = (0..10).map(|i| format!("<tr><td>{i}</td></tr>")).collect();
+    let html = format!("<table><tbody>{rows}</tbody></table>");
+    let doc = scraper::Html::parse_fragment(&html);
+    let mut conv = Conv::new("test.html", &Wikipedia);
+    let node = doc.select(&scraper::Selector::parse("table").unwrap()).next().unwrap();
+    let table = conv.table(*node, Vec::new());
+    assert!(table.collapsed, "table with 10 rows should be collapsed");
 }
 
 // ---------------------------------------------------------------- arXiv

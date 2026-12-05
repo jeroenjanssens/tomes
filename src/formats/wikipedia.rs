@@ -77,4 +77,14 @@ impl Format for Wikipedia {
             || SKIP.iter().any(|c| has_class(el, c))
             || el.attr("role") == Some("navigation")
     }
+
+    fn table_collapsed(&self, el: &Element, rows: usize) -> bool {
+        // Always fold infoboxes, sidebars, and navigation-style tables
+        let class_fold = ["infobox", "sidebar", "vertical-navbox", "mw-collapsible"];
+        if class_fold.iter().any(|c| has_class(el, c)) {
+            return true;
+        }
+        // Fold large tables (body rows only; header excluded from count)
+        rows > 8
+    }
 }

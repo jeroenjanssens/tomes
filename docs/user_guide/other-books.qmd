@@ -303,6 +303,9 @@ browser. A title that isn't an article's goes to the first one Wikipedia
 finds for it; `:wikipedia TITLE` opens another one while you read.
 Articles you've read are in the cache, also for offline.
 
+Infoboxes and large tables (more than 8 rows) start folded, to keep the
+article readable. `za` on the fold line opens them; `zR` opens everything.
+
 ## arXiv
 
 ```bash

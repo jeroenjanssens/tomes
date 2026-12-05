@@ -17,7 +17,7 @@ mod mdbook;
 pub mod quarto;
 mod sphinx;
 mod texinfo;
-mod wikipedia;
+pub mod wikipedia;
 
 use ego_tree::NodeRef;
 use scraper::{node::Element, Html, Node};
@@ -133,6 +133,12 @@ pub trait Format: Sync {
         _pre: bool,
         _out: &mut Vec<Run>,
     ) -> bool {
+        false
+    }
+
+    /// Whether a table with this element and row count should start folded.
+    /// True for Wikipedia infoboxes, sidebars, and large tables.
+    fn table_collapsed(&self, _el: &Element, _rows: usize) -> bool {
         false
     }
 

@@ -683,7 +683,12 @@ impl<'f> Conv<'f> {
         if header_rows == 0 && rows.first().is_some_and(|r| r.iter().all(|c| c.header)) {
             header_rows = 1;
         }
-        Table { caption, header_rows, rows, collapsed: false }
+        let body_rows = rows.len().saturating_sub(header_rows);
+        let collapsed = match node.value() {
+            Node::Element(el) => self.fmt.table_collapsed(el, body_rows),
+            _ => false,
+        };
+        Table { caption, header_rows, rows, collapsed }
     }
 
     pub fn pre(&mut self, node: NodeRef<Node>, el: &Element) -> Block {

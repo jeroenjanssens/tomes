@@ -35,6 +35,9 @@ The reader:
 - **Tables fold**: `za` on a table folds it to one line showing the caption
   or first header cells and the row and column count. `zM` and `zR` include
   tables. Click the fold line to open it.
+- **Wikipedia: infoboxes and large tables start folded**: infoboxes, sidebars,
+  and tables with more than 8 rows are folded when the article opens.
+  `za` on the fold line opens them; `zR` opens everything.
 - **Which-key**: press `Space` (or `g`, `z`, `[`, `]`, `Ctrl-w`) and wait,
   and a panel lists the keys that can follow, with what they do (`+name`
   for a group of keys). `Backspace` goes up a level, `Esc` closes it;
