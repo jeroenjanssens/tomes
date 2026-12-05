@@ -853,6 +853,20 @@ impl Source for FeedSource {
             let mut nav = String::from("<nav id=\"tomes-files\"><ul>");
             nav.push_str(&format!("<li data-depth=\"0\"><a href=\"index.html\">{}</a></li>", escape(&self.feed.title)));
             let mut body = format!("<h1>{}</h1><ul>", escape(&self.feed.title));
+            // The story asked for by its address (from search, or an old
+            // one) when it's in none of the lists: at the top, beside them
+            // (not the other stories the archive keeps)
+            let asked = |it: &&Item| self.wanted.as_deref() == Some(self.page_of(it).as_str());
+            for it in self
+                .feed
+                .items
+                .iter()
+                .filter(asked)
+                .filter(|it| !self.lists.iter().any(|(_, _, ids)| ids.contains(&it.id)))
+            {
+                let t = if it.title.is_empty() { "(untitled)" } else { &it.title };
+                nav.push_str(&format!("<li data-depth=\"0\"><a href=\"{}\">{}</a></li>", self.page_of(it), escape(t)));
+            }
             for (slug, title, ids) in &self.lists {
                 nav.push_str(&format!("<li data-depth=\"0\"><a href=\"list/{slug}.html\">{}</a></li>", escape(title)));
                 body.push_str(&format!(

@@ -4747,3 +4747,76 @@ fn the_popup_names_the_article_not_its_book() {
     assert_eq!(app.name_of("wikipedia:Netherlands"), "Netherlands");
     assert_eq!(app.name_of("wikipedia:fr:Tour_Eiffel"), "Tour Eiffel");
 }
+
+#[test]
+fn a_prefix_for_the_scope_you_are_in_goes_too() {
+    use crate::app::search_picker::Scope;
+    let mut app = reader("tests/fixtures/dsatcl", "index.html", 82);
+    app.open_search(Scope::Book);
+    if let crate::app::Mode::Picker(p) = &mut app.mode {
+        p.input = "b:csvkit".into();
+    }
+    app.update_search();
+    let crate::app::Mode::Picker(p) = &app.mode else { panic!("the search") };
+    assert_eq!(p.input, "csvkit");
+    assert!(!p.items.is_empty(), "found nothing");
+}
+
+/// The comments go into the middle of the outline (a story among others):
+/// the entries after them keep the right parents, and every entry is among
+/// its parent's children
+#[test]
+fn the_outline_tree_holds_together_around_comments() {
+    use std::sync::Arc;
+    let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&read("hn-item.json")).unwrap();
+    let page = discussion_page(crate::news::discussion_blocks(&crate::news::hn_comments(&v)));
+    let (mut app, _rx) = reader_with_messages("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 80);
+    let href = page.href.clone();
+    app.book.parsed.insert(href.clone(), Arc::new(page));
+    let story = crate::model::Chapter {
+        href: href.clone(),
+        number: None,
+        title: "A story".into(),
+        is_part: false,
+        depth: 0,
+        anchor: None,
+    };
+    app.book.info.chapters.insert(1, story);
+    // After it, a group with a child (as Hacker News' lists and their stories)
+    let chapter = |title: &str, href: &str, depth: u8| crate::model::Chapter {
+        href: href.into(),
+        number: None,
+        title: title.into(),
+        is_part: false,
+        depth,
+        anchor: None,
+    };
+    app.book.info.chapters.insert(2, chapter("A list", "chapter-3-obtaining-data.html", 0));
+    app.book.info.chapters.insert(3, chapter("Its story", "chapter-4-creating-command-line-tools.html", 1));
+    app.goto(&href, None, false);
+    app.build_sidebar();
+    let items = &app.outline.items;
+    assert!(items.iter().any(|it| it.is_comment), "the comments are in the outline");
+    let list = items.iter().position(|it| it.label.contains("A list")).expect("the list");
+    let child = items.iter().position(|it| it.label.contains("Its story")).expect("its story");
+    assert_eq!(items[child].parent, Some(list), "the list's story is under the list");
+    for (i, it) in items.iter().enumerate() {
+        if let Some(p) = it.parent {
+            assert!(p < i, "{} comes after its parent", it.label);
+            assert!(items[p].children.contains(&i), "{} is among {}'s children", it.label, items[p].label);
+            assert!(
+                !(items[p].is_comment && !it.is_comment),
+                "{} isn't under the comment {}",
+                it.label,
+                items[p].label
+            );
+        }
+        for &c in &it.children {
+            assert_eq!(items[c].parent, Some(i), "{}'s child {}", it.label, items[c].label);
+        }
+    }
+    // A chapter after the story is at the top, not under a comment
+    let after = items.iter().position(|it| !it.is_comment && it.label.contains("Obtaining")).expect("a later chapter");
+    assert!(items[after].parent.is_none_or(|p| !items[p].is_comment));
+}

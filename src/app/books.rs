@@ -143,6 +143,15 @@ impl App {
         // The book you're reading: the page asked for (not relevant for startup)
         if !matches!(then, AfterOpen::Startup(_)) && book.source.key() == self.book.source.key() {
             match book.source.wanted() {
+                // A page the book as it opened now has, and the one that's
+                // open doesn't (a Hacker News story from search, not in
+                // today's lists): the new one
+                Some(w) if w != self.page.href && book.order.contains(&w) && !self.book.order.contains(&w) => {
+                    self.push_history();
+                    let location = location.clone();
+                    self.switch_book(*book, &location, true);
+                    self.goto(&w, None, false);
+                }
                 Some(w) if w != self.page.href => self.goto(&w, None, true),
                 _ => self.toast("That's the book you're reading"),
             }

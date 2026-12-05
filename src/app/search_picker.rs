@@ -287,8 +287,10 @@ impl App {
             (scope, raw_input.clone())
         };
 
-        // If the prefix changed the scope, switch it
-        if effective_scope != scope {
+        // A prefix goes: it picks the scope (also the one you're in; left
+        // in the input, it would make the results of the words without it
+        // look like those of an older query)
+        if effective_scope != scope || raw_input != query {
             self.switch_scope(effective_scope);
             return;
         }

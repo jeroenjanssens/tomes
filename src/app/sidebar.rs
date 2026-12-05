@@ -184,64 +184,44 @@ impl App {
                     .rev()
                     .find(|&i| !items[i].is_comment && items[i].href.as_deref() == Some(href.as_str()))
                     .unwrap_or(0);
-                let ch_depth = items[chapter_idx].depth;
-                // Rebase comment depths so they're under the chapter
-                let base = ch_depth + 1;
+                // Under "Comments (N)", the entry right before them (a
+                // heading of this page), else the page
+                let chapter_idx = at
+                    .checked_sub(1)
+                    .filter(|&i| i > chapter_idx && items[i].href.as_deref() == Some(href.as_str()))
+                    .unwrap_or(chapter_idx);
+                let base = items[chapter_idx].depth + 1;
                 for c in &mut comments {
                     c.depth += base;
                 }
-                // Splice into items at `at`
-                let splice_start = items.len(); // before splice
-                items.splice(at..at, comments);
-                // The parent of each comment is the chapter node (or its parent
-                // comment), but setting that correctly requires a re-pass.
-                // For now: top-level comments become children of chapter_idx,
-                // deeper comments keep their depth-based parent (the nearest
-                // preceding item with depth−1).
-                let n = items.len();
-                let mut children_map: Vec<Vec<usize>> = vec![Vec::new(); n];
-                for (i, it) in items.iter().enumerate() {
-                    if let Some(p) = it.parent {
-                        if p < n {
-                            children_map[p].push(i);
-                        }
+                // Items after `at` move down by the comments' number: their
+                // links to parents behind `at` move with them
+                let k = comments.len();
+                for it in &mut items {
+                    if let Some(p) = it.parent.filter(|p| *p >= at) {
+                        it.parent = Some(p + k);
                     }
                 }
-                // Wire new comment items
-                let _ = splice_start; // used only for the splice above
-                                      // Re-derive parents/children for items from at onwards
-                                      // (the new indices have shifted by the size of the splice)
-                                      // Reset children for all items; re-derive from parent links
+                items.splice(at..at, comments);
+                // The comments' parents: by depth, the top ones under the page
+                let mut stack: Vec<Option<usize>> = vec![None; 64];
+                for (i, it) in items.iter_mut().enumerate().skip(at).take(k) {
+                    let d = it.depth as usize;
+                    let parent =
+                        (d > 0).then(|| stack.get(d - 1).copied().flatten()).flatten().filter(|_| d > base as usize);
+                    it.parent = parent.or(Some(chapter_idx));
+                    if d < stack.len() {
+                        stack[d] = Some(i);
+                        stack[d + 1..].iter_mut().for_each(|s| *s = None);
+                    }
+                }
+                // Every item's children, again, from the parent links
                 for it in &mut items {
                     it.children.clear();
                 }
-                // Re-parent comments: use depth-stack approach
-                let mut cmt_stack: Vec<Option<usize>> = vec![None; 32];
-                for i in at..items.len() {
-                    if !items[i].is_comment {
-                        break;
-                    }
-                    let d = items[i].depth as usize;
-                    let parent = if d == 0 { None } else { cmt_stack.get(d - 1).copied().flatten() };
-                    // If no depth parent, attach to chapter_idx
-                    let parent = parent.or(if d <= base as usize { Some(chapter_idx) } else { None });
-                    items[i].parent = parent;
-                    if let Some(p) = parent {
-                        if p < items.len() {
-                            children_map[p].push(i);
-                        }
-                    }
-                    if d < cmt_stack.len() {
-                        cmt_stack[d] = Some(i);
-                    }
-                    for slot in cmt_stack[(d + 1)..].iter_mut() {
-                        *slot = None;
-                    }
-                }
-                // Apply all children
-                for (i, ch) in children_map.into_iter().enumerate() {
-                    if i < items.len() && !ch.is_empty() {
-                        items[i].children = ch;
+                for i in 0..items.len() {
+                    if let Some(p) = items[i].parent {
+                        items[p].children.push(i);
                     }
                 }
             }
