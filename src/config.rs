@@ -352,19 +352,20 @@ pub fn app_name() -> &'static str {
 }
 
 /// `TOMES_HOME` or `DSATCL_HOME` puts the configuration, state, and cache in one directory
+#[cfg(not(test))]
 fn home_override() -> Option<PathBuf> {
-    // Tests never read or write anyone's files: their own home, or one for
-    // the whole run
-    #[cfg(test)]
-    {
-        static RUN_HOME: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
-        let own = TEST_HOME.with(|h| h.borrow().clone());
-        return Some(own.unwrap_or_else(|| {
-            RUN_HOME.get_or_init(|| std::env::temp_dir().join(format!("tomes-tests-{}", std::process::id()))).clone()
-        }));
-    }
-    #[cfg(not(test))]
     std::env::var_os(format!("{}_HOME", app_name().to_uppercase())).map(PathBuf::from)
+}
+
+/// Tests never read or write anyone's files: their own home, or one for the
+/// whole run
+#[cfg(test)]
+fn home_override() -> Option<PathBuf> {
+    static RUN_HOME: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    let own = TEST_HOME.with(|h| h.borrow().clone());
+    Some(own.unwrap_or_else(|| {
+        RUN_HOME.get_or_init(|| std::env::temp_dir().join(format!("tomes-tests-{}", std::process::id()))).clone()
+    }))
 }
 
 #[cfg(test)]
