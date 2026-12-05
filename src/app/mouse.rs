@@ -181,9 +181,14 @@ impl App {
                             let row = row - 1 + self.sidebar_scroll;
                             if let Some(&i) = self.sidebar_rows.get(row) {
                                 self.sidebar_sel = i;
-                                self.sidebar_open(i);
                                 if self.geo.sidebar_overlay {
+                                    // Overlay: click opens and closes
+                                    self.sidebar_open(i);
                                     self.focus = Focus::Text;
+                                } else {
+                                    // Non-overlay: click gives the outline focus
+                                    // so the user can navigate with the keyboard
+                                    self.focus = Focus::Sidebar;
                                 }
                             }
                         }

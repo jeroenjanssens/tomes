@@ -385,6 +385,7 @@ const VIM: &[(&str, Action)] = &[
     ("f1", Action::Help),
     ("q", Action::Quit),
     ("<leader> e", Action::ToggleSidebar),
+    ("<leader> E", Action::FocusSidebar),
     ("ctrl-w h", Action::FocusSidebar),
     ("ctrl-w left", Action::FocusSidebar),
     ("<leader> t", Action::ToggleTerminal),

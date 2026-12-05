@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **`Space E` focuses the outline** (or returns to the text if you're
+  already in it). `Space e` still only shows and hides it. `Ctrl-w h`
+  still moves to it. A click in the outline gives it the focus so you
+  can navigate with the keyboard. In the outline: `/` filters items as
+  you type (Esc clears and exits), `zM`/`zR` fold or unfold all sections.
+  The status line shows "Outline · j k move · Enter open · / filter · Esc
+  back to the text" when the outline has the focus. `?` lists the outline
+  keys in their own section.
 - **The reader starts at once**, however long the book takes: a popup
   with a spinner says what's loading ("Loading Hacker News …"), and `Esc`
   stops it. Opening a book from the library or with `:open` works the same

@@ -287,6 +287,10 @@ pub struct App {
     pub sidebar_rows: Vec<usize>,
     pub sidebar_wrap: bool,
     pub sidebar_marks: bool,
+    /// Live filter text in the outline (`/` to type)
+    pub sidebar_filter: String,
+    /// Actively typing the outline filter
+    pub sidebar_typing: bool,
     pub reading_time: bool,
     /// Reading aloud (`Space a`): the speech program, while it speaks
     pub speech: Option<std::process::Child>,
@@ -462,6 +466,8 @@ impl App {
             sidebar_rows: Vec::new(),
             sidebar_wrap,
             sidebar_marks,
+            sidebar_filter: String::new(),
+            sidebar_typing: false,
             reading_time,
             page_words: HashMap::new(),
             speech: None,

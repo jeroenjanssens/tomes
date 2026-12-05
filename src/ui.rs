@@ -625,14 +625,20 @@ impl App {
             }
         }
         let w = s.width.saturating_sub(2);
-        let title = truncate(&self.book.info.title, w as usize - 1);
-        put(buf, s.x + 1, s.y, w, &title, bg.patch(theme.el(Element::SidebarTitle)));
+        // Title row: when filter is active, show the filter query instead
+        let title_text = if self.sidebar_filter.is_empty() {
+            truncate(&self.book.info.title, w as usize - 1)
+        } else {
+            truncate(&format!("/ {}", self.sidebar_filter), w as usize - 1)
+        };
+        put(buf, s.x + 1, s.y, w, &title_text, bg.patch(theme.el(Element::SidebarTitle)));
         let current = self.sidebar_current();
         let rows = s.height.saturating_sub(1) as usize;
         let focus = self.focus == Focus::Sidebar;
         let anchor = if focus { self.sidebar_sel } else { current };
         let key = self.book.source.key();
         let visited = self.state.books.get(&key).map(|b| b.visited.clone()).unwrap_or_default();
+        let filter_lower = self.sidebar_filter.to_lowercase();
         // Every item's lines: one (cut off), or as many as its title needs
         struct Row {
             item: usize,
@@ -647,6 +653,10 @@ impl App {
                 && it.href.as_ref().is_some_and(|h| visited.contains(h) && *h != self.page.href)
         };
         for (i, it) in self.sidebar_items.iter().enumerate() {
+            // Skip items that don't match the active filter
+            if !filter_lower.is_empty() && (it.is_part || !it.label.to_lowercase().contains(&filter_lower)) {
+                continue;
+            }
             let indent = it.depth as usize * 2;
             let room = (w as usize).saturating_sub(indent + if read_of(it) { 4 } else { 2 }).max(4);
             if self.sidebar_wrap && it.label.width() > room {
@@ -781,6 +791,16 @@ impl App {
         let st = self.theme.status();
         fill(buf, s, st);
         let w = s.width as usize;
+        // Outline focused: its own status line
+        if self.focus == Focus::Sidebar {
+            let msg = if self.sidebar_typing {
+                format!(" Outline / {}▏", self.sidebar_filter)
+            } else {
+                " Outline · j k move · Enter open · / filter · Esc back to the text".to_string()
+            };
+            put(buf, s.x, s.y, s.width, &truncate(&msg, w), st);
+            return;
+        }
         // Input lines take the whole status line
         match &self.mode {
             Mode::Search { input, .. } => {
@@ -1177,10 +1197,28 @@ impl App {
             }
             out.push((String::new(), String::new()));
         }
+        out.push(("# Outline".into(), String::new()));
+        for (k, v) in [
+            ("Space E", "Move to the outline (or back to the text)"),
+            ("Space e", "Show or hide the outline"),
+            ("Ctrl-w h", "Move to the outline"),
+            ("j / k", "Move down or up"),
+            ("Enter", "Open the selected chapter"),
+            ("l", "Open and stay in the outline"),
+            ("h", "Go up to the chapter"),
+            ("Space / za", "Fold or unfold a section"),
+            ("zM / zR", "Fold or unfold all sections"),
+            ("/", "Filter outline items as you type · Esc clears"),
+            ("Esc / Tab / q", "Back to the text"),
+        ] {
+            out.push((k.into(), v.into()));
+        }
+        out.push((String::new(), String::new()));
         out.push(("# Mouse".into(), String::new()));
         for (k, v) in [
             ("Wheel", "Scroll (the text, the outline, or the terminal)"),
-            ("Click", "Follow a link, fold a heading, open a figure, use ⧉ copy and ▶ send"),
+            ("Click in outline", "Give the outline focus (then j/k/Enter to navigate)"),
+            ("Click in text", "Follow a link, fold a heading, open a figure, use ⧉ copy and ▶ send"),
             ("Drag", "Select lines and copy them; resize the outline and the terminal"),
             ("Right click", "Copy the commands of a block"),
             ("Shift-drag", "Let the terminal select text (or turn the mouse off)"),

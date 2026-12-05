@@ -157,7 +157,7 @@ impl App {
         if let Some(t) = st.toast {
             self.toast(t);
         } else if self.book.info.note.is_none() && first_time {
-            self.toast("Welcome! Press ? for every command, Space e for the outline, Ctrl-p to search");
+            self.toast("Welcome! Press ? for every command, Space E for the outline, Ctrl-p to search");
         }
     }
 

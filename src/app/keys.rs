@@ -280,17 +280,68 @@ impl App {
     }
 
     pub(crate) fn sidebar_key(&mut self, tok: &str) -> bool {
+        // While typing the filter, only handle navigation-confirming keys here;
+        // character input is handled before this call in normal_key.
+        if self.sidebar_typing {
+            match tok {
+                "esc" => {
+                    self.sidebar_filter.clear();
+                    self.sidebar_typing = false;
+                }
+                "enter" => {
+                    self.sidebar_typing = false;
+                    // move selection to the first visible match if needed
+                    let vis = self.sidebar_visible_items();
+                    if !vis.contains(&self.sidebar_sel) {
+                        self.sidebar_sel = vis.first().copied().unwrap_or(self.sidebar_sel);
+                    }
+                }
+                "backspace" => {
+                    self.sidebar_filter.pop();
+                }
+                _ => {}
+            }
+            return true; // consume the key; char input already handled
+        }
+        let visible = self.sidebar_visible_items();
         let n = self.sidebar_items.len();
         match tok {
-            "j" | "down" => self.sidebar_sel = (self.sidebar_sel + 1).min(n.saturating_sub(1)),
-            "k" | "up" => self.sidebar_sel = self.sidebar_sel.saturating_sub(1),
-            "g" | "home" => self.sidebar_sel = 0,
-            "G" | "end" => self.sidebar_sel = n.saturating_sub(1),
-            "ctrl-d" => self.sidebar_sel = (self.sidebar_sel + 10).min(n.saturating_sub(1)),
-            "ctrl-u" => self.sidebar_sel = self.sidebar_sel.saturating_sub(10),
+            "j" | "down" => {
+                // Move to next visible item
+                if let Some(pos) = visible.iter().position(|&i| i == self.sidebar_sel) {
+                    self.sidebar_sel = visible.get(pos + 1).copied().unwrap_or(self.sidebar_sel);
+                } else {
+                    self.sidebar_sel = visible.first().copied().unwrap_or(0);
+                }
+            }
+            "k" | "up" => {
+                // Move to previous visible item
+                if let Some(pos) = visible.iter().position(|&i| i == self.sidebar_sel) {
+                    self.sidebar_sel = if pos > 0 { visible[pos - 1] } else { self.sidebar_sel };
+                } else {
+                    self.sidebar_sel = visible.first().copied().unwrap_or(0);
+                }
+            }
+            "g" | "home" => self.sidebar_sel = visible.first().copied().unwrap_or(0),
+            "G" | "end" => self.sidebar_sel = visible.last().copied().unwrap_or(n.saturating_sub(1)),
+            "ctrl-d" => {
+                if let Some(pos) = visible.iter().position(|&i| i == self.sidebar_sel) {
+                    self.sidebar_sel = visible
+                        .get(pos + 10)
+                        .copied()
+                        .unwrap_or_else(|| visible.last().copied().unwrap_or(self.sidebar_sel));
+                }
+            }
+            "ctrl-u" => {
+                if let Some(pos) = visible.iter().position(|&i| i == self.sidebar_sel) {
+                    self.sidebar_sel = visible.get(pos.saturating_sub(10)).copied().unwrap_or(self.sidebar_sel);
+                }
+            }
             "enter" | "l" | "right" | "o" => {
                 self.sidebar_open(self.sidebar_sel);
                 if tok == "enter" || tok == "o" {
+                    self.sidebar_filter.clear();
+                    self.sidebar_typing = false;
                     self.focus = Focus::Text;
                     if self.geo.sidebar_overlay {
                         self.sidebar_visible = true;
@@ -317,7 +368,16 @@ impl App {
                     }
                 }
             }
-            "esc" | "tab" | "q" => self.focus = Focus::Text,
+            "/" => {
+                self.sidebar_typing = true;
+                self.sidebar_filter.clear();
+                self.sidebar_sel = visible.first().copied().unwrap_or(0);
+            }
+            "esc" | "tab" | "q" => {
+                self.sidebar_filter.clear();
+                self.sidebar_typing = false;
+                self.focus = Focus::Text;
+            }
             _ => return false,
         }
         true
@@ -325,6 +385,20 @@ impl App {
 
     pub(crate) fn normal_key(&mut self, k: KeyEvent) {
         let tok = key_token(&k);
+        // While typing the outline filter, feed characters directly
+        if self.focus == Focus::Sidebar && self.sidebar_typing && self.pending.is_empty() {
+            if let KeyCode::Char(c) = k.code {
+                if !k.modifiers.contains(KeyModifiers::CONTROL) {
+                    self.sidebar_filter.push(c);
+                    // keep selection on the first visible match
+                    let vis = self.sidebar_visible_items();
+                    if !vis.contains(&self.sidebar_sel) {
+                        self.sidebar_sel = vis.first().copied().unwrap_or(self.sidebar_sel);
+                    }
+                    return;
+                }
+            }
+        }
         if self.focus == Focus::Sidebar && self.pending.is_empty() && self.sidebar_key(&tok) {
             return;
         }
@@ -529,8 +603,20 @@ impl App {
             Action::FoldToggle => self.fold_at_cursor(None),
             Action::FoldOpen => self.fold_at_cursor(Some(false)),
             Action::FoldClose => self.fold_at_cursor(Some(true)),
-            Action::FoldAll => self.fold_all(true),
-            Action::UnfoldAll => self.fold_all(false),
+            Action::FoldAll => {
+                if self.focus == Focus::Sidebar {
+                    self.fold_all_in_sidebar(true);
+                } else {
+                    self.fold_all(true);
+                }
+            }
+            Action::UnfoldAll => {
+                if self.focus == Focus::Sidebar {
+                    self.fold_all_in_sidebar(false);
+                } else {
+                    self.fold_all(false);
+                }
+            }
             Action::Back => self.back(),
             Action::Forward => self.forward(),
             Action::SetMark => self.mode = Mode::Mark { set: true },
@@ -563,9 +649,16 @@ impl App {
                 self.needs_clear = true;
             }
             Action::FocusSidebar => {
-                self.sidebar_visible = true;
-                self.focus = Focus::Sidebar;
-                self.sidebar_sel = self.sidebar_current();
+                // Space E: toggle between the outline and the text
+                if self.focus == Focus::Sidebar {
+                    self.sidebar_typing = false;
+                    self.sidebar_filter.clear();
+                    self.focus = Focus::Text;
+                } else {
+                    self.sidebar_visible = true;
+                    self.focus = Focus::Sidebar;
+                    self.sidebar_sel = self.sidebar_current();
+                }
             }
             Action::ToggleTerminal => self.toggle_terminal(),
             Action::FocusTerminal => {

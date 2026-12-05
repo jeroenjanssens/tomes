@@ -127,4 +127,37 @@ impl App {
             self.goto(&href, it.anchor.as_deref(), true);
         }
     }
+
+    /// Indices of sidebar items visible under the current filter (all if no
+    /// filter); part headers are excluded from filter results
+    pub fn sidebar_visible_items(&self) -> Vec<usize> {
+        if self.sidebar_filter.is_empty() {
+            (0..self.sidebar_items.len()).collect()
+        } else {
+            let filter = self.sidebar_filter.to_lowercase();
+            self.sidebar_items
+                .iter()
+                .enumerate()
+                .filter(|(_, it)| !it.is_part && it.label.to_lowercase().contains(&filter))
+                .map(|(i, _)| i)
+                .collect()
+        }
+    }
+
+    /// `zM` / `zR` in the outline: fold or unfold every heading on this page
+    pub(crate) fn fold_all_in_sidebar(&mut self, close: bool) {
+        let page = self.page.href.clone();
+        let lines: Vec<usize> = self.layout.headings.iter().filter(|h| h.level >= 2).map(|h| h.line).collect();
+        for line in lines {
+            if let Some(h) = self.layout.headings.iter().position(|h| h.line == line) {
+                if close && !self.layout.headings[h].folded {
+                    self.fold_heading(h, Some(true));
+                } else if !close && self.layout.headings[h].folded {
+                    self.fold_heading(h, Some(false));
+                }
+            }
+        }
+        self.build_sidebar();
+        let _ = page;
+    }
 }

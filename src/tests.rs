@@ -2001,3 +2001,72 @@ fn the_outline_has_a_scrollbar() {
     assert_ne!(app.sidebar_width, width);
     assert_eq!(app.sidebar_width, border + 6);
 }
+
+// ---------------------------------------------------------------- G: outline with the keyboard
+
+#[test]
+fn space_e_focuses_the_outline_and_toggles_back() {
+    use crate::app::Focus;
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+    app.build_sidebar();
+    // Start in text focus
+    assert_eq!(app.focus, Focus::Text);
+    // Space E (FocusSidebar) moves focus to the outline
+    app.action(crate::keys::Action::FocusSidebar, None);
+    assert_eq!(app.focus, Focus::Sidebar, "Space E should focus the outline");
+    assert!(app.sidebar_visible, "outline should be visible");
+    // Space E again goes back to the text
+    app.action(crate::keys::Action::FocusSidebar, None);
+    assert_eq!(app.focus, Focus::Text, "Space E again should return to text");
+}
+
+#[test]
+fn space_e_shows_outline_if_hidden() {
+    use crate::app::Focus;
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 120);
+    app.build_sidebar();
+    // Hide the outline
+    app.sidebar_visible = false;
+    app.focus = Focus::Text;
+    // Space E shows it and focuses it
+    app.action(crate::keys::Action::FocusSidebar, None);
+    assert_eq!(app.focus, Focus::Sidebar);
+    assert!(app.sidebar_visible);
+}
+
+#[test]
+fn space_e_stays_toggle_sidebar() {
+    use crate::app::Focus;
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 120);
+    app.build_sidebar();
+    let was_visible = app.sidebar_visible;
+    // Space e (ToggleSidebar) only shows/hides, never changes focus from Text
+    app.action(crate::keys::Action::ToggleSidebar, None);
+    assert_eq!(app.focus, Focus::Text, "Space e should not change focus");
+    assert_ne!(app.sidebar_visible, was_visible, "Space e should toggle visibility");
+}
+
+#[test]
+fn outline_filter_narrows_items() {
+    use crate::app::Focus;
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+    app.build_sidebar();
+    app.action(crate::keys::Action::FocusSidebar, None);
+    assert_eq!(app.focus, Focus::Sidebar);
+    let total = app.sidebar_items.len();
+    // Apply a filter
+    app.sidebar_filter = "scrubbing".to_string();
+    let filtered = app.sidebar_visible_items();
+    assert!(filtered.len() < total, "filter should narrow the outline ({} < {})", filtered.len(), total);
+    // All filtered items contain the filter text
+    for &i in &filtered {
+        assert!(
+            app.sidebar_items[i].label.to_lowercase().contains("scrubbing"),
+            "item {:?} should match filter",
+            app.sidebar_items[i].label
+        );
+    }
+    // Clearing the filter brings everything back
+    app.sidebar_filter.clear();
+    assert_eq!(app.sidebar_visible_items().len(), total);
+}
