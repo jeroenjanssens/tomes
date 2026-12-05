@@ -8,16 +8,22 @@ splitting `app.rs` into submodules (2026-12-05).
 ## How the crate is organised
 
 **Sources and books.** `source.rs` defines the `Source` trait (read a file by
-path, give the start page, give a web URL). Three implementations: a
-filesystem directory, a web URL with a disk cache, and a bytes blob for the
-book embedded in the binary. `book.rs` takes a source, detects the format,
-reads the outline, and parses pages on demand; a `Book` owns its source and a
-map of `Arc<Page>`.
+path, give the start page, its key, the page asked for, a web URL) and
+`open_location`, which turns what you type (a path, a URL, `man:ls`,
+`tldr:tar`, a Hacker News address, …) into a source. There are many sources:
+on disk (`DirSource`, `MarkdownSource`, `EpubSource`), on the web
+(`UrlSource`, with a disk cache), built in (`StaticSource`), and ones whose
+pages are made in memory (`ManSource`, `InfoCollection`, `InfoSource`,
+`TldrSource`, `HelpSource`, `DocSource` for DevDocs, `FeedSource`,
+`GitHubSource`, `WikipediaSource`, `ArxivSource`), plus `NoBook`, the empty
+book behind the library. `book.rs` takes a source, detects the format,
+reads the outline, and parses pages on demand (all of them on a thread);
+a `Book` owns its source and a map of `Arc<Page>`.
 
 **Formats.** `formats/mod.rs` defines the `Format` trait (detect, book_info,
 content). Every format is a struct that implements it: `quarto`, `bookdown`,
 `jupyterbook`, `mdbook`, `generic` (generic HTML), `epub`, `man`, `texinfo`,
-`sphinx`, `feed`, `wikipedia`, `arxiv`. The shared HTML→model conversion is
+`sphinx`, `markdown`, `texinfo`, `feed`, `wikipedia`, `arxiv`. The shared HTML→model conversion is
 in `html.rs` (1017 lines); CSS colour parsing is in `css.rs`;
 syntax-highlighting is in `highlight.rs`.
 
@@ -46,7 +52,8 @@ style pickers), `books` (opening and switching books), `sidebar` (the
 outline), `messages` (`on_msg`), `keys` (`on_key` through the `action`
 function), `commands` (`run_command`), `mouse`.
 
-**Library.** `library.rs` parses `books.toml` and owns the `Entry` type.
+**Library.** `library.rs` parses `library.toml` (books and feeds) and owns
+the `Entry` type.
 `libpage.rs` (1376 lines) is the library page: its state, drawing, and mouse
 handling, all in one file. `libsearch.rs` indexes the books you have read and
 runs cross-library search with nucleo.
@@ -92,15 +99,15 @@ to `run()`.
 
 Split: a `runner.rs` or `app/runner.rs` for the event loop; `cli.rs` keeps
 argument parsing and the subcommands. The event loop takes a built `App` and
-returns. This also makes the event loop testable in isolation—`tests/startup.rs`
-already does this by calling the event loop directly.
+returns. (`tests/startup.rs` runs the whole program in a pty, so it doesn't depend on
+where the loop lives.)
 
 ### 2. Split `libpage.rs` — Now
 
 `libpage.rs` (1376 lines) mixes the library page's state machine, drawing,
-and mouse handling, all in one file. The upcoming `library.toml` work
-(PLAN.md C) will touch this file heavily. It is hard to work on in parallel
-in separate worktrees in its current state.
+and mouse handling, all in one file. The sources setting (PLAN.md H), DevDocs'
+versions (I), and the feed features (B) all change it; it is hard to work
+on in parallel in separate worktrees in its current state.
 
 Split along the same line as `app.rs` / `ui.rs`: a `libpage/mod.rs` for
 state and logic, and a `libpage/draw.rs` for drawing. Mouse handling can go
