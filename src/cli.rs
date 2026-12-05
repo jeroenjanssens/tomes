@@ -856,7 +856,8 @@ fn run(profile: &Profile) -> Result<()> {
             match crate::notes::review(&mut state, *n) {
                 Some(text) => {
                     say!("{text}");
-                    state.save();
+                    state.mark_dirty();
+                    state.save_if_needed(true);
                 }
                 None => say!("No highlights yet (in the reader: v selects lines, h highlights them, n adds a note)"),
             }
@@ -986,11 +987,12 @@ fn run(profile: &Profile) -> Result<()> {
                     let _ = h.join();
                 }
             }
+            let empty = std::collections::BTreeSet::new();
             for (title, url) in &feeds {
                 let key = format!("{}{url}", crate::feed::PREFIX);
                 let (visited, unread_marked) =
-                    state.books.get(&key).map(|b| (b.visited.clone(), b.unread_marked.clone())).unwrap_or_default();
-                let unread = crate::feed::unread(url, &visited, &unread_marked)
+                    state.books.get(&key).map(|b| (&b.visited, &b.unread_marked)).unwrap_or((&empty, &empty));
+                let unread = crate::feed::unread(url, visited, unread_marked)
                     .map(|(n, _)| format!("{n} unread"))
                     .unwrap_or_else(|| "not read yet".into());
                 say!("{title}\t{unread}\t{url}");
@@ -1383,6 +1385,7 @@ fn run(profile: &Profile) -> Result<()> {
         bail!("{e}");
     }
     app.save_state();
+    app.state.save_if_needed(true);
     if let Some(t) = app.term.as_mut() {
         t.kill();
     }

@@ -207,7 +207,7 @@ impl App {
         self.last_search_scope = scope;
         if self.config.search_scope == "last" {
             self.state.last_scope = Some(scope.label().to_lowercase());
-            self.state.save();
+            self.state.mark_dirty();
         }
         self.mode = Mode::Picker(Picker {
             kind: PickerKind::Search { scope },
@@ -233,7 +233,7 @@ impl App {
         self.last_search_scope = scope;
         if self.config.search_scope == "last" {
             self.state.last_scope = Some(scope.label().to_lowercase());
-            self.state.save();
+            self.state.mark_dirty();
         }
         if let Mode::Picker(p) = &mut self.mode {
             p.kind = PickerKind::Search { scope };

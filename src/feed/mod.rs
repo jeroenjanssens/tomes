@@ -7,6 +7,7 @@
 pub mod starred;
 pub mod unread;
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -407,15 +408,18 @@ pub fn archived(url: &str) -> Option<Feed> {
 
 /// Whether an item (by its `page_id`) is considered read: visited and not
 /// explicitly marked unread
-pub fn is_read(id: &str, visited: &[String], unread_marked: &[String]) -> bool {
+pub fn is_read(id: &str, visited: &BTreeSet<String>, unread_marked: &BTreeSet<String>) -> bool {
     let href = format!("items/{id}.html");
-    visited.iter().any(|v| v.ends_with(&format!("/{id}.html")) || *v == href)
-        && !unread_marked.iter().any(|u| u.ends_with(&format!("/{id}.html")) || *u == href)
+    // The exact-match check is the common path; the ends_with handles old
+    // state.json entries that were stored with a different prefix.
+    (visited.contains(&href) || visited.iter().any(|v| v.ends_with(&format!("/{id}.html"))))
+        && !unread_marked.contains(&href)
+        && !unread_marked.iter().any(|u| u.ends_with(&format!("/{id}.html")))
 }
 
 /// How many of a feed's items you haven't opened (from its archive), and
 /// how many it has
-pub fn unread(url: &str, visited: &[String], unread_marked: &[String]) -> Option<(usize, usize)> {
+pub fn unread(url: &str, visited: &BTreeSet<String>, unread_marked: &BTreeSet<String>) -> Option<(usize, usize)> {
     let feed = archived(url)?;
     let n = feed
         .items
@@ -530,8 +534,8 @@ pub struct FeedSource {
 /// unread, and whether its list leaves out what's read
 #[derive(Clone, Debug, Default)]
 pub struct ReadState {
-    pub visited: Vec<String>,
-    pub unread_marked: Vec<String>,
+    pub visited: BTreeSet<String>,
+    pub unread_marked: BTreeSet<String>,
     pub hide_read: bool,
 }
 
@@ -901,30 +905,20 @@ impl Source for FeedSource {
 /// Toggle a feed's read/unread state: if all items are read, mark all unread;
 /// otherwise mark all read. Returns the toast message, or `None` if the feed
 /// has no cached archive.
-///
-/// Builds HashSets from the existing visited/unread_marked Vecs for O(1)
-/// lookup; the state.json format (Vec<String>) is kept unchanged.
 pub fn toggle_feed_read(state: &mut crate::config::State, feed_key: &str) -> Option<String> {
-    use std::collections::HashSet;
     let url = feed_key.strip_prefix(PREFIX)?;
     let feed = archived(url)?;
     let st = state.books.entry(feed_key.to_string()).or_default();
-    // Build sets for fast lookup (owned copies to avoid borrow conflicts)
-    let visited_set: HashSet<String> = st.visited.iter().cloned().collect();
-    let unread_set: HashSet<String> = st.unread_marked.iter().cloned().collect();
     let all_read = feed.items.iter().all(|it| {
         let href = format!("items/{}.html", page_id(&it.id));
-        visited_set.contains(&href) && !unread_set.contains(&href)
+        st.visited.contains(&href) && !st.unread_marked.contains(&href)
     });
     if all_read {
-        // Mark all unread: add all to unread_marked
-        st.unread_marked.clear();
+        // Mark all unread: move visited items into unread_marked
         for it in &feed.items {
             let href = format!("items/{}.html", page_id(&it.id));
-            if !visited_set.contains(&href) {
-                // Not visited: already unread, no need to add
-            } else if !unread_set.contains(&href) {
-                st.unread_marked.push(href);
+            if st.visited.contains(&href) {
+                st.unread_marked.insert(href);
             }
         }
         Some(format!("{} items marked unread", feed.items.len()))
@@ -933,20 +927,14 @@ pub fn toggle_feed_read(state: &mut crate::config::State, feed_key: &str) -> Opt
         st.unread_marked.clear();
         for it in &feed.items {
             let href = format!("items/{}.html", page_id(&it.id));
-            if !visited_set.contains(&href) {
-                st.visited.push(href);
-            }
+            st.visited.insert(href);
         }
         Some(format!("{} items marked read", feed.items.len()))
     }
 }
 
 /// Mark all feeds read; returns the total number of items marked.
-///
-/// Builds a HashSet from each feed's visited list to avoid O(N²) contains
-/// checks in the loop.
 pub fn mark_all_feeds_read(state: &mut crate::config::State) -> usize {
-    use std::collections::HashSet;
     let mut feed_keys: Vec<String> = state.books.keys().filter(|k| k.starts_with(PREFIX)).cloned().collect();
     for entry in crate::library::books().0.iter().filter(|e| e.format == Some(crate::library::Kind::Feed)) {
         let key = entry.location();
@@ -959,17 +947,28 @@ pub fn mark_all_feeds_read(state: &mut crate::config::State) -> usize {
         let url = &key[PREFIX.len()..];
         let Some(feed) = archived(url) else { continue };
         let st = state.books.entry(key.clone()).or_default();
-        let visited_set: HashSet<String> = st.visited.iter().cloned().collect();
         st.unread_marked.clear();
         for it in &feed.items {
             let href = format!("items/{}.html", page_id(&it.id));
-            if !visited_set.contains(&href) {
-                st.visited.push(href);
-            }
+            st.visited.insert(href);
         }
         count += feed.items.len();
     }
     count
+}
+
+/// Trim a feed's `visited` and `unread_marked` to only the items currently in
+/// its archive, so the sets don't grow without bound. `starred` is kept as-is:
+/// stars survive an item leaving the archive.
+/// Call this when the feed is opened or refreshed.
+pub fn trim_feed_visited(state: &mut crate::config::State, feed_key: &str) {
+    let Some(url) = feed_key.strip_prefix(PREFIX) else { return };
+    let Some(feed) = archived(url) else { return };
+    let Some(st) = state.books.get_mut(feed_key) else { return };
+    let archive_hrefs: BTreeSet<String> =
+        feed.items.iter().map(|it| format!("items/{}.html", page_id(&it.id))).collect();
+    st.visited.retain(|h| archive_hrefs.contains(h));
+    st.unread_marked.retain(|h| archive_hrefs.contains(h));
 }
 
 /// A feed for OPML export
@@ -1249,7 +1248,7 @@ mod tests {
             {
                 let st = state.books.entry(key.clone()).or_default();
                 for it in &feed.items {
-                    st.visited.push(format!("items/{}.html", page_id(&it.id)));
+                    st.visited.insert(format!("items/{}.html", page_id(&it.id)));
                 }
             }
             // All visited, nothing in unread_marked: all read → toggle should mark all unread
@@ -1318,7 +1317,7 @@ mod tests {
             let mut state = crate::config::State::default();
             // Pre-visit the first item
             let href0 = format!("items/{}.html", page_id(&feed.items[0].id));
-            state.books.entry(key.clone()).or_default().visited.push(href0.clone());
+            state.books.entry(key.clone()).or_default().visited.insert(href0.clone());
 
             mark_all_feeds_read(&mut state);
             let st = state.books.get(&key).unwrap();
@@ -1334,15 +1333,16 @@ mod tests {
     fn is_read_respects_unread_marked() {
         let id = page_id("https://example.com/special");
         let href = format!("items/{id}.html");
-        let visited = vec![href.clone()];
-        let unread_marked = vec![href.clone()];
+        let visited: BTreeSet<String> = [href.clone()].into_iter().collect();
+        let unread_marked: BTreeSet<String> = [href.clone()].into_iter().collect();
+        let empty = BTreeSet::new();
         // Visited but explicitly marked unread: not read
         assert!(!is_read(&id, &visited, &unread_marked));
         // Visited and not in unread_marked: read
-        assert!(is_read(&id, &visited, &[]));
+        assert!(is_read(&id, &visited, &empty));
         // Not visited: not read regardless of unread_marked
-        assert!(!is_read(&id, &[], &unread_marked));
-        assert!(!is_read(&id, &[], &[]));
+        assert!(!is_read(&id, &empty, &unread_marked));
+        assert!(!is_read(&id, &empty, &empty));
     }
 
     #[test]
@@ -1395,15 +1395,16 @@ mod tests {
     fn read_unread_logic() {
         let id = page_id("https://example.com/post/1");
         let href = format!("items/{id}.html");
-        let r = std::slice::from_ref(&href);
+        let r: BTreeSet<String> = [href.clone()].into_iter().collect();
+        let empty = BTreeSet::new();
         // Not visited: unread
-        assert!(!is_read(&id, &[], &[]));
+        assert!(!is_read(&id, &empty, &empty));
         // Visited: read
-        assert!(is_read(&id, r, &[]));
+        assert!(is_read(&id, &r, &empty));
         // Visited but explicitly marked unread: unread again
-        assert!(!is_read(&id, r, r));
+        assert!(!is_read(&id, &r, &r));
         // Not visited but marked unread: still unread (noop)
-        assert!(!is_read(&id, &[], r));
+        assert!(!is_read(&id, &empty, &r));
     }
 
     #[test]
@@ -1412,18 +1413,19 @@ mod tests {
         let id_b = page_id("b");
         let href_a = format!("items/{id_a}.html");
         let href_b = format!("items/{id_b}.html");
-        let ra = std::slice::from_ref(&href_a);
-        let rb = std::slice::from_ref(&href_b);
+        let ra: BTreeSet<String> = [href_a.clone()].into_iter().collect();
+        let rb: BTreeSet<String> = [href_b.clone()].into_iter().collect();
+        let empty = BTreeSet::new();
         // Both unread
-        assert!(!is_read(&id_a, &[], &[]));
-        assert!(!is_read(&id_b, &[], &[]));
+        assert!(!is_read(&id_a, &empty, &empty));
+        assert!(!is_read(&id_b, &empty, &empty));
         // A visited → read; B not visited → unread
-        assert!(is_read(&id_a, ra, &[]));
-        assert!(!is_read(&id_b, ra, &[]));
+        assert!(is_read(&id_a, &ra, &empty));
+        assert!(!is_read(&id_b, &ra, &empty));
         // A visited but marked unread → unread again
-        assert!(!is_read(&id_a, ra, ra));
+        assert!(!is_read(&id_a, &ra, &ra));
         // B visited → read
-        assert!(is_read(&id_b, rb, &[]));
+        assert!(is_read(&id_b, &rb, &empty));
     }
 
     #[test]

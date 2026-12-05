@@ -826,7 +826,7 @@ impl App {
             Action::ToggleOutlineWrap => {
                 self.sidebar_wrap = !self.sidebar_wrap;
                 self.state.sidebar_wrap = Some(self.sidebar_wrap);
-                self.state.save();
+                self.state.mark_dirty();
                 self.toast(if self.sidebar_wrap {
                     "Long titles in the outline wrap"
                 } else {
@@ -837,13 +837,13 @@ impl App {
             Action::ToggleReadingTime => {
                 self.reading_time = !self.reading_time;
                 self.state.reading_time = Some(self.reading_time);
-                self.state.save();
+                self.state.mark_dirty();
                 self.toast(if self.reading_time { "Reading time in the status line" } else { "No reading time" });
             }
             Action::ToggleOutlineMarks => {
                 self.sidebar_marks = !self.sidebar_marks;
                 self.state.sidebar_marks = Some(self.sidebar_marks);
-                self.state.save();
+                self.state.mark_dirty();
                 self.toast(if self.sidebar_marks {
                     "✓ after chapters you've read"
                 } else {
@@ -889,7 +889,7 @@ impl App {
         let label: String = label.chars().take(90).collect();
         let key = self.book.source.key();
         self.state.books.entry(key).or_default().bookmarks.push(Bookmark { at: here, label });
-        self.state.save();
+        self.state.mark_dirty();
         self.toast(format!("Bookmarked: {section}"));
     }
 
@@ -1148,7 +1148,7 @@ impl App {
                         if let Some(b) = self.state.books.get_mut(&key) {
                             b.highlights.retain(|h| !(h.page == loc.page && h.units.contains(&loc.unit)));
                         }
-                        self.state.save();
+                        self.state.mark_dirty();
                         p.items.remove(i);
                         p.selected = p.selected.min(p.items.len().saturating_sub(1));
                         if p.items.is_empty() {
@@ -1164,7 +1164,7 @@ impl App {
                         if let Some(b) = self.state.books.get_mut(&key) {
                             b.bookmarks.retain(|x| &x.at != loc);
                         }
-                        self.state.save();
+                        self.state.mark_dirty();
                         p.items.remove(i);
                         p.selected = p.selected.min(p.items.len().saturating_sub(1));
                         if p.items.is_empty() {

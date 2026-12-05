@@ -233,7 +233,7 @@ impl App {
         }
         self.mark_visited();
         self.build_sidebar();
-        self.state.save();
+        self.state.mark_dirty();
         // Remember a feed found on this page so :subscribe can add it
         if let Some(feed_url) = self.book.info.site_feed.clone() {
             let feed_title = self.book.info.title.clone();
@@ -323,7 +323,7 @@ impl App {
                 let view = if lib.view == crate::libpage::View::Grid { "grid" } else { "list" };
                 if self.state.library_view.as_deref().unwrap_or("list") != view {
                     self.state.library_view = Some(view.into());
-                    self.state.save();
+                    self.state.mark_dirty();
                 }
                 self.mode = Mode::Library(lib);
             }
@@ -368,7 +368,7 @@ impl App {
             Outcome::Remove { key, location, cache } => {
                 if let Some(k) = &key {
                     self.state.books.remove(k);
-                    self.state.save();
+                    self.state.mark_dirty();
                 }
                 let mut msg = "Removed from your books".to_string();
                 if cache {
@@ -382,7 +382,7 @@ impl App {
             }
             Outcome::MarkFeedRead(key) => {
                 if let Some(msg) = crate::feed::toggle_feed_read(&mut self.state, &key) {
-                    self.state.save();
+                    self.state.mark_dirty();
                     // Refresh the library to show updated counts
                     let book_key = self.book.source.key();
                     lib.update_feed_progress(
@@ -396,7 +396,7 @@ impl App {
             }
             Outcome::MarkAllFeedsRead => {
                 let count = crate::feed::mark_all_feeds_read(&mut self.state);
-                self.state.save();
+                self.state.mark_dirty();
                 // Reload the library to show updated counts
                 let key = self.book.source.key();
                 let mut new_lib = crate::libpage::Library::new(&self.state, &key, key == crate::source::NO_BOOK);
@@ -407,7 +407,7 @@ impl App {
             }
             Outcome::ToggleHideRead => {
                 self.state.hide_read_feeds = !self.state.hide_read_feeds;
-                self.state.save();
+                self.state.mark_dirty();
                 let msg = if self.state.hide_read_feeds { "Hiding read items" } else { "Showing all items" };
                 self.toast(msg);
                 self.mode = Mode::Library(lib);

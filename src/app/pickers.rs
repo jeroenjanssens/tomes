@@ -356,7 +356,7 @@ impl App {
                 });
             }
         }
-        self.state.save();
+        self.state.mark_dirty();
     }
 
     /// `Space h`: the highlights and notes of this book, in reading order

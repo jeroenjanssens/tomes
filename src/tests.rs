@@ -3444,3 +3444,148 @@ fn the_which_key_panel_shows_every_key() {
         assert!(screen.contains(label), "{label} isn't in the panel");
     }
 }
+
+// ---------------------------------------------------------------- F.2 state file tests
+
+#[cfg(test)]
+mod state_file {
+    use crate::config::{BookState, State};
+
+    /// Reading a file without a "version" key (version 1) loads it and
+    /// deserialises the visited/unread_marked arrays into BTreeSets.
+    #[test]
+    fn version_1_reads_as_current() {
+        let json = r#"{"books":{"book:test":{"visited":["ch1.html","ch2.html"],"unread_marked":["ch1.html"]}}}"#;
+        let state: State = serde_json::from_str(json).unwrap();
+        assert_eq!(state.version, 0, "missing version key → 0 (sentinel for v1)");
+        let book = state.books.get("book:test").unwrap();
+        // JSON arrays deserialise into BTreeSet
+        assert!(book.visited.contains("ch1.html"));
+        assert!(book.visited.contains("ch2.html"));
+        assert_eq!(book.visited.len(), 2);
+        assert!(book.unread_marked.contains("ch1.html"));
+        // Loading sets newer_version = false (0 is the v1 sentinel, not newer)
+        assert!(!state.newer_version);
+    }
+
+    /// A file with version 2 round-trips: visited/starred stay as sorted
+    /// sets, unrecognised fields are tolerated.
+    #[test]
+    fn round_trip_serde() {
+        // Write a v2 JSON manually and load it
+        crate::config::with_test_home(|home| {
+            let path = home.join("state.json");
+            let json = r#"{"version":2,"books":{"b":{"visited":["a.html","z.html"],"starred":["items/x.html"]}}}"#;
+            std::fs::write(&path, json).unwrap();
+            let state = State::load();
+            assert_eq!(state.version, 2);
+            assert!(!state.newer_version);
+            let bk = &state.books["b"];
+            assert_eq!(bk.visited.len(), 2);
+            // Sets preserve sort order on iteration
+            let v: Vec<&str> = bk.visited.iter().map(|s| s.as_str()).collect();
+            assert_eq!(v, ["a.html", "z.html"], "sorted iteration");
+            assert!(bk.starred.contains("items/x.html"));
+        });
+    }
+
+    /// A file with a newer-than-known version sets newer_version = true;
+    /// what can be read is still accessible.
+    #[test]
+    fn newer_version_sets_flag() {
+        crate::config::with_test_home(|home| {
+            let path = home.join("state.json");
+            std::fs::write(&path, r#"{"version":99,"books":{},"future_field":"hello"}"#).unwrap();
+            let state = State::load();
+            assert!(state.newer_version, "newer_version must be set for version 99");
+        });
+    }
+
+    /// mark_dirty sets dirty = true; a second call without mark_dirty leaves
+    /// dirty = false after a theoretical write (simulated by toggling manually).
+    #[test]
+    fn dirty_flag_logic() {
+        let mut state = State::default();
+        assert!(!state.dirty, "default: not dirty");
+        state.mark_dirty();
+        assert!(state.dirty, "mark_dirty → dirty");
+        // Simulate what write() does to dirty
+        state.dirty = false;
+        assert!(!state.dirty, "after clearing: not dirty");
+        // save_if_needed with no mark_dirty is a no-op (dirty = false → returns)
+        // → dirty stays false (we just check the flag here)
+        state.save_if_needed(true); // no-op in test mode; dirty already false
+        assert!(!state.dirty, "no extra dirty after save with no changes");
+    }
+
+    /// A feed's visited and unread_marked are trimmed to the archive;
+    /// starred is left as-is.
+    #[test]
+    fn feed_visited_shrinks_to_archive() {
+        crate::config::with_test_home(|home| {
+            let url = "https://trim-test.example.com/feed.xml";
+            let key = format!("{}{}", crate::feed::PREFIX, url);
+            // Build a small archive with one item and write it at the path
+            // that crate::feed::archived() will look in.
+            let feed = crate::feed::Feed {
+                title: "T".into(),
+                link: None,
+                description: None,
+                items: vec![crate::feed::Item {
+                    id: "item1".into(),
+                    title: "Item 1".into(),
+                    html: "".into(),
+                    date: None,
+                    author: None,
+                    link: None,
+                    enclosures: vec![],
+                }],
+            };
+            // cache_dir(url) in feed/mod.rs: strip scheme, replace non-alphanumeric with _
+            let dir_name: String = url
+                .split("://")
+                .nth(1)
+                .unwrap_or(url)
+                .chars()
+                .map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' })
+                .collect();
+            let feed_dir = home.join("cache").join("feeds").join(&dir_name);
+            std::fs::create_dir_all(&feed_dir).unwrap();
+            std::fs::write(feed_dir.join("feed.json"), serde_json::to_string(&feed).unwrap()).unwrap();
+
+            let mut state = State::default();
+            let bk = state.books.entry(key.clone()).or_default();
+            let in_archive = format!("items/{}.html", crate::feed::page_id("item1"));
+            bk.visited.insert(in_archive.clone());
+            bk.visited.insert("items/old1.html".to_string());
+            bk.unread_marked.insert("items/old2.html".to_string());
+            // starred is NOT trimmed
+            bk.starred.insert("items/old_star.html".to_string());
+
+            crate::feed::trim_feed_visited(&mut state, &key);
+            let bk2 = state.books.get(&key).unwrap();
+            assert!(bk2.visited.contains(&in_archive), "archive item stays in visited");
+            assert!(!bk2.visited.contains("items/old1.html"), "expired item removed from visited");
+            assert!(!bk2.unread_marked.contains("items/old2.html"), "expired item removed from unread_marked");
+            assert!(bk2.starred.contains("items/old_star.html"), "starred is never trimmed");
+        });
+    }
+
+    /// BTreeSet serialises as a sorted JSON array and deserialises back correctly.
+    #[test]
+    fn btreeset_serialises_as_sorted_array() {
+        let mut bk = BookState::default();
+        bk.visited.insert("z.html".to_string());
+        bk.visited.insert("a.html".to_string());
+        bk.visited.insert("m.html".to_string());
+        let json = serde_json::to_string(&bk).unwrap();
+        let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+        let arr = v["visited"].as_array().unwrap();
+        assert_eq!(arr[0], "a.html");
+        assert_eq!(arr[1], "m.html");
+        assert_eq!(arr[2], "z.html");
+        let bk2: BookState = serde_json::from_str(&json).unwrap();
+        assert_eq!(bk2.visited.len(), 3);
+        assert!(bk2.visited.contains("m.html"));
+    }
+}

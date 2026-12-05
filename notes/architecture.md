@@ -72,11 +72,15 @@ handling, all in one file. `libsearch.rs` indexes the books you have read and
 runs cross-library search with nucleo.
 
 **Config, style, and theme.** `config.rs` reads `config.toml` and
-`state.json`. `style.rs` (1861 lines) registers every styleable element, its
-properties and defaults, all the presets, and the loading logic. `theme.rs`
-maps the current colour mode and style sheet to ratatui styles at draw time;
-switching colours is instant because layout stores semantic `Role` values, not
-colours.
+`state.json`. The state file is version 2 (a missing version key is treated
+as version 1 and upgraded on the next write). `BookState::visited`,
+`unread_marked`, and `starred` are `BTreeSet<String>` (serialised as sorted
+JSON arrays). The state is written at most once every five seconds and always
+on quit; a file from a newer version of tomes is never overwritten. `style.rs`
+(1861 lines) registers every styleable element, its properties and defaults,
+all the presets, and the loading logic. `theme.rs` maps the current colour
+mode and style sheet to ratatui styles at draw time; switching colours is
+instant because layout stores semantic `Role` values, not colours.
 
 **Search.** `search.rs` holds the in-book fuzzy index (`nucleo`) and the
 `flat_layout` helper that lays out a page without folds for search and

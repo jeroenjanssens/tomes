@@ -21,9 +21,11 @@ impl App {
     }
 
     /// Show the feed again with what you've read now (its items are in
-    /// memory: nothing is downloaded)
+    /// memory: nothing is downloaded). Trims visited/unread_marked to the
+    /// archive at the same time.
     pub(crate) fn reload_feed_with_state(&mut self) {
         let key = self.book.source.key();
+        crate::feed::trim_feed_visited(&mut self.state, &key);
         self.book.source.set_read_state(self.read_state(&key));
         self.save_state();
         let location = self.state.books.get(&key).and_then(|b| b.location.clone()).unwrap_or(key);
@@ -50,11 +52,8 @@ impl App {
             return;
         };
         let key = self.book.source.key();
-        let st = self.state.books.entry(key).or_default();
-        if !st.unread_marked.contains(&item_href) {
-            st.unread_marked.push(item_href.clone());
-        }
-        self.state.save();
+        self.state.books.entry(key).or_default().unread_marked.insert(item_href);
+        self.state.mark_dirty();
         self.toast("Marked unread");
         self.reload_feed_with_state();
     }
@@ -76,13 +75,12 @@ impl App {
         };
         let key = self.book.source.key();
         let st = self.state.books.entry(key).or_default();
-        if let Some(pos) = st.starred.iter().position(|s| s == &item_href) {
-            st.starred.remove(pos);
-            self.state.save();
+        if st.starred.remove(&item_href) {
+            self.state.mark_dirty();
             self.toast("Unstarred");
         } else {
-            st.starred.push(item_href);
-            self.state.save();
+            st.starred.insert(item_href);
+            self.state.mark_dirty();
             self.toast("Starred");
         }
     }
@@ -96,7 +94,7 @@ impl App {
         let key = self.book.source.key();
         match crate::feed::toggle_feed_read(&mut self.state, &key) {
             Some(msg) => {
-                self.state.save();
+                self.state.mark_dirty();
                 self.toast(msg);
                 self.reload_feed_with_state();
             }
@@ -107,7 +105,7 @@ impl App {
     /// `ga`: mark all feeds read
     pub(crate) fn mark_all_feeds_read(&mut self) {
         let count = crate::feed::mark_all_feeds_read(&mut self.state);
-        self.state.save();
+        self.state.mark_dirty();
         self.toast(format!("All feeds marked read ({count} items)"));
         if self.is_own_feed() {
             self.reload_feed_with_state();
@@ -147,7 +145,7 @@ impl App {
             return;
         }
         self.state.hide_read_feeds = !self.state.hide_read_feeds;
-        self.state.save();
+        self.state.mark_dirty();
         let msg = if self.state.hide_read_feeds { "Hiding read items" } else { "Showing all items" };
         self.toast(msg);
         self.reload_feed_with_state();

@@ -27,7 +27,8 @@ impl StarredSource {
             let feed_url = &entry.url;
             let Some(feed) = crate::feed::archived(feed_url) else { continue };
             let book_st = state.books.get(&feed_key);
-            let starred = book_st.map(|b| b.starred.as_slice()).unwrap_or(&[]);
+            let empty = std::collections::BTreeSet::new();
+            let starred = book_st.map(|b| &b.starred).unwrap_or(&empty);
             for it in &feed.items {
                 let id = page_id(&it.id);
                 let href = format!("items/{id}.html");

@@ -102,15 +102,10 @@ impl App {
             st.title = Some(title);
             st.location = Some(key);
             st.opened = opened;
-            if !st.visited.contains(&page_href) {
-                st.visited.push(page_href.clone());
-            }
+            st.visited.insert(page_href.clone());
             // A feed item's full article: the item is read
             if let Some(id) = page_href.strip_prefix("full/") {
-                let item = format!("items/{id}");
-                if !st.visited.contains(&item) {
-                    st.visited.push(item);
-                }
+                st.visited.insert(format!("items/{id}"));
             }
             if let Some(i) = chapter_idx {
                 st.chapter = i + 1;
@@ -122,10 +117,8 @@ impl App {
         if let Some((feed_key, orig_href)) = river_origin {
             let orig_st = self.state.books.entry(feed_key).or_default();
             // Remove from unread_marked if present (opening counts as reading)
-            orig_st.unread_marked.retain(|h| h != &orig_href);
-            if !orig_st.visited.contains(&orig_href) {
-                orig_st.visited.push(orig_href);
-            }
+            orig_st.unread_marked.remove(&orig_href);
+            orig_st.visited.insert(orig_href);
         }
     }
 

@@ -6,7 +6,7 @@
 //! or a program built on it (like `dsatcl`). `TOMES_HOME` (or `DSATCL_HOME`)
 //! puts both in one directory.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
@@ -498,13 +498,14 @@ pub struct BookState {
     pub at: Option<Location>,
     pub marks: HashMap<char, Location>,
     pub bookmarks: Vec<Bookmark>,
-    /// Pages you've opened
-    pub visited: Vec<String>,
+    /// Pages you've opened (a sorted set; saved as a sorted list)
+    pub visited: BTreeSet<String>,
     /// Feed items explicitly marked unread (a page href: `items/{id}.html`)
-    pub unread_marked: Vec<String>,
-    /// Feed items starred with `g s` (a page href: `items/{id}.html`)
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub starred: Vec<String>,
+    pub unread_marked: BTreeSet<String>,
+    /// Feed items starred with `g s` (a page href: `items/{id}.html`).
+    /// Starred items are kept even when the item leaves the archive.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub starred: BTreeSet<String>,
     /// The book's title and where it came from (for the list of books)
     pub title: Option<String>,
     pub location: Option<String>,
@@ -538,9 +539,21 @@ pub struct Highlight {
     pub interval: u32,
 }
 
+/// Version 2: `visited`, `unread_marked`, `starred` are sets (sorted lists in JSON).
+/// Version 1: same fields as Vec (no version key in the file).
+/// Version 0: same as 1 (the missing-version sentinel; never written).
+/// A file with a version higher than known: read what can be read, keep the
+/// file (don't overwrite it; a newer build may have fields we'd lose).
+const CURRENT_VERSION: u32 = 2;
+
+/// At most this often between coalesced saves during normal use
+const SAVE_INTERVAL: std::time::Duration = std::time::Duration::from_secs(5);
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct State {
+    /// Format version; 0 (absent) is treated as version 1 on load
+    pub version: u32,
     pub books: HashMap<String, BookState>,
     pub colors: Option<ColorMode>,
     pub dark: Option<bool>,
@@ -571,21 +584,68 @@ pub struct State {
     pub last_scope: Option<String>,
     /// Whether to hide read items in feeds (toggled with `g h` / `H`)
     pub hide_read_feeds: bool,
+
+    // ---- not stored ----
+    /// Changed since the last write
+    #[serde(skip)]
+    pub dirty: bool,
+    /// When the state was last written (for coalescing)
+    #[serde(skip)]
+    pub last_saved: Option<std::time::Instant>,
+    /// Loaded from a file with a version newer than `CURRENT_VERSION`;
+    /// never overwrite it (we might drop fields the newer version added)
+    #[serde(skip)]
+    pub newer_version: bool,
 }
 
 impl State {
     pub fn load() -> State {
-        state_path()
-            .and_then(|p| std::fs::read_to_string(p).ok())
-            .and_then(|s| serde_json::from_str(&s).ok())
-            .unwrap_or_default()
+        let Some(text) = state_path().and_then(|p| std::fs::read_to_string(p).ok()) else {
+            return State::default();
+        };
+        let file_version = serde_json::from_str::<serde_json::Value>(&text)
+            .ok()
+            .and_then(|v| v.get("version").and_then(|v| v.as_u64()))
+            .map(|v| v as u32)
+            .unwrap_or(0); // No "version" key → version 1 (the old format)
+        let mut state: State = serde_json::from_str(&text).unwrap_or_default();
+        if file_version > CURRENT_VERSION {
+            // Newer version: read what we can, but never overwrite the file
+            state.newer_version = true;
+        }
+        state
     }
 
-    pub fn save(&self) {
-        // Tests never write anyone's state
+    /// Mark the state as changed; `save_if_needed` decides when to write.
+    pub fn mark_dirty(&mut self) {
+        self.dirty = true;
+    }
+
+    /// Write to disk if the state is dirty and either `force` is true (quit)
+    /// or enough time has passed since the last save. Does nothing in tests.
+    pub fn save_if_needed(&mut self, force: bool) {
         if cfg!(test) {
             return;
         }
+        if !self.dirty {
+            return;
+        }
+        if !force {
+            if let Some(last) = self.last_saved {
+                if last.elapsed() < SAVE_INTERVAL {
+                    return;
+                }
+            }
+        }
+        if self.newer_version {
+            // Don't overwrite a file from a newer version of tomes
+            return;
+        }
+        self.write();
+    }
+
+    fn write(&mut self) {
+        self.version = CURRENT_VERSION;
         if let Some(p) = state_path() {
             if let Some(dir) = p.parent() {
                 let _ = std::fs::create_dir_all(dir);
@@ -597,6 +657,8 @@ impl State {
                 }
             }
         }
+        self.dirty = false;
+        self.last_saved = Some(std::time::Instant::now());
     }
 }
 

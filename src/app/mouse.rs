@@ -368,7 +368,7 @@ impl App {
         let here = self.location_of(self.cursor);
         let key = self.book.source.key();
         self.state.books.entry(key).or_default().at = Some(here);
-        self.state.save();
+        self.state.mark_dirty();
     }
 }
 

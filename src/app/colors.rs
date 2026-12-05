@@ -82,7 +82,7 @@ impl App {
         self.set_colors(ColorMode::Scheme);
         self.theme.dark = s.dark();
         self.state.dark = Some(s.dark());
-        self.state.save();
+        self.state.mark_dirty();
     }
 
     /// A style preset, and its changes in `[style]` on top (`:style NAME`)
@@ -106,7 +106,7 @@ impl App {
         match self.set_style(name) {
             Ok(()) => {
                 self.state.style = Some(name.to_string());
-                self.state.save();
+                self.state.mark_dirty();
                 let configured = self.config.style.contains_key("preset");
                 self.toast(if configured {
                     format!("Style: {name} (preset in config.toml chooses the style when tomes starts)")
@@ -436,7 +436,7 @@ impl App {
         r.retain(|x| x != id);
         r.insert(0, id.to_string());
         r.truncate(20);
-        self.state.save();
+        self.state.mark_dirty();
     }
 
     /// `Space p`: the command palette
@@ -777,7 +777,7 @@ impl App {
             }
             PickAction::RunIn(r) => {
                 self.state.run_in = Some(r);
-                self.state.save();
+                self.state.mark_dirty();
                 self.send_to = Some(SendTo::Terminal);
                 if let Some(t) = self.term.as_mut() {
                     t.kill();
@@ -822,7 +822,7 @@ impl App {
                     }
                 }
                 self.state.docs_versions.remove(&family.to_lowercase());
-                self.state.save();
+                self.state.mark_dirty();
                 if removed > 0 {
                     self.toast(format!("Removed {removed} downloaded version(s) of {family}"));
                 } else {

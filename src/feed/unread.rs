@@ -34,8 +34,9 @@ impl UnreadSource {
             let feed_url = &entry.url;
             let Some(feed) = crate::feed::archived(feed_url) else { continue };
             let book_st = state.books.get(&feed_key);
-            let visited = book_st.map(|b| b.visited.as_slice()).unwrap_or(&[]);
-            let unread_marked = book_st.map(|b| b.unread_marked.as_slice()).unwrap_or(&[]);
+            let empty = std::collections::BTreeSet::new();
+            let visited = book_st.map(|b| &b.visited).unwrap_or(&empty);
+            let unread_marked = book_st.map(|b| &b.unread_marked).unwrap_or(&empty);
             for it in feed.items {
                 let id = page_id(&it.id);
                 if !is_read(&id, visited, unread_marked) {

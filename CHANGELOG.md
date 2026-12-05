@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+Internals:
+
+- **Smaller state file, saved less often**: `state.json` now has
+  `"version": 2`; the read/unread/starred sets are stored as sorted
+  lists (same JSON shape, no duplicates). The file is written at most
+  once every few seconds during reading, and always on quit, instead of
+  on every page turn. A file from a newer version of tomes is never
+  overwritten.
+
 Breaking changes:
 
 - **`library.toml` instead of `books.toml`**: your list next to

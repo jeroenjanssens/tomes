@@ -110,9 +110,9 @@ fn page_label(page: &str) -> Option<String> {
 
 /// How many of a feed's items you haven't read, and how many it has
 fn feed_unread(url: &str, key: &str, state: &State) -> Option<(usize, usize)> {
-    let (visited, marked) =
-        state.books.get(key).map(|b| (b.visited.clone(), b.unread_marked.clone())).unwrap_or_default();
-    crate::feed::unread(url, &visited, &marked)
+    let empty = std::collections::BTreeSet::new();
+    let (visited, marked) = state.books.get(key).map(|b| (&b.visited, &b.unread_marked)).unwrap_or((&empty, &empty));
+    crate::feed::unread(url, visited, marked)
 }
 
 /// "20 unread", or "all read"
@@ -462,14 +462,15 @@ impl Library {
             feeds.push(it);
         }
         let mut total_unread: usize = 0;
+        let empty = std::collections::BTreeSet::new();
         for f in &mut feeds {
             let (visited, unread_marked) = f
                 .key
                 .as_ref()
                 .and_then(|k| state.books.get(k))
-                .map(|b| (b.visited.clone(), b.unread_marked.clone()))
-                .unwrap_or_default();
-            let counts = crate::feed::unread(&f.entry.url, &visited, &unread_marked);
+                .map(|b| (&b.visited, &b.unread_marked))
+                .unwrap_or((&empty, &empty));
+            let counts = crate::feed::unread(&f.entry.url, visited, unread_marked);
             f.progress = counts.map(unread_label);
             total_unread += counts.map_or(0, |(n, _)| n);
         }
