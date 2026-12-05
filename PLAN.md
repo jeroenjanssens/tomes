@@ -17,7 +17,12 @@ over the draft:
 - Replies in the outline: one level at a time (A.4); guide lines in colors
   per level (A.1).
 - A setting for which sources you want (Hacker News, Lobsters, Wikipedia,
-  man pages, …): the rest don't show up anywhere (H).
+  man pages, …), as a list to include or to exclude, so you choose whether
+  new sources come on by themselves; the rest don't show up anywhere, and
+  their addresses open as plain web pages (H).
+- DevDocs' versions of a doc are one book in the library (Python, not 27
+  Pythons), with its versions under it, and the reader switches between
+  them in place (I).
 
 The previous plan (the library, EPUB, man pages, color schemes, styles,
 math) is in [notes/plan-0.3-library.md](notes/plan-0.3-library.md).
@@ -33,7 +38,8 @@ math) is in [notes/plan-0.3-library.md](notes/plan-0.3-library.md).
 | E | **Going back** with Backspace, everywhere | Back to whatever you were looking at before, also another book |
 | F | **Code block labels**: the language, or nothing (not `highlighter-rouge`) | A label should say something |
 | G | **The outline with the keyboard**: easier to get to | It works (`Ctrl-w h`), but nobody finds it |
-| H | **Which sources you want**: `sources = [...]` in the configuration | Not everyone wants Hacker News, Slashdot, or arXiv in their library and search |
+| H | **Which sources you want**: `[sources]` in the configuration, to include or to exclude | Not everyone wants Hacker News, Slashdot, or arXiv in their library and search |
+| I | **DevDocs' versions as one book**: Python, with 3.14, 3.13, … under it | 853 docs are 247 names; CMake alone is 29 entries |
 
 Order of the steps (section 1): the small, separate fixes first (F, G, E),
 then the discussions (A), the list (C), the sources (H, before the search,
@@ -54,12 +60,13 @@ Unreleased, the user guide, a commit.
 5. **A.4**: replies in the outline (medium).
 6. **C**: `library.toml` (medium).
 7. **H**: which sources you want (medium).
-8. **D.1–D.3**: search with scopes: the scopes on disk (section, page,
+8. **I**: DevDocs' versions as one book (medium).
+9. **D.1–D.3**: search with scopes: the scopes on disk (section, page,
    book, library), one search instead of `Ctrl-p` and `Space /` (large).
-9. **D.4**: the web's scopes: Wikipedia first, then arXiv, DevDocs, Hacker
+10. **D.4**: the web's scopes: Wikipedia first, then arXiv, DevDocs, Hacker
    News, the ebook catalogs (medium; one step each after Wikipedia).
-10. **D.5**: scopes on the command line (small).
-11. **B**: the feed features, one step each, in the order of B.2.
+11. **D.5**: scopes on the command line (small).
+12. **B**: the feed features, one step each, in the order of B.2.
 
 ---
 
@@ -621,9 +628,15 @@ help list them all. Only the curated list can be turned off
 
 ### H.1 The setting
 
+Two ways, and you pick: a list of what you want, or of what you don't.
+
 ```toml
-# The sources you want (leave it out for all of them)
-sources = ["books", "feeds", "wikipedia", "man", "tldr", "devdocs", "github"]
+[sources]
+# Only these (a source a later version adds stays off until you add it):
+include = ["books", "feeds", "wikipedia", "man", "tldr", "devdocs", "github"]
+
+# Or everything but these (a new source comes on by itself):
+# exclude = ["hacker-news", "slashdot", "lobsters"]
 ```
 
 The names (`tomes sources` lists them, with what each is and whether it's
@@ -642,9 +655,10 @@ on):
 | `man`, `info`, `tldr` | The collections on this computer |
 | `help` | A command's `--help` as a page (`:help rg`) |
 
-- **Leaving `sources` out** means all of them, also the ones a later
-  version adds. **A list** means only those: a source added later stays
-  off until you add it (that's what a list says). `tomes sources` and the
+- **No `[sources]`** means all of them, also the ones a later version adds.
+  **`include`** means only those, so a source added later stays off until
+  you add it; **`exclude`** means all but those, so it comes on. Both: the
+  ones in `include` that aren't in `exclude`. `tomes sources` and the
   changelog say when there's a new one.
 - A wrong name is an error, with the names (`tomes config --check` says so
   too).
@@ -673,15 +687,15 @@ A source that's off isn't offered anywhere, and tomes doesn't contact it:
 - **Links and addresses**: a Hacker News address you type or a link to
   Wikipedia from a book: these do open, as a web page (a plain
   `UrlSource`), not as the source's book. You asked for that page; you
-  turned off the source's features. (To decide when it's built: or say
-  it's off. Plan: open it as a web page.)
+  turned off the source's features. (Agreed.)
 - **Your state**: books from a source that's off stay in your state (where
   you were), but not in "Your books" until it's on again.
 
 ### H.3 Code
 
-- `Config.sources: Option<Vec<Service>>` (an enum, serde names as above;
-  not `Source`, that's the trait books are read through) and
+- `Config.sources: Sources { include: Option<Vec<Service>>, exclude:
+  Vec<Service> }` (`Service` an enum, serde names as above; not `Source`,
+  that's the trait books are read through) and
   `config::enabled(Service) -> bool`, set once at start-up like
   `set_cache_days` (a static), so `source::open_location`, the library,
   and the search can ask without a `Config` at hand.
@@ -695,13 +709,118 @@ A source that's off isn't offered anywhere, and tomes doesn't contact it:
 
 ### H.4 Tests
 
-- Parsing (a list, a wrong name, none); `enabled` for each.
+- Parsing (`include`, `exclude`, both, a wrong name, none); `enabled` for
+  each, also a source missing from `include` (off) and from `exclude`
+  (on).
 - The library without `devdocs` has no Docs tab, without `hacker-news` no
   Hacker News feed; Find all and the search scopes skip a source that's
   off.
 - `:hn` with `hacker-news` off says so; `tomes hn` too, and `tomes --help`
   doesn't list it; a Hacker News address opens as a web page.
 - `tomes sources` lists them all, with on and off.
+
+## I. DevDocs' versions as one book
+
+### What's there now
+
+DevDocs' catalog has 853 docs, but only 247 names: 99 docs come in several
+versions (705 entries). CMake has 29, GCC 26, Fish 24, Angular 20, NumPy 19,
+Django 18. Each version is a doc of its own (`python~3.14`,
+`python~3.13`, …; the newest is sometimes without a version, `cmake`), and
+some "versions" are variants: GCC has `16` and `16 CPP`. The library's
+Docs tab lists every one of them, so Python is a page of Pythons. `tomes
+docs python` takes the version you downloaded, else the newest
+(`devdocs::resolve`).
+
+### How others do it
+
+- **DevDocs**: in its list of docs to turn on, a doc with versions is one
+  row (Python) that opens to its versions; you turn on the versions you
+  want, and each one you turned on is in the sidebar on its own, with its
+  version (Python 3.12). Its search can take a doc's name as a prefix
+  (`python 3.12` in the search goes to that doc).
+- **Dash**: one docset per language, normally its newest version; you can
+  download an older version instead (or next to it), and a docset's search
+  keyword (`python:`) goes to the one you chose.
+
+Both: one name in the list, the versions under it, and one version that is
+"yours" by default.
+
+### I.1 In the library
+
+The Docs tab has one row per name, with what you have and what's newest:
+
+```
+ ▸ Python                3.12 downloaded · newest 3.14 · 9 versions
+ ▾ CMake                 4.5 downloaded · 29 versions
+     4.5 (newest)        downloaded, works offline · 12 MB
+     4.4                 Enter downloads it · 12 MB
+     3.31                Enter downloads it · 11 MB
+     …
+   Bash                  downloaded, works offline
+```
+
+- `l`/`→` opens a row's versions, `h`/`←` closes them (as the outline,
+  A.4); a doc with one version has no `▸`.
+- Enter on the name opens **your version**: the one you read last, else
+  the newest one you downloaded, else the newest. Enter on a version opens
+  that one (downloading it first, with the popup).
+- `D` on a version removes its download; on the name, all of them (asks
+  first, with their sizes).
+- Variants are versions too: GCC's `16 CPP` is under GCC, next to `16`.
+- Filtering (`/`) matches the name; `/python 3.12` (or `python~3.12`)
+  matches one version.
+- "Your books" has one entry per doc (where you are in your version), not
+  one per version.
+
+### I.2 In the reader
+
+- The book is the doc in one version: the title says it ("Python 3.12"),
+  and the status line shows the version.
+- **Switching versions**: `:doc version` (or `g v`, to check it's free)
+  shows the versions (downloaded ones first) and opens the one you pick
+  **at the same page** if it's there (DevDocs' pages have the same paths
+  across versions: `library/functions` in 3.12 and 3.13), else at the
+  start; Backspace goes back to the version before (E). The one you
+  switch to becomes your version.
+- An older version you're reading says so once: "Python 3.12 · 3.14 is the
+  newest (g v switches)".
+- `gK` and `:doc open` look in your version of each doc.
+
+### I.3 On the command line
+
+```bash
+tomes docs                      # one line per doc you have, with its versions
+tomes docs --all                # one line per name: Python  3.14 3.13 3.12 …
+tomes docs python               # your version (or the newest)
+tomes docs python@3.12          # that one (python~3.12 works too)
+tomes docs python@3.12 open
+```
+
+### I.4 Code
+
+- `devdocs::Doc` gets `family()` (its `name`) and `version_label()` (its
+  `version`, or `release` for the newest without one); the catalog is
+  grouped by family, versions ordered as the catalog has them (newest
+  first).
+- "Your version" per family in the state (`docs_versions: {"python":
+  "python~3.12"}`), set when you open or switch.
+- The state of where you are stays per version (pages can differ), but
+  "Your books" and the Docs tab show the family.
+- `libpage`: the Docs tab's items become a tree (a family and its versions),
+  with `l`/`h`; the library's other tabs stay flat.
+- The search scope for DevDocs (D.4) lists families, and searches the
+  entries of your versions.
+
+### I.5 Tests
+
+- Grouping a saved catalog (a fixture cut down to a few families):
+  Python's versions under Python, GCC's `16 CPP` under GCC, the newest
+  without a version first.
+- Your version: read last, else newest downloaded, else newest.
+- Switching keeps the page when the other version has it, and falls back
+  to the start when it doesn't; Backspace comes back.
+- `python@3.12` and `python~3.12` give the same doc.
 
 ## 2. Not in this plan
 
