@@ -318,12 +318,8 @@ impl App {
             // ── open (l / →): expand closed group, or enter open group ──────
             "l" | "right" => {
                 let i = self.outline.selected();
-                let (is_group, is_open, is_comment) = self
-                    .outline
-                    .items
-                    .get(i)
-                    .map(|it| (it.is_group(), it.open, it.is_comment))
-                    .unwrap_or_default();
+                let (is_group, is_open, is_comment) =
+                    self.outline.items.get(i).map(|it| (it.is_group(), it.open, it.is_comment)).unwrap_or_default();
                 if is_group && !is_open {
                     // Closed group: open it
                     self.outline.set_node_open(i, true);
@@ -348,12 +344,8 @@ impl App {
             // ── close (h / ←): collapse open group, or move to parent ───────
             "h" | "left" => {
                 let i = self.outline.selected();
-                let (is_group, is_open, is_comment) = self
-                    .outline
-                    .items
-                    .get(i)
-                    .map(|it| (it.is_group(), it.open, it.is_comment))
-                    .unwrap_or_default();
+                let (is_group, is_open, is_comment) =
+                    self.outline.items.get(i).map(|it| (it.is_group(), it.open, it.is_comment)).unwrap_or_default();
                 if is_group && is_open {
                     // Open group: close it
                     self.outline.set_node_open(i, false);

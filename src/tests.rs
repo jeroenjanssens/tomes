@@ -2508,6 +2508,82 @@ fn a_wikipedia_article() {
     }
 }
 
+/// A comment with replies that aren't yet loaded in the sidebar shows ▸ and
+/// its reply count.  Pressing l opens (loads) the replies; h closes them.
+#[test]
+fn comment_with_replies_off_branch_shows_count_and_opens() {
+    use std::sync::Arc;
+
+    // Build the discussion page from the HN fixture
+    let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&read("hn-item.json")).unwrap();
+    let hn = crate::news::hn_comments(&v);
+    // bob (101) has 1 reply (alice, 102)
+    let page = discussion_page(crate::news::discussion_blocks(&hn));
+
+    // The layout heading for bob must have comment_children > 0
+    let l = lay(&page, 80);
+    let bob_h = l.headings.iter().find(|h| h.title == "bob").expect("bob heading");
+    assert!(bob_h.comment_children > 0, "bob should have comment_children > 0, got {}", bob_h.comment_children);
+
+    // Build an app and inject the discussion page as a chapter so the
+    // sidebar picks up its comments.
+    let (mut app, _rx) = reader_with_messages("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 80);
+    let href = page.href.clone();
+    app.book.parsed.insert(href.clone(), Arc::new(page));
+    app.book.info.chapters.push(crate::model::Chapter {
+        href: href.clone(),
+        number: None,
+        title: "Show HN: A terminal reader".into(),
+        is_part: false,
+        depth: 0,
+        anchor: None,
+    });
+    app.goto(&href, None, false);
+    app.build_sidebar();
+
+    // Find bob in the sidebar items
+    let all_labels: Vec<(&str, bool)> = app.outline.items.iter().map(|it| (it.label.as_str(), it.is_comment)).collect();
+    let bob_i = app
+        .outline
+        .items
+        .iter()
+        .position(|it| it.is_comment && it.label == "bob")
+        .unwrap_or_else(|| panic!("bob should be in sidebar, items: {all_labels:?}"));
+    let bob = &app.outline.items[bob_i];
+    assert!(bob.reply_count > 0, "bob.reply_count should be > 0, got {}", bob.reply_count);
+    assert!(bob.is_group(), "bob should be is_group() = true");
+    assert!(!bob.open, "bob should be closed by default (not on cursor path)");
+
+    // alice is NOT in the sidebar yet (she's bob's reply, off the cursor path)
+    let alice_before = app.outline.items.iter().any(|it| it.is_comment && it.label == "alice");
+    assert!(!alice_before, "alice should not appear before opening bob");
+
+    // Select bob and press l to open
+    app.focus = crate::app::Focus::Sidebar;
+    app.outline.select(bob_i);
+    app.sidebar_key("l");
+
+    // After opening, alice should appear in the sidebar
+    let alice_after = app.outline.items.iter().any(|it| it.is_comment && it.label == "alice");
+    assert!(alice_after, "alice should appear after pressing l on bob");
+    let bob_after =
+        app.outline.items.iter().find(|it| it.is_comment && it.label == "bob").expect("bob still in sidebar");
+    assert!(bob_after.open, "bob should be open after l");
+
+    // Press h to close bob
+    let bob_j = app.outline.items.iter().position(|it| it.is_comment && it.label == "bob").unwrap();
+    app.outline.select(bob_j);
+    app.sidebar_key("h");
+
+    // alice should be gone again
+    let alice_closed = app.outline.items.iter().any(|it| it.is_comment && it.label == "alice");
+    assert!(!alice_closed, "alice should disappear after pressing h on bob");
+    let bob_closed =
+        app.outline.items.iter().find(|it| it.is_comment && it.label == "bob").expect("bob still in sidebar");
+    assert!(!bob_closed.open, "bob should be closed after h");
+}
+
 /// When a Wikipedia article is reached by following a link (not from the
 /// book's starting article), it is not in `book.info.chapters`.  The sidebar
 /// must still show its sections, not just its title.
