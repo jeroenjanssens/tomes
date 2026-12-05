@@ -256,8 +256,7 @@ pub struct App {
     /// Points at the current position in `history`; `history.len()` means
     /// "at the tip" (not yet inside the list)
     pub history_idx: usize,
-    /// True while navigating back/forward: suppresses history pushes in
-    /// `switch_book` and `open_library`
+    /// True while going back or forward, so that doesn't add to the history
     pub going_back: bool,
     /// A formula couldn't be drawn (said once)
     pub math_failed: bool,
@@ -350,6 +349,8 @@ pub struct Opening {
     /// What the popup calls it ("Loading Hacker News …")
     pub name: String,
     pub since: Instant,
+    /// Opened by going back or forward: the history stays as it is
+    pub from_history: bool,
 }
 
 /// What the command line asked for, done once the book is open

@@ -1143,11 +1143,20 @@ fn math_is_tex_until_its_image_is_there() {
 
 /// The reader on a fixture page, laid out in a terminal of `w` × `h`
 fn reader(book: &str, page: &str, width: usize) -> crate::app::App {
+    reader_with_messages(book, page, width).0
+}
+
+/// The reader, and what its threads send it (`pump` hands that over)
+fn reader_with_messages(
+    book: &str,
+    page: &str,
+    width: usize,
+) -> (crate::app::App, std::sync::mpsc::Receiver<crate::app::Msg>) {
     let b = open(&root().join(book));
     let images = crate::images::Images::new(None, b.source.clone());
     let config = crate::config::Config { width, ..Default::default() };
     let (keymap, _) = crate::keys::Keymap::new("vim", &Default::default());
-    let (tx, _rx) = std::sync::mpsc::channel();
+    let (tx, rx) = std::sync::mpsc::channel();
     let theme = crate::theme::Theme::new(crate::theme::ColorMode::Terminal, true, true, &[]);
     let mut app = crate::app::App::new(
         b,
@@ -1161,7 +1170,19 @@ fn reader(book: &str, page: &str, width: usize) -> crate::app::App {
     );
     app.compute_geo(ratatui::layout::Rect::new(0, 0, 120, 40));
     app.ensure_layout();
-    app
+    (app, rx)
+}
+
+/// Hand the reader what its threads sent, until the book being opened is
+/// open (as the event loop does)
+fn pump(app: &mut crate::app::App, rx: &std::sync::mpsc::Receiver<crate::app::Msg>) {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    while app.opening.is_some() {
+        let left = deadline.saturating_duration_since(std::time::Instant::now());
+        let msg = rx.recv_timeout(left).expect("the book opened in time");
+        app.on_msg(msg);
+    }
+    app.ensure_layout();
 }
 
 #[test]
@@ -2121,4 +2142,39 @@ fn forward_after_back_returns_to_the_tip() {
     // We're now back at chapter 2; forward() must return us to chapter 5
     app.forward();
     assert_eq!(app.page.href, scrubbing_page, "forward() after back() returns to the tip");
+}
+
+#[test]
+fn back_and_forward_across_books_and_the_library() {
+    let (mut app, rx) = reader_with_messages("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+    let dsatcl = app.book.source.key();
+    app.cursor = 40;
+    let line = app.cursor;
+    // The library, and another book from it
+    app.open_library();
+    let crate::app::Mode::Library(lib) = std::mem::replace(&mut app.mode, crate::app::Mode::Normal) else {
+        panic!("the library is open")
+    };
+    let mdbook = root().join("tests/fixtures/mdbook/book").display().to_string();
+    app.library_outcome(lib, crate::libpage::Outcome::Open(mdbook));
+    pump(&mut app, &rx);
+    assert_ne!(app.book.source.key(), dsatcl);
+    // Back: the library (over the other book)
+    app.back();
+    assert!(matches!(app.mode, crate::app::Mode::Library(_)), "back to the library");
+    // Back again: the first book, at the same line
+    app.mode = crate::app::Mode::Normal;
+    app.back();
+    pump(&mut app, &rx);
+    assert_eq!(app.book.source.key(), dsatcl);
+    assert_eq!(app.cursor, line, "where we were");
+    // Forward still goes where we went (opening it didn't cut that off)
+    app.forward();
+    pump(&mut app, &rx);
+    if matches!(app.mode, crate::app::Mode::Library(_)) {
+        app.mode = crate::app::Mode::Normal;
+        app.forward();
+        pump(&mut app, &rx);
+    }
+    assert_ne!(app.book.source.key(), dsatcl, "forward to the other book");
 }

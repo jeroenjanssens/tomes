@@ -7,65 +7,54 @@ impl App {
         self.location_of(self.cursor)
     }
 
-    /// Push where we are now onto the history (unless going back/forward or
-    /// the top of the list already has the same position). Caps at 100.
+    /// Add a place to the history (not while going back or forward): what
+    /// was ahead of us goes, as in a browser. At most 100 places.
+    pub(crate) fn record(&mut self, entry: HistoryEntry) {
+        if self.going_back {
+            return;
+        }
+        self.history.truncate(self.history_idx);
+        if self.history.last() != Some(&entry) {
+            self.history.push(entry);
+            if self.history.len() > 100 {
+                self.history.remove(0);
+            }
+        }
+        self.history_idx = self.history.len();
+    }
+
+    /// Where we are, as a place in the history: the book, or the library
+    /// when there's no book behind it
+    fn here_entry(&self) -> Option<HistoryEntry> {
+        let key = self.book.source.key();
+        if key != crate::source::NO_BOOK {
+            return Some(HistoryEntry::Book { key, loc: self.here() });
+        }
+        match &self.mode {
+            Mode::Library(lib) => {
+                Some(HistoryEntry::Library { section: lib.section, selected: lib.selected, query: lib.query.clone() })
+            }
+            _ => None,
+        }
+    }
+
+    /// Add where we are (in a book) to the history
     pub(crate) fn push_history(&mut self) {
-        if self.going_back {
-            return;
-        }
-        let entry = HistoryEntry::Book { key: self.book.source.key(), loc: self.here() };
-        self.history.truncate(self.history_idx);
-        if self.history.last() != Some(&entry) {
-            self.history.push(entry);
-            if self.history.len() > 100 {
-                self.history.remove(0);
-                // history_idx was already == len before push, so adjust
-                self.history_idx = self.history_idx.saturating_sub(1);
-            }
-        }
-        self.history_idx = self.history.len();
+        self.push_jump_from(self.cursor);
     }
 
-    /// Push where we are now as a library position (called by open_library
-    /// when it was opened over a book)
-    pub(crate) fn push_library_history(&mut self, section: crate::libpage::Section, selected: usize, query: String) {
-        if self.going_back {
-            return;
-        }
-        let entry = HistoryEntry::Library { section, selected, query };
-        self.history.truncate(self.history_idx);
-        if self.history.last() != Some(&entry) {
-            self.history.push(entry);
-            if self.history.len() > 100 {
-                self.history.remove(0);
-                self.history_idx = self.history_idx.saturating_sub(1);
-            }
-        }
-        self.history_idx = self.history.len();
-    }
-
-    /// Jump-list push: record the current position before a within-book jump
+    /// Before a jump within the book: where we are
     pub(crate) fn push_jump(&mut self) {
-        if self.book.source.key() != crate::source::NO_BOOK {
-            self.push_history();
-        }
+        self.push_history();
     }
 
+    /// Before a jump: this line of the book
     pub(crate) fn push_jump_from(&mut self, line: usize) {
-        if self.going_back || self.book.source.key() == crate::source::NO_BOOK {
-            return;
+        let key = self.book.source.key();
+        if key != crate::source::NO_BOOK {
+            let loc = self.location_of(line);
+            self.record(HistoryEntry::Book { key, loc });
         }
-        let loc = self.location_of(line);
-        let entry = HistoryEntry::Book { key: self.book.source.key(), loc };
-        self.history.truncate(self.history_idx);
-        if self.history.last() != Some(&entry) {
-            self.history.push(entry);
-            if self.history.len() > 100 {
-                self.history.remove(0);
-                self.history_idx = self.history_idx.saturating_sub(1);
-            }
-        }
-        self.history_idx = self.history.len();
     }
 
     pub fn open_page(&mut self, href: &str) -> bool {
@@ -205,17 +194,10 @@ impl App {
             }
             _ => {}
         }
-        // Push current position to tip of history if at the tip
+        // At the end of the history: where we are goes in, so forward comes
+        // back here (the index stays on it)
         if self.history_idx == self.history.len() {
-            let key = self.book.source.key();
-            if key != crate::source::NO_BOOK {
-                let entry = HistoryEntry::Book { key, loc: self.here() };
-                if self.history.last() != Some(&entry) {
-                    self.history.push(entry);
-                }
-            } else if let Mode::Library(lib) = &self.mode {
-                let entry =
-                    HistoryEntry::Library { section: lib.section, selected: lib.selected, query: lib.query.clone() };
+            if let Some(entry) = self.here_entry() {
                 if self.history.last() != Some(&entry) {
                     self.history.push(entry);
                 }

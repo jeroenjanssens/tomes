@@ -28,7 +28,7 @@ impl App {
         self.opening_id += 1;
         let id = self.opening_id;
         let name = self.name_of(&location);
-        self.opening = Some(Opening { id, name, since: Instant::now() });
+        self.opening = Some(Opening { id, name, since: Instant::now(), from_history: self.going_back });
         let tx = self.tx.clone();
         std::thread::spawn(move || {
             let result = source().and_then(Book::open).map(Box::new).map_err(|e| format!("{e:#}"));
@@ -90,7 +90,7 @@ impl App {
         if self.opening.as_ref().is_none_or(|o| o.id != id) {
             return;
         }
-        let name = self.opening.take().map(|o| o.name).unwrap_or_default();
+        let (name, from_history) = self.opening.take().map(|o| (o.name, o.from_history)).unwrap_or_default();
         let mut book = match result {
             Ok(b) => b,
             Err(e) => {
@@ -145,7 +145,7 @@ impl App {
             }
         }
         let first_time = self.state.books.get(&book.source.key()).is_none_or(|b| b.visited.len() <= 1);
-        self.switch_book(*book, &location);
+        self.switch_book(*book, &location, from_history);
         let Some(st) = startup else { return };
         if let Some((href, anchor)) = start {
             self.goto(&href, anchor.as_deref(), false);
@@ -161,23 +161,16 @@ impl App {
         }
     }
 
-    pub(crate) fn switch_book(&mut self, book: Book, location: &str) {
-        // Push where we are before switching (unless going back/forward)
-        if !self.going_back {
-            let prev_key = self.book.source.key();
-            if prev_key != crate::source::NO_BOOK {
-                let entry = HistoryEntry::Book { key: prev_key, loc: self.here() };
-                self.history.truncate(self.history_idx);
-                if self.history.last() != Some(&entry) {
-                    self.history.push(entry);
-                    if self.history.len() > 100 {
-                        self.history.remove(0);
-                        self.history_idx = self.history_idx.saturating_sub(1);
-                    }
-                }
-                self.history_idx = self.history.len();
-            }
+    /// Switch to a book that opened; `from_history`: we went back or forward
+    /// to it, so where we were isn't added to the history
+    pub(crate) fn switch_book(&mut self, book: Book, location: &str, from_history: bool) {
+        // Where we were goes in the history, unless we went back or forward
+        // here, or came from the library (that's in it already)
+        if !from_history && !matches!(self.mode, Mode::Library(_)) {
+            self.push_history();
         }
+        // Going to the place we went back to isn't a new place either
+        let going_back = std::mem::replace(&mut self.going_back, from_history);
         if matches!(self.mode, Mode::Library(_)) {
             self.mode = Mode::Normal;
         }
@@ -236,15 +229,13 @@ impl App {
         if let Some(p) = self.pending_picker.take() {
             self.mode = Mode::Picker(p);
         }
+        self.going_back = going_back;
     }
 
     /// The library page: your books and the list of free books
     pub fn open_library(&mut self) {
         let key = self.book.source.key();
-        // Push current book position to history (unless going back/forward)
-        if !self.going_back && key != crate::source::NO_BOOK {
-            self.push_history();
-        }
+        self.push_history();
         // Where you are, so the page shows it
         if key != crate::source::NO_BOOK {
             self.save_state();
@@ -297,8 +288,12 @@ impl App {
                     self.needs_clear = true;
                     return;
                 }
-                // Push the library's current state to history so back() returns here
-                self.push_library_history(lib.section, lib.selected, lib.query.clone());
+                // Back from the book comes back here
+                self.record(HistoryEntry::Library {
+                    section: lib.section,
+                    selected: lib.selected,
+                    query: lib.query.clone(),
+                });
                 // The page stays until the book is open (or can't be)
                 self.mode = Mode::Library(lib);
                 self.open_book(&location);
