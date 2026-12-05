@@ -580,7 +580,18 @@ impl<'a> Builder<'a> {
                     line: self.out.lines.len(),
                     level,
                     number: number.clone(),
-                    title: runs_text(runs),
+                    // (its math as it reads, not as TeX: the outline and
+                    // `toc` show it)
+                    title: runs
+                        .iter()
+                        .map(|r| {
+                            if r.style.math {
+                                crate::unimath::convert_with(&r.text, self.macros)
+                            } else {
+                                r.text.clone()
+                            }
+                        })
+                        .collect(),
                     id: id.clone(),
                     unit,
                     folded,

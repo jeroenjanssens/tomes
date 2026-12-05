@@ -71,6 +71,8 @@ fn symbol(name: &str) -> Option<&'static str> {
         "otimes" => "⊗",
         "cup" => "∪",
         "cap" => "∩",
+        "bigcup" => "⋃",
+        "bigcap" => "⋂",
         "setminus" => "∖",
         "wedge" | "land" => "∧",
         "vee" | "lor" => "∨",
@@ -99,6 +101,9 @@ fn symbol(name: &str) -> Option<&'static str> {
         // Relations
         "leq" | "le" => "≤",
         "geq" | "ge" => "≥",
+        "leqslant" => "⩽",
+        "geqslant" => "⩾",
+        "triangleq" => "≜",
         "neq" | "ne" => "≠",
         "approx" => "≈",
         "sim" => "∼",
@@ -388,7 +393,8 @@ impl Parser<'_> {
                 Some(if arg.chars().count() > 1 { format!("√({arg})") } else { format!("√{arg}") })
             }
             "mathbb" => self.raw_arg()?.chars().map(blackboard).collect(),
-            "mathcal" => self.raw_arg()?.chars().map(calligraphic).collect(),
+            // (script and calligraphic letters are the same in Unicode)
+            "mathcal" | "mathscr" => self.raw_arg()?.chars().map(calligraphic).collect(),
             "text" | "textrm" | "mathrm" | "operatorname" | "mathit" | "mathbf" | "boldsymbol" | "bm" | "mbox"
             | "mathsf" | "mathtt" => {
                 let raw = self.raw_arg()?;
@@ -678,6 +684,48 @@ const LINE_ENVS: &[&str] = &[
 /// TeX math as Unicode, or the TeX when part of it can't be converted.
 /// Equations with several lines (`split`, `aligned`) give a line each;
 /// `\tag{2.1}` becomes `(2.1)`.
+/// The commands `Parser::command` handles besides symbols, functions, and
+/// accents (a test checks this list against its `match`)
+const COMMANDS: &[&str] = &[
+    "Big",
+    "Bigg",
+    "Bigl",
+    "Bigr",
+    "big",
+    "bigg",
+    "bigl",
+    "bigr",
+    "bm",
+    "boldsymbol",
+    "dfrac",
+    "displaystyle",
+    "frac",
+    "left",
+    "limits",
+    "mathbb",
+    "mathbf",
+    "mathcal",
+    "mathit",
+    "mathrm",
+    "mathscr",
+    "mathsf",
+    "mathtt",
+    "mbox",
+    "nolimits",
+    "operatorname",
+    "right",
+    "sqrt",
+    "text",
+    "textrm",
+    "tfrac",
+];
+
+/// Whether unimath converts a command (to choose a formula's TeX: one with
+/// commands it doesn't know, nor MathJax, comes from the MathML)
+pub fn knows(name: &str) -> bool {
+    symbol(name).is_some() || FUNCTIONS.contains(&name) || accent(name).is_some() || COMMANDS.contains(&name)
+}
+
 pub fn convert(tex: &str) -> String {
     let mut t = tex.trim().to_string();
     for env in LINE_ENVS {
@@ -701,6 +749,36 @@ pub fn convert(tex: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn commands_is_the_list_command_handles() {
+        // Every name in Parser::command's match is in COMMANDS
+        let src = include_str!("unimath.rs");
+        let start = src.find("fn command(&mut self, name: &str)").unwrap();
+        let body = &src[start..];
+        let body = &body[body.find("match name {").unwrap()..];
+        let body = &body[..body.find("\n            _ =>").unwrap_or(body.len())];
+        for line in body.lines().filter(|l| l.contains("=>") && l.trim_start().starts_with('"')) {
+            for name in line.split("=>").next().unwrap().split('|') {
+                let name = name.trim().trim_matches('"');
+                if !name.is_empty() && name.chars().all(|c| c.is_ascii_alphabetic()) {
+                    assert!(COMMANDS.contains(&name), "{name} is missing from COMMANDS");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn what_unimath_knows() {
+        for c in
+            ["frac", "in", "mathcal", "mathscr", "leqslant", "geqslant", "triangleq", "bigcup", "mathbb", "left", "sum"]
+        {
+            assert!(knows(c), "{c}");
+        }
+        for c in ["colim", "FinReal", "Real", "begin"] {
+            assert!(!knows(c), "{c}");
+        }
+    }
 
     #[test]
     fn tex_to_unicode() {
