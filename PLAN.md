@@ -3,8 +3,9 @@
 Status: **agreed** (2026-12-05); nothing is built yet. Decisions from going
 over the draft:
 
-- `books.toml` doesn't need to keep working: your list is `library.toml`
-  from now on (C).
+- No worrying about breaking changes. `books.toml` goes: your list, the
+  built-in one, and the website's are all `library.toml`, with `[[book]]`
+  for books and `[[feed]]` for feeds (C).
 - Search gets **scopes**, as atuin's filter modes: section, page, book,
   library, and the web's (Wikipedia, arXiv, DevDocs, Hacker News, ebook
   catalogs), switched in the search itself (D). Wikipedia search is one
@@ -303,7 +304,7 @@ url = "https://www.theguardian.com/science/rss"
 full_text = true
 ```
 
-- **Why one file, not `feeds.toml` beside `books.toml`**: it's what the
+- **Why one file, not `feeds.toml` beside a list of books**: it's what the
   library page shows (your books and your feeds, one place to edit), and
   the curated list on the website stays one file too. Two files would mean
   two places to look for "where did I put that". (If Jeroen prefers two
@@ -313,28 +314,30 @@ full_text = true
 - `[[feed]]` takes `title`, `url`, `tags`, `full_text`, and later
   `max_items`, `ignore`. No `format`: a feed is a feed.
 
-### C.2 No moving over
+### C.2 Every list is `library.toml`
 
-- tomes reads only `library.toml`. A `books.toml` next to `config.toml` is
-  no longer read; `tomes config --check` and the reader (once, as a toast)
-  say: "books.toml isn't read any more: its books and feeds go in
-  library.toml (see …)". No migration command: the user guide shows the
-  new format, and the list is short.
-- The curated list (`books.toml` in the repository, built in, and on the
-  website) takes `[[feed]]` too, and stays `books.toml` (it's the
-  website's file). Its `version` goes to 2 if 0.3.0 can't skip `[[feed]]`
-  (to check); then the website keeps a version-1 copy for 0.3.0.
+- One format, one name, for all three lists: the one built into the
+  program (`library.toml` in the repository, was `books.toml`), the one on
+  the website (`https://tomes.jeroenjanssens.com/library.toml`, the new
+  default `library_url`), and yours, next to `config.toml`. Books are
+  `[[book]]`, feeds `[[feed]]`; the feeds now in the curated list move to
+  `[[feed]]`.
+- No compatibility: `books.toml` isn't read any more (yours or the
+  website's), `format = "feed"` is gone, and the list's `version` goes to 2
+  (0.3.0 keeps reading the old `books.toml` on the website until it's
+  taken down; nothing is kept for it).
 - `tomes feeds --import` writes `[[feed]]` into `library.toml`; OPML
   folders become `tags` (B.2, 6).
-- The docs (other-books.qmd, "Feeds" and "Your own list"), the default
-  configuration notes, and dsatcl (it reads the same library; no API
-  change).
+- The docs (other-books.qmd, "Feeds" and "Your own list", and the
+  website's page for adding a book), the default configuration notes,
+  `library_url` in the configuration, and dsatcl (it reads the same
+  library; no API change).
 
 ### C.3 Tests
 
-- Parsing `library.toml` with books and feeds; `format = "feed"` in a
-  `[[book]]` is an error that says to use `[[feed]]`; a `books.toml` alone
-  gives the message and isn't read; import writes `[[feed]]` with tags.
+- Parsing `library.toml` with books and feeds (and the built-in list
+  parses, with its feeds as `[[feed]]`); import writes `[[feed]]` with
+  tags.
 
 ---
 
