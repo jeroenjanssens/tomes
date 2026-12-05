@@ -233,10 +233,41 @@ before and after are identical, all tests pass.
     `if let Some(fill_color)`; `tests.rs` collapsible `if` → match guard.
     `cargo clippy --all-targets` is now clean.
 
+11. **Feed: mark-read logic consolidated** (`src/feed/mod.rs`,
+    `src/app/feeds.rs`). `toggle_feed_read(state, key) -> Option<String>` and
+    `mark_all_feeds_read(state) -> usize` are now in `src/feed/mod.rs`; the
+    three copies of the loop in `app/feeds.rs` (`mark_feed_read`,
+    `mark_feed_read_by_key`, `mark_all_feeds_read_fn`) are gone. The
+    `App::mark_feed_read` and `App::mark_all_feeds_read` methods call the
+    new functions; `Outcome::MarkFeedRead` and `Outcome::MarkAllFeedsRead` in
+    `app/books.rs` do too. HashSets replace `Vec::contains` in both new
+    functions to avoid O(N²) on large read lists.
+
+12. **Feed: throttled refresh extracted** (`src/app/feeds.rs`).
+    `spawn_feed_refreshes(urls, tx)` replaces the identical busy-wait
+    semaphore blocks in `refresh_all_feeds` and `open_library`. The new
+    function uses a fixed pool of 4 worker threads pulling from an mpsc
+    channel, so there is no polling sleep.
+
+13. **`ASKED_DOCS`/`ASKED_FEEDS` statics moved to App fields**
+    (`src/app/mod.rs`, `src/app/books.rs`). The `static AtomicBool` values
+    in `open_library` are now `asked_docs: bool` and `asked_feeds: bool` on
+    `App`, so they reset between sessions in tests and don't depend on test
+    execution order.
+
+14. **`!is_some()` → `is_none()`** (`src/app/feeds.rs`). Both occurrences in
+    `refresh_all_feeds` now use `crate::news::site_of(...).is_none()`.
+
+15. **Feed tests added** (`src/feed/mod.rs`, `src/tests.rs`). Pure-function
+    tests for `toggle_feed_read` (all-unread→read, all-read→unread, no
+    archive), `mark_all_feeds_read` (count across two feeds, no duplicate
+    visits), and `is_read` with `unread_marked`. Integration tests for
+    `mark_visited` recording feed-item visits and `toggle_star`
+    adding/removing stars, using `FeedSource::from_bytes`.
+
 **Left for later (noted by the reviewer, not done here):**
 
 - `tests.rs` is 3 000+ lines with little structure; split into modules by
   section.
-- `BookState::visited` is a `Vec` with O(n) lookups; use a `HashSet`.
-- Feed items: mark-read logic written three times, the refresh spawner twice,
-  once-per-session statics in `open_library` — being handled separately.
+- `BookState::visited` is a `Vec` with O(n) lookups; use a `HashSet` in the
+  struct (the extracted mark functions already build temporary sets per call).

@@ -389,6 +389,10 @@ pub struct App {
     pub fatal: Option<String>,
     /// DevDocs families already noted with the "older version" toast this session
     pub docs_noted: std::collections::HashSet<String>,
+    /// Whether the DevDocs catalog refresh was already requested this session
+    pub(crate) asked_docs: bool,
+    /// Whether the feed background refresh was already requested this session
+    pub(crate) asked_feeds: bool,
 }
 
 /// A book being opened
@@ -573,6 +577,8 @@ impl App {
             startup: None,
             fatal: None,
             docs_noted: std::collections::HashSet::new(),
+            asked_docs: false,
+            asked_feeds: false,
         };
         let chapter = app.book.label(&app.page.href);
         let p = app.page.clone();

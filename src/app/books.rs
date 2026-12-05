@@ -290,11 +290,11 @@ impl App {
         self.needs_clear = true;
         // The Docs tab shows the list of DevDocs in the cache; a newer one
         // comes in later (once a run)
-        static ASKED_DOCS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
         if crate::config::enabled(crate::config::Service::Devdocs)
             && !crate::devdocs::catalog_is_fresh()
-            && !ASKED_DOCS.swap(true, std::sync::atomic::Ordering::Relaxed)
+            && !self.asked_docs
         {
+            self.asked_docs = true;
             let tx = self.tx.clone();
             std::thread::spawn(move || {
                 if !crate::devdocs::catalog().is_empty() {
@@ -303,11 +303,8 @@ impl App {
             });
         }
         // Feeds tab: refresh stale feeds in the background (at most 4 at once)
-        static ASKED_FEEDS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-        if crate::config::enabled(crate::config::Service::Feeds)
-            && !ASKED_FEEDS.swap(true, std::sync::atomic::Ordering::Relaxed)
-        {
-            let tx = self.tx.clone();
+        if crate::config::enabled(crate::config::Service::Feeds) && !self.asked_feeds {
+            self.asked_feeds = true;
             let urls: Vec<String> = crate::library::books()
                 .0
                 .into_iter()
@@ -316,32 +313,7 @@ impl App {
                 .filter(|e| crate::feed::is_stale(&e.url))
                 .map(|e| e.url)
                 .collect();
-            if !urls.is_empty() {
-                std::thread::spawn(move || {
-                    let sem = std::sync::Arc::new(std::sync::Mutex::new(0u8));
-                    let mut handles = Vec::new();
-                    for url in urls {
-                        loop {
-                            if *sem.lock().unwrap() < 4 {
-                                break;
-                            }
-                            std::thread::sleep(std::time::Duration::from_millis(100));
-                        }
-                        *sem.lock().unwrap() += 1;
-                        let sem2 = sem.clone();
-                        let tx2 = tx.clone();
-                        let u = url.clone();
-                        handles.push(std::thread::spawn(move || {
-                            crate::feed::refresh_feed(&u);
-                            *sem2.lock().unwrap() -= 1;
-                            let _ = tx2.send(Msg::FeedRefreshed(u));
-                        }));
-                    }
-                    for h in handles {
-                        let _ = h.join();
-                    }
-                });
-            }
+            crate::app::feeds::spawn_feed_refreshes(urls, self.tx.clone());
         }
     }
 
@@ -410,7 +382,7 @@ impl App {
                 self.mode = Mode::Library(lib);
             }
             Outcome::MarkFeedRead(key) => {
-                if let Some(msg) = crate::app::feeds::mark_feed_read_by_key(&mut self.state, &key) {
+                if let Some(msg) = crate::feed::toggle_feed_read(&mut self.state, &key) {
                     self.state.save();
                     // Refresh the library to show updated counts
                     let book_key = self.book.source.key();
@@ -424,7 +396,7 @@ impl App {
                 self.mode = Mode::Library(lib);
             }
             Outcome::MarkAllFeedsRead => {
-                let count = crate::app::feeds::mark_all_feeds_read_fn(&mut self.state);
+                let count = crate::feed::mark_all_feeds_read(&mut self.state);
                 self.state.save();
                 // Reload the library to show updated counts
                 let key = self.book.source.key();

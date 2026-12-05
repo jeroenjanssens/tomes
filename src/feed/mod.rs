@@ -896,6 +896,82 @@ impl Source for FeedSource {
     }
 }
 
+// ---------------------------------------------------------------- read state helpers
+
+/// Toggle a feed's read/unread state: if all items are read, mark all unread;
+/// otherwise mark all read. Returns the toast message, or `None` if the feed
+/// has no cached archive.
+///
+/// Builds HashSets from the existing visited/unread_marked Vecs for O(1)
+/// lookup; the state.json format (Vec<String>) is kept unchanged.
+pub fn toggle_feed_read(state: &mut crate::config::State, feed_key: &str) -> Option<String> {
+    use std::collections::HashSet;
+    let url = feed_key.strip_prefix(PREFIX)?;
+    let feed = archived(url)?;
+    let st = state.books.entry(feed_key.to_string()).or_default();
+    // Build sets for fast lookup (owned copies to avoid borrow conflicts)
+    let visited_set: HashSet<String> = st.visited.iter().cloned().collect();
+    let unread_set: HashSet<String> = st.unread_marked.iter().cloned().collect();
+    let all_read = feed.items.iter().all(|it| {
+        let href = format!("items/{}.html", page_id(&it.id));
+        visited_set.contains(&href) && !unread_set.contains(&href)
+    });
+    if all_read {
+        // Mark all unread: add all to unread_marked
+        st.unread_marked.clear();
+        for it in &feed.items {
+            let href = format!("items/{}.html", page_id(&it.id));
+            if !visited_set.contains(&href) {
+                // Not visited: already unread, no need to add
+            } else if !unread_set.contains(&href) {
+                st.unread_marked.push(href);
+            }
+        }
+        Some(format!("{} items marked unread", feed.items.len()))
+    } else {
+        // Mark all read: add unvisited items to visited, clear unread_marked
+        st.unread_marked.clear();
+        for it in &feed.items {
+            let href = format!("items/{}.html", page_id(&it.id));
+            if !visited_set.contains(&href) {
+                st.visited.push(href);
+            }
+        }
+        Some(format!("{} items marked read", feed.items.len()))
+    }
+}
+
+/// Mark all feeds read; returns the total number of items marked.
+///
+/// Builds a HashSet from each feed's visited list to avoid O(N²) contains
+/// checks in the loop.
+pub fn mark_all_feeds_read(state: &mut crate::config::State) -> usize {
+    use std::collections::HashSet;
+    let mut feed_keys: Vec<String> = state.books.keys().filter(|k| k.starts_with(PREFIX)).cloned().collect();
+    for entry in crate::library::books().0.iter().filter(|e| e.format == Some(crate::library::Kind::Feed)) {
+        let key = entry.location();
+        if !feed_keys.contains(&key) {
+            feed_keys.push(key);
+        }
+    }
+    let mut count = 0;
+    for key in &feed_keys {
+        let url = &key[PREFIX.len()..];
+        let Some(feed) = archived(url) else { continue };
+        let st = state.books.entry(key.clone()).or_default();
+        let visited_set: HashSet<String> = st.visited.iter().cloned().collect();
+        st.unread_marked.clear();
+        for it in &feed.items {
+            let href = format!("items/{}.html", page_id(&it.id));
+            if !visited_set.contains(&href) {
+                st.visited.push(href);
+            }
+        }
+        count += feed.items.len();
+    }
+    count
+}
+
 /// A feed for OPML export
 pub struct OpmlEntry {
     pub title: String,
@@ -1095,6 +1171,191 @@ pub fn import_opml(opml: &Path, list: &Path) -> anyhow::Result<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // ---------------------------------------------------------------- helpers
+
+    /// Run a test that needs TOMES_HOME. Serialized via a Mutex so parallel
+    /// tests don't stomp each other's env var.
+    fn with_tmp_home<F: FnOnce(&std::path::Path) -> R, R>(f: F) -> R {
+        use std::sync::Mutex;
+        static LOCK: Mutex<()> = Mutex::new(());
+        let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("tomes-feedtest-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        // Safety: single-threaded access guaranteed by the Mutex above.
+        // The env var is restored before the guard drops.
+        unsafe { std::env::set_var("TOMES_HOME", &dir) };
+        let result = f(&dir);
+        unsafe { std::env::remove_var("TOMES_HOME") };
+        std::fs::remove_dir_all(&dir).ok();
+        result
+    }
+
+    /// Write a feed.json for `url` into the TOMES_HOME cache
+    fn write_archive(home: &std::path::Path, url: &str, feed: &Feed) {
+        let name: String = url
+            .split("://")
+            .nth(1)
+            .unwrap_or(url)
+            .chars()
+            .map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' })
+            .collect();
+        let dir = home.join("cache").join("feeds").join(name);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("feed.json"), serde_json::to_vec(feed).unwrap()).unwrap();
+    }
+
+    fn test_feed(n_items: usize) -> Feed {
+        Feed {
+            title: "Test".into(),
+            link: None,
+            description: None,
+            items: (0..n_items)
+                .map(|i| Item {
+                    id: format!("item-{i}"),
+                    title: format!("Item {i}"),
+                    html: String::new(),
+                    date: None,
+                    author: None,
+                    link: None,
+                    enclosures: Vec::new(),
+                })
+                .collect(),
+        }
+    }
+
+    // ---------------------------------------------------------------- toggle_feed_read
+
+    #[test]
+    fn toggle_feed_read_all_unread_to_read() {
+        with_tmp_home(|home| {
+            let url = "https://example.com/feed.xml";
+            let key = format!("{PREFIX}{url}");
+            let feed = test_feed(3);
+            write_archive(home, url, &feed);
+
+            let mut state = crate::config::State::default();
+            // No visits yet: all unread → toggle should mark all read
+            let msg = toggle_feed_read(&mut state, &key).expect("should return a message");
+            assert!(msg.contains("read"), "expected 'read' in {msg:?}");
+            let st = state.books.get(&key).expect("state entry created");
+            // All items should now be in visited
+            for it in &feed.items {
+                let href = format!("items/{}.html", page_id(&it.id));
+                assert!(st.visited.contains(&href), "{href} should be visited after marking read");
+            }
+            assert!(st.unread_marked.is_empty(), "unread_marked should be empty after marking all read");
+        });
+    }
+
+    #[test]
+    fn toggle_feed_read_all_read_to_unread() {
+        with_tmp_home(|home| {
+            let url = "https://example.com/feed2.xml";
+            let key = format!("{PREFIX}{url}");
+            let feed = test_feed(3);
+            write_archive(home, url, &feed);
+
+            let mut state = crate::config::State::default();
+            // Pre-visit all items
+            {
+                let st = state.books.entry(key.clone()).or_default();
+                for it in &feed.items {
+                    st.visited.push(format!("items/{}.html", page_id(&it.id)));
+                }
+            }
+            // All visited, nothing in unread_marked: all read → toggle should mark all unread
+            let msg = toggle_feed_read(&mut state, &key).expect("should return a message");
+            assert!(msg.contains("unread"), "expected 'unread' in {msg:?}");
+            let st = state.books.get(&key).expect("state entry exists");
+            // All items should now be in unread_marked
+            for it in &feed.items {
+                let href = format!("items/{}.html", page_id(&it.id));
+                assert!(st.unread_marked.contains(&href), "{href} should be in unread_marked after marking all unread");
+            }
+        });
+    }
+
+    #[test]
+    fn toggle_feed_read_no_archive_returns_none() {
+        with_tmp_home(|_home| {
+            let mut state = crate::config::State::default();
+            // No feed.json in the cache: should return None
+            let result = toggle_feed_read(&mut state, "feed:https://nonexistent.example.com/feed.xml");
+            assert!(result.is_none());
+        });
+    }
+
+    // ---------------------------------------------------------------- mark_all_feeds_read
+
+    #[test]
+    fn mark_all_feeds_read_marks_all_items() {
+        with_tmp_home(|home| {
+            let url_a = "https://a.example.com/feed.xml";
+            let url_b = "https://b.example.com/feed.xml";
+            let key_a = format!("{PREFIX}{url_a}");
+            let key_b = format!("{PREFIX}{url_b}");
+            let feed_a = test_feed(2);
+            let feed_b = test_feed(3);
+            write_archive(home, url_a, &feed_a);
+            write_archive(home, url_b, &feed_b);
+
+            let mut state = crate::config::State::default();
+            state.books.insert(key_a.clone(), Default::default());
+            state.books.insert(key_b.clone(), Default::default());
+
+            let count = mark_all_feeds_read(&mut state);
+            // 2 + 3 = 5 items total
+            assert_eq!(count, 5, "should count all items across feeds");
+
+            for (key, feed) in [(&key_a, &feed_a), (&key_b, &feed_b)] {
+                let st = state.books.get(key).expect("state entry");
+                for it in &feed.items {
+                    let href = format!("items/{}.html", page_id(&it.id));
+                    assert!(st.visited.contains(&href), "{key} {href} should be visited");
+                }
+                assert!(st.unread_marked.is_empty(), "{key} unread_marked should be empty");
+            }
+        });
+    }
+
+    #[test]
+    fn mark_all_feeds_read_no_duplicate_visits() {
+        with_tmp_home(|home| {
+            let url = "https://c.example.com/feed.xml";
+            let key = format!("{PREFIX}{url}");
+            let feed = test_feed(2);
+            write_archive(home, url, &feed);
+
+            let mut state = crate::config::State::default();
+            // Pre-visit the first item
+            let href0 = format!("items/{}.html", page_id(&feed.items[0].id));
+            state.books.entry(key.clone()).or_default().visited.push(href0.clone());
+
+            mark_all_feeds_read(&mut state);
+            let st = state.books.get(&key).unwrap();
+            // href0 should appear exactly once
+            let count = st.visited.iter().filter(|h| *h == &href0).count();
+            assert_eq!(count, 1, "already-visited item should not be duplicated");
+        });
+    }
+
+    // ---------------------------------------------------------------- is_read
+
+    #[test]
+    fn is_read_respects_unread_marked() {
+        let id = page_id("https://example.com/special");
+        let href = format!("items/{id}.html");
+        let visited = vec![href.clone()];
+        let unread_marked = vec![href.clone()];
+        // Visited but explicitly marked unread: not read
+        assert!(!is_read(&id, &visited, &unread_marked));
+        // Visited and not in unread_marked: read
+        assert!(is_read(&id, &visited, &[]));
+        // Not visited: not read regardless of unread_marked
+        assert!(!is_read(&id, &[], &unread_marked));
+        assert!(!is_read(&id, &[], &[]));
+    }
 
     #[test]
     fn dates() {

@@ -1517,6 +1517,61 @@ fn a_feed_as_a_book() {
     assert!(links.iter().any(|l| l.starts_with("full/")), "{links:?}");
 }
 
+#[test]
+fn mark_visited_records_feed_item() {
+    let data = feed_fixture("rss.xml");
+    let source = crate::feed::FeedSource::from_bytes("https://mark-visited-test.example.com/rss", &data).unwrap();
+    let book = Book::open(Arc::new(source)).unwrap();
+    // The first real item (index 1; index 0 is the index page)
+    let item_href = book.entries().get(1).map(|e| e.href.clone()).expect("at least one item");
+    assert!(item_href.starts_with("items/"));
+
+    let images = crate::images::Images::new(None, book.source.clone());
+    let config = crate::config::Config { width: 80, ..Default::default() };
+    let (keymap, _) = crate::keys::Keymap::new("vim", &Default::default());
+    let (tx, _rx) = std::sync::mpsc::channel();
+    let theme = crate::theme::Theme::new(crate::theme::ColorMode::Terminal, true, true, &[]);
+    let mut app = crate::app::App::new(book, config, crate::config::State::default(), theme, keymap, images, tx, None);
+
+    app.open_page(&item_href);
+    app.mark_visited();
+
+    let feed_key = "feed:https://mark-visited-test.example.com/rss";
+    let st = app.state.books.get(feed_key).expect("state entry created");
+    assert!(st.visited.contains(&item_href), "item_href should be in visited after mark_visited");
+}
+
+#[test]
+fn toggle_star_adds_and_removes() {
+    let data = feed_fixture("rss.xml");
+    let source = crate::feed::FeedSource::from_bytes("https://star-test.example.com/rss", &data).unwrap();
+    let book = Book::open(Arc::new(source)).unwrap();
+    let item_href = book.entries().get(1).map(|e| e.href.clone()).expect("at least one item");
+
+    let images = crate::images::Images::new(None, book.source.clone());
+    let config = crate::config::Config { width: 80, ..Default::default() };
+    let (keymap, _) = crate::keys::Keymap::new("vim", &Default::default());
+    let (tx, _rx) = std::sync::mpsc::channel();
+    let theme = crate::theme::Theme::new(crate::theme::ColorMode::Terminal, true, true, &[]);
+    let mut app = crate::app::App::new(book, config, crate::config::State::default(), theme, keymap, images, tx, None);
+
+    // Navigate to the item so toggle_star knows which page we're on
+    app.open_page(&item_href);
+    app.mark_visited();
+
+    let feed_key = "feed:https://star-test.example.com/rss";
+
+    // Star it
+    app.toggle_star();
+    let st = app.state.books.get(feed_key).expect("state entry");
+    assert!(st.starred.contains(&item_href), "item should be starred after first toggle");
+
+    // Unstar it
+    app.toggle_star();
+    let st = app.state.books.get(feed_key).expect("state entry");
+    assert!(!st.starred.contains(&item_href), "item should be unstarred after second toggle");
+}
+
 // ---------------------------------------------------------------- GitHub
 
 #[test]

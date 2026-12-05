@@ -93,74 +93,20 @@ impl App {
             self.toast("gU is for feeds");
             return;
         }
-        let url = self.book.source.key()[crate::feed::PREFIX.len()..].to_string();
         let key = self.book.source.key();
-        let Some(feed) = crate::feed::archived(&url) else {
-            self.toast("No items cached yet");
-            return;
-        };
-        let st = self.state.books.entry(key.clone()).or_default();
-        // All items read = in visited and not in unread_marked
-        let all_read = feed.items.iter().all(|it| {
-            let id = crate::feed::page_id(&it.id);
-            crate::feed::is_read(&id, &st.visited, &st.unread_marked)
-        });
-        if all_read {
-            // Mark all unread: add all to unread_marked
-            st.unread_marked.clear();
-            for it in &feed.items {
-                let id = crate::feed::page_id(&it.id);
-                let href = format!("items/{id}.html");
-                if !st.unread_marked.contains(&href) {
-                    st.unread_marked.push(href);
-                }
+        match crate::feed::toggle_feed_read(&mut self.state, &key) {
+            Some(msg) => {
+                self.state.save();
+                self.toast(msg);
+                self.reload_feed_with_state();
             }
-            self.state.save();
-            self.toast(format!("{} items marked unread", feed.items.len()));
-        } else {
-            // Mark all read: add all to visited, clear unread_marked
-            st.unread_marked.clear();
-            for it in &feed.items {
-                let id = crate::feed::page_id(&it.id);
-                let href = format!("items/{id}.html");
-                if !st.visited.contains(&href) {
-                    st.visited.push(href);
-                }
-            }
-            self.state.save();
-            let n = feed.items.len();
-            self.toast(format!("{n} items marked read"));
+            None => self.toast("No items cached yet"),
         }
-        self.reload_feed_with_state();
     }
 
     /// `ga`: mark all feeds read
     pub(crate) fn mark_all_feeds_read(&mut self) {
-        let mut count = 0usize;
-        // Collect all feed keys from state and library
-        let mut feed_keys: Vec<String> =
-            self.state.books.keys().filter(|k| k.starts_with(crate::feed::PREFIX)).cloned().collect();
-        // Also include feeds from library that may not be in state yet
-        for entry in crate::library::books().0.iter().filter(|e| e.format == Some(crate::library::Kind::Feed)) {
-            let key = entry.location();
-            if !feed_keys.contains(&key) {
-                feed_keys.push(key);
-            }
-        }
-        for key in &feed_keys {
-            let url = &key[crate::feed::PREFIX.len()..];
-            let Some(feed) = crate::feed::archived(url) else { continue };
-            let st = self.state.books.entry(key.clone()).or_default();
-            st.unread_marked.clear();
-            for it in &feed.items {
-                let id = crate::feed::page_id(&it.id);
-                let href = format!("items/{id}.html");
-                if !st.visited.contains(&href) {
-                    st.visited.push(href);
-                }
-            }
-            count += feed.items.len();
-        }
+        let count = crate::feed::mark_all_feeds_read(&mut self.state);
         self.state.save();
         self.toast(format!("All feeds marked read ({count} items)"));
         if self.is_own_feed() {
@@ -173,14 +119,14 @@ impl App {
         // Collect all feed URLs
         let mut urls: Vec<String> = Vec::new();
         for entry in crate::library::books().0.iter().filter(|e| e.format == Some(crate::library::Kind::Feed)) {
-            if !crate::news::site_of(&entry.url).is_some() {
+            if crate::news::site_of(&entry.url).is_none() {
                 urls.push(entry.url.clone());
             }
         }
         // Also from state (feeds opened directly)
         for key in self.state.books.keys() {
             if let Some(url) = key.strip_prefix(crate::feed::PREFIX) {
-                if !crate::news::site_of(url).is_some() && !urls.contains(&url.to_string()) {
+                if crate::news::site_of(url).is_none() && !urls.contains(&url.to_string()) {
                     urls.push(url.to_string());
                 }
             }
@@ -191,34 +137,7 @@ impl App {
         }
         let n = urls.len();
         self.toast(format!("Refreshing {n} feed{}…", if n == 1 { "" } else { "s" }));
-        // Spawn threads (at most 4 at once using a simple semaphore)
-        let tx = self.tx.clone();
-        std::thread::spawn(move || {
-            let sem = std::sync::Arc::new(std::sync::Mutex::new(0u8));
-            let mut handles = Vec::new();
-            for url in urls {
-                // Wait until fewer than 4 threads are running
-                loop {
-                    let count = *sem.lock().unwrap();
-                    if count < 4 {
-                        break;
-                    }
-                    std::thread::sleep(std::time::Duration::from_millis(100));
-                }
-                *sem.lock().unwrap() += 1;
-                let sem2 = sem.clone();
-                let tx2 = tx.clone();
-                let u = url.clone();
-                handles.push(std::thread::spawn(move || {
-                    crate::feed::refresh_feed(&u);
-                    *sem2.lock().unwrap() -= 1;
-                    let _ = tx2.send(Msg::FeedRefreshed(u));
-                }));
-            }
-            for h in handles {
-                let _ = h.join();
-            }
-        });
+        spawn_feed_refreshes(urls, self.tx.clone());
     }
 
     /// `gh`: toggle hide-read in this feed
@@ -235,62 +154,35 @@ impl App {
     }
 }
 
-/// Mark a feed's items in a Feeds-tab context (for libpage key handling)
-pub fn mark_feed_read_by_key(state: &mut crate::config::State, feed_key: &str) -> Option<String> {
-    let url = feed_key.strip_prefix(crate::feed::PREFIX)?;
-    let feed = crate::feed::archived(url)?;
-    let st = state.books.entry(feed_key.to_string()).or_default();
-    let all_read = feed.items.iter().all(|it| {
-        let id = crate::feed::page_id(&it.id);
-        crate::feed::is_read(&id, &st.visited, &st.unread_marked)
+/// Spawn a fixed pool of 4 worker threads to refresh a list of feed URLs.
+/// Each URL is sent via a channel; workers pick them up without busy-waiting.
+/// A `Msg::FeedRefreshed(url)` is sent for each URL when done.
+/// Does nothing if `urls` is empty.
+pub fn spawn_feed_refreshes(urls: Vec<String>, tx: std::sync::mpsc::Sender<Msg>) {
+    if urls.is_empty() {
+        return;
+    }
+    std::thread::spawn(move || {
+        let (work_tx, work_rx) = std::sync::mpsc::channel::<String>();
+        let work_rx = std::sync::Arc::new(std::sync::Mutex::new(work_rx));
+        let worker_count = 4.min(urls.len());
+        let mut handles = Vec::with_capacity(worker_count);
+        for _ in 0..worker_count {
+            let rx = work_rx.clone();
+            let tx2 = tx.clone();
+            handles.push(std::thread::spawn(move || {
+                while let Ok(url) = rx.lock().unwrap().recv() {
+                    crate::feed::refresh_feed(&url);
+                    let _ = tx2.send(Msg::FeedRefreshed(url));
+                }
+            }));
+        }
+        for url in urls {
+            let _ = work_tx.send(url);
+        }
+        drop(work_tx); // close so workers exit after draining
+        for h in handles {
+            let _ = h.join();
+        }
     });
-    if all_read {
-        st.unread_marked.clear();
-        for it in &feed.items {
-            let id = crate::feed::page_id(&it.id);
-            let href = format!("items/{id}.html");
-            if !st.unread_marked.contains(&href) {
-                st.unread_marked.push(href);
-            }
-        }
-        Some(format!("{} items marked unread", feed.items.len()))
-    } else {
-        st.unread_marked.clear();
-        for it in &feed.items {
-            let id = crate::feed::page_id(&it.id);
-            let href = format!("items/{id}.html");
-            if !st.visited.contains(&href) {
-                st.visited.push(href);
-            }
-        }
-        Some(format!("{} items marked read", feed.items.len()))
-    }
-}
-
-/// Mark all feeds read; returns the number of items marked
-pub fn mark_all_feeds_read_fn(state: &mut crate::config::State) -> usize {
-    let mut feed_keys: Vec<String> =
-        state.books.keys().filter(|k| k.starts_with(crate::feed::PREFIX)).cloned().collect();
-    for entry in crate::library::books().0.iter().filter(|e| e.format == Some(crate::library::Kind::Feed)) {
-        let key = entry.location();
-        if !feed_keys.contains(&key) {
-            feed_keys.push(key);
-        }
-    }
-    let mut count = 0;
-    for key in &feed_keys {
-        let url = &key[crate::feed::PREFIX.len()..];
-        let Some(feed) = crate::feed::archived(url) else { continue };
-        let st = state.books.entry(key.clone()).or_default();
-        st.unread_marked.clear();
-        for it in &feed.items {
-            let id = crate::feed::page_id(&it.id);
-            let href = format!("items/{id}.html");
-            if !st.visited.contains(&href) {
-                st.visited.push(href);
-            }
-        }
-        count += feed.items.len();
-    }
-    count
 }
