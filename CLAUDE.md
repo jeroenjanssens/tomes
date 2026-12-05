@@ -7,13 +7,13 @@ Website: https://tomes.jeroenjanssens.com (Great Docs, in `docs/`).
 
 ## Current work
 
-**[PLAN.md](PLAN.md)** is the plan after 0.3.0 (discussions as threads,
-feeds next to newsboat, `library.toml`, search with scopes, going back,
-`[sources]`, DevDocs' versions): done, apart from the release; what
-turned out differently is at its end. The next plan goes in PLAN.md the
-same way (the done one moves to `notes/`, as `notes/plan-0.2-formats.md`
-and `notes/plan-0.3-library.md` did). `notes/architecture.md` is how the
-crate is organized, with two reviews and what's left to improve.
+**[PLAN.md](PLAN.md)** is the next plan (a draft): the shape of the code
+before the next features (end-to-end tests, no globals, addresses as a
+type, background tasks, `App` in parts, the state file, pages made as the
+model). The plan before it is `notes/plan-0.4-reader.md` (done, apart
+from the release), as `notes/plan-0.2-formats.md` and
+`notes/plan-0.3-library.md` are. `notes/architecture.md` is how the crate
+is organized, with two reviews.
 
 - `notes/default-config.toml`: the complete default configuration with
   every planned style key; its `[style]` becomes `assets/style.toml`.
