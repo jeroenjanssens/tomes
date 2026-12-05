@@ -2962,9 +2962,17 @@ mod far_scopes {
         use crate::devdocs::{Entry, Index};
         let idx = Index {
             entries: vec![
-                Entry { name: "open".to_string(), path: "library/functions#open".to_string(), kind: "Built-in Functions".to_string() },
+                Entry {
+                    name: "open".to_string(),
+                    path: "library/functions#open".to_string(),
+                    kind: "Built-in Functions".to_string(),
+                },
                 Entry { name: "close".to_string(), path: "library/io#close".to_string(), kind: "IO".to_string() },
-                Entry { name: "os.getcwd".to_string(), path: "library/os#getcwd".to_string(), kind: "Module".to_string() },
+                Entry {
+                    name: "os.getcwd".to_string(),
+                    path: "library/os#getcwd".to_string(),
+                    kind: "Module".to_string(),
+                },
             ],
             types: Vec::new(),
         };
@@ -2977,9 +2985,11 @@ mod far_scopes {
     fn devdocs_search_case_insensitive() {
         use crate::devdocs::{Entry, Index};
         let idx = Index {
-            entries: vec![
-                Entry { name: "DataFrame".to_string(), path: "api/dataframe".to_string(), kind: "Class".to_string() },
-            ],
+            entries: vec![Entry {
+                name: "DataFrame".to_string(),
+                path: "api/dataframe".to_string(),
+                kind: "Class".to_string(),
+            }],
             types: Vec::new(),
         };
         let items = crate::scopes::devdocs::search_index("dataframe", &idx, "pandas~2", "pandas 2");
@@ -2990,25 +3000,24 @@ mod far_scopes {
 
     #[test]
     fn ebooks_entries_to_items() {
-        use crate::library::{Entry, Kind};
-        let entries = vec![
-            crate::library::Entry {
-                title: "Frankenstein".to_string(),
-                edition: None,
-                authors: vec!["Mary Shelley".to_string()],
-                publisher: Some("Standard Ebooks".to_string()),
-                year: None,
-                url: "https://standardebooks.org/ebooks/mary-shelley/frankenstein/downloads/mary-shelley_frankenstein.epub".to_string(),
-                format: Some(Kind::Epub),
-                topics: Vec::new(),
-                language: None,
-                license: None,
-                cover: None,
-                description: None,
-                full_text: None,
-                mine: false,
-            },
-        ];
+        use crate::library::Kind;
+        let entries = vec![crate::library::Entry {
+            title: "Frankenstein".to_string(),
+            edition: None,
+            authors: vec!["Mary Shelley".to_string()],
+            publisher: Some("Standard Ebooks".to_string()),
+            year: None,
+            url: "https://standardebooks.org/ebooks/mary-shelley/frankenstein/downloads/mary-shelley_frankenstein.epub"
+                .to_string(),
+            format: Some(Kind::Epub),
+            topics: Vec::new(),
+            language: None,
+            license: None,
+            cover: None,
+            description: None,
+            full_text: None,
+            mine: false,
+        }];
         let items = crate::scopes::ebooks::entries_to_items(entries);
         assert_eq!(items.len(), 1);
         assert_eq!(items[0].text, "Frankenstein");
@@ -3025,15 +3034,21 @@ mod far_scopes {
         // Simulate: query A fires, then query B fires (incrementing gen).
         // The Found message for query A should be dropped.
         use crate::app::search_picker::Scope;
-        use crate::app::{Msg, PickItem, PickerKind};
+        use crate::app::{Msg, PickItem};
 
         // Build a minimal App in Library scope (synchronous) to check the handler
         // indirectly by looking at the query-matching logic:
         // If the picker input is "rust" and Found arrives with "python", it's dropped.
-        let found_for_old_query = Msg::Found(Scope::Wikipedia, "python".to_string(), vec![
-            PickItem { icon: "📄".to_string(), text: "Python".to_string(), detail: "".to_string(),
-                action: crate::app::PickAction::Goto { page: "".to_string(), unit: 0, query: None } },
-        ]);
+        let found_for_old_query = Msg::Found(
+            Scope::Wikipedia,
+            "python".to_string(),
+            vec![PickItem {
+                icon: "📄".to_string(),
+                text: "Python".to_string(),
+                detail: "".to_string(),
+                action: crate::app::PickAction::Goto { page: "".to_string(), unit: 0, query: None },
+            }],
+        );
         // The message carries the old query "python" — the picker at "rust" should drop it.
         // We test the logic via scope + query matching, not via a live App instance.
         // Check: Scope::Wikipedia.is_far() is true
@@ -3108,8 +3123,15 @@ mod search_cli {
     fn scope_prefixes_are_unique() {
         use std::collections::HashSet;
         let all_scopes = [
-            Scope::Section, Scope::Page, Scope::Book, Scope::Library,
-            Scope::Wikipedia, Scope::Arxiv, Scope::Devdocs, Scope::HackerNews, Scope::Ebooks,
+            Scope::Section,
+            Scope::Page,
+            Scope::Book,
+            Scope::Library,
+            Scope::Wikipedia,
+            Scope::Arxiv,
+            Scope::Devdocs,
+            Scope::HackerNews,
+            Scope::Ebooks,
         ];
         let prefixes: HashSet<&str> = all_scopes.iter().map(|s| s.prefix()).collect();
         assert_eq!(prefixes.len(), all_scopes.len(), "all scope prefixes should be unique");

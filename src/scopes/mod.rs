@@ -54,20 +54,14 @@ pub fn save_cache(scope_name: &str, query: &str, data: &[u8]) {
 
 // ------------------------------------------------------------------ excerpt helpers
 
-/// Strip HTML tags from an excerpt (Wikipedia's `<span class="searchmatch">`)
-/// and return plain text. The matched words keep their surrounding spaces.
+/// An excerpt as plain text: without its tags (Wikipedia's `<span
+/// class="searchmatch">`), its entities decoded (`&quot;` is `"`), and its
+/// spaces as one
 pub fn strip_html(s: &str) -> String {
-    let mut out = String::new();
-    let mut in_tag = false;
-    for c in s.chars() {
-        match c {
-            '<' => in_tag = true,
-            '>' => in_tag = false,
-            _ if !in_tag => out.push(c),
-            _ => {}
-        }
-    }
-    out.split_whitespace().collect::<Vec<_>>().join(" ")
+    // A new paragraph or line is a space (Hacker News' comments)
+    let s = s.replace("<p>", " <p>").replace("<br", " <br");
+    let text: String = scraper::Html::parse_fragment(&s).root_element().text().collect();
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// Extract the words highlighted in `<span class="searchmatch">...</span>`
@@ -100,6 +94,8 @@ mod tests {
     fn strip_html_removes_tags() {
         assert_eq!(strip_html("hello <b>world</b>"), "hello world");
         assert_eq!(strip_html("<span class=\"searchmatch\">Rust</span> programming"), "Rust programming");
+        assert_eq!(strip_html("some slack.<p>I'm willing"), "some slack. I'm willing");
+        assert_eq!(strip_html("println!(&quot;{r}&quot;); a &amp; b"), "println!(\"{r}\"); a & b");
         assert_eq!(strip_html("plain text"), "plain text");
     }
 
