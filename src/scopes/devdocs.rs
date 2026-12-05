@@ -96,7 +96,7 @@ pub fn search_index(query: &str, index: &devdocs::Index, slug: &str, title: &str
         .filter(|e| e.name.to_lowercase().contains(&q))
         .take(MAX_RESULTS)
         .map(|entry| {
-            let location = format!("{}{slug}", devdocs::PREFIX);
+            let location = crate::address::Address::Docs(slug.to_string()).to_string();
             let key = location.clone();
             let (page, _) = entry.path.split_once('#').unwrap_or((&entry.path, ""));
             let page_html = if page.ends_with(".html") { page.to_string() } else { format!("{page}.html") };
