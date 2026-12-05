@@ -1,6 +1,17 @@
 # Plan: the shape of the code (before the next features)
 
-Status: **draft** (2026-12-05), for Jeroen to go over. Nothing is built yet.
+Status: **agreed** (2026-12-05); nothing is built yet. Decisions:
+
+- Addresses are an **enum** (C): the sources are a closed set, in the
+  crate; a `match` that has to handle every kind makes the compiler find
+  every place a new source needs. Each kind's behavior stays in its
+  source's module (`Address::open` calls `man::open`, …).
+- `App` in parts (E): **`History`, `Loader`, and `Outline` first**; then
+  decide on `Search`, `FeedView`, and `View` (the riskiest: its fields are
+  used nearly everywhere).
+- The end-to-end tests (A) need no changes to the program: the web's
+  answers come from a local server, or from the cache in the test's own
+  `TOMES_HOME` (fresh files there aren't fetched again).
 
 The previous plan (discussions, feeds, search with scopes, going back,
 sources, DevDocs' versions) is in
@@ -36,21 +47,18 @@ without warnings, **snapshots identical** (these are refactors; say so in
 the commit), CHANGELOG only where users notice something, a commit.
 dsatcl's API (`tomes::main`, `Profile`, `Companion`) stays as it is.
 
-1. **A**: end-to-end tests (first: everything after leans on them).
-2. **B**: no globals between modules.
-3. **C.1–C.3**: the `Address` type and source kinds; `open_location`,
+1. **B**: no globals between modules.
+2. **F**: the state file.
+3. **A**: end-to-end tests (B, F, and A at the same time: A touches only
+   `tests/`).
+4. **C.1–C.3**: the `Address` type and source kinds; `open_location`,
    `key_of`, `describe`, `service_of` go through it.
-4. **C.4**: the rest of the 54 prefix checks.
-5. **D**: background tasks (after C: a task opens an `Address`).
-6. **E.1**: loading and the history out of `App` (they're the most
-   tangled: `opening`, `startup`, `going_back`, `pending_goto`).
-7. **E.2**: the outline, search, and feeds out of `App`.
-8. **F**: the state file.
-9. **G.1**: the model builder; discussions and feeds first.
-10. **G.2**: man pages, info, tldr, DevDocs, arXiv, help.
-
-In parallel (worktrees): B with A; F with C; G.1 after C.1 (it needs
-nothing of D or E). E waits for C and D (it moves the code they change).
+5. **C.4**: the rest of the 54 prefix checks.
+6. **D**: background tasks, and **G.1**: the model builder (discussions
+   and feeds first), at the same time.
+7. **G.2**: man pages, info, tldr, DevDocs, arXiv, help.
+8. **E.1**: `History`, `Loader`, `Outline` out of `App`.
+9. Decide on E.2 (`Search`, `FeedView`, `View`).
 
 ---
 
@@ -73,10 +81,9 @@ which neither kind of test drives.
   program in a pty with its own `TOMES_HOME` (and `library.toml`,
   `config.toml`), press keys, wait for text on the screen, read the
   screen; a local HTTP server that serves `tests/fixtures/` (books, a
-  feed, a Hacker News answer, Wikipedia search answers) with a switch for
-  "slow" and "offline", and the program pointed at it (a `TOMES_*`
-  setting for the base addresses of the web sources, used only in tests;
-  or config keys, if that's cleaner).
+  feed) with a switch for "slow" and "offline". What comes from fixed
+  addresses (Hacker News, Wikipedia's search) comes from the cache in the
+  test's `TOMES_HOME`: written fresh before the test, it isn't fetched.
 - `tests/startup.rs` moves onto the harness.
 - Flows:
   - opening: a book from the library, with `:open`, a missing one, Esc
