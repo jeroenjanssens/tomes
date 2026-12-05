@@ -1074,7 +1074,19 @@ pub fn mathml_tex(node: NodeRef<Node>, el: &Element) -> Option<String> {
         None => t,
     };
     let t = t.strip_prefix("\\displaystyle").map(str::trim).unwrap_or(t);
-    (!t.is_empty()).then(|| t.to_string())
+    if t.is_empty() {
+        return None;
+    }
+    // If the alttext uses paper-specific macros that unimath/MathJax don't
+    // know, fall back to building TeX from the MathML element (LaTeXML expands
+    // custom macros in the MathML even when the alttext still has them raw).
+    if !crate::formats::mathml::all_commands_known(t) {
+        let from_mathml = crate::formats::mathml::mathml_to_tex(node);
+        if !from_mathml.is_empty() {
+            return Some(from_mathml);
+        }
+    }
+    Some(t.to_string())
 }
 
 #[cfg(test)]

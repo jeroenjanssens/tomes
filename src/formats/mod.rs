@@ -13,6 +13,7 @@ pub mod html;
 mod jupyterbook;
 mod man;
 pub mod markdown;
+pub mod mathml;
 mod mdbook;
 pub mod quarto;
 mod sphinx;

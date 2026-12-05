@@ -2688,6 +2688,62 @@ fn an_arxiv_paper() {
 }
 
 #[test]
+fn umap_paper_macros_resolved_from_mathml() {
+    // arXiv paper 1802.03426 (UMAP) uses paper-specific macros like \colim, \Real,
+    // \FinReal, and \FinSing in its LaTeX alttext, but LaTeXML expands these in
+    // the MathML: <mo>colim</mo>, <mi>𝖱𝖾𝖺𝗅</mi>, etc.  The fallback must use
+    // the MathML when the alttext has unknown commands.
+    let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/arxiv").join(f)).unwrap();
+    let html = crate::arxiv::tidy_html(&read("umap.html"), "1802.03426").unwrap();
+    let fmt = crate::formats::detect(&scraper::Html::parse_document(&html));
+    assert_eq!(fmt.name(), "arXiv");
+    let page = crate::formats::parse_page("umap.html", &html, fmt);
+
+    // Known commands: alttext is used as-is
+    let has_math_run = |text: &str| {
+        page.blocks.iter().any(|b| match b {
+            Block::Para(runs) => runs.iter().any(|r| r.style.math && r.text == text),
+            _ => false,
+        })
+    };
+    assert!(
+        has_math_run(r"\frac{\pi^{n/2}}{\Gamma(n/2+1)}"),
+        "frac formula (all-known commands) should use alttext: {:?}",
+        page.blocks
+    );
+    assert!(has_math_run(r"\mathbb{R}^{n}"), r"\mathbb{{R}}^{{n}} (all-known) should use alttext: {:?}", page.blocks);
+
+    // \colim (unknown) → \operatorname{colim} from MathML, as display math
+    assert!(
+        page.blocks.iter().any(|b| matches!(b, Block::Math(t) if t.starts_with(r"\operatorname{colim}"))),
+        "colim display math not resolved from MathML: {:?}",
+        page.blocks
+    );
+
+    // \Real (unknown) → \mathsf{Real} from MathML
+    assert!(has_math_run(r"\mathsf{Real}"), r"\Real not resolved from MathML: {:?}", page.blocks);
+
+    // \FinReal (unknown) → \mathsf{FinReal} from MathML
+    assert!(has_math_run(r"\mathsf{FinReal}"), r"\FinReal not resolved from MathML: {:?}", page.blocks);
+
+    // The heading "Proof that \FinReal and \FinSing are adjoint" must not contain
+    // raw paper-specific macros — they should be resolved to \mathsf from MathML
+    for block in &page.blocks {
+        if let Block::Heading { runs, .. } = block {
+            for run in runs {
+                if run.style.math {
+                    assert!(
+                        !run.text.contains("\\FinReal") && !run.text.contains("\\FinSing"),
+                        "heading math run still has raw macro (should be \\mathsf): {:?}",
+                        run.text
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn g3_arxiv_abstract_page() {
     use crate::source::Source;
     crate::config::with_test_home(|home| {
