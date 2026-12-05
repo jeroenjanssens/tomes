@@ -46,6 +46,9 @@ pub struct Reader {
     child: Box<dyn Child + Send + Sync>,
     _master: Box<dyn MasterPty + Send>,
     pub started: Instant,
+    /// When a lone Esc was sent: a key right after it would read as Alt and
+    /// that key, so the next one waits
+    last_esc: Option<Instant>,
 }
 
 impl Reader {
@@ -87,6 +90,7 @@ impl Reader {
             child,
             _master: pair.master,
             started,
+            last_esc: None,
         }
     }
 
@@ -151,14 +155,23 @@ impl Reader {
 
     /// Send bytes to the program's standard input (key presses).
     pub fn press(&mut self, keys: &str) {
-        self.writer.write_all(keys.as_bytes()).unwrap();
-        self.writer.flush().unwrap();
+        self.press_raw(keys.as_bytes());
     }
 
-    /// Send raw bytes.
+    /// Send raw bytes. A lone Esc is followed by a pause before the next
+    /// bytes (as a terminal tells Esc from Alt: by the time in between).
     pub fn press_raw(&mut self, bytes: &[u8]) {
+        const GAP: Duration = Duration::from_millis(150);
+        if let Some(t) = self.last_esc.take() {
+            if let Some(left) = GAP.checked_sub(t.elapsed()) {
+                std::thread::sleep(left);
+            }
+        }
         self.writer.write_all(bytes).unwrap();
         self.writer.flush().unwrap();
+        if bytes == b"\x1b" {
+            self.last_esc = Some(Instant::now());
+        }
     }
 
     /// Wait for the program to exit, returning its exit code or `None` on timeout.
