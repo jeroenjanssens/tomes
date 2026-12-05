@@ -231,7 +231,9 @@ of the Feeds tab, below "All unread". `feeds:starred` opens it directly.
 **Script feeds**: `url = "exec:~/bin/myfeed"` runs the script and uses its
 stdout as the feed (RSS, Atom, or JSON Feed). The output is cached like any
 fetched feed (refreshed after an hour, or with `g r`). If the script fails,
-the most recent cached copy is shown.
+the most recent cached copy is shown. A script runs only from a
+`[[feed]]` in your own `library.toml`, never from the list on the website
+or from a link.
 
 ```toml
 [[feed]]

@@ -290,7 +290,8 @@ pub fn books() -> (Vec<Entry>, Vec<String>) {
         }
     };
     let base = cached().unwrap_or_else(|| parse(BUILT_IN, "library.toml"));
-    for e in base.books {
+    // A script as a feed comes only from your own list
+    for e in base.books.into_iter().filter(|e| !e.url.starts_with(crate::feed::EXEC_PREFIX)) {
         add(&mut books, e);
     }
     let mut warnings = Vec::new();
@@ -308,6 +309,11 @@ pub fn books() -> (Vec<Entry>, Vec<String>) {
         }
     }
     (books, warnings)
+}
+
+/// Whether a book or feed is in your own library.toml
+pub fn in_your_list(url: &str) -> bool {
+    books().0.iter().any(|e| e.mine && e.url == url)
 }
 
 /// Fetch the list from the website in the background, when the cached copy

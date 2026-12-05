@@ -475,6 +475,11 @@ fn load(url: &str, site: Option<crate::news::Site>, refresh: bool) -> anyhow::Re
         Some(s) => crate::news::fetch(s),
         None => {
             if let Some(cmd) = url.strip_prefix(EXEC_PREFIX) {
+                // A program runs only when you put it in your own list (not
+                // because a list from the web, or a link, has it)
+                if !crate::library::in_your_list(url) {
+                    anyhow::bail!("{url}: a script runs only from a [[feed]] in your library.toml");
+                }
                 exec_feed(cmd)
             } else {
                 crate::source::http_get(url).ok().and_then(|d| parse(&d))
@@ -1252,6 +1257,13 @@ mod tests {
         assert_eq!(parsed.len(), 3, "all three feeds round-trip");
         let tech_feeds: Vec<_> = parsed.iter().filter(|(_, _, tags)| tags.contains(&"Tech".to_string())).collect();
         assert_eq!(tech_feeds.len(), 2, "two feeds tagged Tech");
+    }
+
+    #[test]
+    fn a_script_not_in_your_list_does_not_run() {
+        // (as from the list on the website, or a link): nothing runs
+        let err = load("exec:/bin/echo tomes-should-not-run", None, true).unwrap_err().to_string();
+        assert!(err.contains("library.toml"), "{err}");
     }
 
     #[test]
