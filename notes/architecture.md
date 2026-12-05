@@ -90,39 +90,38 @@ external content. `clipboard.rs`, `cmdhelp.rs`, `notes.rs` are utilities.
 Ranked: **Now** means it is in the way of PLAN.md work or is easy with high
 payoff; **Later** means it is worth doing but not urgent.
 
-### 1. Split `cli.rs` — Now
+### 1. Split `cli.rs` — Done
 
-`cli.rs` (1453 lines) does three things: parse arguments, run non-reader
+`cli.rs` (1453 lines) did three things: parse arguments, run non-reader
 subcommands, and run the main event loop (`run()`). The event loop alone is
 ~600 lines. The upcoming search-with-scopes work (PLAN.md D) adds more logic
 to `run()`.
 
-Split: a `runner.rs` or `app/runner.rs` for the event loop; `cli.rs` keeps
-argument parsing and the subcommands. The event loop takes a built `App` and
-returns. (`tests/startup.rs` runs the whole program in a pty, so it doesn't depend on
-where the loop lives.)
+Split: `src/reader.rs` now holds the event loop, terminal setup, image picker,
+and `no_query` / `detect_dark`; `cli.rs` keeps argument parsing and subcommands.
+Snapshot before and after identical.
 
-### 2. Split `libpage.rs` — Now
+### 2. Split `libpage.rs` — Done
 
-`libpage.rs` (1376 lines) mixes the library page's state machine, drawing,
-and mouse handling, all in one file. The sources setting (PLAN.md H), DevDocs'
-versions (I), and the feed features (B) all change it; it is hard to work
-on in parallel in separate worktrees in its current state.
+`libpage.rs` (1376 lines) mixed the library page's state machine, drawing,
+and mouse handling, all in one file.
 
-Split along the same line as `app.rs` / `ui.rs`: a `libpage/mod.rs` for
-state and logic, and a `libpage/draw.rs` for drawing. Mouse handling can go
-in `libpage/mouse.rs`. The drawing functions already take `&Library` and a
-ratatui `Buffer`; they do not mutate state. The split is mechanical and
-low-risk.
+Split: `libpage/mod.rs` has state and logic, `libpage/draw.rs` has drawing
+(`draw`, `draw_list`, `draw_footer`, `draw_grid`, `generated_cover`, `wrap`,
+`Grid`, `draw_chooser`), `libpage/mouse.rs` has mouse handling. `looks_like_location`
+stays in `mod.rs` (called by both key handling and draw). Snapshot before and after identical.
 
-### 3. Layout of `Block::Comment` will make `layout.rs` larger — Now
+### 3. Layout of `Block::Comment` will make `layout.rs` larger — Done
 
-`layout.rs` is already 1727 lines. PLAN.md A adds `Block::Comment` with
+`layout.rs` was 1727 lines. PLAN.md A adds `Block::Comment` with
 per-level guide lines, folding, and an outline entry per comment. That adds
-roughly 100–150 lines to `layout.rs`. Before starting on that work, extract
-table layout (around `layout_table`, ~200 lines) and code-block layout (~120
-lines) into `layout/table.rs` and `layout/code.rs` to keep the file
+roughly 100–150 lines to `layout.rs`. Table layout and code-block layout
+have been extracted into `layout/table.rs` and `layout/code.rs` to keep the file
 manageable.
+
+`layout/table.rs`: `fn table`, `RuleChars`, `TableChars`, `table_chars`, `rule_chars`.
+`layout/code.rs`: `fn add_buttons`, `fn term`. `BoxChars` and `box_chars` stay in
+`mod.rs` (used by `block()` for headings and callouts). Snapshot before and after identical.
 
 ### 4. The `action` function in `app/keys.rs` — Later
 
