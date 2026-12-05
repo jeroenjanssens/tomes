@@ -72,6 +72,9 @@ The reader:
 
 Discussions:
 
+- **Blank line before each reply**: each reply's author line is preceded by
+  a blank line that continues the guide lines from its parent, separating it
+  from the comment or body text above.
 - **Threads**: Hacker News, Lobsters, and Slashdot discussions look like
   they do on the site: every comment the same (not replies in quotes),
   with an author line (the story's submitter stands out, the time, the

@@ -25,6 +25,30 @@ impl<'a> Builder<'a> {
         // Count total hidden comments when folded
         let hidden_count = count_comment_children(replies);
 
+        // Build the guide-line prefix segments for this depth (needed below)
+        let guide_char = self.props(Element::CommentGuide).bar.clone().unwrap_or_else(|| "│".to_string());
+        let prefix_segs: Vec<Seg> = build_guide_segs(visual_depth, &guide_char);
+
+        // Blank separator line before each reply (depth > 0), with guide lines
+        // continuing. Emitted before the heading/units registration so that
+        // the registered line index points at the author line, not this blank.
+        if depth > 0 {
+            let mut blank = build_guide_segs(visual_depth, &guide_char);
+            blank.push(Seg::new(" ".to_string(), Role::Text));
+            let prefix_w: usize = prefix_segs.iter().map(|s| s.width()).sum();
+            self.out.lines.push(Line {
+                segs: blank,
+                fill: None,
+                nowrap: false,
+                prefix_w,
+                unit: self.cur_unit,
+                target: None,
+                image: None,
+                heading: None,
+                edge: None,
+            });
+        }
+
         // Register as a heading entry (for outline, ]]/ navigation)
         let unit = self.cur_unit;
         let hidx = self.out.headings.len();
@@ -41,9 +65,6 @@ impl<'a> Builder<'a> {
         });
         self.out.units.entry(unit).or_insert(self.out.lines.len());
 
-        // Build the guide-line prefix segments for this depth
-        let guide_char = self.props(Element::CommentGuide).bar.clone().unwrap_or_else(|| "│".to_string());
-        let prefix_segs: Vec<Seg> = build_guide_segs(visual_depth, &guide_char);
         let prefix_w: usize = prefix_segs.iter().map(|s| s.width()).sum();
 
         // Build the author line
@@ -101,13 +122,6 @@ impl<'a> Builder<'a> {
         if !folded {
             // Body: indented with guide lines
             let body_prefix: Vec<Seg> = build_guide_segs(visual_depth, &guide_char);
-            let _body_prefix_w: usize = body_prefix.iter().map(|s| s.width()).sum();
-            if !body.is_empty() {
-                // Blank guide line separator before body
-                let mut sep = body_prefix.clone();
-                sep.push(Seg::new(" ".to_string(), Role::Text));
-                // Don't add extra blank line - let paragraphs handle spacing
-            }
             {
                 let mut child = ctx.child(body_prefix.clone(), body_prefix.clone());
                 child.text_role = Role::Text;

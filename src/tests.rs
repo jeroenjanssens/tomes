@@ -2209,6 +2209,48 @@ fn comment_layout_guide_lines_and_depth() {
 }
 
 #[test]
+fn reply_has_blank_guide_line_before_author() {
+    // Replies (depth > 0) must have a blank guide-line just before their
+    // author line. Top-level comment author lines must NOT have a guide
+    // segment on the line immediately before them.
+    let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();
+    let sd = crate::news::parse_slashdot(&read("slashdot-comments.html"));
+    let page = discussion_page(crate::news::discussion_blocks(&sd));
+    let l = lay(&page, 80);
+
+    // thephydes is top-level; lawnboy is a depth-1 reply.
+    let level1 = l.headings.iter().find(|h| h.title.contains("thephydes")).unwrap();
+    let level2 = l.headings.iter().find(|h| h.title.contains("lawnboy")).unwrap();
+
+    // thephydes is top-level: no guide segment on the line just before it
+    if level1.line > 0 {
+        let prev = &l.lines[level1.line - 1];
+        assert!(
+            !prev.segs.iter().any(|s| matches!(s.role, crate::theme::Role::CommentGuide(_))),
+            "line before top-level comment must have no guide segments"
+        );
+    }
+
+    // lawnboy is a reply: the line immediately before its author line is a blank
+    // guide-line with guide segments at the reply's depth
+    assert!(level2.line > 0, "reply should not be first line");
+    let blank = &l.lines[level2.line - 1];
+    let has_guide = blank.segs.iter().any(|s| matches!(s.role, crate::theme::Role::CommentGuide(_)));
+    // "visually blank" means no author/meta/fold content — only guide chars and spaces
+    let has_content = blank.segs.iter().any(|s| {
+        matches!(
+            s.role,
+            crate::theme::Role::CommentAuthor
+                | crate::theme::Role::CommentOp
+                | crate::theme::Role::CommentMeta
+                | crate::theme::Role::CommentFold
+        )
+    });
+    assert!(has_guide, "blank line before reply should have guide segments");
+    assert!(!has_content, "line before reply's author line should carry no author/meta/fold content");
+}
+
+#[test]
 fn comment_fold_marker_plus_n() {
     // Fold a comment that has 1 reply → shows [+1]
     let read = |f: &str| std::fs::read_to_string(root().join("tests/fixtures/news").join(f)).unwrap();

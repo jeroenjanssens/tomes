@@ -339,9 +339,10 @@ are in the library under Feeds, with how many stories you haven't read.
 Lobsters reads the same way, with its points, tags, and comments.
 
 **Threads**: each comment is indented under its parent, with a vertical
-guide line on the left. The original poster's comments are highlighted. The
-outline shows the top-level comments with their reply counts, the path to
-the comment you're reading, and its direct replies.
+guide line on the left. The original poster's comments are highlighted. Each
+reply has a blank line before its author line, to separate it from the
+comment above. The outline shows the top-level comments with their reply
+counts, the path to the comment you're reading, and its direct replies.
 
 **Folding**: `za` or a click on the author line folds or unfolds a comment
 and all its replies. `[–]` on the author line means it is open; `[+N]`
