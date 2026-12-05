@@ -2510,6 +2510,41 @@ fn a_devdocs_doc() {
 }
 
 #[test]
+fn g3_devdocs_index_pages() {
+    use crate::source::Source;
+    let source = crate::devdocs::DocSource::from_dir(&root().join("tests/fixtures/devdocs/demo")).unwrap();
+
+    let text_lines = |page: &Page| {
+        lay(page, 100)
+            .lines
+            .iter()
+            .map(|l| l.text().trim().to_string())
+            .filter(|l| !l.is_empty() && !l.chars().all(|c| c == '━'))
+            .collect::<Vec<_>>()
+    };
+
+    // index.html: model page and HTML-round-trip page must show the same text.
+    let model_index = source.page("index.html").expect("model index page");
+    let html_index = source.read("index.html").expect("HTML index");
+    let html_str = String::from_utf8_lossy(&html_index);
+    let doc = scraper::Html::parse_document(&html_str);
+    let old_index = crate::formats::parse_page("index.html", &html_str, crate::formats::detect(&doc));
+    assert_eq!(text_lines(&model_index), text_lines(&old_index), "index.html model vs HTML differ");
+
+    // types/tutorial.html: model page and HTML-round-trip page must show the same text.
+    let model_type = source.page("types/tutorial.html").expect("model types/tutorial page");
+    let html_type = source.read("types/tutorial.html").expect("HTML types/tutorial");
+    let html_type_str = String::from_utf8_lossy(&html_type);
+    let doc2 = scraper::Html::parse_document(&html_type_str);
+    let old_type = crate::formats::parse_page("types/tutorial.html", &html_type_str, crate::formats::detect(&doc2));
+    assert_eq!(text_lines(&model_type), text_lines(&old_type), "types/tutorial.html model vs HTML differ");
+
+    // Links from index point to type pages; links from type page point to entry pages
+    assert!(model_index.links.iter().any(|l| l.href == "types/tutorial.html"), "tutorial type link missing");
+    assert!(model_type.links.iter().any(|l| l.href.contains("tutorial/index.html")), "tutorial entry link missing");
+}
+
+#[test]
 fn the_outline_stays_where_the_mouse_scrolled_it() {
     use crossterm::event::{KeyModifiers, MouseEvent, MouseEventKind};
     let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);

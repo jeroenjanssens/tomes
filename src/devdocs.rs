@@ -11,6 +11,8 @@ use std::time::Duration;
 
 use serde::Deserialize;
 
+use crate::model::build::{linked, PageBuilder};
+use crate::model::{Block, Run, Style};
 use crate::source::Source;
 
 /// Locations like `devdocs:python~3.14`
@@ -398,6 +400,12 @@ fn slug(s: &str) -> String {
     s.chars().map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '-' }).collect()
 }
 
+/// Decode HTML entities like `&copy;` → `©`
+fn decode_html(s: &str) -> String {
+    let doc = scraper::Html::parse_fragment(s);
+    doc.root_element().text().collect()
+}
+
 impl Source for DocSource {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
         if path == "index.html" {
@@ -450,6 +458,58 @@ impl Source for DocSource {
         // Links relative to the page's folder stay that way
         Some(self.page(key.rsplit('/').next().unwrap_or(key), "", &link_pages(html)))
     }
+    fn page(&self, path: &str) -> Option<crate::model::Page> {
+        if path == "index.html" {
+            let mut pb = PageBuilder::new(path);
+            pb = pb.h(1, self.meta.title());
+            let mut items = Vec::new();
+            for t in self.types() {
+                let pages = self.pages_of(&t);
+                if pages.is_empty() {
+                    continue;
+                }
+                let tp = format!("types/{}.html", slug(&t));
+                let idx = pb.internal(&tp);
+                let runs = vec![linked(&t, idx), Run::plain(format!(": {} pages", pages.len()))];
+                items.push(vec![Block::Para(runs)]);
+            }
+            pb = pb.list(false, items);
+            if let Some(a) = &self.meta.attribution {
+                pb = pb.para(vec![Run {
+                    text: decode_html(a),
+                    style: Style { italic: true, ..Default::default() },
+                    link: None,
+                }]);
+                pb = pb.para(vec![Run {
+                    text: "From DevDocs (devdocs.io)".to_string(),
+                    style: Style { italic: true, ..Default::default() },
+                    link: None,
+                }]);
+            }
+            return Some(pb.build());
+        }
+        if let Some(t) = path.strip_prefix("types/").and_then(|p| p.strip_suffix(".html")) {
+            let kind = self.types().into_iter().find(|k| slug(k) == t)?;
+            let mut pb = PageBuilder::new(path);
+            pb = pb.h(1, &kind);
+            let mut items = Vec::new();
+            for e in self.index.entries.iter().filter(|e| e.kind == kind) {
+                let (p, a) = page_of(&e.path);
+                let href = match a {
+                    Some(a) => format!("../{p}#{a}"),
+                    None => format!("../{p}"),
+                };
+                let idx = pb.internal(&href);
+                let name_run =
+                    Run { text: e.name.clone(), style: Style { code: true, ..Default::default() }, link: Some(idx) };
+                items.push(vec![Block::Para(vec![name_run])]);
+            }
+            pb = pb.list(false, items);
+            return Some(pb.build());
+        }
+        None
+    }
+
     fn key(&self) -> String {
         format!("{PREFIX}{}", self.meta.slug)
     }
