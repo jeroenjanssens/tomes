@@ -41,6 +41,14 @@ terminal_position = "auto"    # the terminal in the reader: "auto", "bottom", or
 cache_days = 7                # read from the cache this long, then check the web (0: always)
 # library_url = "https://tomes.jeroenjanssens.com/library.toml"   # "" never fetches the list
 
+# ── Sources ─────────────────────────────────────────────────────────────
+# No [sources]: all on. `include`: only those listed. `exclude`: all but those.
+# Names: books, gutenberg, standard-ebooks, feeds, hacker-news, lobsters,
+#   slashdot, wikipedia, arxiv, github, devdocs, man, info, tldr, help
+# [sources]
+# include = ["books", "wikipedia", "man", "tldr", "devdocs", "github"]
+# exclude = ["hacker-news", "slashdot", "lobsters"]
+
 [keys]                        # actions and their keys, e.g. next-chapter = ["ctrl-n", "g t"]
 
 # ════════════════════════════════════════════════════════════════════════

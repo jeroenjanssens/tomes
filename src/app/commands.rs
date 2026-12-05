@@ -21,6 +21,10 @@ impl App {
             "refresh" => self.refresh_book(),
             "reload" => self.reload_config(),
             "info" if !arg.is_empty() => {
+                if !crate::config::enabled(crate::config::Service::Info) {
+                    self.toast("info is off (sources in config.toml)");
+                    return;
+                }
                 self.open_book(&format!("{}{arg}", crate::info::PREFIX));
             }
             "info" => {
@@ -40,6 +44,10 @@ impl App {
                 None => self.toast(format!("No chapter {arg:?}")),
             },
             "man" if !arg.is_empty() => {
+                if !crate::config::enabled(crate::config::Service::Man) {
+                    self.toast("man is off (sources in config.toml)");
+                    return;
+                }
                 let spec = arg.split_whitespace().rev().collect::<Vec<_>>();
                 let spec = match spec.as_slice() {
                     [name, section] => format!("{name}.{section}"),
@@ -48,6 +56,10 @@ impl App {
                 self.open_man(&spec);
             }
             "man" => {
+                if !crate::config::enabled(crate::config::Service::Man) {
+                    self.toast("man is off (sources in config.toml)");
+                    return;
+                }
                 self.open_book(crate::man::PREFIX);
             }
             "save" | "w" | "write" => self.save_settings(),
@@ -56,25 +68,49 @@ impl App {
                 let note = arg.trim();
                 self.highlight(a, b, Some(note.to_string()).filter(|n| !n.is_empty()));
             }
-            "hn" => match crate::news::hn_list(arg.trim()) {
-                Some(url) => {
-                    self.open_book(&url);
+            "hn" => {
+                if !crate::config::enabled(crate::config::Service::HackerNews) {
+                    self.toast("Hacker News is off (sources in config.toml)");
+                    return;
                 }
-                None => self.toast("Lists of Hacker News: top, new, ask, show"),
-            },
+                match crate::news::hn_list(arg.trim()) {
+                    Some(url) => self.open_book(&url),
+                    None => self.toast("Lists of Hacker News: top, new, ask, show"),
+                }
+            }
             "slashdot" => {
+                if !crate::config::enabled(crate::config::Service::Slashdot) {
+                    self.toast("Slashdot is off (sources in config.toml)");
+                    return;
+                }
                 self.open_book("https://slashdot.org/");
             }
             "lobsters" => {
+                if !crate::config::enabled(crate::config::Service::Lobsters) {
+                    self.toast("Lobsters is off (sources in config.toml)");
+                    return;
+                }
                 self.open_book("https://lobste.rs/");
             }
             "arxiv" if !arg.is_empty() => {
+                if !crate::config::enabled(crate::config::Service::Arxiv) {
+                    self.toast("arXiv is off (sources in config.toml)");
+                    return;
+                }
                 self.open_book(&format!("{}{}", crate::arxiv::PREFIX, arg.trim()));
             }
             "wikipedia" | "wp" | "wiki" if !arg.is_empty() => {
+                if !crate::config::enabled(crate::config::Service::Wikipedia) {
+                    self.toast("Wikipedia is off (sources in config.toml)");
+                    return;
+                }
                 self.open_book(&format!("{}{}", crate::wikipedia::PREFIX, arg.trim()));
             }
             "doc" | "docs" if !arg.is_empty() => {
+                if !crate::config::enabled(crate::config::Service::Devdocs) {
+                    self.toast("DevDocs is off (sources in config.toml)");
+                    return;
+                }
                 // `:doc open` (the doc that fits), `:doc python open`
                 let (doc, name) = match arg.split_once(char::is_whitespace) {
                     Some((d, n))
@@ -89,13 +125,27 @@ impl App {
                 self.doc_lookup(&[name], doc);
             }
             "doc" | "docs" => {
+                if !crate::config::enabled(crate::config::Service::Devdocs) {
+                    self.toast("DevDocs is off (sources in config.toml)");
+                    return;
+                }
                 self.open_library();
                 if let Mode::Library(lib) = &mut self.mode {
                     lib.section = crate::libpage::Section::Docs;
                 }
             }
-            "tldr" if !arg.is_empty() => self.open_tldr(arg),
+            "tldr" if !arg.is_empty() => {
+                if !crate::config::enabled(crate::config::Service::Tldr) {
+                    self.toast("tldr is off (sources in config.toml)");
+                    return;
+                }
+                self.open_tldr(arg);
+            }
             "tldr" => {
+                if !crate::config::enabled(crate::config::Service::Tldr) {
+                    self.toast("tldr is off (sources in config.toml)");
+                    return;
+                }
                 self.open_book(crate::tldr::PREFIX);
             }
             "tool" => match self.book.tool(arg) {
@@ -236,6 +286,10 @@ impl App {
             "sidebar" | "outline" => self.action(Action::ToggleSidebar, None),
             // `:help rg`: its --help; `:help` alone: the keys
             "help" | "h" if !arg.is_empty() => {
+                if !crate::config::enabled(crate::config::Service::Help) {
+                    self.toast("help is off (sources in config.toml)");
+                    return;
+                }
                 self.open_book(&format!("{}{}", crate::cmdhelp::PREFIX, arg.trim()));
             }
             "help" | "h" | "keys" => self.mode = Mode::Help { scroll: 0 },
@@ -264,7 +318,7 @@ impl App {
     }
 }
 
-const COMMANDS: &[&str] = &[
+const ALL_COMMANDS: &[&str] = &[
     "quit",
     "note",
     "toc",
@@ -307,6 +361,33 @@ const COMMANDS: &[&str] = &[
     "copy",
 ];
 
+/// Commands that require a service; filtered out when it's off
+const SOURCE_COMMANDS: &[(&str, crate::config::Service)] = &[
+    ("man", crate::config::Service::Man),
+    ("tldr", crate::config::Service::Tldr),
+    ("doc", crate::config::Service::Devdocs),
+    ("hn", crate::config::Service::HackerNews),
+    ("slashdot", crate::config::Service::Slashdot),
+    ("lobsters", crate::config::Service::Lobsters),
+    ("wikipedia", crate::config::Service::Wikipedia),
+    ("arxiv", crate::config::Service::Arxiv),
+    ("info", crate::config::Service::Info),
+    ("help", crate::config::Service::Help),
+];
+
+fn enabled_commands() -> Vec<&'static str> {
+    ALL_COMMANDS
+        .iter()
+        .filter(|&&c| {
+            SOURCE_COMMANDS
+                .iter()
+                .find(|(cmd, _)| *cmd == c)
+                .is_none_or(|(_, svc)| crate::config::enabled(*svc))
+        })
+        .copied()
+        .collect()
+}
+
 pub(crate) fn complete_command(input: &str) -> Option<String> {
     if let Some(prefix) = input.strip_prefix("style ") {
         let names: Vec<String> =
@@ -335,7 +416,8 @@ pub(crate) fn complete_command(input: &str) -> Option<String> {
     if input.contains(' ') {
         return None;
     }
-    let m: Vec<&&str> = COMMANDS.iter().filter(|c| c.starts_with(input)).collect();
+    let commands = enabled_commands();
+    let m: Vec<&&str> = commands.iter().filter(|c| c.starts_with(input)).collect();
     if m.len() == 1 {
         return Some(format!("{} ", m[0]));
     }

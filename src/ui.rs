@@ -1189,6 +1189,12 @@ impl App {
         for (title, actions) in groups {
             out.push((format!("# {title}"), String::new()));
             for a in *actions {
+                // Skip actions whose service is off
+                if let Some(svc) = crate::keys::action_service(*a) {
+                    if !crate::config::enabled(svc) {
+                        continue;
+                    }
+                }
                 let keys = self.keymap.keys_for(*a);
                 if keys.is_empty() {
                     continue;

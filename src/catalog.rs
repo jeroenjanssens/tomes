@@ -35,11 +35,14 @@ fn encode(q: &str) -> String {
 }
 
 /// Both catalogs, searched at the same time; Standard Ebooks' (fewer, and
-/// carefully made) first
+/// carefully made) first. Skips a catalog when its source is off.
 pub fn search(query: &str) -> Vec<Entry> {
+    use crate::config::{enabled, Service};
+    let do_se = enabled(Service::StandardEbooks);
+    let do_pg = enabled(Service::Gutenberg);
     let q = query.to_string();
-    let se = std::thread::spawn(move || standard_ebooks(&q));
-    let pg = gutenberg(query);
+    let se = std::thread::spawn(move || if do_se { standard_ebooks(&q) } else { Vec::new() });
+    let pg = if do_pg { gutenberg(query) } else { Vec::new() };
     let mut out = se.join().unwrap_or_default();
     out.extend(pg);
     out

@@ -2178,3 +2178,170 @@ fn back_and_forward_across_books_and_the_library() {
     }
     assert_ne!(app.book.source.key(), dsatcl, "forward to the other book");
 }
+
+// --- Sources (H) ---
+
+mod sources {
+    use crate::config::State;
+    use crate::config::{enabled, set_enabled, Service, Sources};
+    use crate::libpage::{Library, Section};
+    use std::sync::Mutex;
+
+    // Serialize tests that mutate the global ENABLED flags
+    static LOCK: Mutex<()> = Mutex::new(());
+
+    fn all_on() -> Sources {
+        Sources::default()
+    }
+
+    fn include_only(names: &[&str]) -> Sources {
+        Sources { include: Some(names.iter().map(|n| Service::from_name(n).unwrap()).collect()), exclude: Vec::new() }
+    }
+
+    fn exclude_these(names: &[&str]) -> Sources {
+        Sources { include: None, exclude: names.iter().map(|n| Service::from_name(n).unwrap()).collect() }
+    }
+
+    fn apply(s: &Sources) {
+        set_enabled(s);
+    }
+
+    #[test]
+    fn no_sources_all_on() {
+        let s = all_on();
+        for &svc in Service::ALL {
+            assert!(s.is_enabled(svc), "{} should be on with no [sources]", svc.name());
+        }
+    }
+
+    #[test]
+    fn include_only_those() {
+        let s = include_only(&["books", "wikipedia", "man"]);
+        assert!(s.is_enabled(Service::Books));
+        assert!(s.is_enabled(Service::Wikipedia));
+        assert!(s.is_enabled(Service::Man));
+        // A source not in include is off
+        assert!(!s.is_enabled(Service::HackerNews));
+        assert!(!s.is_enabled(Service::Devdocs));
+        assert!(!s.is_enabled(Service::Tldr));
+    }
+
+    #[test]
+    fn exclude_all_but_those() {
+        let s = exclude_these(&["hacker-news", "slashdot"]);
+        // Everything except the excluded ones
+        assert!(s.is_enabled(Service::Books));
+        assert!(s.is_enabled(Service::Wikipedia));
+        assert!(!s.is_enabled(Service::HackerNews));
+        assert!(!s.is_enabled(Service::Slashdot));
+        assert!(s.is_enabled(Service::Lobsters)); // not excluded
+    }
+
+    #[test]
+    fn both_include_and_exclude() {
+        // include wins first, then exclude removes from it
+        let s = Sources {
+            include: Some(vec![Service::Books, Service::HackerNews, Service::Wikipedia]),
+            exclude: vec![Service::HackerNews],
+        };
+        assert!(s.is_enabled(Service::Books));
+        assert!(s.is_enabled(Service::Wikipedia));
+        assert!(!s.is_enabled(Service::HackerNews)); // in exclude
+        assert!(!s.is_enabled(Service::Man)); // not in include
+    }
+
+    #[test]
+    fn wrong_name_in_toml_is_an_error() {
+        let bad = "[sources]\ninclude = [\"books\", \"not-a-source\"]\n";
+        let result: Result<crate::config::Config, _> = toml::from_str(bad);
+        assert!(result.is_err(), "unknown source name should fail to parse");
+    }
+
+    #[test]
+    fn enabled_flag_set_at_startup() {
+        let _guard = LOCK.lock().unwrap();
+        // All on (default)
+        apply(&all_on());
+        for &svc in Service::ALL {
+            assert!(enabled(svc), "{} should be on", svc.name());
+        }
+
+        // Include only wikipedia
+        apply(&include_only(&["wikipedia"]));
+        assert!(enabled(Service::Wikipedia));
+        assert!(!enabled(Service::HackerNews));
+        assert!(!enabled(Service::Man));
+
+        // Restore
+        apply(&all_on());
+        assert!(enabled(Service::Man));
+    }
+
+    #[test]
+    fn library_without_devdocs_has_no_docs_tab() {
+        let _guard = LOCK.lock().unwrap();
+        apply(&exclude_these(&["devdocs"]));
+        assert!(!Section::Docs.is_visible(), "Docs tab should be hidden when devdocs is off");
+        assert!(!Section::visible().contains(&Section::Docs));
+        // Restore
+        apply(&all_on());
+    }
+
+    #[test]
+    fn library_without_hacker_news_has_no_hn_feed() {
+        let _guard = LOCK.lock().unwrap();
+        apply(&exclude_these(&["hacker-news"]));
+        let state = State::default();
+        let lib = Library::new(&state, "", false);
+        let hn_key = format!("{}https://news.ycombinator.com/", crate::feed::PREFIX);
+        let has_hn = lib.feeds.iter().any(|f| f.key.as_deref() == Some(&hn_key));
+        assert!(!has_hn, "Hacker News should not appear in feeds when hacker-news is off");
+        // Lobsters should still be there
+        let lobsters_key = format!("{}https://lobste.rs/", crate::feed::PREFIX);
+        let has_lobsters = lib.feeds.iter().any(|f| f.key.as_deref() == Some(&lobsters_key));
+        assert!(has_lobsters, "Lobsters should still appear");
+        apply(&all_on());
+    }
+
+    #[test]
+    fn library_without_computer_sources_has_no_computer_tab() {
+        let _guard = LOCK.lock().unwrap();
+        apply(&exclude_these(&["man", "info", "tldr"]));
+        assert!(!Section::Computer.is_visible(), "Computer tab hidden when man/info/tldr are all off");
+        assert!(!Section::visible().contains(&Section::Computer));
+        apply(&all_on());
+    }
+
+    #[test]
+    fn hn_address_with_hacker_news_off_opens_as_url_source() {
+        let _guard = LOCK.lock().unwrap();
+        apply(&exclude_these(&["hacker-news"]));
+        let result = crate::source::open_location("https://news.ycombinator.com/");
+        // With hacker-news off, it should open as a plain UrlSource
+        if let Ok(src) = result {
+            let key = src.key();
+            // A UrlSource key is the URL itself; a FeedSource key starts with "feed:"
+            assert!(!key.starts_with("feed:"), "HN address should open as UrlSource when off, got key: {key}");
+        }
+        apply(&all_on());
+    }
+
+    #[test]
+    fn service_names_all_parse() {
+        // Every name in Service::ALL should round-trip
+        for &svc in Service::ALL {
+            let name = svc.name();
+            let parsed = Service::from_name(name);
+            assert_eq!(parsed, Some(svc), "name {name:?} should parse back to the same service");
+        }
+    }
+
+    #[test]
+    fn sources_command_output() {
+        // The names list contains all services
+        let names = Service::names_list();
+        for &svc in Service::ALL {
+            assert!(names.contains(svc.name()), "names_list should contain {}", svc.name());
+        }
+    }
+}

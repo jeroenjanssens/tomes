@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **`[sources]` in the configuration**: choose which sources to use.
+  `include = ["books", "wikipedia", "man", ...]` turns on only those;
+  `exclude = ["hacker-news", "slashdot"]` turns everything off but those.
+  A source that's off isn't offered anywhere and tomes doesn't contact it:
+  its library tabs and entries go, its commands and keys are hidden, and
+  its addresses open as plain web pages. `tomes sources` lists them all
+  with whether each is on. The names: `books`, `gutenberg`,
+  `standard-ebooks`, `feeds`, `hacker-news`, `lobsters`, `slashdot`,
+  `wikipedia`, `arxiv`, `github`, `devdocs`, `man`, `info`, `tldr`, `help`.
 - **Unified navigation history**: `Backspace` goes back (books, chapters,
   the library), `Shift-Backspace` goes forward. Every page you open is
   remembered automatically; `g Backspace` (or `:history`) shows the full

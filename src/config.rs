@@ -8,11 +8,180 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::{Deserialize, Serialize};
 
 use crate::clipboard::Method;
 use crate::theme::ColorMode;
+
+/// One of the named external sources (not the `Source` trait, which books
+/// are read through). These are the names in `[sources] include/exclude`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Service {
+    Books,
+    Gutenberg,
+    StandardEbooks,
+    Feeds,
+    HackerNews,
+    Lobsters,
+    Slashdot,
+    Wikipedia,
+    Arxiv,
+    Github,
+    Devdocs,
+    Man,
+    Info,
+    Tldr,
+    Help,
+}
+
+#[allow(dead_code)]
+impl Service {
+    /// All services, in the order shown by `tomes sources`
+    pub const ALL: &'static [Service] = &[
+        Service::Books,
+        Service::Gutenberg,
+        Service::StandardEbooks,
+        Service::Feeds,
+        Service::HackerNews,
+        Service::Lobsters,
+        Service::Slashdot,
+        Service::Wikipedia,
+        Service::Arxiv,
+        Service::Github,
+        Service::Devdocs,
+        Service::Man,
+        Service::Info,
+        Service::Tldr,
+        Service::Help,
+    ];
+
+    /// The kebab-case name as it appears in the config and in `tomes sources`
+    pub fn name(self) -> &'static str {
+        match self {
+            Service::Books => "books",
+            Service::Gutenberg => "gutenberg",
+            Service::StandardEbooks => "standard-ebooks",
+            Service::Feeds => "feeds",
+            Service::HackerNews => "hacker-news",
+            Service::Lobsters => "lobsters",
+            Service::Slashdot => "slashdot",
+            Service::Wikipedia => "wikipedia",
+            Service::Arxiv => "arxiv",
+            Service::Github => "github",
+            Service::Devdocs => "devdocs",
+            Service::Man => "man",
+            Service::Info => "info",
+            Service::Tldr => "tldr",
+            Service::Help => "help",
+        }
+    }
+
+    /// A one-line description shown in `tomes sources`
+    pub fn what(self) -> &'static str {
+        match self {
+            Service::Books => "curated list of free books (Discover)",
+            Service::Gutenberg => "Project Gutenberg ebook catalog",
+            Service::StandardEbooks => "Standard Ebooks catalog",
+            Service::Feeds => "your feeds (the Feeds tab)",
+            Service::HackerNews => "Hacker News stories and discussions",
+            Service::Lobsters => "Lobsters stories and discussions",
+            Service::Slashdot => "Slashdot news and discussions",
+            Service::Wikipedia => "Wikipedia articles",
+            Service::Arxiv => "arXiv papers",
+            Service::Github => "GitHub repositories",
+            Service::Devdocs => "API docs from DevDocs (the Docs tab)",
+            Service::Man => "man pages on this computer",
+            Service::Info => "Info manuals on this computer",
+            Service::Tldr => "tldr pages",
+            Service::Help => "a command's --help as a page",
+        }
+    }
+
+    /// Parse a name; returns `None` for unknown names
+    pub fn from_name(s: &str) -> Option<Service> {
+        Service::ALL.iter().find(|sv| sv.name() == s).copied()
+    }
+
+    /// All names, comma-separated, for error messages
+    pub fn names_list() -> String {
+        Service::ALL.iter().map(|s| s.name()).collect::<Vec<_>>().join(", ")
+    }
+}
+
+/// Which sources are on (`[sources]` in `config.toml`)
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Sources {
+    /// Only these (sources added in a later version stay off until you add them)
+    pub include: Option<Vec<Service>>,
+    /// All except these (sources added in a later version come on)
+    #[serde(default)]
+    pub exclude: Vec<Service>,
+}
+
+impl Sources {
+    /// Whether `service` is on: in `include` (if set) and not in `exclude`
+    pub fn is_enabled(&self, service: Service) -> bool {
+        let in_include = self.include.as_ref().is_none_or(|inc| inc.contains(&service));
+        let in_exclude = self.exclude.contains(&service);
+        in_include && !in_exclude
+    }
+}
+
+// One AtomicBool per Service variant (15 total). Indexed by Service as usize.
+// We can't derive usize automatically, so we match explicitly.
+static ENABLED: [AtomicBool; 15] = [
+    AtomicBool::new(true), // Books
+    AtomicBool::new(true), // Gutenberg
+    AtomicBool::new(true), // StandardEbooks
+    AtomicBool::new(true), // Feeds
+    AtomicBool::new(true), // HackerNews
+    AtomicBool::new(true), // Lobsters
+    AtomicBool::new(true), // Slashdot
+    AtomicBool::new(true), // Wikipedia
+    AtomicBool::new(true), // Arxiv
+    AtomicBool::new(true), // Github
+    AtomicBool::new(true), // Devdocs
+    AtomicBool::new(true), // Man
+    AtomicBool::new(true), // Info
+    AtomicBool::new(true), // Tldr
+    AtomicBool::new(true), // Help
+];
+
+fn service_index(s: Service) -> usize {
+    match s {
+        Service::Books => 0,
+        Service::Gutenberg => 1,
+        Service::StandardEbooks => 2,
+        Service::Feeds => 3,
+        Service::HackerNews => 4,
+        Service::Lobsters => 5,
+        Service::Slashdot => 6,
+        Service::Wikipedia => 7,
+        Service::Arxiv => 8,
+        Service::Github => 9,
+        Service::Devdocs => 10,
+        Service::Man => 11,
+        Service::Info => 12,
+        Service::Tldr => 13,
+        Service::Help => 14,
+    }
+}
+
+/// Set all service-enabled flags from the configuration, once at start-up
+pub fn set_enabled(sources: &Sources) {
+    for &s in Service::ALL {
+        ENABLED[service_index(s)].store(sources.is_enabled(s), Ordering::Relaxed);
+    }
+}
+
+/// Whether a service is enabled (set at start-up with `set_enabled`)
+pub fn enabled(s: Service) -> bool {
+    ENABLED[service_index(s)].load(Ordering::Relaxed)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -103,6 +272,8 @@ pub struct Config {
     pub cover_width: u16,
     /// What every element looks like, on top of the default (and a preset)
     pub style: toml::Table,
+    /// Which sources are on (default: all)
+    pub sources: Sources,
 }
 
 impl Default for Config {
@@ -138,6 +309,7 @@ impl Default for Config {
             library_url: crate::library::DEFAULT_URL.into(),
             cover_width: 20,
             style: toml::Table::new(),
+            sources: Sources::default(),
         }
     }
 }
@@ -402,4 +574,10 @@ pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are
 # next-chapter = ["ctrl-n", "g t"]
 # refresh = "g r"
 # half-down = []            # no key
+
+# [sources]
+# Which sources are on. No [sources]: all on (including ones a later version adds).
+# include = ["books", "wikipedia", "man", "tldr", "devdocs", "github"]  # only these
+# exclude = ["hacker-news", "slashdot", "lobsters"]                     # all but these
+# (tomes sources lists them all, with whether each is on)
 "#;

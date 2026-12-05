@@ -182,6 +182,8 @@ enum Cmd {
         #[arg(long)]
         json: bool,
     },
+    /// List the sources: what each is and whether it's on (from `[sources]` in the configuration)
+    Sources,
     /// Print the outline
     Toc,
     /// Search the book and print the matches
@@ -319,39 +321,73 @@ fn wanted_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Wanted> {
     let location = match &cli.command {
         Some(Cmd::Open { location }) => Some(location.as_str()),
         Some(Cmd::Hn { list }) => {
+            if !config::enabled(config::Service::HackerNews) {
+                bail!("Hacker News is off (sources in config.toml)");
+            }
             let l = list.as_deref().unwrap_or("");
             man = crate::news::hn_list(l).with_context(|| format!("no list {l:?} (top, new, ask, show)"))?;
             Some(man.as_str())
         }
-        Some(Cmd::Slashdot) => Some("https://slashdot.org/"),
-        Some(Cmd::Lobsters) => Some("https://lobste.rs/"),
+        Some(Cmd::Slashdot) => {
+            if !config::enabled(config::Service::Slashdot) {
+                bail!("Slashdot is off (sources in config.toml)");
+            }
+            Some("https://slashdot.org/")
+        }
+        Some(Cmd::Lobsters) => {
+            if !config::enabled(config::Service::Lobsters) {
+                bail!("Lobsters is off (sources in config.toml)");
+            }
+            Some("https://lobste.rs/")
+        }
         Some(Cmd::Docs { what, .. }) if !what.is_empty() => {
+            if !config::enabled(config::Service::Devdocs) {
+                bail!("DevDocs is off (sources in config.toml)");
+            }
             man = format!("{}{}", crate::devdocs::PREFIX, what.join(" "));
             Some(man.as_str())
         }
         Some(Cmd::Help { command: Some(command) }) => {
+            if !config::enabled(config::Service::Help) {
+                bail!("help is off (sources in config.toml)");
+            }
             man = format!("{}{command}", crate::cmdhelp::PREFIX);
             Some(man.as_str())
         }
         Some(Cmd::Arxiv { paper }) => {
+            if !config::enabled(config::Service::Arxiv) {
+                bail!("arXiv is off (sources in config.toml)");
+            }
             let id = crate::arxiv::paper_of(paper)
                 .with_context(|| format!("{paper:?} isn't an arXiv paper's number (like 2401.04088)"))?;
             man = format!("{}{id}", crate::arxiv::PREFIX);
             Some(man.as_str())
         }
         Some(Cmd::Wikipedia { title }) => {
+            if !config::enabled(config::Service::Wikipedia) {
+                bail!("Wikipedia is off (sources in config.toml)");
+            }
             man = format!("{}{}", crate::wikipedia::PREFIX, title.join(" "));
             Some(man.as_str())
         }
         Some(Cmd::Info { manual }) => {
+            if !config::enabled(config::Service::Info) {
+                bail!("info is off (sources in config.toml)");
+            }
             man = format!("{}{}", crate::info::PREFIX, manual.as_deref().unwrap_or(""));
             Some(man.as_str())
         }
         Some(Cmd::Tldr { name }) => {
+            if !config::enabled(config::Service::Tldr) {
+                bail!("tldr is off (sources in config.toml)");
+            }
             man = format!("{}{}", crate::tldr::PREFIX, crate::tldr::normalize(&name.join(" ")));
             Some(man.as_str())
         }
         Some(Cmd::Man { page }) => {
+            if !config::enabled(config::Service::Man) {
+                bail!("man is off (sources in config.toml)");
+            }
             man = match page.as_slice() {
                 [section, name] if section.chars().next().is_some_and(|c| c.is_ascii_digit()) => {
                     format!("{}{name}.{section}", crate::man::PREFIX)
@@ -498,6 +534,28 @@ fn run(profile: &Profile) -> Result<()> {
         }
         command = command.mut_arg("online", |a| a.hide(true));
     }
+    // Load sources early so we can hide subcommands that are off
+    {
+        let early_sources = config::Config::load().0.sources;
+        config::set_enabled(&early_sources);
+        let disabled: &[(&str, config::Service)] = &[
+            ("hn", config::Service::HackerNews),
+            ("slashdot", config::Service::Slashdot),
+            ("lobsters", config::Service::Lobsters),
+            ("wikipedia", config::Service::Wikipedia),
+            ("arxiv", config::Service::Arxiv),
+            ("docs", config::Service::Devdocs),
+            ("help", config::Service::Help),
+            ("man", config::Service::Man),
+            ("info", config::Service::Info),
+            ("tldr", config::Service::Tldr),
+        ];
+        for (sub, svc) in disabled {
+            if !config::enabled(*svc) {
+                command = command.mut_subcommand(sub, |c| c.hide(true));
+            }
+        }
+    }
     let cli = Cli::from_arg_matches(&command.get_matches())?;
     let data_url = companion.and_then(|c| c.data_url);
     let docker_image = companion.and_then(|c| c.docker_image);
@@ -526,6 +584,7 @@ fn run(profile: &Profile) -> Result<()> {
     }
     let state = State::load();
     source::set_cache_days(config.cache_days);
+    config::set_enabled(&config.sources);
     if cli.refresh {
         source::refresh_next();
     }
@@ -633,6 +692,19 @@ fn run(profile: &Profile) -> Result<()> {
                 }
                 if dark {
                     say!("");
+                }
+            }
+            return Ok(());
+        }
+        Some(Cmd::Sources) => {
+            let is_tty = std::io::stdout().is_terminal();
+            for &s in config::Service::ALL {
+                let on = config::enabled(s);
+                if is_tty {
+                    let status = if on { "on" } else { "off" };
+                    say!("{:<20}  {}  {}", s.name(), status, s.what());
+                } else {
+                    say!("{}\t{}", s.name(), if on { "on" } else { "off" });
                 }
             }
             return Ok(());
@@ -1097,7 +1169,9 @@ fn run(profile: &Profile) -> Result<()> {
     };
     let book = Book::open(Arc::new(source::NoBook))?;
 
-    library::refresh_in_background(&config.library_url, config.cache_days);
+    // Skip fetching the curated list when `books` is off (library_url="" also skips it)
+    let library_url = if config::enabled(config::Service::Books) { config.library_url.as_str() } else { "" };
+    library::refresh_in_background(library_url, config.cache_days);
     let config_style_warning =
         config.style_sheet_with(cli.style.as_deref(), state.style.as_deref()).1.first().map(|w| w.to_string());
     let (keymap, key_errors) = keys::Keymap::new(&config.keys_preset, &config.keys);

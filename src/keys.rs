@@ -185,6 +185,16 @@ impl KeyValue {
     }
 }
 
+/// The service an action requires, if any; `None` for actions that are always available
+pub fn action_service(a: Action) -> Option<crate::config::Service> {
+    match a {
+        Action::ManPage | Action::ManPages => Some(crate::config::Service::Man),
+        Action::DocLookup => Some(crate::config::Service::Devdocs),
+        Action::Tldr => Some(crate::config::Service::Tldr),
+        _ => None,
+    }
+}
+
 /// The actions by group, as the help screen and the command palette show
 /// them
 pub fn groups() -> &'static [(&'static str, &'static [Action])] {

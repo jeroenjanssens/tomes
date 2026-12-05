@@ -631,6 +631,48 @@ pub fn built_in() -> Option<std::sync::Arc<StaticSource>> {
     BUILT_IN.get().cloned()
 }
 
+/// Which `Service` a book's key or location belongs to, if it belongs to one
+pub fn service_of(location: &str) -> Option<crate::config::Service> {
+    use crate::config::Service;
+    if location.starts_with(crate::man::PREFIX) {
+        return Some(Service::Man);
+    }
+    if location.starts_with(crate::tldr::PREFIX) {
+        return Some(Service::Tldr);
+    }
+    if location.starts_with(crate::info::PREFIX) {
+        return Some(Service::Info);
+    }
+    if location.starts_with(crate::devdocs::PREFIX) {
+        return Some(Service::Devdocs);
+    }
+    if location.starts_with(crate::cmdhelp::PREFIX) {
+        return Some(Service::Help);
+    }
+    if location.starts_with(crate::arxiv::PREFIX) {
+        return Some(Service::Arxiv);
+    }
+    if location.starts_with(crate::wikipedia::PREFIX) {
+        return Some(Service::Wikipedia);
+    }
+    if location.starts_with(crate::github::PREFIX) {
+        return Some(Service::Github);
+    }
+    if let Some(url) = location.strip_prefix(crate::feed::PREFIX) {
+        // The curated news sites
+        if crate::news::site_of(url).is_some() {
+            match crate::news::site_of(url) {
+                Some(crate::news::Site::Hn(_)) => return Some(Service::HackerNews),
+                Some(crate::news::Site::Slashdot) => return Some(Service::Slashdot),
+                Some(crate::news::Site::Lobsters) => return Some(Service::Lobsters),
+                None => {}
+            }
+        }
+        return Some(Service::Feeds);
+    }
+    None
+}
+
 /// A book from a location: a URL, a directory or HTML file, or the key of
 /// the book built into the program
 pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source>> {
@@ -643,18 +685,41 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
             return Ok(b);
         }
     }
+    use crate::config::{enabled, Service};
     // An arXiv paper: its abstract, and its HTML version (`2401.04088` alone
     // only when there's no such file here)
     if let Some(id) = crate::arxiv::paper_of(location).filter(|_| !Path::new(location).exists()) {
-        return Ok(std::sync::Arc::new(crate::arxiv::ArxivSource::new(&id)?));
+        if enabled(Service::Arxiv) {
+            return Ok(std::sync::Arc::new(crate::arxiv::ArxivSource::new(&id)?));
+        }
+        // Off: open as a plain web page (the arxiv: prefix has no URL to fall through to)
+        if let Some(url) = location.strip_prefix(crate::arxiv::PREFIX) {
+            return Ok(std::sync::Arc::new(UrlSource::new(&format!("https://arxiv.org/abs/{url}"))));
+        }
+        // arxiv URL — fall through to UrlSource below
     }
     // Wikipedia: an article, in the book of its language
     if let Some((lang, title)) = crate::wikipedia::article_of(location) {
-        return Ok(std::sync::Arc::new(crate::wikipedia::WikipediaSource::new(&lang, &title)?));
+        if enabled(Service::Wikipedia) {
+            return Ok(std::sync::Arc::new(crate::wikipedia::WikipediaSource::new(&lang, &title)?));
+        }
+        // Off: open the Wikipedia article as a plain web page
+        return Ok(std::sync::Arc::new(UrlSource::new(&format!("https://{lang}.wikipedia.org/wiki/{title}"))));
     }
     // Hacker News and Slashdot: their stories, with the discussions
-    if crate::news::site_of(location).is_some() || crate::news::hn_item_of(location).is_some() {
+    if let Some(site) = crate::news::site_of(location) {
+        let svc = match site {
+            crate::news::Site::Hn(_) => Service::HackerNews,
+            crate::news::Site::Slashdot => Service::Slashdot,
+            crate::news::Site::Lobsters => Service::Lobsters,
+        };
+        if enabled(svc) {
+            return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(location, false, take_refresh())?));
+        }
+        // Off: fall through to UrlSource below
+    } else if crate::news::hn_item_of(location).is_some() && enabled(Service::HackerNews) {
         return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(location, false, take_refresh())?));
+        // HN item with hacker-news off: fall through to UrlSource below
     }
     // An EPUB on the web (from a catalog): downloaded once
     if crate::catalog::is_epub_url(location) {
@@ -662,29 +727,50 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
     }
     // A GitHub repo: its README and docs
     if let Some(repo) = crate::github::repo_of(location) {
-        return Ok(std::sync::Arc::new(crate::github::GitHubSource::new(&repo)?));
+        if enabled(Service::Github) {
+            return Ok(std::sync::Arc::new(crate::github::GitHubSource::new(&repo)?));
+        }
+        // Off: fall through to UrlSource below (github.com URLs work)
     }
     if location.starts_with("http://") || location.starts_with("https://") {
         return Ok(std::sync::Arc::new(UrlSource::new(location)));
     }
     if let Some(spec) = location.strip_prefix(crate::man::PREFIX) {
+        if !enabled(Service::Man) {
+            anyhow::bail!("man is off (sources in config.toml)");
+        }
         return Ok(std::sync::Arc::new(crate::man::ManSource::new(spec)?));
     }
     if let Some(url) = location.strip_prefix(crate::feed::PREFIX) {
+        if !enabled(Service::Feeds) {
+            anyhow::bail!("feeds is off (sources in config.toml)");
+        }
         // `full_text = true` in your list: items open as their article
         let full_text = crate::library::books().0.iter().any(|e| e.url == url && e.full_text == Some(true));
         return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(url, full_text, take_refresh())?));
     }
     if let Some(spec) = location.strip_prefix(crate::devdocs::PREFIX) {
+        if !enabled(Service::Devdocs) {
+            anyhow::bail!("devdocs is off (sources in config.toml)");
+        }
         return Ok(std::sync::Arc::new(crate::devdocs::DocSource::new(spec)?));
     }
     if let Some(cmd) = location.strip_prefix(crate::cmdhelp::PREFIX) {
+        if !enabled(Service::Help) {
+            anyhow::bail!("help is off (sources in config.toml)");
+        }
         return Ok(std::sync::Arc::new(crate::cmdhelp::HelpSource::new(cmd)?));
     }
     if let Some(name) = location.strip_prefix(crate::tldr::PREFIX) {
+        if !enabled(Service::Tldr) {
+            anyhow::bail!("tldr is off (sources in config.toml)");
+        }
         return Ok(std::sync::Arc::new(crate::tldr::TldrSource::new(name)?));
     }
     if let Some(spec) = location.strip_prefix(crate::info::PREFIX) {
+        if !enabled(Service::Info) {
+            anyhow::bail!("info is off (sources in config.toml)");
+        }
         // A file is a book of its own; a name, or none, is all manuals
         if Path::new(spec).is_file() {
             return Ok(std::sync::Arc::new(crate::info::InfoSource::new(spec)?));

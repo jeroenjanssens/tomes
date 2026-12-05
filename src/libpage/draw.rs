@@ -24,7 +24,7 @@ impl Library {
         }
         // The tabs
         let mut x = put(buf, x0, area.y, w, "Library  ", accent.add_modifier(Modifier::BOLD));
-        for s in Section::ALL {
+        for s in Section::visible() {
             let (name, n) = (s.name(), self.section_items(s).len());
             let st = if s == self.section { base.add_modifier(Modifier::BOLD | Modifier::UNDERLINED) } else { dim };
             x = put(buf, x, area.y, (x0 + w).saturating_sub(x), &format!("{name} ({n})"), st);

@@ -246,7 +246,10 @@ impl App {
         // The Docs tab shows the list of DevDocs in the cache; a newer one
         // comes in later (once a run)
         static ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-        if !crate::devdocs::catalog_is_fresh() && !ASKED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        if crate::config::enabled(crate::config::Service::Devdocs)
+            && !crate::devdocs::catalog_is_fresh()
+            && !ASKED.swap(true, std::sync::atomic::Ordering::Relaxed)
+        {
             let tx = self.tx.clone();
             std::thread::spawn(move || {
                 if !crate::devdocs::catalog().is_empty() {

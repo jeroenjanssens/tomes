@@ -34,22 +34,53 @@ impl Section {
         }
     }
 
-    /// The next tab (or the one before)
+    /// Whether this tab is visible given the current source settings
+    pub(crate) fn is_visible(self) -> bool {
+        use crate::config::{enabled, Service};
+        match self {
+            Section::Yours => true,
+            Section::Feeds => {
+                enabled(Service::Feeds)
+                    || enabled(Service::HackerNews)
+                    || enabled(Service::Lobsters)
+                    || enabled(Service::Slashdot)
+            }
+            Section::Computer => enabled(Service::Man) || enabled(Service::Tldr) || enabled(Service::Info),
+            Section::Docs => enabled(Service::Devdocs),
+            Section::Discover => {
+                enabled(Service::Books) || enabled(Service::Gutenberg) || enabled(Service::StandardEbooks)
+            }
+        }
+    }
+
+    /// All visible tabs in order
+    pub(crate) fn visible() -> Vec<Section> {
+        Self::ALL.iter().filter(|s| s.is_visible()).copied().collect()
+    }
+
+    /// The next tab (or the one before), skipping hidden tabs
     fn step(self, back: bool) -> Section {
-        let i = Self::ALL.iter().position(|s| *s == self).unwrap_or(0);
-        let n = Self::ALL.len();
-        Self::ALL[if back { (i + n - 1) % n } else { (i + 1) % n }]
+        let visible = Self::visible();
+        if visible.is_empty() {
+            return self;
+        }
+        let i = visible.iter().position(|s| *s == self).unwrap_or(0);
+        let n = visible.len();
+        visible[if back { (i + n - 1) % n } else { (i + 1) % n }]
     }
 }
 
 /// The collections on this computer: (location, title, what)
 fn collections() -> Vec<(&'static str, &'static str, &'static str)> {
+    use crate::config::{enabled, Service};
     let mut v = Vec::new();
-    if crate::man::available() {
+    if crate::man::available() && enabled(Service::Man) {
         v.push((crate::man::PREFIX, "Man pages", "Every man page on this computer, by section"));
     }
-    v.push((crate::tldr::PREFIX, "tldr pages", "The common uses of commands, with examples"));
-    if crate::info::available() {
+    if enabled(Service::Tldr) {
+        v.push((crate::tldr::PREFIX, "tldr pages", "The common uses of commands, with examples"));
+    }
+    if crate::info::available() && enabled(Service::Info) {
         v.push((crate::info::PREFIX, "Info manuals", "The GNU manuals and others that `info` reads"));
     }
     v
@@ -77,6 +108,9 @@ fn page_label(page: &str) -> Option<String> {
 
 /// The Docs tab: the API docs you downloaded, then all of DevDocs
 fn docs_items(state: &State, current: &str) -> Vec<Item> {
+    if !crate::config::enabled(crate::config::Service::Devdocs) {
+        return Vec::new();
+    }
     // From the cache: the reader downloads a newer one on a thread
     let catalog = crate::devdocs::catalog_cached();
     let have = crate::devdocs::downloaded();
@@ -276,8 +310,10 @@ impl Library {
             }
             it
         };
-        // Discover: the list, with the book built into this program first
-        let mut discover: Vec<Item> = books.iter().filter(|e| !e.mine).map(item).collect();
+        // Discover: the curated list (when `books` is on), with the built-in book first.
+        let books_on = crate::config::enabled(crate::config::Service::Books);
+        let mut discover: Vec<Item> =
+            if books_on { books.iter().filter(|e| !e.mine).map(item).collect() } else { Vec::new() };
         if let Some(i) = discover.iter().position(|it| it.built_in) {
             let it = discover.remove(i);
             discover.insert(0, it);
@@ -290,6 +326,12 @@ impl Library {
             let Some(location) = &b.location else { continue };
             if location == crate::source::NO_BOOK || not_a_book(key) {
                 continue;
+            }
+            // Skip books from off sources ("Your books" hides them while the source is off)
+            if let Some(svc) = crate::source::service_of(key) {
+                if !crate::config::enabled(svc) {
+                    continue;
+                }
             }
             let mut it = match known.iter().find(|it| it.key.as_deref() == Some(key)) {
                 Some(it) => it.clone(),
@@ -320,11 +362,21 @@ impl Library {
             yours.push(it);
         }
         // Feeds: in your list, and the ones you opened
-        let mut feeds: Vec<Item> = known.iter().filter(|it| it.entry.format == Some(Kind::Feed)).cloned().collect();
+        let mut feeds: Vec<Item> = if crate::config::enabled(crate::config::Service::Feeds) {
+            known.iter().filter(|it| it.entry.format == Some(Kind::Feed)).cloned().collect()
+        } else {
+            Vec::new()
+        };
         for (key, b) in &state.books {
             let Some(url) = key.strip_prefix(crate::feed::PREFIX) else { continue };
             if b.location.is_none() || feeds.iter().any(|f| f.key.as_deref() == Some(key)) {
                 continue;
+            }
+            // Skip feeds from off sources
+            if let Some(svc) = crate::source::service_of(key) {
+                if !crate::config::enabled(svc) {
+                    continue;
+                }
             }
             let mut it = item(&Entry {
                 title: b.title.clone().unwrap_or_else(|| url.to_string()),
@@ -346,12 +398,30 @@ impl Library {
             it.current = key == current;
             feeds.push(it);
         }
-        // Hacker News and Slashdot are always there
-        for (url, title, about) in [
-            ("https://news.ycombinator.com/", "Hacker News", "Stories and their discussions (tomes hn)"),
-            ("https://slashdot.org/", "Slashdot", "News for nerds, with the comments (tomes slashdot)"),
-            ("https://lobste.rs/", "Lobsters", "Computing, with the discussions (tomes lobsters)"),
+        // Hacker News, Slashdot, and Lobsters (when enabled)
+        for (url, title, about, svc) in [
+            (
+                "https://news.ycombinator.com/",
+                "Hacker News",
+                "Stories and their discussions (tomes hn)",
+                crate::config::Service::HackerNews,
+            ),
+            (
+                "https://slashdot.org/",
+                "Slashdot",
+                "News for nerds, with the comments (tomes slashdot)",
+                crate::config::Service::Slashdot,
+            ),
+            (
+                "https://lobste.rs/",
+                "Lobsters",
+                "Computing, with the discussions (tomes lobsters)",
+                crate::config::Service::Lobsters,
+            ),
         ] {
+            if !crate::config::enabled(svc) {
+                continue;
+            }
             let key = format!("{}{url}", crate::feed::PREFIX);
             if feeds.iter().any(|f| f.key.as_deref() == Some(key.as_str())) {
                 continue;
@@ -439,7 +509,7 @@ impl Library {
             })
             .collect();
         // The tab with the book you're reading, or your books if you have any
-        let section = if current.starts_with(crate::devdocs::PREFIX) {
+        let raw_section = if current.starts_with(crate::devdocs::PREFIX) {
             Section::Docs
         } else if computer.iter().any(|it| it.current) {
             Section::Computer
@@ -449,6 +519,12 @@ impl Library {
             Section::Yours
         } else {
             Section::Discover
+        };
+        // Fall back to the first visible tab if the chosen one isn't visible
+        let section = if raw_section.is_visible() {
+            raw_section
+        } else {
+            Section::visible().into_iter().next().unwrap_or(raw_section)
         };
         let view = match state.library_view.as_deref() {
             Some("grid") => View::Grid,

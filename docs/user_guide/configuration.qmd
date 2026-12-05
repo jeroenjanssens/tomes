@@ -121,6 +121,45 @@ the mouse, the outline, and the library as a list or a grid). Your settings
 in `config.toml` win over these when tomes starts. `tomes config` shows where
 both files are. `TOMES_HOME` puts them, and the cache, in another directory.
 
+## Which sources to use
+
+By default every source is on. Add a `[sources]` section to turn some off.
+
+```toml
+[sources]
+# Only these (sources added in a later version stay off until you add them):
+include = ["books", "wikipedia", "man", "tldr", "devdocs", "github"]
+
+# Or everything but these (new sources come on automatically):
+# exclude = ["hacker-news", "slashdot", "lobsters"]
+```
+
+Both forms may appear together: a source must be in `include` and not in
+`exclude` to be on.
+
+The names (run `tomes sources` to see the full list with descriptions):
+
+| Name | What |
+|---|---|
+| `books` | Curated list of free books (Discover) |
+| `gutenberg`, `standard-ebooks` | Ebook catalogs searched from Discover |
+| `feeds` | Your feeds (the Feeds tab) |
+| `hacker-news`, `lobsters`, `slashdot` | News sites with discussions |
+| `wikipedia` | Wikipedia |
+| `arxiv` | arXiv papers |
+| `github` | GitHub repositories |
+| `devdocs` | API docs (the Docs tab, `gK`, `:doc`) |
+| `man`, `info`, `tldr` | Collections on this computer |
+| `help` | A command's `--help` as a page (`:help rg`) |
+
+A wrong name is an error that `tomes config --check` reports.
+
+What off means: a source that's off isn't offered anywhere and tomes doesn't
+contact it. Its library tab, entries, commands, and keys go. Its addresses
+(links you follow or type) open as plain web pages instead of the source's
+book. Books you read from an off source stay in your state and come back when
+you turn it on again.
+
 ## The cache
 
 A book from the web is downloaded once and kept in your cache folder
