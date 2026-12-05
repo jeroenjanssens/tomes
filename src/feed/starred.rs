@@ -101,7 +101,8 @@ impl Source for StarredSource {
                 escape(&d[..d.len().min(10)])
             ));
         }
-        let body = it.link.as_deref().map(|l| crate::feed::absolute_links(&it.html, l)).unwrap_or_else(|| it.html.clone());
+        let body =
+            it.link.as_deref().map(|l| crate::feed::absolute_links(&it.html, l)).unwrap_or_else(|| it.html.clone());
         Some(Self::page(&it.title, &format!("<article>{head}{body}</article>")))
     }
 
