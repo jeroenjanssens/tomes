@@ -16,6 +16,8 @@ over the draft:
   notifications, and a podcast queue stay out).
 - Replies in the outline: one level at a time (A.4); guide lines in colors
   per level (A.1).
+- A setting for which sources you want (Hacker News, Lobsters, Wikipedia,
+  man pages, …): the rest don't show up anywhere (H).
 
 The previous plan (the library, EPUB, man pages, color schemes, styles,
 math) is in [notes/plan-0.3-library.md](notes/plan-0.3-library.md).
@@ -31,10 +33,12 @@ math) is in [notes/plan-0.3-library.md](notes/plan-0.3-library.md).
 | E | **Going back** with Backspace, everywhere | Back to whatever you were looking at before, also another book |
 | F | **Code block labels**: the language, or nothing (not `highlighter-rouge`) | A label should say something |
 | G | **The outline with the keyboard**: easier to get to | It works (`Ctrl-w h`), but nobody finds it |
+| H | **Which sources you want**: `sources = [...]` in the configuration | Not everyone wants Hacker News, Slashdot, or arXiv in their library and search |
 
 Order of the steps (section 1): the small, separate fixes first (F, G, E),
-then the discussions (A), the list (C), search with scopes (D), and the
-feed features (B) last.
+then the discussions (A), the list (C), the sources (H, before the search,
+whose scopes are sources too), search with scopes (D), and the feed
+features (B) last.
 
 ## 1. Steps
 
@@ -49,12 +53,13 @@ Unreleased, the user guide, a commit.
 4. **A.1–A.3**: comments as a block of their own; folding (large).
 5. **A.4**: replies in the outline (medium).
 6. **C**: `library.toml` (medium).
-7. **D.1–D.3**: search with scopes: the scopes on disk (section, page,
+7. **H**: which sources you want (medium).
+8. **D.1–D.3**: search with scopes: the scopes on disk (section, page,
    book, library), one search instead of `Ctrl-p` and `Space /` (large).
-8. **D.4**: the web's scopes: Wikipedia first, then arXiv, DevDocs, Hacker
+9. **D.4**: the web's scopes: Wikipedia first, then arXiv, DevDocs, Hacker
    News, the ebook catalogs (medium; one step each after Wikipedia).
-9. **D.5**: scopes on the command line (small).
-10. **B**: the feed features, one step each, in the order of B.2.
+10. **D.5**: scopes on the command line (small).
+11. **B**: the feed features, one step each, in the order of B.2.
 
 ---
 
@@ -600,6 +605,103 @@ so it's not found.
   goes back to the text; `Space e` still only shows and hides.
 - Keys in the outline (a test per key that moves), and that A.4's replies
   open with `l` and close with `h`.
+
+## H. Which sources you want
+
+### What's there now
+
+Every source is always there: the library's Feeds tab has Hacker News,
+Lobsters, and Slashdot (from the curated list); "On this computer" has the
+man pages, tldr pages, and info manuals; the Docs tab has all of DevDocs;
+Discover has the curated books and searches Project Gutenberg and Standard
+Ebooks. The commands (`tomes hn`, `:wikipedia`, `:arxiv`, …), the keys
+(`gm` for a man page, `gK` for an API doc), the command palette, and the
+help list them all. Only the curated list can be turned off
+(`library_url = ""`, and then only the website's copy).
+
+### H.1 The setting
+
+```toml
+# The sources you want (leave it out for all of them)
+sources = ["books", "feeds", "wikipedia", "man", "tldr", "devdocs", "github"]
+```
+
+The names (`tomes sources` lists them, with what each is and whether it's
+on):
+
+| Name | What |
+|---|---|
+| `books` | The curated list of free books (Discover) |
+| `gutenberg`, `standard-ebooks` | The ebook catalogs (searched from Discover, and a search scope) |
+| `feeds` | Your feeds (the Feeds tab); with `[[feed]]`s in your list |
+| `hacker-news`, `lobsters`, `slashdot` | The news sites, with their discussions |
+| `wikipedia` | Wikipedia |
+| `arxiv` | arXiv papers |
+| `github` | GitHub repositories (their README and docs) |
+| `devdocs` | API docs (the Docs tab, `gK`, `:doc`) |
+| `man`, `info`, `tldr` | The collections on this computer |
+| `help` | A command's `--help` as a page (`:help rg`) |
+
+- **Leaving `sources` out** means all of them, also the ones a later
+  version adds. **A list** means only those: a source added later stays
+  off until you add it (that's what a list says). `tomes sources` and the
+  changelog say when there's a new one.
+- A wrong name is an error, with the names (`tomes config --check` says so
+  too).
+- The built-in book of a program built on tomes (dsatcl) is always on;
+  books on your computer and addresses of books on the web are always on
+  (they aren't sources).
+
+### H.2 What "off" means
+
+A source that's off isn't offered anywhere, and tomes doesn't contact it:
+
+- **The library**: its entries and tabs aren't there (no Docs tab without
+  `devdocs`; no "On this computer" without `man`, `info`, and `tldr`; the
+  news sites' entries in the Feeds tab go, and the curated list's other
+  feeds go with `feeds`). No downloads for it (DevDocs' catalog, the
+  curated list from the website with `books` off, which replaces
+  `library_url = ""`).
+- **Search**: its scope isn't in the row (D.1); Find all skips it.
+- **Commands and keys**: `:hn`, `:wikipedia`, … aren't in the command
+  palette, `:help`'s list, or the completion; `gm`, `gK` aren't in `?`'s
+  list. Typed anyway, they say "Hacker News is off (sources in
+  config.toml)".
+- **The command line**: `tomes hn`, `tomes wikipedia`, … are hidden from
+  `tomes --help` (as dsatcl's commands are hidden from tomes), and say the
+  same when used.
+- **Links and addresses**: a Hacker News address you type or a link to
+  Wikipedia from a book: these do open, as a web page (a plain
+  `UrlSource`), not as the source's book. You asked for that page; you
+  turned off the source's features. (To decide when it's built: or say
+  it's off. Plan: open it as a web page.)
+- **Your state**: books from a source that's off stay in your state (where
+  you were), but not in "Your books" until it's on again.
+
+### H.3 Code
+
+- `Config.sources: Option<Vec<Service>>` (an enum, serde names as above;
+  not `Source`, that's the trait books are read through) and
+  `config::enabled(Service) -> bool`, set once at start-up like
+  `set_cache_days` (a static), so `source::open_location`, the library,
+  and the search can ask without a `Config` at hand.
+- `open_location` checks it for each source it recognizes (an address of a
+  source that's off is a `UrlSource`); `libpage` filters its tabs and
+  entries; the palette, `:help`, and `?` filter their lists; `cli.rs` hides
+  the subcommands.
+- A source's entries in the curated list get `source = "hacker-news"`
+  (feeds that are a site's front page), so the library knows which entries
+  belong to which source.
+
+### H.4 Tests
+
+- Parsing (a list, a wrong name, none); `enabled` for each.
+- The library without `devdocs` has no Docs tab, without `hacker-news` no
+  Hacker News feed; Find all and the search scopes skip a source that's
+  off.
+- `:hn` with `hacker-news` off says so; `tomes hn` too, and `tomes --help`
+  doesn't list it; a Hacker News address opens as a web page.
+- `tomes sources` lists them all, with on and off.
 
 ## 2. Not in this plan
 
