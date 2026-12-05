@@ -21,6 +21,7 @@ fn entry(title: String, authors: Vec<String>, url: String, cover: Option<String>
         description: None,
         full_text: None,
         max_items: None,
+        ignore: Vec::new(),
         mine: false,
     }
 }

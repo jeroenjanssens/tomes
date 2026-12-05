@@ -351,6 +351,7 @@ impl Library {
                         description: None,
                         full_text: None,
                         max_items: None,
+                        ignore: Vec::new(),
                         mine: false,
                     });
                     it.built_in = built_in.as_ref().is_some_and(|bi| bi.key == location);
@@ -394,6 +395,7 @@ impl Library {
                 description: None,
                 full_text: None,
                 max_items: None,
+                ignore: Vec::new(),
                 mine: false,
             });
             it.key = Some(key.clone());
@@ -443,6 +445,7 @@ impl Library {
                 description: Some(about.into()),
                 full_text: None,
                 max_items: None,
+                ignore: Vec::new(),
                 mine: false,
             });
             it.key = Some(key.clone());
@@ -487,6 +490,7 @@ impl Library {
                     description: Some("All unread items from your feeds, newest first".to_string()),
                     full_text: None,
                     max_items: None,
+                    ignore: Vec::new(),
                     mine: false,
                 },
                 location: all_unread_loc,
@@ -522,6 +526,7 @@ impl Library {
                     description: Some("Items you starred with g s".to_string()),
                     full_text: None,
                     max_items: None,
+                    ignore: Vec::new(),
                     mine: false,
                 },
                 location: starred_key.clone(),
@@ -578,6 +583,7 @@ impl Library {
                         description: Some(what.into()),
                         full_text: None,
                         max_items: None,
+                        ignore: Vec::new(),
                         mine: false,
                     },
                     location: location.into(),

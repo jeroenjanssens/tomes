@@ -342,6 +342,31 @@ pub fn merge(archive: &[Item], new: &[Item]) -> Vec<Item> {
     out
 }
 
+/// Whether an item matches an ignore pattern. Patterns:
+/// - `title:word` — word is in the title (case-insensitive)
+/// - `author:name` — name is in the author (case-insensitive)
+/// - `link:domain` — domain is in the link URL
+/// - plain text — matches anywhere in the title (case-insensitive)
+pub fn item_matches_ignore(item: &Item, pattern: &str) -> bool {
+    let (field, needle) = match pattern.split_once(':') {
+        Some(("title", n)) => ("title", n),
+        Some(("author", n)) => ("author", n),
+        Some(("link", n)) => ("link", n),
+        _ => ("title", pattern),
+    };
+    let needle_lower = needle.to_lowercase();
+    match field {
+        "author" => item.author.as_deref().is_some_and(|a| a.to_lowercase().contains(&needle_lower)),
+        "link" => item.link.as_deref().is_some_and(|l| l.to_lowercase().contains(&needle_lower)),
+        _ => item.title.to_lowercase().contains(&needle_lower),
+    }
+}
+
+/// Whether an item should be hidden by the given ignore patterns
+pub fn is_ignored(item: &Item, patterns: &[String]) -> bool {
+    patterns.iter().any(|p| item_matches_ignore(item, p))
+}
+
 // ---------------------------------------------------------------- the source
 
 /// Where a feed's files are: `cache/feeds/jvns.ca_atom.xml/`
@@ -544,10 +569,16 @@ impl FeedSource {
                 let _ = std::fs::remove_dir_all(d.join("comments"));
             }
         }
-        // Apply per-feed item limit (default 1 000); news sites use their own ordering, skip
+        // Apply per-feed item limit and filters (news sites skip these)
         if site.is_none() {
-            let max =
-                crate::library::books().0.iter().find(|e| e.url == url).and_then(|e| e.max_items).unwrap_or(1_000);
+            let entry = crate::library::books().0.into_iter().find(|e| e.url == url);
+            let max = entry.as_ref().and_then(|e| e.max_items).unwrap_or(1_000);
+            // Per-feed ignore patterns merged with global ones
+            let per_feed: Vec<String> = entry.map(|e| e.ignore).unwrap_or_default();
+            let global = crate::config::Config::load().0.feeds.ignore;
+            if !per_feed.is_empty() || !global.is_empty() {
+                feed.items.retain(|it| !is_ignored(it, &per_feed) && !is_ignored(it, &global));
+            }
             feed.items.truncate(max);
         }
         Ok(FeedSource { url, feed, dir, full_text, site, wanted, lists, read: Default::default() })
@@ -1109,5 +1140,35 @@ mod tests {
         assert_eq!(parsed.len(), 3, "all three feeds round-trip");
         let tech_feeds: Vec<_> = parsed.iter().filter(|(_, _, tags)| tags.contains(&"Tech".to_string())).collect();
         assert_eq!(tech_feeds.len(), 2, "two feeds tagged Tech");
+    }
+
+    #[test]
+    fn ignore_patterns_match_items() {
+        let item = Item {
+            id: "1".into(),
+            title: "Sponsored: Buy stuff".into(),
+            author: Some("sponsor-bot".into()),
+            link: Some("https://ads.example.com/article".into()),
+            html: String::new(),
+            date: None,
+            enclosures: Vec::new(),
+        };
+        // Plain text matches title
+        assert!(item_matches_ignore(&item, "Sponsored"));
+        assert!(item_matches_ignore(&item, "sponsored")); // case-insensitive
+        assert!(!item_matches_ignore(&item, "unrelated"));
+        // title: prefix
+        assert!(item_matches_ignore(&item, "title:Buy"));
+        assert!(!item_matches_ignore(&item, "title:missing"));
+        // author: prefix
+        assert!(item_matches_ignore(&item, "author:sponsor-bot"));
+        assert!(!item_matches_ignore(&item, "author:human"));
+        // link: prefix
+        assert!(item_matches_ignore(&item, "link:ads.example.com"));
+        assert!(!item_matches_ignore(&item, "link:clean.example.com"));
+        // is_ignored: any match
+        assert!(is_ignored(&item, &["link:ads.example.com".into(), "unrelated".into()]));
+        assert!(!is_ignored(&item, &["unrelated".into()]));
+        assert!(!is_ignored(&item, &[]));
     }
 }

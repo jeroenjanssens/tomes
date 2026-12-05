@@ -105,6 +105,9 @@ pub struct Entry {
     pub full_text: Option<bool>,
     /// Maximum items to keep for a feed (default 1 000)
     pub max_items: Option<usize>,
+    /// Items to ignore: `title:word`, `author:name`, or plain text (matches title)
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ignore: Vec<String>,
     /// From your own `library.toml`
     #[serde(skip)]
     pub mine: bool,
@@ -158,6 +161,8 @@ struct FeedEntry {
     max_items: Option<usize>,
     description: Option<String>,
     cover: Option<String>,
+    #[serde(default)]
+    ignore: Vec<String>,
 }
 
 impl From<FeedEntry> for Entry {
@@ -177,6 +182,7 @@ impl From<FeedEntry> for Entry {
             description: f.description,
             full_text: f.full_text,
             max_items: f.max_items,
+            ignore: f.ignore,
             mine: false,
         }
     }

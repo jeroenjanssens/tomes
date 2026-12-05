@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Feed filters**: `ignore = ["title:Sponsored", "author:bot"]` in a
+  `[[feed]]` entry hides matching items from that feed; `[feeds] ignore =
+  [...]` in `config.toml` applies to all feeds. Patterns: `title:word`,
+  `author:name`, `link:domain`, or plain text (matches the title).
+  Ignored items don't appear and don't count as unread.
+
 - **Stars**: `g s` on a feed item stars or unstars it (`m` is taken for
   Vim-style marks). A "Starred" book appears at the top of the Feeds tab,
   showing all starred items from every feed. Stars are saved in state.

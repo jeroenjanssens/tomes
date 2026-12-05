@@ -223,6 +223,21 @@ feeds tagged TAG.
 Vim-style marks, so the key is `g s`). A "Starred" book appears at the top
 of the Feeds tab, below "All unread". `feeds:starred` opens it directly.
 
+**Filtering**: `ignore = [...]` in a `[[feed]]` entry hides matching items
+from that feed. `[feeds] ignore = [...]` in `config.toml` applies to all
+feeds. Patterns: `title:word`, `author:name`, `link:domain`, or plain text
+(matches the title). Ignored items don't appear and don't count as unread.
+
+```toml
+[[feed]]
+title = "Example"
+url = "https://example.com/feed.rss"
+ignore = ["title:Sponsored", "author:promo-bot"]
+
+[feeds]
+ignore = ["link:tracking.example.com"]
+```
+
 **Enclosures**: if an item has attached files (a podcast episode, a video,
 a PDF), they appear at the bottom of the item's page as links with their
 type and size. Enter on a link opens it, the same way any other link works

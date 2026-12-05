@@ -3038,6 +3038,7 @@ mod far_scopes {
             description: None,
             full_text: None,
             max_items: None,
+            ignore: Vec::new(),
             mine: false,
         }];
         let items = crate::scopes::ebooks::entries_to_items(entries);

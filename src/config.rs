@@ -328,6 +328,17 @@ pub struct Config {
     /// Where `Ctrl-p` starts searching: `"book"` (default), `"section"`,
     /// `"page"`, `"library"`, or `"last"` (keep the last scope across runs)
     pub search_scope: String,
+    /// Global feed filters: items matching any pattern are hidden everywhere
+    pub feeds: FeedsConfig,
+}
+
+/// `[feeds]` in `config.toml`
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct FeedsConfig {
+    /// Patterns to ignore across all feeds: `title:word`, `author:name`,
+    /// `link:domain`, or plain text (matches the title)
+    pub ignore: Vec<String>,
 }
 
 impl Default for Config {
@@ -365,6 +376,7 @@ impl Default for Config {
             style: toml::Table::new(),
             sources: Sources::default(),
             search_scope: "book".into(),
+            feeds: FeedsConfig::default(),
         }
     }
 }
