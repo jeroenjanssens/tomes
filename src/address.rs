@@ -244,10 +244,14 @@ impl Address {
                 if p.is_file() {
                     p.parent().map(|d| d.display().to_string())
                 } else {
-                    Some(p.display().to_string())
+                    // A project: its output directory, as DirSource opens it
+                    Some(crate::source::dir_root(p).display().to_string())
                 }
             }
-            Address::Markdown(p) | Address::Epub(p) => Some(p.display().to_string()),
+            // A folder with one Markdown file is that file: the source knows
+            // (making it only lists the files)
+            Address::Markdown(p) => crate::source::MarkdownSource::new(p).ok().map(|s| s.key()),
+            Address::Epub(p) => Some(p.display().to_string()),
             Address::InfoFile(p) => Some(format!("{}{}", crate::info::PREFIX, p.display())),
             Address::Web(url) => Some(crate::source::split_url(url).0),
             Address::WebEpub(url) => {
@@ -658,5 +662,36 @@ mod tests {
         assert_eq!(parsed("feed:https://slashdot.org/").service(), Some(Service::Slashdot));
         assert_eq!(parsed("feed:https://example.com/rss.xml").service(), Some(Service::Feeds));
         assert_eq!(parsed("https://example.com").service(), None);
+    }
+
+    #[test]
+    fn a_project_has_the_key_of_its_output_directory() {
+        // tomes ~/projects/mybook reads mybook/_book: the key is that, as
+        // when the book is opened
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/quarto-book");
+        let opened = crate::source::open_location(dir).unwrap().key();
+        assert!(opened.ends_with("_book"), "{opened}");
+        assert_eq!(Address::parse(dir).unwrap().key(), Some(opened));
+    }
+
+    #[test]
+    fn a_book_on_disk_has_the_key_it_has_when_opened() {
+        // The key is what the state and the library know a book by: from
+        // the address alone it must be the same as when the book is open
+        let root = env!("CARGO_MANIFEST_DIR");
+        let mut checked = 0;
+        for dir in ["tests/fixtures", "tests/fixtures/epub", "tests/fixtures/markdown", "tests/fixtures/texinfo"] {
+            for e in std::fs::read_dir(format!("{root}/{dir}")).unwrap().flatten() {
+                let path = e.path();
+                let location = path.display().to_string();
+                let (Ok(address), Ok(source)) = (Address::parse(&location), crate::source::open_location(&location))
+                else {
+                    continue;
+                };
+                assert_eq!(address.key(), Some(source.key()), "{location}");
+                checked += 1;
+            }
+        }
+        assert!(checked > 10, "only {checked} books");
     }
 }

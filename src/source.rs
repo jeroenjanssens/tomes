@@ -300,6 +300,19 @@ pub struct DirSource {
     start: String,
 }
 
+/// Where a book in a directory is: the directory, or for a project its
+/// output directory (Quarto's `_book`, bookdown's, Jupyter Book's, mdBook's)
+pub fn dir_root(dir: &Path) -> PathBuf {
+    if !dir.join("index.html").exists() {
+        for out in ["_book", "_site", "docs", "_output", "_build/html", "book"] {
+            if dir.join(out).join("index.html").exists() {
+                return dir.join(out);
+            }
+        }
+    }
+    dir.to_path_buf()
+}
+
 impl DirSource {
     pub fn new(path: &Path) -> anyhow::Result<Self> {
         let path = path.canonicalize()?;
@@ -308,17 +321,7 @@ impl DirSource {
             let start = path.file_name().unwrap().to_string_lossy().to_string();
             return Ok(DirSource { root, start });
         }
-        // A project: look for its output directory (Quarto, bookdown,
-        // Jupyter Book, mdBook)
-        let mut root = path.clone();
-        if !root.join("index.html").exists() {
-            for out in ["_book", "_site", "docs", "_output", "_build/html", "book"] {
-                if root.join(out).join("index.html").exists() {
-                    root = root.join(out);
-                    break;
-                }
-            }
-        }
+        let root = dir_root(&path);
         if !root.join("index.html").exists() {
             let first = std::fs::read_dir(&root)?
                 .filter_map(|e| e.ok())
