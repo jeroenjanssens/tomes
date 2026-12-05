@@ -224,6 +224,9 @@ pub struct Library {
     last_click: Option<(Instant, usize)>,
     /// No book behind the page: closing it quits
     pub no_book: bool,
+    /// Set when drawn: the tab row y and each tab's (Section, start_x, end_x)
+    header_y: u16,
+    tab_positions: Vec<(Section, u16, u16)>,
     /// Set when drawn: where the first book is, and how many fit
     list_top: u16,
     fits: usize,
@@ -673,6 +676,8 @@ impl Library {
             pending_space: false,
             last_click: None,
             no_book,
+            header_y: 0,
+            tab_positions: Vec::new(),
             list_top: 0,
             fits: 1,
             cols: 1,
@@ -1270,5 +1275,39 @@ mod tests {
         let it = lib.yours.iter().find(|it| it.in_state).unwrap();
         assert_eq!(it.entry.authors_text(), "Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund");
         assert_eq!(it.progress.as_deref(), Some("ch. 5 of 29"));
+    }
+
+    /// A click on a tab in the tab row switches to that section.
+    #[test]
+    fn clicking_a_tab_switches_the_section() {
+        use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
+
+        let theme = Theme::new(crate::theme::ColorMode::Terminal, true, true, &[]);
+        let area = Rect::new(0, 0, 120, 30);
+        let mut buf = Buffer::empty(area);
+        let mut lib = Library::new(&State::default(), "", false);
+        // Draw populates header_y and tab_positions
+        lib.draw(&mut buf, area, &theme, None, None);
+
+        assert!(!lib.tab_positions.is_empty(), "draw should populate tab_positions");
+        let header = lib.header_y;
+
+        // Find a tab that isn't the current section
+        let current = lib.section;
+        let (target, x0, _) = lib
+            .tab_positions
+            .iter()
+            .copied()
+            .find(|(s, _, _)| *s != current)
+            .expect("at least one tab should differ from the current section");
+
+        let click = MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: x0,
+            row: header,
+            modifiers: crossterm::event::KeyModifiers::NONE,
+        };
+        lib.mouse(click);
+        assert_eq!(lib.section, target, "clicking a tab should switch to it");
     }
 }

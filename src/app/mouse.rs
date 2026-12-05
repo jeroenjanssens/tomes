@@ -39,7 +39,9 @@ impl App {
                     MouseEventKind::ScrollDown => p.selected = (p.selected + 1).min(p.items.len().saturating_sub(1)),
                     MouseEventKind::ScrollUp => p.selected = p.selected.saturating_sub(1),
                     MouseEventKind::Down(MouseButton::Left) => {
-                        if let Some(row) = picker_row_at(&self.geo, p, y) {
+                        if let Some(scope) = scope_at_click(&self.geo, p, x, y) {
+                            self.switch_scope(scope);
+                        } else if let Some(row) = picker_row_at(&self.geo, p, y) {
                             let vis = Self::filtered_items(p);
                             if let Some(i) = vis.get(row) {
                                 let a = p.items[*i].action.clone();
@@ -362,6 +364,38 @@ impl App {
     }
 }
 
+/// Which search scope (if any) the user clicked.  The scope row is the first
+/// inner row of a Search picker; the x positions mirror `draw_picker`.
+pub(crate) fn scope_at_click(geo: &Geo, p: &Picker, mx: u16, my: u16) -> Option<crate::app::search_picker::Scope> {
+    use crate::app::search_picker::Scope;
+    use unicode_width::UnicodeWidthStr;
+    if !matches!(p.kind, PickerKind::Search { .. }) {
+        return None;
+    }
+    let area = picker_rect(geo, p);
+    // The scope row is the first inner row: area.y + 1 (border above it).
+    if area.height < 2 || my != area.y + 1 {
+        return None;
+    }
+    let scopes = Scope::enabled_scopes();
+    // Drawing starts at inner.x + 1 = area.x + 2
+    let mut sx = area.x + 2;
+    for (i, s) in scopes.iter().enumerate() {
+        if i > 0 {
+            sx += 3; // " · "
+        }
+        let lw = s.label().width() as u16;
+        if mx >= sx && mx < sx + lw {
+            return Some(*s);
+        }
+        sx = sx.saturating_add(lw);
+        if sx >= area.x + area.width {
+            break;
+        }
+    }
+    None
+}
+
 fn picker_row_at(geo: &Geo, p: &Picker, y: u16) -> Option<usize> {
     let r = picker_rect(geo, p);
     // For Search: border, scope row, input line, separator = 4 rows before items
@@ -384,4 +418,65 @@ fn dialog_option_at(geo: &Geo, d: &Dialog, y: u16) -> Option<usize> {
         return Some((y - first) as usize);
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::search_picker::Scope;
+
+    /// A click on the scope row of a Search picker returns the clicked scope;
+    /// a click outside it (wrong row, wrong column) returns None.
+    #[test]
+    fn scope_at_click_returns_the_right_scope() {
+        // Build a minimal Geo with a 120x40 frame
+        let geo = Geo { frame: ratatui::layout::Rect::new(0, 0, 120, 40), ..Default::default() };
+
+        let p = Picker {
+            kind: PickerKind::Search { scope: Scope::Book },
+            title: "Search".to_string(),
+            input: String::new(),
+            items: Vec::new(),
+            selected: 0,
+            scroll: 0,
+        };
+
+        // For a 120x40 frame, picker_rect gives:
+        //   w = (116).clamp(20, 110) = 110
+        //   h = (36).clamp(6, 30)   = 30
+        //   x = 0 + (120 - 110) / 2 = 5
+        //   y = 0 + (40 - 30) / 3   = 3
+        let area = picker_rect(&geo, &p);
+        let scope_row = area.y + 1; // first inner row
+
+        // The first four scopes are always Section, Page, Book, Library.
+        // Drawing starts at area.x + 2.
+        // Section (7) · Page (4) · Book (4) · …
+        let x_section = area.x + 2;
+        let x_page = x_section + 7 + 3; // "Section" + " · "
+        let x_book = x_page + 4 + 3; // "Page"    + " · "
+
+        // Click on "Section" (first scope)
+        assert_eq!(scope_at_click(&geo, &p, x_section, scope_row), Some(Scope::Section));
+        // Click at the last char of "Section"
+        assert_eq!(scope_at_click(&geo, &p, x_section + 6, scope_row), Some(Scope::Section));
+        // Click on "Book" (third scope)
+        assert_eq!(scope_at_click(&geo, &p, x_book, scope_row), Some(Scope::Book));
+
+        // Click before the scope row (wrong row) → None
+        assert_eq!(scope_at_click(&geo, &p, x_section, scope_row + 1), None);
+        // Click in the left margin (before area.x + 2) → None
+        assert_eq!(scope_at_click(&geo, &p, area.x + 1, scope_row), None);
+
+        // A non-Search picker → None
+        let chapters = Picker {
+            kind: PickerKind::Chapters,
+            title: "Chapters".to_string(),
+            input: String::new(),
+            items: Vec::new(),
+            selected: 0,
+            scroll: 0,
+        };
+        assert_eq!(scope_at_click(&geo, &chapters, x_section, scope_row), None);
+    }
 }

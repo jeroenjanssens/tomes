@@ -15,6 +15,18 @@ impl Library {
                     self.chooser = None;
                     return Outcome::Stay;
                 }
+                // Click on the tab row: switch sections
+                if m.row == self.header_y {
+                    for &(s, x0, x1) in &self.tab_positions {
+                        if m.column >= x0 && m.column < x1 {
+                            self.section = s;
+                            self.selected = 0;
+                            self.scroll = 0;
+                            return Outcome::Stay;
+                        }
+                    }
+                    return Outcome::Stay;
+                }
                 if m.row < self.list_top {
                     return Outcome::Stay;
                 }

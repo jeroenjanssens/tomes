@@ -23,6 +23,9 @@ impl Library {
             return;
         }
         // The tabs
+        // Record tab row y for mouse handling
+        self.header_y = area.y;
+        self.tab_positions.clear();
         let mut x = put(buf, x0, area.y, w, "Library  ", accent.add_modifier(Modifier::BOLD));
         for s in Section::visible() {
             // The Docs tab counts families, not every version
@@ -33,7 +36,9 @@ impl Library {
             };
             let name = s.name();
             let st = if s == self.section { base.add_modifier(Modifier::BOLD | Modifier::UNDERLINED) } else { dim };
+            let tab_x0 = x;
             x = put(buf, x, area.y, (x0 + w).saturating_sub(x), &format!("{name} ({n})"), st);
+            self.tab_positions.push((s, tab_x0, x));
             x = put(buf, x, area.y, (x0 + w).saturating_sub(x), "   ", base);
         }
         // The filters
