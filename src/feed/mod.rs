@@ -477,6 +477,25 @@ impl FeedSource {
         Ok(FeedSource { url, feed, dir, full_text, site, wanted, lists, visited, unread_marked, hide_read })
     }
 
+    /// A feed from its cached archive only — no network access.
+    /// Returns `None` if there is no archive for this URL.
+    pub fn from_archive(url: &str) -> Option<Self> {
+        let feed = archived(url)?;
+        let dir = cache_dir(url);
+        Some(FeedSource {
+            url: url.to_string(),
+            feed,
+            dir,
+            full_text: false,
+            site: None,
+            wanted: None,
+            lists: Vec::new(),
+            visited: Vec::new(),
+            unread_marked: Vec::new(),
+            hide_read: false,
+        })
+    }
+
     /// A feed from its bytes (for tests)
     #[cfg(test)]
     pub fn from_bytes(url: &str, data: &[u8]) -> Option<Self> {

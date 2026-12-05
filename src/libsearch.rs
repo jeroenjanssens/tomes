@@ -26,8 +26,8 @@ pub struct LibHit {
     pub hit: Hit,
 }
 
-/// The books to search: (location, title), from "Your books" in the
-/// library, without downloading anything
+/// The books to search: (location, title), from "Your books" and feeds
+/// in the library, without downloading anything
 pub fn books(state: &crate::config::State) -> Vec<(String, String)> {
     let lib = crate::libpage::Library::new(state, "", false);
     let mut out: Vec<(String, String)> = Vec::new();
@@ -36,6 +36,21 @@ pub fn books(state: &crate::config::State) -> Vec<(String, String)> {
             continue;
         }
         out.push((it.location.clone(), it.entry.full_title()));
+    }
+    // Include feeds that have a cached archive (no network access)
+    for it in lib.feeds {
+        // Skip the virtual "All unread" entry
+        if it.location == crate::feed::unread::UNREAD_PREFIX {
+            continue;
+        }
+        if out.iter().any(|(l, _)| *l == it.location) {
+            continue;
+        }
+        // Only include feeds with something archived
+        let url = it.location.strip_prefix(crate::feed::PREFIX).unwrap_or(&it.location);
+        if crate::feed::archived(url).is_some_and(|f| !f.items.is_empty()) {
+            out.push((it.location.clone(), it.entry.full_title()));
+        }
     }
     out
 }
@@ -47,6 +62,10 @@ pub fn offline_source(location: &str) -> Option<Arc<dyn Source>> {
             return Some(b);
         }
         return crate::source::UrlSource::cached_only(location).map(|s| Arc::new(s) as Arc<dyn Source>);
+    }
+    // Feeds: use the archive only, no network access
+    if let Some(url) = location.strip_prefix(crate::feed::PREFIX) {
+        return crate::feed::FeedSource::from_archive(url).map(|s| Arc::new(s) as Arc<dyn Source>);
     }
     crate::source::open_location(location).ok()
 }

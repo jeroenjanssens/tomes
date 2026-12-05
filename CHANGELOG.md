@@ -11,6 +11,9 @@
   typing; results are cached for one day. `Ctrl-s` toggles HN Newest /
   Best. `tomes search --in SCOPE QUERY` prints results on the terminal
   (title, location, and excerpt, tab-separated when piped).
+- **Feed items in library search**: the Library scope (`Space /`) searches
+  your feeds' archived items along with your books — no network access.
+
 - **"All unread" river**: `feeds:unread` is a virtual book of every unread
   item from your feeds, newest first, each labeled with its feed's name.
   Reading an item marks it read in its own feed. The Feeds tab shows it
