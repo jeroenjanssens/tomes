@@ -636,7 +636,7 @@ impl App {
         let current = self.sidebar_current();
         let rows = s.height.saturating_sub(1) as usize;
         let focus = self.focus == Focus::Sidebar;
-        let anchor = if focus { self.outline.sel } else { current };
+        let anchor = if focus { self.outline.selected() } else { current };
         let key = self.book.source.key();
         let visited = self.state.books.get(&key).map(|b| b.visited.clone()).unwrap_or_default();
         let filter_lower = self.outline.filter.to_lowercase();
@@ -647,8 +647,9 @@ impl App {
             first: bool,
         }
         let mut lines: Vec<Row> = Vec::new();
+        let marks = self.outline.marks;
         let read_of = |it: &crate::app::SidebarItem| {
-            self.outline.marks
+            marks
                 && it.depth == 0
                 && !it.current
                 && it.href.as_ref().is_some_and(|h| visited.contains(h) && *h != self.page.href)
@@ -673,31 +674,11 @@ impl App {
                 lines.push(Row { item: i, text: truncate(&it.label, room), first: true });
             }
         }
-        self.outline.rows = lines.iter().map(|r| r.item).collect();
+        self.outline.set_rows(lines.iter().map(|r| r.item).collect());
         // Keep the item (all its lines) in view
         let first_row = lines.iter().position(|r| r.item == anchor).unwrap_or(0);
         let last_row = lines.iter().rposition(|r| r.item == anchor).unwrap_or(0);
-        // (only when something changed, and what you scrolled to yourself
-        // stays until you read or pick something else)
-        let kept = (anchor, lines.len(), rows, focus);
-        let moved = self.outline.kept.map(|k| (k.0, k.3)) != Some((anchor, focus));
-        if self.outline.kept != Some(kept) && (moved || !self.outline.scrolled) {
-            self.outline.scrolled = false;
-            let out_of_view = first_row < self.outline.scroll || last_row >= self.outline.scroll + rows;
-            if out_of_view && !focus {
-                // Reading moved to a page out of view (a jump): it goes in the
-                // middle, with what's around it
-                self.outline.scroll = first_row.saturating_sub(rows.saturating_sub(last_row + 1 - first_row) / 2);
-            }
-            if first_row < self.outline.scroll {
-                self.outline.scroll = first_row;
-            }
-            if last_row >= self.outline.scroll + rows {
-                self.outline.scroll = last_row + 1 - rows;
-            }
-        }
-        self.outline.kept = Some(kept);
-        self.outline.scroll = self.outline.scroll.min(lines.len().saturating_sub(rows.min(lines.len())));
+        let scroll = self.outline.update_scroll(anchor, first_row, last_row, lines.len(), rows, focus);
         // A scrollbar on the border, when the outline doesn't fit (as the
         // text's)
         if let Some((top, len)) = self.sidebar_thumb() {
@@ -709,7 +690,7 @@ impl App {
                 }
             }
         }
-        for (row, line) in lines.iter().skip(self.outline.scroll).take(rows).enumerate() {
+        for (row, line) in lines.iter().skip(scroll).take(rows).enumerate() {
             let i = line.item;
             let it = &self.outline.items[i];
             let y = s.y + 1 + row as u16;
@@ -735,7 +716,7 @@ impl App {
                     st = bg.patch(theme.el(Element::SidebarSectionCurrent));
                 }
             }
-            if focus && i == self.outline.sel {
+            if focus && i == self.outline.selected() {
                 st = st.patch(theme.el(Element::SidebarSelected));
             }
             // Wrapped lines line up with the title's first letter
@@ -749,7 +730,7 @@ impl App {
                 let mark = p.mark.as_deref().unwrap_or("✓");
                 put(buf, s.x + text_w as u16 + 1, y, mark.width() as u16, mark, st.patch(theme.text_style(p)));
             }
-            if focus && i == self.outline.sel {
+            if focus && i == self.outline.selected() {
                 let pad = (w as usize + 1).saturating_sub(text_w);
                 put(buf, s.x + text_w as u16, y, pad as u16, &" ".repeat(pad), st);
             }

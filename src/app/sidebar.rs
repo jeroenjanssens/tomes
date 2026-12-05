@@ -118,7 +118,7 @@ impl App {
         }
         self.outline.items = items;
         if self.focus != Focus::Sidebar {
-            self.outline.sel = self.sidebar_current();
+            self.outline.select(self.sidebar_current());
         }
     }
 
@@ -155,8 +155,7 @@ impl App {
         let has_comments =
             self.layout.headings.iter().any(|h| matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }));
         if !has_comments {
-            self.outline.comment_id = None;
-            self.outline.comment_cache.clear();
+            self.outline.clear_comment();
             return;
         }
         // Find the comment the cursor is currently in
@@ -171,11 +170,10 @@ impl App {
                 }
             });
         // Cache hit: same comment under cursor — reuse cached items
-        if cur_comment_id == self.outline.comment_id && !self.outline.comment_cache.is_empty() {
-            items.extend(self.outline.comment_cache.iter().cloned());
+        if self.outline.has_comment_cache(&cur_comment_id) {
+            items.extend(self.outline.comment_cache().iter().cloned());
             return;
         }
-        self.outline.comment_id = cur_comment_id.clone();
         let items_start = items.len();
         let comment_headings: Vec<_> = self
             .layout
@@ -274,7 +272,7 @@ impl App {
             });
         }
         // Cache the comment items we just built
-        self.outline.comment_cache = items[items_start..].to_vec();
+        self.outline.set_comment_cache(cur_comment_id, items[items_start..].to_vec());
     }
 
     pub(crate) fn fold_all_in_sidebar(&mut self, close: bool) {

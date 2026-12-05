@@ -123,7 +123,7 @@ impl App {
         vec![
             (Action::ToggleImages, "Images", self.images_on),
             (Action::ToggleMouse, "Mouse", self.mouse),
-            (Action::ToggleSidebar, "Outline", self.outline.visible),
+            (Action::ToggleSidebar, "Outline", self.outline.is_visible()),
             (Action::ToggleOutlineWrap, "Outline: wrap long titles", self.outline.wrap),
             (Action::ToggleOutlineMarks, "Outline: ✓ after chapters you've read", self.outline.marks),
             (Action::ToggleReadingTime, "Reading time in the status line", self.reading_time),
@@ -144,7 +144,7 @@ impl App {
         vec![
             ("width", I(self.config.width as i64), Some(I(c.width as i64))),
             ("mouse", B(self.mouse), c.mouse.map(B)),
-            ("sidebar", B(self.outline.visible), c.sidebar.map(B)),
+            ("sidebar", B(self.outline.is_visible()), c.sidebar.map(B)),
             ("sidebar_wrap", B(self.outline.wrap), c.sidebar_wrap.map(B)),
             ("sidebar_marks", B(self.outline.marks), c.sidebar_marks.map(B)),
             ("reading_time", B(self.reading_time), c.reading_time.map(B)),

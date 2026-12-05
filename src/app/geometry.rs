@@ -9,7 +9,7 @@ impl App {
         g.status = status;
         let mut body = Rect { height: frame.height.saturating_sub(1), ..frame };
         // Sidebar: beside the text if there's room, otherwise on top of it
-        if self.outline.visible {
+        if self.outline.is_visible() {
             let w = self.outline.width.min(frame.width.saturating_sub(20)).max(16);
             if frame.width >= 100 {
                 g.sidebar = Some(Rect { x: body.x, y: body.y, width: w, height: body.height });
@@ -109,8 +109,7 @@ impl App {
         self.layout = layout::layout(&self.page, &opts);
         self.layout_dirty = false;
         // Invalidate the comment sidebar cache on any layout change
-        self.outline.comment_id = None;
-        self.outline.comment_cache.clear();
+        self.outline.clear_comment();
         // The formulas that aren't drawn yet: they show as TeX until they are
         for src in self.layout.math.clone() {
             self.images.request(&src, &self.tx, Msg::Image);
