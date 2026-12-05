@@ -119,7 +119,7 @@ impl App {
                 if let Mode::Picker(p) = &mut self.mode {
                     p.input = arg.to_string();
                 }
-                self.update_find();
+                self.update_search();
             }
             "colors" | "colours" => {
                 let mode = match arg {

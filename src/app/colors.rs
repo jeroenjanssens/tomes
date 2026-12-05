@@ -444,7 +444,7 @@ impl App {
         if let Mode::Picker(p) = &mut self.mode {
             p.input = ">".into();
         }
-        self.update_find();
+        self.update_search();
     }
 
     /// `Space T`: settings to switch on and off; `Enter` switches one and

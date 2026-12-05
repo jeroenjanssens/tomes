@@ -10,12 +10,6 @@ impl App {
         self.open_search(scope);
     }
 
-    /// Re-run the search when the query changes (called from key and message
-    /// handlers).
-    pub fn update_find(&mut self) {
-        self.update_search();
-    }
-
     /// Index your books on a thread (once)
     pub(crate) fn start_lib_index(&mut self) {
         if self.lib_total.is_some() {
