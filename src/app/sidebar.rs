@@ -115,6 +115,34 @@ impl App {
                 is_comment: false,
                 current: true,
             });
+            // Also add section headings for this page, same as the
+            // `current && on_page == 1` branch above.  Wikipedia articles
+            // that are reached by following a link are not in info.chapters,
+            // so they always fall into this fallback.
+            let page_href = self.page.href.clone();
+            let page_title = self.page.title.clone();
+            for (i, h) in self.layout.headings.iter().enumerate() {
+                if matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }) {
+                    continue;
+                }
+                if h.level < 2 || h.level > 3 || (i <= 1 && h.title == page_title) {
+                    continue;
+                }
+                let label = match &h.number {
+                    Some(n) => format!("{n} {}", h.title),
+                    None => h.title.clone(),
+                };
+                items.push(SidebarItem {
+                    anchor: None,
+                    depth: h.level - 1,
+                    label: if h.folded { format!("{label} ▸") } else { label },
+                    href: Some(page_href.clone()),
+                    heading_line: Some(h.line),
+                    is_part: false,
+                    is_comment: false,
+                    current: false,
+                });
+            }
         }
         self.outline.items = items;
         if self.focus != Focus::Sidebar {

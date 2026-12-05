@@ -2366,6 +2366,26 @@ fn a_wikipedia_article() {
     }
 }
 
+/// When a Wikipedia article is reached by following a link (not from the
+/// book's starting article), it is not in `book.info.chapters`.  The sidebar
+/// must still show its sections, not just its title.
+#[test]
+fn wikipedia_linked_article_has_sections_in_outline() {
+    // `linked.html` is NOT the starting chapter; `a.html` is (alphabetically
+    // first in the fixture directory, so book_info lists only that one).
+    let dir = root().join("tests/fixtures/wikipedia/linked");
+    let mut app = reader_with_messages(dir.to_str().unwrap(), "linked.html", 80).0;
+    app.build_sidebar();
+
+    // The sidebar should contain the page title AND its section headings
+    let labels: Vec<&str> = app.outline.items.iter().map(|i| i.label.as_str()).collect();
+    assert!(labels.contains(&"Type system"), "page title missing: {labels:?}");
+    assert!(labels.contains(&"History"), "History section missing: {labels:?}");
+    assert!(labels.contains(&"Type categories"), "Type categories section missing: {labels:?}");
+    // h3 items should appear too
+    assert!(labels.contains(&"Static typing"), "Static typing (h3) missing: {labels:?}");
+}
+
 // ---------------------------------------------------------------- arXiv
 
 #[test]
