@@ -47,7 +47,7 @@ impl App {
         let w = self.popup_width();
         let mut lay = self.popup_layout(&page, w);
         trim_layout(&mut lay);
-        self.mode = Mode::Popup(Popup {
+        self.mode = Mode::Popup(Box::new(Popup {
             title: format!(" Footnote {} ", f.label),
             layout: lay,
             page: Arc::new(page),
@@ -55,7 +55,7 @@ impl App {
             hscroll: 0,
             goto: Some((self.page.href.clone(), Some(f.id.clone()))),
             wide: false,
-        });
+        }));
     }
 
     pub(crate) fn peek_link(&mut self, link: &Link) {
@@ -76,7 +76,7 @@ impl App {
                 }
                 trim_layout(&mut sub);
                 let title = format!(" {} ", self.book.label(page));
-                self.mode = Mode::Popup(Popup {
+                self.mode = Mode::Popup(Box::new(Popup {
                     title,
                     layout: sub,
                     page: p,
@@ -84,7 +84,7 @@ impl App {
                     hscroll: 0,
                     goto: Some((page.clone(), anchor.clone())),
                     wide: false,
-                });
+                }));
             }
             Target::External(u) | Target::File(u) => self.toast(u.clone()),
         }
@@ -211,7 +211,7 @@ impl App {
             l.prefix_w = 0;
             l.nowrap = true;
         }
-        self.mode = Mode::Popup(Popup {
+        self.mode = Mode::Popup(Box::new(Popup {
             title: " Table (h/l scroll, yt copies) ".into(),
             layout: sub,
             page: self.page.clone(),
@@ -219,7 +219,7 @@ impl App {
             hscroll: 0,
             goto: None,
             wide: true,
-        });
+        }));
     }
 }
 

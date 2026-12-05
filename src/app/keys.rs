@@ -1227,6 +1227,6 @@ impl App {
                 wide: false,
             },
         );
-        self.mode = Mode::Popup(taken);
+        self.mode = Mode::Popup(Box::new(taken));
     }
 }

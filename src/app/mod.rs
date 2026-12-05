@@ -188,7 +188,7 @@ pub enum Mode {
     Command { input: String },
     Picker(Picker),
     Hints(Hints),
-    Popup(Popup),
+    Popup(Box<Popup>),
     Help { scroll: usize },
     Visual { anchor: usize },
     Dialog(Dialog),
@@ -288,7 +288,7 @@ pub struct App {
     /// "at the tip" (not yet inside the list)
     pub history_idx: usize,
     /// True while going back or forward, so that doesn't add to the history
-    pub going_back: bool,
+    pub(crate) going_back: bool,
     /// A formula couldn't be drawn (said once)
     pub math_failed: bool,
     /// Generation counter for far-scope searches: incremented each time a far
