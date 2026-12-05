@@ -240,6 +240,11 @@ pub struct Library {
 /// What the app should do after a key or a click
 pub enum Outcome {
     Stay,
+    /// Backspace: back to what you looked at before (the book behind the
+    /// library, or the history)
+    Back,
+    /// Alt-→: forward again in the history
+    Forward,
     Open(String),
     Browser(String),
     Remove {
@@ -979,6 +984,8 @@ impl Library {
                 self.selected = 0;
             }
             KeyCode::Esc | KeyCode::Char('q') => return self.close(),
+            KeyCode::Backspace => return Outcome::Back,
+            KeyCode::Right if k.modifiers.contains(crossterm::event::KeyModifiers::ALT) => return Outcome::Forward,
             KeyCode::Enter => return self.open_selected(),
             KeyCode::Char('o') => {
                 if let Some(it) = self.selected_item() {
@@ -1126,8 +1133,12 @@ impl Library {
 }
 
 /// A URL or a path, typed in the filter
+/// What you typed after `/` is somewhere to go, not words to look for: an
+/// address (`feeds:unread`, `man:ls`, a URL, a path)
 fn looks_like_location(q: &str) -> bool {
+    let q = q.trim();
     ["http://", "https://", "file://", "/", "~/", "./", "../"].iter().any(|p| q.starts_with(p))
+        || (q.contains(':') && !q.contains(' ') && crate::address::Address::parse(q).is_ok())
 }
 
 #[cfg(test)]
@@ -1221,6 +1232,17 @@ mod tests {
             let text: String =
                 (0..50).flat_map(|y| (0..width).map(move |x| (x, y))).map(|p| buf[p].symbol().to_string()).collect();
             assert!(text.contains("Data Science at"), "{text}");
+        }
+    }
+
+    #[test]
+    fn an_address_after_the_slash_opens() {
+        for q in ["feeds:unread", "feeds:starred", "man:ls", "tldr:tar", "https://r4ds.hadley.nz/", "~/Books"] {
+            assert!(looks_like_location(q), "{q}");
+        }
+        // Words (also with a colon) are looked for
+        for q in ["data science", "note: this", "chapter:", "python"] {
+            assert!(!looks_like_location(q), "{q}");
         }
     }
 

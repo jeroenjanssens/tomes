@@ -333,6 +333,16 @@ impl App {
                 self.mode = Mode::Library(lib);
             }
             Outcome::Close => self.needs_clear = true,
+            // Back and forward as anywhere (the library is a place in the
+            // history)
+            Outcome::Back => {
+                self.mode = Mode::Library(lib);
+                self.back();
+            }
+            Outcome::Forward => {
+                self.mode = Mode::Library(lib);
+                self.forward();
+            }
             Outcome::FindAll => {
                 self.needs_clear = true;
                 self.open_find_all();

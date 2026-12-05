@@ -26,16 +26,16 @@ impl App {
     /// Where we are, as a place in the history: the book, or the library
     /// when there's no book behind it
     fn here_entry(&self) -> Option<HistoryEntry> {
+        // The library (also over a book: that's where you are)
+        if let Mode::Library(lib) = &self.mode {
+            return Some(HistoryEntry::Library {
+                section: lib.section,
+                selected: lib.selected,
+                query: lib.query.clone(),
+            });
+        }
         let key = self.book.source.key();
-        if key != crate::source::NO_BOOK {
-            return Some(HistoryEntry::Book { key, loc: self.here() });
-        }
-        match &self.mode {
-            Mode::Library(lib) => {
-                Some(HistoryEntry::Library { section: lib.section, selected: lib.selected, query: lib.query.clone() })
-            }
-            _ => None,
-        }
+        (key != crate::source::NO_BOOK).then(|| HistoryEntry::Book { key, loc: self.here() })
     }
 
     /// Add where we are (in a book) to the history
@@ -173,6 +173,11 @@ impl App {
         self.going_back = true;
         match entry {
             HistoryEntry::Book { key, loc } => {
+                // A place in a book: the library (if it's open) goes
+                if matches!(self.mode, Mode::Library(_)) {
+                    self.mode = Mode::Normal;
+                    self.needs_clear = true;
+                }
                 if key == self.book.source.key() {
                     // Same book: just jump to the location
                     self.goto_location(&loc, false);
@@ -190,16 +195,11 @@ impl App {
     }
 
     pub(crate) fn back(&mut self) {
-        // Close any overlay first (like Esc does)
+        // Close help or a popup first (like Esc does); the library is a
+        // place in the history
         match &self.mode {
             Mode::Help { .. } | Mode::Popup(_) => {
                 self.mode = Mode::Normal;
-                return;
-            }
-            Mode::Library(_) if self.book.source.key() != crate::source::NO_BOOK => {
-                // Library opened over a book: close it
-                self.mode = Mode::Normal;
-                self.needs_clear = true;
                 return;
             }
             _ => {}
