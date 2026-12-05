@@ -70,7 +70,7 @@ The reader:
   `Shift-Backspace`, `Ctrl-i`, or `Alt-→` goes forward. `g Backspace` (or `:history`) lists where you've
   been.
 - **The outline**: `Space E` goes to it and back (`Space e` still shows
-  and hides it), and so does a click in it; `/` there filters it, and
+  and hides it); a click on an item goes there; `/` there filters it, and
   `zM`/`zR` fold and open everything. It has a scrollbar on its edge when
   it's longer than the screen (drag it; drag the edge elsewhere to make
   it wider), and stays where you scrolled it.

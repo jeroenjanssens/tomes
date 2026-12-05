@@ -78,7 +78,8 @@ and chapters with sub-chapters show `▸` (closed) or `▾` (open); a closed
 group also shows how many items are inside it.
 
 `Space e` shows or hides the outline. `Space E` moves into it (or back to
-the text), as does `Ctrl-w h`. A click in the outline gives it the focus.
+the text), as does `Ctrl-w h`. A click on an item goes there, as Enter
+does; a click on its `▸` or `▾` opens or closes it.
 
 In the outline, `j`/`k` move up and down through visible items. `l`/`→`
 opens a closed group or, when it is already open, moves into its first

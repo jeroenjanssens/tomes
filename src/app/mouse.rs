@@ -196,12 +196,10 @@ impl App {
                                     if is_comment {
                                         self.rebuild_comment_sidebar_keep_selection();
                                     }
-                                } else if self.geo.sidebar_overlay {
-                                    // Overlay: click on title opens and returns focus
-                                    self.sidebar_open(i);
-                                    self.focus = Focus::Text;
+                                } else {
+                                    // A click on the title: as Enter, go there
+                                    self.open_outline_item(i);
                                 }
-                                // Non-overlay: click gives focus (keyboard then navigates)
                             }
                         }
                     }

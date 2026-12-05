@@ -4820,3 +4820,26 @@ fn the_outline_tree_holds_together_around_comments() {
     let after = items.iter().position(|it| !it.is_comment && it.label.contains("Obtaining")).expect("a later chapter");
     assert!(items[after].parent.is_none_or(|p| !items[p].is_comment));
 }
+
+#[test]
+fn a_click_on_an_outline_item_goes_there() {
+    use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    let mut app = reader("tests/fixtures/dsatcl", "index.html", 82);
+    app.build_sidebar();
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(120, 30)).unwrap();
+    term.draw(|f| app.draw(f)).unwrap();
+    let s = app.geo.sidebar.unwrap();
+    // The row of chapter 5 in the outline (below its title row)
+    let i = app.outline.items.iter().position(|it| it.label.contains("Scrubbing")).expect("chapter 5");
+    let row = (0..app.outline.row_count()).find(|&r| app.outline.item_at_row(r) == Some(i)).unwrap();
+    let y = s.y + 1 + (row - app.outline.scroll_offset()) as u16;
+    let click = MouseEvent {
+        kind: MouseEventKind::Down(MouseButton::Left),
+        column: s.x + 10,
+        row: y,
+        modifiers: KeyModifiers::NONE,
+    };
+    app.on_msg(crate::app::Msg::Mouse(click));
+    assert_eq!(app.page.href, "chapter-5-scrubbing-data.html");
+    assert_eq!(app.focus, crate::app::Focus::Text);
+}

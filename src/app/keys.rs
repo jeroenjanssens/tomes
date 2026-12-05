@@ -362,16 +362,7 @@ impl App {
             }
 
             // ── Enter / o: navigate to item ──────────────────────────────────
-            "enter" | "o" => {
-                let i = self.outline.selected();
-                self.sidebar_open(i);
-                self.outline.filter.clear();
-                self.outline.typing = false;
-                self.focus = Focus::Text;
-                if self.geo.sidebar_overlay {
-                    self.outline.show();
-                }
-            }
+            "enter" | "o" => self.open_outline_item(self.outline.selected()),
 
             // ── za / space: toggle fold of the current item ──────────────────
             // (also folds the section heading in the text when it's a section)
@@ -1318,6 +1309,20 @@ impl App {
                 self.term_visible = false;
                 self.focus = Focus::Text;
             }
+        }
+    }
+}
+
+impl App {
+    /// Go to an outline item and back to the text (Enter, or a click)
+    pub(crate) fn open_outline_item(&mut self, i: usize) {
+        self.outline.select(i);
+        self.sidebar_open(i);
+        self.outline.filter.clear();
+        self.outline.typing = false;
+        self.focus = Focus::Text;
+        if self.geo.sidebar_overlay {
+            self.outline.show();
         }
     }
 }
