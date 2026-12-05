@@ -17,7 +17,7 @@ impl App {
         // A feed shows what you've read (its key is its location)
         let read = self.read_state(&location);
         let l = location.clone();
-        self.load_book(location, move || {
+        self.load_book(location, false, move || {
             let source = crate::source::open_location(&l)?;
             source.set_read_state(read);
             Ok(source)
@@ -27,9 +27,12 @@ impl App {
     /// Open a book on a thread (finding it too: that can mean downloading
     /// it); `Msg::BookOpened` switches to it. A popup says what's loading.
     /// Dropping the returned handle (or Esc while loading) cancels the task.
+    /// `from_history`: this opening restores a history position; position is
+    /// restored without adding a new history entry.
     pub fn load_book(
         &mut self,
         location: String,
+        from_history: bool,
         source: impl FnOnce() -> anyhow::Result<Arc<dyn crate::source::Source>> + Send + 'static,
     ) {
         // A book can read the state from the file ("All unread", "Starred"):
@@ -45,7 +48,7 @@ impl App {
             let _ = tx.send(Msg::BookOpened(cancel.id, location, result));
         });
         // Replacing opening drops the old handle, which cancels the old task.
-        self.opening = Some(Opening { handle, name, since: Instant::now(), from_history: self.going_back });
+        self.opening = Some(Opening { handle, name, since: Instant::now(), from_history });
     }
 
     /// What a book is called, before it's open: its title if it was read
@@ -93,7 +96,7 @@ impl App {
         self.save_state();
         let location = self.state.books.get(&key).and_then(|b| b.location.clone()).unwrap_or(key);
         let l = location.clone();
-        self.load_book(location, move || {
+        self.load_book(location, false, move || {
             crate::source::open_location_with(&l, &crate::source::OpenOptions { refresh: true })
         });
     }
@@ -183,8 +186,6 @@ impl App {
         if !from_history && !matches!(self.mode, Mode::Library(_)) {
             self.push_history();
         }
-        // Going to the place we went back to isn't a new place either
-        let going_back = std::mem::replace(&mut self.going_back, from_history);
         if matches!(self.mode, Mode::Library(_)) {
             self.mode = Mode::Normal;
         }
@@ -276,12 +277,16 @@ impl App {
         }
         if let Some(goto) = self.pending_goto.take() {
             self.ensure_layout();
-            self.pick(goto);
+            // When restoring a position from the navigation history, don't add
+            // a new jump entry: use jump=false for the Location case.
+            match (from_history, goto) {
+                (true, PickAction::Location(loc)) => self.goto_location(&loc, false),
+                (_, goto) => self.pick(goto),
+            }
         }
         if let Some(p) = self.pending_picker.take() {
             self.mode = Mode::Picker(p);
         }
-        self.going_back = going_back;
     }
 
     /// The library page: your books and the list of free books
@@ -372,7 +377,7 @@ impl App {
                     return;
                 }
                 // Back from the book comes back here
-                self.record(HistoryEntry::Library {
+                self.history.record(HistoryEntry::Library {
                     section: lib.section,
                     selected: lib.selected,
                     query: lib.query.clone(),

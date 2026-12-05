@@ -1340,7 +1340,7 @@ fn run(profile: &Profile) -> Result<()> {
     match wanted.location().filter(|_| !library_first) {
         Some(location) => {
             app.startup = Some(startup);
-            app.load_book(location, move || wanted.open_with(&open_opts));
+            app.load_book(location, false, move || wanted.open_with(&open_opts));
         }
         // No book yet (or `start = "library"`): the library
         None => {

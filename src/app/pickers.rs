@@ -434,6 +434,7 @@ impl App {
         }
         let items: Vec<PickItem> = self
             .history
+            .entries()
             .iter()
             .enumerate()
             .rev()

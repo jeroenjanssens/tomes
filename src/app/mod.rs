@@ -20,6 +20,8 @@ use crate::search::Index;
 use crate::termpane::{tmux, PtyMsg, TermPane};
 use crate::theme::{ColorMode, Theme};
 
+pub use history::History;
+
 pub enum Msg {
     Key(KeyEvent),
     Mouse(MouseEvent),
@@ -285,12 +287,7 @@ pub struct App {
     /// A feed found on the current page (`:subscribe` adds it)
     pub pending_feed: Option<(String, String)>, // (url, title)
     /// Unified navigation history (books + library positions), capped at 100
-    pub history: Vec<HistoryEntry>,
-    /// Points at the current position in `history`; `history.len()` means
-    /// "at the tip" (not yet inside the list)
-    pub history_idx: usize,
-    /// True while going back or forward, so that doesn't add to the history
-    pub(crate) going_back: bool,
+    pub history: History,
     /// A formula couldn't be drawn (said once)
     pub math_failed: bool,
     /// Handle for the in-flight far-scope search. Setting a new one cancels
@@ -510,9 +507,7 @@ impl App {
             pending_note: None,
             pending_feed: None,
             pending_picker: None,
-            history: Vec::new(),
-            history_idx: 0,
-            going_back: false,
+            history: History::new(),
             math_failed: false,
             far_search_handle: None,
             hn_sort: crate::scopes::hn::HnSort::default(),
@@ -604,6 +599,7 @@ pub(crate) mod feeds;
 mod folding;
 mod geometry;
 mod hints;
+pub mod history;
 mod keys;
 mod messages;
 mod mouse;
