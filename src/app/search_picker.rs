@@ -11,8 +11,6 @@
 //! without typing, on a background thread, and send results as
 //! `Msg::Found(scope, query, hits)`. A result for a stale query is dropped.
 
-use std::sync::atomic::Ordering;
-
 use crate::app::{App, Mode, Msg, PickAction, PickItem, Picker, PickerKind};
 
 // ------------------------------------------------------------------ scope
@@ -334,19 +332,17 @@ impl App {
             return;
         }
 
-        // Increment the generation so stale results are dropped
-        let gen = self.far_search_gen.fetch_add(1, Ordering::SeqCst) + 1;
-        let gen_arc = self.far_search_gen.clone();
         let tx = self.tx.clone();
         let hn_sort = self.hn_sort;
 
         // Determine Wikipedia language from the current book, or config
         let wiki_lang = self.wiki_search_lang();
 
-        std::thread::spawn(move || {
+        // Setting a new handle cancels the old search before it sends.
+        self.far_search_handle = Some(crate::tasks::spawn(move |cancel| {
             // Debounce: wait 300 ms, then check if still wanted
             std::thread::sleep(std::time::Duration::from_millis(300));
-            if gen_arc.load(Ordering::SeqCst) != gen {
+            if cancel.is_cancelled() {
                 return; // a newer query arrived; drop this one
             }
             let hits = match scope {
@@ -358,11 +354,11 @@ impl App {
                 _ => return,
             };
             // Check again in case another query arrived while we fetched
-            if gen_arc.load(Ordering::SeqCst) != gen {
+            if cancel.is_cancelled() {
                 return;
             }
             let _ = tx.send(Msg::Found(scope, query, hits));
-        });
+        }));
     }
 
     /// The Wikipedia language to search in: the book's language if it's a

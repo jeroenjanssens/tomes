@@ -332,8 +332,11 @@ pub fn refresh_in_background(url: &str, days: u64) {
         return;
     }
     let url = url.to_string();
-    std::thread::spawn(move || {
-        let Ok(data) = crate::source::http_get(&url) else { return };
+    let _ = crate::tasks::spawn(move |cancel| {
+        let Ok(data) = crate::net::get(&url, &cancel) else { return };
+        if cancel.is_cancelled() {
+            return;
+        }
         let Ok(text) = String::from_utf8(data) else { return };
         let list = parse(&text, "library.toml from the web");
         if list.version != VERSION || list.books.is_empty() {

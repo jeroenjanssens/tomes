@@ -6,6 +6,12 @@
 
 use std::path::Path;
 
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use std::time::Duration;
+
 use super::harness::*;
 
 fn fixture(rel: &str) -> String {
@@ -156,4 +162,102 @@ fn open_command_opens_book() {
     r.expect("Data Science at the Command Line", OPEN);
 
     r.quit();
+}
+
+// ------------------------------------------------------------------ cancelling a download
+
+/// A server that sends HTTP headers immediately but holds the body, so
+/// `call()` returns quickly (the client sees the headers) while the body
+/// read blocks. When the cancel token is set between chunks, `net::get`
+/// returns an error, the `BodyReader` is dropped, and the socket is closed.
+/// `closed` becomes true when the server detects the connection close.
+///
+/// The body is sent as chunked transfer so the client can't know the size.
+fn streaming_slow_server() -> (String, Arc<AtomicBool>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/", listener.local_addr().unwrap());
+    let closed = Arc::new(AtomicBool::new(false));
+    let c = closed.clone();
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else { break };
+            let closed = c.clone();
+            std::thread::spawn(move || {
+                // Read the HTTP request
+                stream.set_read_timeout(Some(Duration::from_millis(500))).ok();
+                let mut buf = [0u8; 4096];
+                let _ = stream.read(&mut buf).unwrap_or(0);
+
+                // Send headers immediately (chunked transfer, so Content-Length
+                // is not needed; the body is "infinite")
+                let headers = b"HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n";
+                if stream.write_all(headers).is_err() {
+                    closed.store(true, Ordering::SeqCst);
+                    return;
+                }
+                // Send a small initial chunk so the client starts reading
+                // then stop, so the next read blocks
+                let chunk_hdr = b"4\r\n";
+                let chunk_dat = b"<htm\r\n"; // 4 bytes of partial HTML
+                let _ = stream.write_all(chunk_hdr);
+                let _ = stream.write_all(chunk_dat);
+
+                // Now hold the rest of the body — just wait until the client
+                // closes the connection (or a safety timeout)
+                stream.set_read_timeout(Some(Duration::from_millis(20))).ok();
+                let mut tmp = [0u8; 1];
+                let start = std::time::Instant::now();
+                let client_closed = loop {
+                    match stream.read(&mut tmp) {
+                        Ok(0) => break true,
+                        Err(e)
+                            if matches!(
+                                e.kind(),
+                                std::io::ErrorKind::ConnectionReset | std::io::ErrorKind::BrokenPipe
+                            ) =>
+                        {
+                            break true;
+                        }
+                        Err(e) if matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) => {
+                        }
+                        _ => {}
+                    }
+                    if start.elapsed() > Duration::from_secs(15) {
+                        break false;
+                    }
+                };
+                if client_closed {
+                    closed.store(true, Ordering::SeqCst);
+                }
+            });
+        }
+    });
+    (url, closed)
+}
+
+/// When Esc cancels a slow download, the HTTP connection is actually closed
+/// so the server sees the peer disconnect (the download stops, not just hides).
+///
+/// The server sends HTTP headers immediately (so `call()` returns and body
+/// reading starts), then holds the body. When the cancel token is set by Esc,
+/// `net::get` returns an error between chunks, the `BodyReader` is dropped,
+/// and the TCP socket is closed. The server detects this as a connection close.
+#[test]
+fn esc_closes_the_connection() {
+    let home = TestHome::new("esc-close");
+    let (url, closed) = streaming_slow_server();
+    let mut r = Reader::start(&home.path, &[&url]);
+    r.first_frame("Loading 127.0.0.1:");
+    // Press Esc to cancel loading
+    r.press("\x1b");
+    assert!(r.wait_for("Library", Duration::from_secs(5)).is_some(), "{}", r.screen());
+    // Give the server time to detect the connection close (the cancel token is
+    // checked between 64 KiB chunks; with the partial body already sent the
+    // BodyReader is dropped as soon as the cancel is detected)
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    while !closed.load(Ordering::SeqCst) && std::time::Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    assert!(closed.load(Ordering::SeqCst), "server should detect the connection was closed after Esc");
+    r.quit_in_time();
 }

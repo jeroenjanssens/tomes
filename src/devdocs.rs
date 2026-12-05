@@ -16,8 +16,6 @@ use crate::source::Source;
 /// Locations like `devdocs:python~3.14`
 pub const PREFIX: &str = "devdocs:";
 
-const UA: &str = concat!("tomes/", env!("CARGO_PKG_VERSION"), " (a terminal reader)");
-
 /// A doc in DevDocs' catalog
 #[derive(Clone, Debug, Deserialize)]
 pub struct Doc {
@@ -116,17 +114,7 @@ fn cache() -> Option<PathBuf> {
 /// A download that gives up when there's no connection (and has time for
 /// Rust's 70 MB)
 fn get(url: &str) -> Option<Vec<u8>> {
-    static AGENT: std::sync::OnceLock<ureq::Agent> = std::sync::OnceLock::new();
-    let agent = AGENT.get_or_init(|| {
-        ureq::Agent::config_builder()
-            .timeout_connect(Some(Duration::from_secs(10)))
-            .timeout_global(Some(Duration::from_secs(600)))
-            .user_agent(UA)
-            .build()
-            .into()
-    });
-    let mut resp = agent.get(url).call().ok()?;
-    resp.body_mut().with_config().limit(512 * 1024 * 1024).read_to_vec().ok()
+    crate::net::get(url, &crate::net::no_cancel()).ok()
 }
 
 /// DevDocs' catalog: from the cache when it's younger than a week

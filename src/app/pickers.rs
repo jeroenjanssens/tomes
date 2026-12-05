@@ -18,8 +18,11 @@ impl App {
         let books = crate::libsearch::books(&self.state);
         self.lib_total = Some(books.len());
         let tx = self.tx.clone();
-        std::thread::spawn(move || {
+        let _ = crate::tasks::spawn(move |cancel| {
             for (location, title) in books {
+                if cancel.is_cancelled() {
+                    break;
+                }
                 let indexed = crate::libsearch::index_book(&location, &title).map(Box::new);
                 if tx.send(Msg::LibIndexed(indexed)).is_err() {
                     break;

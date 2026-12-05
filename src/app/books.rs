@@ -26,6 +26,7 @@ impl App {
 
     /// Open a book on a thread (finding it too: that can mean downloading
     /// it); `Msg::BookOpened` switches to it. A popup says what's loading.
+    /// Dropping the returned handle (or Esc while loading) cancels the task.
     pub fn load_book(
         &mut self,
         location: String,
@@ -34,15 +35,17 @@ impl App {
         // A book can read the state from the file ("All unread", "Starred"):
         // what changed goes in first
         self.state.save_if_needed(true);
-        self.opening_id += 1;
-        let id = self.opening_id;
         let name = self.name_of(&location);
-        self.opening = Some(Opening { id, name, since: Instant::now(), from_history: self.going_back });
         let tx = self.tx.clone();
-        std::thread::spawn(move || {
+        let handle = crate::tasks::spawn(move |cancel| {
             let result = source().and_then(Book::open).map(Box::new).map_err(|e| format!("{e:#}"));
-            let _ = tx.send(Msg::BookOpened(id, location, result));
+            if cancel.is_cancelled() {
+                return;
+            }
+            let _ = tx.send(Msg::BookOpened(cancel.id, location, result));
         });
+        // Replacing opening drops the old handle, which cancels the old task.
+        self.opening = Some(Opening { handle, name, since: Instant::now(), from_history: self.going_back });
     }
 
     /// What a book is called, before it's open: its title if it was read
@@ -97,8 +100,8 @@ impl App {
 
     /// The book that opened on a thread
     pub(crate) fn book_opened(&mut self, id: u64, location: String, result: Result<Box<Book>, String>) {
-        // Cancelled, or another book was asked for since
-        if self.opening.as_ref().is_none_or(|o| o.id != id) {
+        // Cancelled (handle dropped), or another book was asked for since
+        if self.opening.as_ref().is_none_or(|o| o.handle.id != id) {
             return;
         }
         let (name, from_history) = self.opening.take().map(|o| (o.name, o.from_history)).unwrap_or_default();
@@ -300,7 +303,10 @@ impl App {
         {
             self.asked_docs = true;
             let tx = self.tx.clone();
-            std::thread::spawn(move || {
+            let _ = crate::tasks::spawn(move |cancel| {
+                if cancel.is_cancelled() {
+                    return;
+                }
                 if !crate::devdocs::catalog().is_empty() {
                     let _ = tx.send(Msg::DocsCatalog);
                 }
@@ -317,7 +323,7 @@ impl App {
                 .filter(|e| crate::feed::is_stale(&e.url))
                 .map(|e| e.url)
                 .collect();
-            crate::app::feeds::spawn_feed_refreshes(urls, self.tx.clone());
+            let _ = crate::app::feeds::spawn_feed_refreshes(urls, self.tx.clone());
         }
     }
 
@@ -352,9 +358,11 @@ impl App {
                 lib.searching = Some(query.clone());
                 self.mode = Mode::Library(lib);
                 let tx = self.tx.clone();
-                std::thread::spawn(move || {
+                let _ = crate::tasks::spawn(move |cancel| {
                     let found = crate::catalog::search(&query);
-                    let _ = tx.send(Msg::Catalog(query, found));
+                    if !cancel.is_cancelled() {
+                        let _ = tx.send(Msg::Catalog(query, found));
+                    }
                 });
             }
             Outcome::Quit => self.quit = true,

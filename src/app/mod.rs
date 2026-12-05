@@ -293,10 +293,9 @@ pub struct App {
     pub(crate) going_back: bool,
     /// A formula couldn't be drawn (said once)
     pub math_failed: bool,
-    /// Generation counter for far-scope searches: incremented each time a far
-    /// scope fires. The background thread captures its value; results with an
-    /// older generation are dropped by `Msg::Found` handler.
-    pub far_search_gen: std::sync::Arc<std::sync::atomic::AtomicU64>,
+    /// Handle for the in-flight far-scope search. Setting a new one cancels
+    /// the old: the background thread checks the token before sending.
+    pub far_search_handle: Option<crate::tasks::TaskHandle>,
     /// Whether HN search shows best (by relevance) or newest results
     pub hn_sort: crate::scopes::hn::HnSort,
     pub index: Index,
@@ -383,8 +382,6 @@ pub struct App {
     pub book_gen: u64,
     /// The book being opened (on a thread), shown in a popup with a spinner
     pub opening: Option<Opening>,
-    /// Counts the books opened, so one that's no longer wanted is ignored
-    pub opening_id: u64,
     /// What the command line asked for, once its book is open
     pub startup: Option<Startup>,
     /// Why the reader stopped (the book on the command line can't be read)
@@ -399,7 +396,8 @@ pub struct App {
 
 /// A book being opened
 pub struct Opening {
-    pub id: u64,
+    /// Task handle; dropping it cancels the download
+    pub handle: crate::tasks::TaskHandle,
     /// What the popup calls it ("Loading Hacker News …")
     pub name: String,
     pub since: Instant,
@@ -516,7 +514,7 @@ impl App {
             history_idx: 0,
             going_back: false,
             math_failed: false,
-            far_search_gen: std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            far_search_handle: None,
             hn_sort: crate::scopes::hn::HnSort::default(),
             index: Index::default(),
             tx,
@@ -576,7 +574,6 @@ impl App {
             image_spots: Vec::new(),
             book_gen: 0,
             opening: None,
-            opening_id: 0,
             startup: None,
             fatal: None,
             docs_noted: std::collections::HashSet::new(),
@@ -603,7 +600,7 @@ mod books;
 mod colors;
 mod commands;
 mod copy;
-mod feeds;
+pub(crate) mod feeds;
 mod folding;
 mod geometry;
 mod hints;

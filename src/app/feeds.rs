@@ -135,7 +135,7 @@ impl App {
         }
         let n = urls.len();
         self.toast(format!("Refreshing {n} feed{}…", if n == 1 { "" } else { "s" }));
-        spawn_feed_refreshes(urls, self.tx.clone());
+        let _ = spawn_feed_refreshes(urls, self.tx.clone());
     }
 
     /// `gh`: toggle hide-read in this feed
@@ -155,12 +155,13 @@ impl App {
 /// Spawn a fixed pool of 4 worker threads to refresh a list of feed URLs.
 /// Each URL is sent via a channel; workers pick them up without busy-waiting.
 /// A `Msg::FeedRefreshed(url)` is sent for each URL when done.
-/// Does nothing if `urls` is empty.
-pub fn spawn_feed_refreshes(urls: Vec<String>, tx: std::sync::mpsc::Sender<Msg>) {
+/// Does nothing if `urls` is empty. Returns a handle; dropping it cancels
+/// workers before they start their next URL.
+pub fn spawn_feed_refreshes(urls: Vec<String>, tx: std::sync::mpsc::Sender<Msg>) -> Option<crate::tasks::TaskHandle> {
     if urls.is_empty() {
-        return;
+        return None;
     }
-    std::thread::spawn(move || {
+    Some(crate::tasks::spawn(move |cancel| {
         let (work_tx, work_rx) = std::sync::mpsc::channel::<String>();
         let work_rx = std::sync::Arc::new(std::sync::Mutex::new(work_rx));
         let worker_count = 4.min(urls.len());
@@ -168,10 +169,16 @@ pub fn spawn_feed_refreshes(urls: Vec<String>, tx: std::sync::mpsc::Sender<Msg>)
         for _ in 0..worker_count {
             let rx = work_rx.clone();
             let tx2 = tx.clone();
+            let cancel2 = cancel.clone();
             handles.push(std::thread::spawn(move || {
                 while let Ok(url) = rx.lock().unwrap().recv() {
+                    if cancel2.is_cancelled() {
+                        break;
+                    }
                     crate::feed::refresh_feed(&url);
-                    let _ = tx2.send(Msg::FeedRefreshed(url));
+                    if !cancel2.is_cancelled() {
+                        let _ = tx2.send(Msg::FeedRefreshed(url));
+                    }
                 }
             }));
         }
@@ -182,5 +189,5 @@ pub fn spawn_feed_refreshes(urls: Vec<String>, tx: std::sync::mpsc::Sender<Msg>)
         for h in handles {
             let _ = h.join();
         }
-    });
+    }))
 }

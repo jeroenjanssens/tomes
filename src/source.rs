@@ -25,19 +25,11 @@ pub fn online_cache_dir() -> Option<PathBuf> {
     crate::config::cache_dir().map(|d| d.join("online"))
 }
 
-/// A web request that gives up instead of hanging when there's no internet
+/// A web request that gives up instead of hanging when there's no internet.
+/// When called from a task thread, the task's cancel token is honoured so
+/// that pressing Esc while a book is loading closes the connection.
 pub fn http_get(url: &str) -> anyhow::Result<Vec<u8>> {
-    static AGENT: std::sync::OnceLock<ureq::Agent> = std::sync::OnceLock::new();
-    let agent = AGENT.get_or_init(|| {
-        ureq::Agent::config_builder()
-            .timeout_connect(Some(Duration::from_secs(5)))
-            .timeout_global(Some(Duration::from_secs(120)))
-            .user_agent(concat!("tomes/", env!("CARGO_PKG_VERSION"), " (a terminal reader)"))
-            .build()
-            .into()
-    });
-    let mut resp = agent.get(url).call()?;
-    Ok(resp.body_mut().with_config().limit(256 * 1024 * 1024).read_to_vec()?)
+    crate::net::get(url, &crate::tasks::current_cancel())
 }
 
 pub trait Source: Send + Sync {

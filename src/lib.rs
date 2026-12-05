@@ -51,6 +51,7 @@ mod man;
 #[cfg(feature = "math")]
 mod mathjax;
 mod model;
+pub(crate) mod net;
 mod news;
 mod notes;
 mod reader;
@@ -60,6 +61,7 @@ mod scopes;
 mod search;
 mod source;
 mod style;
+pub(crate) mod tasks;
 mod termpane;
 mod theme;
 mod tldr;

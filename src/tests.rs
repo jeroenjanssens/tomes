@@ -3589,3 +3589,154 @@ mod state_file {
         assert!(bk2.visited.contains("m.html"));
     }
 }
+
+#[cfg(test)]
+mod tasks_tests {
+    use std::sync::mpsc::channel;
+    use std::sync::Arc;
+    use std::time::Duration;
+
+    use crate::tasks;
+
+    /// A dropped handle sets the cancel token.
+    #[test]
+    fn dropped_handle_sets_cancel() {
+        // Grab the Cancel from inside the job, then drop the handle, then check.
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let flag = Arc::new(AtomicBool::new(false));
+        let flag2 = flag.clone();
+        let (ready_tx, ready_rx) = channel::<tasks::Cancel>();
+        let handle = tasks::spawn(move |cancel| {
+            let _ = ready_tx.send(cancel);
+            // keep running until joined / dropped
+            std::thread::sleep(Duration::from_millis(500));
+            flag2.store(true, Ordering::Relaxed);
+        });
+        let cancel = ready_rx.recv_timeout(Duration::from_secs(1)).unwrap();
+        assert!(!cancel.is_cancelled(), "not cancelled yet");
+        drop(handle);
+        assert!(cancel.is_cancelled(), "cancelled after handle drop");
+    }
+
+    /// A cancelled task's result never arrives on the channel.
+    #[test]
+    fn cancelled_result_never_arrives() {
+        let (tx, rx) = channel::<u64>();
+        let handle = tasks::spawn(move |cancel| {
+            // Brief pause so the main thread can drop the handle first
+            std::thread::sleep(Duration::from_millis(20));
+            if cancel.is_cancelled() {
+                return;
+            }
+            let _ = tx.send(1);
+        });
+        drop(handle);
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(rx.try_recv().is_err(), "result should not arrive after cancel");
+    }
+
+    /// Setting a newer handle cancels the older one before it sends.
+    /// Simulates what the far-search flow does: type fast, only the last
+    /// query's result arrives.
+    #[test]
+    fn newer_handle_cancels_older() {
+        let (tx, rx) = channel::<u64>();
+
+        // First search: will be cancelled before it sends
+        let tx1 = tx.clone();
+        let handle1 = tasks::spawn(move |cancel| {
+            std::thread::sleep(Duration::from_millis(80));
+            if cancel.is_cancelled() {
+                return;
+            }
+            let _ = tx1.send(1);
+        });
+
+        // Second search immediately replaces it (drop cancels the first)
+        drop(handle1);
+        let tx2 = tx.clone();
+        let _handle2 = tasks::spawn(move |cancel| {
+            std::thread::sleep(Duration::from_millis(80));
+            if cancel.is_cancelled() {
+                return;
+            }
+            let _ = tx2.send(2);
+        });
+
+        std::thread::sleep(Duration::from_millis(300));
+        let results: Vec<u64> = rx.try_iter().collect();
+        assert!(!results.contains(&1), "first (cancelled) result should not arrive; got {results:?}");
+        assert!(results.contains(&2), "second result should arrive; got {results:?}");
+    }
+
+    /// spawn_feed_refreshes returns None for empty input, Some for non-empty.
+    #[test]
+    fn feed_refreshes_handle_presence() {
+        use crate::app::{feeds, Msg};
+        let (tx, _rx) = channel::<Msg>();
+        assert!(feeds::spawn_feed_refreshes(vec![], tx.clone()).is_none());
+        let h = feeds::spawn_feed_refreshes(vec!["http://127.0.0.1:1/nonexistent".to_string()], tx);
+        assert!(h.is_some());
+        // Cancel immediately so the worker doesn't hang
+        drop(h);
+    }
+
+    /// Feed refresh pool: at most 4 URLs are refreshed at the same time.
+    ///
+    /// A local HTTP server records the peak number of concurrent connections.
+    /// With 8 feeds and a pool of 4 workers the peak must be ≤ 4.
+    #[test]
+    fn feed_refresh_pool_size_is_4() {
+        use crate::app::{feeds, Msg};
+        use std::io::Write;
+        use std::net::TcpListener;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        // Track concurrent connections
+        let active = Arc::new(AtomicUsize::new(0));
+        let peak = Arc::new(AtomicUsize::new(0));
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+
+        let active2 = active.clone();
+        let peak2 = peak.clone();
+        // Server: accept connections, record peak concurrency, respond after a delay
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { break };
+                let active = active2.clone();
+                let peak = peak2.clone();
+                std::thread::spawn(move || {
+                    let cur = active.fetch_add(1, Ordering::SeqCst) + 1;
+                    let mut p = peak.load(Ordering::SeqCst);
+                    while cur > p {
+                        match peak.compare_exchange(p, cur, Ordering::SeqCst, Ordering::SeqCst) {
+                            Ok(_) => break,
+                            Err(a) => p = a,
+                        }
+                    }
+                    std::thread::sleep(Duration::from_millis(60));
+                    // Minimal valid RSS so refresh_feed parses something
+                    let _ = stream.write_all(
+                        b"HTTP/1.1 200 OK\r\nContent-Type: application/rss+xml\r\nContent-Length: 2\r\nConnection: close\r\n\r\n<>"
+                    );
+                    active.fetch_sub(1, Ordering::SeqCst);
+                });
+            }
+        });
+
+        let n = 8;
+        let urls: Vec<String> = (0..n).map(|_| format!("http://127.0.0.1:{port}/feed.xml")).collect();
+        let (tx, _rx) = channel::<Msg>();
+        let handle = feeds::spawn_feed_refreshes(urls, tx).unwrap();
+        // Wait for the pool to finish (8 / 4 workers = 2 rounds × 60 ms ≈ 120 ms;
+        // allow generous 2 s for slow machines)
+        std::thread::sleep(Duration::from_millis(2000));
+        drop(handle);
+
+        // Peak concurrent should not exceed 4 (the pool size)
+        let p = peak.load(Ordering::SeqCst);
+        assert!(p <= 4, "peak concurrent refreshes was {p}, expected ≤ 4");
+        assert!(p >= 1, "at least one refresh should have run (got peak {p})");
+    }
+}
