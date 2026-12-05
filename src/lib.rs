@@ -35,6 +35,7 @@ mod clipboard;
 mod cmdhelp;
 mod config;
 mod devdocs;
+mod env;
 mod feed;
 mod formats;
 mod github;

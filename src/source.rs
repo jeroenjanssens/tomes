@@ -2,31 +2,23 @@
 //! a book's output, or a website (cached, for speed and for offline use).
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, SystemTime};
 
-/// How many days a book from the web is read from the cache before tomes
-/// checks the web again (0: always check). From the configuration.
-static CACHE_DAYS: AtomicU64 = AtomicU64::new(7);
-
+/// How many days to serve a web book from the cache (0: always check).
+/// Delegates to `Env`; kept for call sites that set it via this module.
 pub fn set_cache_days(days: u64) {
-    CACHE_DAYS.store(days, Ordering::Relaxed);
+    crate::env::Env::global().set_cache_days(days);
 }
 
 pub fn cache_days() -> u64 {
-    CACHE_DAYS.load(Ordering::Relaxed)
+    crate::env::Env::global().cache_days()
 }
 
-/// Download the next book from the web again, instead of reading the cache
-static REFRESH: AtomicBool = AtomicBool::new(false);
-
-/// Whether the next book is to be downloaded again (and that's used up)
-pub fn take_refresh() -> bool {
-    REFRESH.swap(false, Ordering::Relaxed)
-}
-
-pub fn refresh_next() {
-    REFRESH.store(true, Ordering::Relaxed);
+/// Options for opening a book location.
+#[derive(Default)]
+pub struct OpenOptions {
+    /// Re-download the book even if the cache is fresh.
+    pub refresh: bool,
 }
 
 /// The stamp in a book's cache directory: when the book was last downloaded
@@ -381,10 +373,13 @@ pub struct UrlSource {
 
 impl UrlSource {
     pub fn new(url: &str) -> Self {
+        Self::new_with(url, false)
+    }
+
+    fn new_with(url: &str, refresh: bool) -> Self {
         let (base, start) = split_url(url);
         let cache = online_cache_dir().map(|d| d.join(cache_name(&base)));
-        let days = CACHE_DAYS.load(Ordering::Relaxed);
-        let refresh = take_refresh();
+        let days = crate::env::Env::global().cache_days();
         let fresh = !refresh
             && days > 0
             && cache.as_ref().is_some_and(|c| {
@@ -635,15 +630,14 @@ impl Source for UrlSource {
     }
 }
 
-static BUILT_IN: std::sync::OnceLock<std::sync::Arc<StaticSource>> = std::sync::OnceLock::new();
-
-/// The book built into this program, if any
+/// Set the book embedded in this binary (called once at start-up).
 pub fn set_built_in(source: StaticSource) {
-    let _ = BUILT_IN.set(std::sync::Arc::new(source));
+    crate::env::Env::global().init_built_in(source);
 }
 
+/// The book built into this binary, if any.
 pub fn built_in() -> Option<std::sync::Arc<StaticSource>> {
-    BUILT_IN.get().cloned()
+    crate::env::Env::global().built_in()
 }
 
 /// Which `Service` a book's key or location belongs to, if it belongs to one
@@ -688,13 +682,19 @@ pub fn service_of(location: &str) -> Option<crate::config::Service> {
 }
 
 /// A book from a location: a URL, a directory or HTML file, or the key of
-/// the book built into the program
+/// the book built into the program.
 pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source>> {
+    open_location_with(location, &OpenOptions::default())
+}
+
+/// Open a location with explicit options (e.g. `refresh: true` to bypass the
+/// cache on `:refresh` / `--refresh`).
+pub fn open_location_with(location: &str, opts: &OpenOptions) -> anyhow::Result<std::sync::Arc<dyn Source>> {
     if let Some(b) = built_in() {
         if location == b.key || location == b.url {
             // Built without the book's files: read it from the web
             if (b.files)("index.html").is_none() {
-                return Ok(std::sync::Arc::new(UrlSource::new(b.url)));
+                return Ok(std::sync::Arc::new(UrlSource::new_with(b.url, opts.refresh)));
             }
             return Ok(b);
         }
@@ -728,11 +728,11 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
             crate::news::Site::Lobsters => Service::Lobsters,
         };
         if enabled(svc) {
-            return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(location, false, take_refresh())?));
+            return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(location, false, opts.refresh)?));
         }
         // Off: fall through to UrlSource below
     } else if crate::news::hn_item_of(location).is_some() && enabled(Service::HackerNews) {
-        return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(location, false, take_refresh())?));
+        return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(location, false, opts.refresh)?));
         // HN item with hacker-news off: fall through to UrlSource below
     }
     // An EPUB on the web (from a catalog): downloaded once
@@ -747,7 +747,7 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
         // Off: fall through to UrlSource below (github.com URLs work)
     }
     if location.starts_with("http://") || location.starts_with("https://") {
-        return Ok(std::sync::Arc::new(UrlSource::new(location)));
+        return Ok(std::sync::Arc::new(UrlSource::new_with(location, opts.refresh)));
     }
     if let Some(spec) = location.strip_prefix(crate::man::PREFIX) {
         Service::Man.require()?;
@@ -771,7 +771,7 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
         Service::Feeds.require()?;
         // `full_text = true` in your list: items open as their article
         let full_text = crate::library::books().0.iter().any(|e| e.url == url && e.full_text == Some(true));
-        return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(url, full_text, take_refresh())?));
+        return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(url, full_text, opts.refresh)?));
     }
     if let Some(spec) = location.strip_prefix(crate::devdocs::PREFIX) {
         Service::Devdocs.require()?;

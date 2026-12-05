@@ -310,11 +310,9 @@ impl Cmd {
     }
 }
 
-static COMPANION: std::sync::OnceLock<&'static Companion> = std::sync::OnceLock::new();
-
 /// The book built into this program, with its extras
 pub fn companion() -> Option<&'static Companion> {
-    COMPANION.get().copied()
+    crate::env::Env::global().companion()
 }
 
 /// Where the book to read is. Knowing that is quick; opening it can be slow
@@ -330,12 +328,12 @@ enum Wanted {
 }
 
 impl Wanted {
-    fn open(&self) -> Result<Arc<dyn Source>> {
+    fn open_with(&self, opts: &source::OpenOptions) -> Result<Arc<dyn Source>> {
         match self {
-            Wanted::At(l) => source::open_location(l),
-            Wanted::BuiltIn(key) => source::open_location(key),
+            Wanted::At(l) => source::open_location_with(l, opts),
+            Wanted::BuiltIn(key) => source::open_location_with(key, opts),
             Wanted::Online(url) => Ok(Arc::new(UrlSource::new(url))),
-            Wanted::Last(Some(l)) => source::open_location(l),
+            Wanted::Last(Some(l)) => source::open_location_with(l, opts),
             Wanted::Last(None) => Ok(Arc::new(source::NoBook)),
         }
     }
@@ -500,7 +498,8 @@ pub fn main(profile: Profile) {
     let profile: &'static Profile = Box::leak(Box::new(profile));
     config::set_app(profile.name);
     if let Some(c) = &profile.companion {
-        let _ = COMPANION.set(c);
+        let env = crate::env::Env::global();
+        env.init_companion(c);
         source::set_built_in(source::StaticSource { key: c.key, url: c.url, files: c.files });
     }
     if let Err(e) = run(profile) {
@@ -571,9 +570,7 @@ fn run(profile: &Profile) -> Result<()> {
     }
     let state = State::load();
     source::set_cache_days(config.cache_days);
-    if cli.refresh {
-        source::refresh_next();
-    }
+    let open_opts = source::OpenOptions { refresh: cli.refresh };
 
     match &cli.command {
         Some(Cmd::Cache { clear }) => {
@@ -1106,8 +1103,8 @@ fn run(profile: &Profile) -> Result<()> {
     if printing {
         let source = match &wanted {
             // The book you read last is gone: none
-            Wanted::Last(_) => wanted.open().unwrap_or_else(|_| Arc::new(source::NoBook)),
-            _ => wanted.open()?,
+            Wanted::Last(_) => wanted.open_with(&open_opts).unwrap_or_else(|_| Arc::new(source::NoBook)),
+            _ => wanted.open_with(&open_opts)?,
         };
         let mut book = Book::open(source)?;
         match &cli.command {
@@ -1341,7 +1338,7 @@ fn run(profile: &Profile) -> Result<()> {
     match wanted.location().filter(|_| !library_first) {
         Some(location) => {
             app.startup = Some(startup);
-            app.load_book(location, move || wanted.open());
+            app.load_book(location, move || wanted.open_with(&open_opts));
         }
         // No book yet (or `start = "library"`): the library
         None => {

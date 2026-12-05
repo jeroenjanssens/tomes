@@ -85,8 +85,7 @@ impl App {
         let location = self.state.books.get(&key).and_then(|b| b.location.clone()).unwrap_or(key);
         let l = location.clone();
         self.load_book(location, move || {
-            crate::source::refresh_next();
-            crate::source::open_location(&l)
+            crate::source::open_location_with(&l, &crate::source::OpenOptions { refresh: true })
         });
     }
 

@@ -8,7 +8,6 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::{Deserialize, Serialize};
 
@@ -182,56 +181,14 @@ impl Sources {
     }
 }
 
-// One AtomicBool per Service variant (15 total). Indexed by Service as usize.
-// We can't derive usize automatically, so we match explicitly.
-static ENABLED: [AtomicBool; 15] = [
-    AtomicBool::new(true), // Books
-    AtomicBool::new(true), // Gutenberg
-    AtomicBool::new(true), // StandardEbooks
-    AtomicBool::new(true), // Feeds
-    AtomicBool::new(true), // HackerNews
-    AtomicBool::new(true), // Lobsters
-    AtomicBool::new(true), // Slashdot
-    AtomicBool::new(true), // Wikipedia
-    AtomicBool::new(true), // Arxiv
-    AtomicBool::new(true), // Github
-    AtomicBool::new(true), // Devdocs
-    AtomicBool::new(true), // Man
-    AtomicBool::new(true), // Info
-    AtomicBool::new(true), // Tldr
-    AtomicBool::new(true), // Help
-];
-
-fn service_index(s: Service) -> usize {
-    match s {
-        Service::Books => 0,
-        Service::Gutenberg => 1,
-        Service::StandardEbooks => 2,
-        Service::Feeds => 3,
-        Service::HackerNews => 4,
-        Service::Lobsters => 5,
-        Service::Slashdot => 6,
-        Service::Wikipedia => 7,
-        Service::Arxiv => 8,
-        Service::Github => 9,
-        Service::Devdocs => 10,
-        Service::Man => 11,
-        Service::Info => 12,
-        Service::Tldr => 13,
-        Service::Help => 14,
-    }
-}
-
 /// Set all service-enabled flags from the configuration, once at start-up
 pub fn set_enabled(sources: &Sources) {
-    for &s in Service::ALL {
-        ENABLED[service_index(s)].store(sources.is_enabled(s), Ordering::Relaxed);
-    }
+    crate::env::Env::global().set_enabled(sources);
 }
 
 /// Whether a service is enabled (set at start-up with `set_enabled`)
 pub fn enabled(s: Service) -> bool {
-    ENABLED[service_index(s)].load(Ordering::Relaxed)
+    crate::env::Env::global().enabled(s)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

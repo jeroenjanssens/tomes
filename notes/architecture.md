@@ -9,16 +9,29 @@ splitting `app.rs` into submodules (2026-12-05).
 
 **Sources and books.** `source.rs` defines the `Source` trait (read a file by
 path, give the start page, its key, the page asked for, a web URL) and
-`open_location`, which turns what you type (a path, a URL, `man:ls`,
-`tldr:tar`, a Hacker News address, …) into a source. There are many sources:
-on disk (`DirSource`, `MarkdownSource`, `EpubSource`), on the web
-(`UrlSource`, with a disk cache), built in (`StaticSource`), and ones whose
-pages are made in memory (`ManSource`, `InfoCollection`, `InfoSource`,
-`TldrSource`, `HelpSource`, `DocSource` for DevDocs, `FeedSource`,
-`GitHubSource`, `WikipediaSource`, `ArxivSource`), plus `NoBook`, the empty
-book behind the library. `book.rs` takes a source, detects the format,
-reads the outline, and parses pages on demand (all of them on a thread);
-a `Book` owns its source and a map of `Arc<Page>`.
+`open_location` / `open_location_with(location, &OpenOptions)`, which turn
+what you type (a path, a URL, `man:ls`, `tldr:tar`, a Hacker News address, …)
+into a source. The `OpenOptions` struct carries per-call options (currently
+just `refresh: bool`); callers that need to bypass the cache pass
+`OpenOptions { refresh: true }` directly instead of going through a global
+flag. There are many sources: on disk (`DirSource`, `MarkdownSource`,
+`EpubSource`), on the web (`UrlSource`, with a disk cache), built in
+(`StaticSource`), and ones whose pages are made in memory (`ManSource`,
+`InfoCollection`, `InfoSource`, `TldrSource`, `HelpSource`, `DocSource` for
+DevDocs, `FeedSource`, `GitHubSource`, `WikipediaSource`, `ArxivSource`),
+plus `NoBook`, the empty book behind the library. `book.rs` takes a source,
+detects the format, reads the outline, and parses pages on demand (all of them
+on a thread); a `Book` owns its source and a map of `Arc<Page>`.
+
+**Process-wide environment.** `env.rs` holds `Env`, a single struct (in a
+`OnceLock<Env>`) set once at start-up from the configuration and command line.
+It owns: `cache_days` (how long web books are served from cache), the
+per-service `enabled` flags (which sources are on), the `built_in` book (for
+companion programs like dsatcl), and the `companion` descriptor. Using atomics
+for `cache_days` and `enabled` lets tests mutate them under their existing
+`Mutex` guards. `config::enabled` / `config::set_enabled` and
+`source::set_cache_days` / `source::built_in` are thin wrappers that delegate
+to `Env::global()`.
 
 **Formats.** `formats/mod.rs` defines the `Format` trait (detect, book_info,
 content). Every format is a struct that implements it: `quarto`, `bookdown`,
@@ -271,3 +284,24 @@ before and after are identical, all tests pass.
   section.
 - `BookState::visited` is a `Vec` with O(n) lookups; use a `HashSet` in the
   struct (the extracted mark functions already build temporary sets per call).
+
+---
+
+## PLAN.md B done (2026-12-05)
+
+**No globals between modules.**
+
+- `src/env.rs` added: `Env` (a `OnceLock<Env>`) holds `cache_days`
+  (`AtomicU64`), per-service `enabled` flags (`[AtomicBool; 15]`), `built_in`
+  (`OnceLock<Arc<StaticSource>>`), and `companion`
+  (`OnceLock<&'static Companion>`). All set once at start-up; atomics so tests
+  can mutate `enabled` and `cache_days` under their existing `Mutex` guards.
+  Thin wrappers in `config.rs` (`enabled`, `set_enabled`) and `source.rs`
+  (`cache_days`, `set_cache_days`, `built_in`, `set_built_in`) keep all
+  call sites unchanged.
+- `source::REFRESH` / `refresh_next` / `take_refresh` removed.
+  `open_location_with(location, &OpenOptions { refresh })` added;
+  `open_location` delegates to it with `refresh: false`. Callers that need
+  refresh (`app/books.rs`'s `:refresh`, `cli.rs`'s `--refresh`) pass
+  `OpenOptions { refresh: true }` directly.
+- Snapshots before and after identical; all tests pass; clippy clean.
