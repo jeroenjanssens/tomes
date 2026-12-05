@@ -77,8 +77,8 @@ impl App {
                 MouseEventKind::Drag(MouseButton::Left) => {
                     match d {
                         Drag::SidebarBorder => {
-                            self.sidebar_width = x.saturating_sub(self.geo.frame.x).clamp(16, self.geo.frame.width / 2);
-                            self.state.sidebar_width = Some(self.sidebar_width);
+                            self.outline.width = x.saturating_sub(self.geo.frame.x).clamp(16, self.geo.frame.width / 2);
+                            self.state.sidebar_width = Some(self.outline.width);
                         }
                         Drag::TermBorder => {
                             if let Some(t) = self.geo.term {
@@ -168,19 +168,19 @@ impl App {
             if inside(Some(s)) {
                 match m.kind {
                     MouseEventKind::ScrollDown => {
-                        self.sidebar_scroll += 3;
-                        self.sidebar_scrolled = true;
+                        self.outline.scroll += 3;
+                        self.outline.scrolled = true;
                     }
                     MouseEventKind::ScrollUp => {
-                        self.sidebar_scroll = self.sidebar_scroll.saturating_sub(3);
-                        self.sidebar_scrolled = true;
+                        self.outline.scroll = self.outline.scroll.saturating_sub(3);
+                        self.outline.scrolled = true;
                     }
                     MouseEventKind::Down(MouseButton::Left) => {
                         let row = (y - s.y) as usize;
                         if row >= 1 {
-                            let row = row - 1 + self.sidebar_scroll;
-                            if let Some(&i) = self.sidebar_rows.get(row) {
-                                self.sidebar_sel = i;
+                            let row = row - 1 + self.outline.scroll;
+                            if let Some(&i) = self.outline.rows.get(row) {
+                                self.outline.sel = i;
                                 if self.geo.sidebar_overlay {
                                     // Overlay: click opens and closes
                                     self.sidebar_open(i);
@@ -320,12 +320,12 @@ impl App {
     /// longer than it has room for: (first row on the screen, rows)
     pub fn sidebar_thumb(&self) -> Option<(u16, u16)> {
         let s = self.geo.sidebar?;
-        let (n, h) = (self.sidebar_rows.len(), s.height.saturating_sub(1) as usize);
+        let (n, h) = (self.outline.rows.len(), s.height.saturating_sub(1) as usize);
         if n <= h || h == 0 {
             return None;
         }
         let thumb = ((h * h) / n).max(1);
-        let scroll = self.sidebar_scroll.min(n - h);
+        let scroll = self.outline.scroll.min(n - h);
         let pos = ((scroll as f32 / (n - h) as f32) * (h - thumb) as f32).round() as usize;
         Some((s.y + 1 + pos as u16, thumb as u16))
     }
@@ -333,11 +333,11 @@ impl App {
     /// Drag the outline's thumb so its top is at `top` (a screen row)
     pub(crate) fn sidebar_thumb_to(&mut self, top: u16) {
         let (Some(s), Some((_, thumb))) = (self.geo.sidebar, self.sidebar_thumb()) else { return };
-        let (n, h) = (self.sidebar_rows.len(), s.height.saturating_sub(1) as usize);
+        let (n, h) = (self.outline.rows.len(), s.height.saturating_sub(1) as usize);
         let room = h.saturating_sub(thumb as usize).max(1);
         let pos = (top.saturating_sub(s.y + 1) as usize).min(room);
-        self.sidebar_scroll = ((pos as f32 / room as f32) * (n - h) as f32).round() as usize;
-        self.sidebar_scrolled = true;
+        self.outline.scroll = ((pos as f32 / room as f32) * (n - h) as f32).round() as usize;
+        self.outline.scrolled = true;
     }
 
     pub(crate) fn scrollbar_jump(&mut self, y: u16) {

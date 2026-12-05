@@ -232,7 +232,7 @@ impl App {
         self.top = 0;
         self.cursor = 0;
         self.hscroll.clear();
-        self.sidebar_kept = None;
+        self.outline.kept = None;
         self.total_pages_loaded = 0;
         self.needs_clear = true;
         self.book.load_all(self.tx.clone(), move |p| Msg::Page(gen, p));

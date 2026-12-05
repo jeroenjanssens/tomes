@@ -2606,23 +2606,23 @@ fn the_outline_stays_where_the_mouse_scrolled_it() {
         term.draw(|f| app.draw(f)).unwrap();
     };
     draw(&mut app, &mut term);
-    let start = app.sidebar_scroll;
+    let start = app.outline.scroll;
     let wheel = MouseEvent { kind: MouseEventKind::ScrollDown, column: 5, row: 5, modifiers: KeyModifiers::NONE };
     for _ in 0..4 {
         app.on_msg(crate::app::Msg::Mouse(wheel));
         draw(&mut app, &mut term);
     }
     // The chapter you're reading went out of view, and that's fine
-    assert_eq!(app.sidebar_scroll, start + 12, "the outline went back");
+    assert_eq!(app.outline.scroll, start + 12, "the outline went back");
     draw(&mut app, &mut term);
-    assert_eq!(app.sidebar_scroll, start + 12, "the outline went back on the next frame");
+    assert_eq!(app.outline.scroll, start + 12, "the outline went back on the next frame");
     // Reading somewhere else: that comes into view again
     app.goto("chapter-10-polyglot-data-science.html", None, false);
     draw(&mut app, &mut term);
-    let current = app.sidebar_items.iter().position(|it| it.current).unwrap();
-    let rows: Vec<usize> = app.sidebar_rows.clone();
+    let current = app.outline.items.iter().position(|it| it.current).unwrap();
+    let rows: Vec<usize> = app.outline.rows.clone();
     let row = rows.iter().position(|&i| i == current).unwrap();
-    assert!(row >= app.sidebar_scroll && row < app.sidebar_scroll + 11, "chapter 10 is in view");
+    assert!(row >= app.outline.scroll && row < app.outline.scroll + 11, "chapter 10 is in view");
 }
 
 #[test]
@@ -2646,16 +2646,16 @@ fn the_outline_has_a_scrollbar() {
     app.on_msg(mouse(MouseEventKind::Up(MouseButton::Left), 11));
     term.draw(|f| app.draw(f)).unwrap();
     let rows = s.height as usize - 1;
-    assert_eq!(app.sidebar_scroll, app.sidebar_rows.len() - rows);
+    assert_eq!(app.outline.scroll, app.outline.rows.len() - rows);
     let (top, len) = app.sidebar_thumb().unwrap();
     assert_eq!(top + len, s.y + s.height, "the thumb is at the bottom");
     // A taller window: it stays (until you read somewhere else)
     let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(120, 14)).unwrap();
     term.draw(|f| app.draw(f)).unwrap();
     let rows = app.geo.sidebar.unwrap().height as usize - 1;
-    assert_eq!(app.sidebar_scroll, app.sidebar_rows.len() - rows, "at the end still");
+    assert_eq!(app.outline.scroll, app.outline.rows.len() - rows, "at the end still");
     // The border away from the thumb still changes the outline's width
-    let width = app.sidebar_width;
+    let width = app.outline.width;
     let (top, _) = app.sidebar_thumb().unwrap();
     let row = if top > 2 { 1 } else { 12 };
     app.on_msg(mouse(MouseEventKind::Down(MouseButton::Left), row));
@@ -2666,8 +2666,8 @@ fn the_outline_has_a_scrollbar() {
         modifiers: KeyModifiers::NONE,
     }));
     // (as wide as up to where the mouse is)
-    assert_ne!(app.sidebar_width, width);
-    assert_eq!(app.sidebar_width, border + 6);
+    assert_ne!(app.outline.width, width);
+    assert_eq!(app.outline.width, border + 6);
 }
 
 // ---------------------------------------------------------------- G: outline with the keyboard
@@ -2682,7 +2682,7 @@ fn space_e_focuses_the_outline_and_toggles_back() {
     // Space E (FocusSidebar) moves focus to the outline
     app.action(crate::keys::Action::FocusSidebar, None);
     assert_eq!(app.focus, Focus::Sidebar, "Space E should focus the outline");
-    assert!(app.sidebar_visible, "outline should be visible");
+    assert!(app.outline.visible, "outline should be visible");
     // Space E again goes back to the text
     app.action(crate::keys::Action::FocusSidebar, None);
     assert_eq!(app.focus, Focus::Text, "Space E again should return to text");
@@ -2694,12 +2694,12 @@ fn space_e_shows_outline_if_hidden() {
     let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 120);
     app.build_sidebar();
     // Hide the outline
-    app.sidebar_visible = false;
+    app.outline.visible = false;
     app.focus = Focus::Text;
     // Space E shows it and focuses it
     app.action(crate::keys::Action::FocusSidebar, None);
     assert_eq!(app.focus, Focus::Sidebar);
-    assert!(app.sidebar_visible);
+    assert!(app.outline.visible);
 }
 
 #[test]
@@ -2707,11 +2707,11 @@ fn space_e_stays_toggle_sidebar() {
     use crate::app::Focus;
     let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 120);
     app.build_sidebar();
-    let was_visible = app.sidebar_visible;
+    let was_visible = app.outline.visible;
     // Space e (ToggleSidebar) only shows/hides, never changes focus from Text
     app.action(crate::keys::Action::ToggleSidebar, None);
     assert_eq!(app.focus, Focus::Text, "Space e should not change focus");
-    assert_ne!(app.sidebar_visible, was_visible, "Space e should toggle visibility");
+    assert_ne!(app.outline.visible, was_visible, "Space e should toggle visibility");
 }
 
 #[test]
@@ -2721,22 +2721,22 @@ fn outline_filter_narrows_items() {
     app.build_sidebar();
     app.action(crate::keys::Action::FocusSidebar, None);
     assert_eq!(app.focus, Focus::Sidebar);
-    let total = app.sidebar_items.len();
+    let total = app.outline.items.len();
     // Apply a filter
-    app.sidebar_filter = "scrubbing".to_string();
-    let filtered = app.sidebar_visible_items();
+    app.outline.filter = "scrubbing".to_string();
+    let filtered = app.outline.visible_items();
     assert!(filtered.len() < total, "filter should narrow the outline ({} < {})", filtered.len(), total);
     // All filtered items contain the filter text
     for &i in &filtered {
         assert!(
-            app.sidebar_items[i].label.to_lowercase().contains("scrubbing"),
+            app.outline.items[i].label.to_lowercase().contains("scrubbing"),
             "item {:?} should match filter",
-            app.sidebar_items[i].label
+            app.outline.items[i].label
         );
     }
     // Clearing the filter brings everything back
-    app.sidebar_filter.clear();
-    assert_eq!(app.sidebar_visible_items().len(), total);
+    app.outline.filter.clear();
+    assert_eq!(app.outline.visible_items().len(), total);
 }
 
 // ---------------------------------------------------------------- E: unified navigation history

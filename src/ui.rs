@@ -627,19 +627,19 @@ impl App {
         }
         let w = s.width.saturating_sub(2);
         // Title row: when filter is active, show the filter query instead
-        let title_text = if self.sidebar_filter.is_empty() {
+        let title_text = if self.outline.filter.is_empty() {
             truncate(&self.book.info.title, w as usize - 1)
         } else {
-            truncate(&format!("/ {}", self.sidebar_filter), w as usize - 1)
+            truncate(&format!("/ {}", self.outline.filter), w as usize - 1)
         };
         put(buf, s.x + 1, s.y, w, &title_text, bg.patch(theme.el(Element::SidebarTitle)));
         let current = self.sidebar_current();
         let rows = s.height.saturating_sub(1) as usize;
         let focus = self.focus == Focus::Sidebar;
-        let anchor = if focus { self.sidebar_sel } else { current };
+        let anchor = if focus { self.outline.sel } else { current };
         let key = self.book.source.key();
         let visited = self.state.books.get(&key).map(|b| b.visited.clone()).unwrap_or_default();
-        let filter_lower = self.sidebar_filter.to_lowercase();
+        let filter_lower = self.outline.filter.to_lowercase();
         // Every item's lines: one (cut off), or as many as its title needs
         struct Row {
             item: usize,
@@ -648,19 +648,19 @@ impl App {
         }
         let mut lines: Vec<Row> = Vec::new();
         let read_of = |it: &crate::app::SidebarItem| {
-            self.sidebar_marks
+            self.outline.marks
                 && it.depth == 0
                 && !it.current
                 && it.href.as_ref().is_some_and(|h| visited.contains(h) && *h != self.page.href)
         };
-        for (i, it) in self.sidebar_items.iter().enumerate() {
+        for (i, it) in self.outline.items.iter().enumerate() {
             // Skip items that don't match the active filter
             if !filter_lower.is_empty() && (it.is_part || !it.label.to_lowercase().contains(&filter_lower)) {
                 continue;
             }
             let indent = it.depth as usize * 2;
             let room = (w as usize).saturating_sub(indent + if read_of(it) { 4 } else { 2 }).max(4);
-            if self.sidebar_wrap && it.label.width() > room {
+            if self.outline.wrap && it.label.width() > room {
                 // The number stays as it is; the title wraps beside it
                 let n = leading_number_width(&it.label);
                 let (number, title) = it.label.split_at(n.min(it.label.len()));
@@ -673,31 +673,31 @@ impl App {
                 lines.push(Row { item: i, text: truncate(&it.label, room), first: true });
             }
         }
-        self.sidebar_rows = lines.iter().map(|r| r.item).collect();
+        self.outline.rows = lines.iter().map(|r| r.item).collect();
         // Keep the item (all its lines) in view
         let first_row = lines.iter().position(|r| r.item == anchor).unwrap_or(0);
         let last_row = lines.iter().rposition(|r| r.item == anchor).unwrap_or(0);
         // (only when something changed, and what you scrolled to yourself
         // stays until you read or pick something else)
         let kept = (anchor, lines.len(), rows, focus);
-        let moved = self.sidebar_kept.map(|k| (k.0, k.3)) != Some((anchor, focus));
-        if self.sidebar_kept != Some(kept) && (moved || !self.sidebar_scrolled) {
-            self.sidebar_scrolled = false;
-            let out_of_view = first_row < self.sidebar_scroll || last_row >= self.sidebar_scroll + rows;
+        let moved = self.outline.kept.map(|k| (k.0, k.3)) != Some((anchor, focus));
+        if self.outline.kept != Some(kept) && (moved || !self.outline.scrolled) {
+            self.outline.scrolled = false;
+            let out_of_view = first_row < self.outline.scroll || last_row >= self.outline.scroll + rows;
             if out_of_view && !focus {
                 // Reading moved to a page out of view (a jump): it goes in the
                 // middle, with what's around it
-                self.sidebar_scroll = first_row.saturating_sub(rows.saturating_sub(last_row + 1 - first_row) / 2);
+                self.outline.scroll = first_row.saturating_sub(rows.saturating_sub(last_row + 1 - first_row) / 2);
             }
-            if first_row < self.sidebar_scroll {
-                self.sidebar_scroll = first_row;
+            if first_row < self.outline.scroll {
+                self.outline.scroll = first_row;
             }
-            if last_row >= self.sidebar_scroll + rows {
-                self.sidebar_scroll = last_row + 1 - rows;
+            if last_row >= self.outline.scroll + rows {
+                self.outline.scroll = last_row + 1 - rows;
             }
         }
-        self.sidebar_kept = Some(kept);
-        self.sidebar_scroll = self.sidebar_scroll.min(lines.len().saturating_sub(rows.min(lines.len())));
+        self.outline.kept = Some(kept);
+        self.outline.scroll = self.outline.scroll.min(lines.len().saturating_sub(rows.min(lines.len())));
         // A scrollbar on the border, when the outline doesn't fit (as the
         // text's)
         if let Some((top, len)) = self.sidebar_thumb() {
@@ -709,9 +709,9 @@ impl App {
                 }
             }
         }
-        for (row, line) in lines.iter().skip(self.sidebar_scroll).take(rows).enumerate() {
+        for (row, line) in lines.iter().skip(self.outline.scroll).take(rows).enumerate() {
             let i = line.item;
-            let it = &self.sidebar_items[i];
+            let it = &self.outline.items[i];
             let y = s.y + 1 + row as u16;
             let indent = it.depth as usize * 2;
             let mut st = bg;
@@ -735,7 +735,7 @@ impl App {
                     st = bg.patch(theme.el(Element::SidebarSectionCurrent));
                 }
             }
-            if focus && i == self.sidebar_sel {
+            if focus && i == self.outline.sel {
                 st = st.patch(theme.el(Element::SidebarSelected));
             }
             // Wrapped lines line up with the title's first letter
@@ -749,7 +749,7 @@ impl App {
                 let mark = p.mark.as_deref().unwrap_or("✓");
                 put(buf, s.x + text_w as u16 + 1, y, mark.width() as u16, mark, st.patch(theme.text_style(p)));
             }
-            if focus && i == self.sidebar_sel {
+            if focus && i == self.outline.sel {
                 let pad = (w as usize + 1).saturating_sub(text_w);
                 put(buf, s.x + text_w as u16, y, pad as u16, &" ".repeat(pad), st);
             }
@@ -794,8 +794,8 @@ impl App {
         let w = s.width as usize;
         // Outline focused: its own status line
         if self.focus == Focus::Sidebar {
-            let msg = if self.sidebar_typing {
-                format!(" Outline / {}▏", self.sidebar_filter)
+            let msg = if self.outline.typing {
+                format!(" Outline / {}▏", self.outline.filter)
             } else {
                 " Outline · j k move · Enter open · / filter · Esc back to the text".to_string()
             };

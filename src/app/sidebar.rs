@@ -116,30 +116,19 @@ impl App {
                 current: true,
             });
         }
-        self.sidebar_items = items;
+        self.outline.items = items;
         if self.focus != Focus::Sidebar {
-            self.sidebar_sel = self.sidebar_current();
+            self.outline.sel = self.sidebar_current();
         }
     }
 
-    /// The sidebar item for where the cursor is (scrollspy)
+    /// The outline item for where the cursor is (scrollspy)
     pub fn sidebar_current(&self) -> usize {
-        let mut best = None;
-        for (i, it) in self.sidebar_items.iter().enumerate() {
-            if it.current {
-                best = Some(i);
-            }
-            if let (Some(l), Some(href)) = (it.heading_line, &it.href) {
-                if href == &self.page.href && l <= self.cursor.max(self.top) {
-                    best = Some(i);
-                }
-            }
-        }
-        best.unwrap_or(0)
+        self.outline.current_item(&self.page.href, self.cursor, self.top)
     }
 
     pub(crate) fn sidebar_open(&mut self, i: usize) {
-        let Some(it) = self.sidebar_items.get(i).cloned() else { return };
+        let Some(it) = self.outline.items.get(i).cloned() else { return };
         let Some(href) = it.href else { return };
         if let (Some(l), true) = (it.heading_line, href == self.page.href) {
             self.push_jump();
@@ -151,20 +140,10 @@ impl App {
         }
     }
 
-    /// Indices of sidebar items visible under the current filter (all if no
-    /// filter); part headers are excluded from filter results
+    /// Indices of sidebar items visible under the current filter. Delegates
+    /// to `Outline::visible_items` so callers don't have to change.
     pub fn sidebar_visible_items(&self) -> Vec<usize> {
-        if self.sidebar_filter.is_empty() {
-            (0..self.sidebar_items.len()).collect()
-        } else {
-            let filter = self.sidebar_filter.to_lowercase();
-            self.sidebar_items
-                .iter()
-                .enumerate()
-                .filter(|(_, it)| !it.is_part && it.label.to_lowercase().contains(&filter))
-                .map(|(i, _)| i)
-                .collect()
-        }
+        self.outline.visible_items()
     }
 
     /// Build comment entries for the sidebar: the comment tree for discussions.
@@ -176,8 +155,8 @@ impl App {
         let has_comments =
             self.layout.headings.iter().any(|h| matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }));
         if !has_comments {
-            self.sidebar_comment_id = None;
-            self.sidebar_comment_cache.clear();
+            self.outline.comment_id = None;
+            self.outline.comment_cache.clear();
             return;
         }
         // Find the comment the cursor is currently in
@@ -192,11 +171,11 @@ impl App {
                 }
             });
         // Cache hit: same comment under cursor — reuse cached items
-        if cur_comment_id == self.sidebar_comment_id && !self.sidebar_comment_cache.is_empty() {
-            items.extend(self.sidebar_comment_cache.iter().cloned());
+        if cur_comment_id == self.outline.comment_id && !self.outline.comment_cache.is_empty() {
+            items.extend(self.outline.comment_cache.iter().cloned());
             return;
         }
-        self.sidebar_comment_id = cur_comment_id.clone();
+        self.outline.comment_id = cur_comment_id.clone();
         let items_start = items.len();
         let comment_headings: Vec<_> = self
             .layout
@@ -295,7 +274,7 @@ impl App {
             });
         }
         // Cache the comment items we just built
-        self.sidebar_comment_cache = items[items_start..].to_vec();
+        self.outline.comment_cache = items[items_start..].to_vec();
     }
 
     pub(crate) fn fold_all_in_sidebar(&mut self, close: bool) {

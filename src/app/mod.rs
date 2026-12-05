@@ -22,6 +22,7 @@ use crate::theme::{ColorMode, Theme};
 
 pub use history::History;
 pub use loader::Loader;
+pub use outline::Outline;
 
 pub enum Msg {
     Key(KeyEvent),
@@ -323,31 +324,8 @@ pub struct App {
     pub selected_link: Option<(usize, usize)>,
     pub screen_links: Vec<ScreenLink>,
 
-    pub sidebar_visible: bool,
-    pub sidebar_width: u16,
-    pub sidebar_sel: usize,
-    pub sidebar_scroll: usize,
-    /// For discussion pages: the comment the cursor was in when the outline
-    /// was last built. The comment subtree is only rebuilt when this changes.
-    pub sidebar_comment_id: Option<String>,
-    /// Cached comment items for the outline (valid as long as sidebar_comment_id matches)
-    pub sidebar_comment_cache: Vec<SidebarItem>,
-    /// What the outline last kept in view: (item, lines, rows, focus). Only
-    /// when that changes does it scroll to the item again, so scrolling it
-    /// with the mouse stays.
-    pub sidebar_kept: Option<(usize, usize, usize, bool)>,
-    /// You scrolled the outline (wheel, scrollbar): it stays there until the
-    /// item you're on changes, also when the window does
-    pub sidebar_scrolled: bool,
-    pub sidebar_items: Vec<SidebarItem>,
-    /// Which item each row of the outline shows (long titles can wrap)
-    pub sidebar_rows: Vec<usize>,
-    pub sidebar_wrap: bool,
-    pub sidebar_marks: bool,
-    /// Live filter text in the outline (`/` to type)
-    pub sidebar_filter: String,
-    /// Actively typing the outline filter
-    pub sidebar_typing: bool,
+    /// Outline / sidebar: items, selection, filter, scroll, comment cache
+    pub outline: Outline,
     pub reading_time: bool,
     /// Reading aloud (`Space a`): the speech program, while it speaks
     pub speech: Option<std::process::Child>,
@@ -525,20 +503,7 @@ impl App {
             toast: None,
             selected_link: None,
             screen_links: Vec::new(),
-            sidebar_visible,
-            sidebar_width,
-            sidebar_sel: 0,
-            sidebar_scroll: 0,
-            sidebar_comment_id: None,
-            sidebar_comment_cache: Vec::new(),
-            sidebar_kept: None,
-            sidebar_scrolled: false,
-            sidebar_items: Vec::new(),
-            sidebar_rows: Vec::new(),
-            sidebar_wrap,
-            sidebar_marks,
-            sidebar_filter: String::new(),
-            sidebar_typing: false,
+            outline: Outline::new(sidebar_visible, sidebar_width, sidebar_wrap, sidebar_marks),
             reading_time,
             page_words: HashMap::new(),
             speech: None,
@@ -594,6 +559,7 @@ pub mod loader;
 mod messages;
 mod mouse;
 mod navigation;
+pub mod outline;
 mod pickers;
 mod popups;
 mod search;

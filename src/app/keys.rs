@@ -241,7 +241,7 @@ impl App {
                     self.focus = Focus::Text;
                 }
                 "h" | "left" => {
-                    self.focus = if self.sidebar_visible { Focus::Sidebar } else { Focus::Text };
+                    self.focus = if self.outline.visible { Focus::Sidebar } else { Focus::Text };
                 }
                 _ => self.focus = Focus::Text,
             }
@@ -275,64 +275,64 @@ impl App {
     pub(crate) fn sidebar_key(&mut self, tok: &str) -> bool {
         // While typing the filter, only handle navigation-confirming keys here;
         // character input is handled before this call in normal_key.
-        if self.sidebar_typing {
+        if self.outline.typing {
             match tok {
                 "esc" => {
-                    self.sidebar_filter.clear();
-                    self.sidebar_typing = false;
+                    self.outline.filter.clear();
+                    self.outline.typing = false;
                 }
                 "enter" => {
-                    self.sidebar_typing = false;
+                    self.outline.typing = false;
                     // move selection to the first visible match if needed
                     let vis = self.sidebar_visible_items();
-                    if !vis.contains(&self.sidebar_sel) {
-                        self.sidebar_sel = vis.first().copied().unwrap_or(self.sidebar_sel);
+                    if !vis.contains(&self.outline.sel) {
+                        self.outline.sel = vis.first().copied().unwrap_or(self.outline.sel);
                     }
                 }
                 "backspace" => {
-                    self.sidebar_filter.pop();
+                    self.outline.filter.pop();
                 }
                 _ => {}
             }
             return true; // consume the key; char input already handled
         }
         let visible = self.sidebar_visible_items();
-        let n = self.sidebar_items.len();
+        let n = self.outline.items.len();
         match tok {
             "j" | "down" => {
                 // Move to next visible item
-                if let Some(pos) = visible.iter().position(|&i| i == self.sidebar_sel) {
-                    self.sidebar_sel = visible.get(pos + 1).copied().unwrap_or(self.sidebar_sel);
+                if let Some(pos) = visible.iter().position(|&i| i == self.outline.sel) {
+                    self.outline.sel = visible.get(pos + 1).copied().unwrap_or(self.outline.sel);
                 } else {
-                    self.sidebar_sel = visible.first().copied().unwrap_or(0);
+                    self.outline.sel = visible.first().copied().unwrap_or(0);
                 }
             }
             "k" | "up" => {
                 // Move to previous visible item
-                if let Some(pos) = visible.iter().position(|&i| i == self.sidebar_sel) {
-                    self.sidebar_sel = if pos > 0 { visible[pos - 1] } else { self.sidebar_sel };
+                if let Some(pos) = visible.iter().position(|&i| i == self.outline.sel) {
+                    self.outline.sel = if pos > 0 { visible[pos - 1] } else { self.outline.sel };
                 } else {
-                    self.sidebar_sel = visible.first().copied().unwrap_or(0);
+                    self.outline.sel = visible.first().copied().unwrap_or(0);
                 }
             }
-            "g" | "home" => self.sidebar_sel = visible.first().copied().unwrap_or(0),
-            "G" | "end" => self.sidebar_sel = visible.last().copied().unwrap_or(n.saturating_sub(1)),
+            "g" | "home" => self.outline.sel = visible.first().copied().unwrap_or(0),
+            "G" | "end" => self.outline.sel = visible.last().copied().unwrap_or(n.saturating_sub(1)),
             "ctrl-d" => {
-                if let Some(pos) = visible.iter().position(|&i| i == self.sidebar_sel) {
-                    self.sidebar_sel = visible
+                if let Some(pos) = visible.iter().position(|&i| i == self.outline.sel) {
+                    self.outline.sel = visible
                         .get(pos + 10)
                         .copied()
-                        .unwrap_or_else(|| visible.last().copied().unwrap_or(self.sidebar_sel));
+                        .unwrap_or_else(|| visible.last().copied().unwrap_or(self.outline.sel));
                 }
             }
             "ctrl-u" => {
-                if let Some(pos) = visible.iter().position(|&i| i == self.sidebar_sel) {
-                    self.sidebar_sel = visible.get(pos.saturating_sub(10)).copied().unwrap_or(self.sidebar_sel);
+                if let Some(pos) = visible.iter().position(|&i| i == self.outline.sel) {
+                    self.outline.sel = visible.get(pos.saturating_sub(10)).copied().unwrap_or(self.outline.sel);
                 }
             }
             "enter" | "l" | "right" | "o" => {
-                let i = self.sidebar_sel;
-                let is_comment = self.sidebar_items.get(i).is_some_and(|it| it.is_comment);
+                let i = self.outline.sel;
+                let is_comment = self.outline.items.get(i).is_some_and(|it| it.is_comment);
                 if is_comment && (tok == "l" || tok == "right") {
                     // For comment items: l moves the selection to the first visible
                     // child without navigating the text cursor.
@@ -341,17 +341,18 @@ impl App {
                         let next_deeper = visible[pos + 1..]
                             .iter()
                             .find(|&&vi| {
-                                self.sidebar_items
+                                self.outline
+                                    .items
                                     .get(vi)
-                                    .is_some_and(|x| x.is_comment && x.depth > self.sidebar_items[i].depth)
+                                    .is_some_and(|x| x.is_comment && x.depth > self.outline.items[i].depth)
                             })
                             .copied();
                         if let Some(child) = next_deeper {
-                            self.sidebar_sel = child;
+                            self.outline.sel = child;
                         }
                         // If no children visible, the branch is collapsed: unfold it
                         // by navigating (which makes the outline show its children)
-                        else if let Some(it) = self.sidebar_items.get(i).cloned() {
+                        else if let Some(it) = self.outline.items.get(i).cloned() {
                             if let Some(l) = it.heading_line {
                                 if let Some(anchor) = &it.anchor {
                                     self.fold_comment_id(anchor, Some(false));
@@ -364,21 +365,21 @@ impl App {
                 } else {
                     self.sidebar_open(i);
                     if tok == "enter" || tok == "o" {
-                        self.sidebar_filter.clear();
-                        self.sidebar_typing = false;
+                        self.outline.filter.clear();
+                        self.outline.typing = false;
                         self.focus = Focus::Text;
                         if self.geo.sidebar_overlay {
-                            self.sidebar_visible = true;
+                            self.outline.visible = true;
                         }
                     }
                 }
             }
             "h" | "left" => {
-                let i = self.sidebar_sel;
-                let is_comment = self.sidebar_items.get(i).is_some_and(|it| it.is_comment);
+                let i = self.outline.sel;
+                let is_comment = self.outline.items.get(i).is_some_and(|it| it.is_comment);
                 if is_comment {
                     // h: fold the current comment and move to its parent in the outline
-                    if let Some(it) = self.sidebar_items.get(i).cloned() {
+                    if let Some(it) = self.outline.items.get(i).cloned() {
                         if let Some(anchor) = &it.anchor {
                             if it.depth > 0 {
                                 // fold this comment and move up to parent
@@ -386,12 +387,12 @@ impl App {
                                 let visible = self.sidebar_visible_items();
                                 if let Some(pos) = visible.iter().position(|&vi| vi == i) {
                                     if pos > 0 {
-                                        self.sidebar_sel = visible[pos - 1];
+                                        self.outline.sel = visible[pos - 1];
                                         // Find the parent by depth
                                         let parent_depth = it.depth.saturating_sub(1);
                                         for &vi in visible[..pos].iter().rev() {
-                                            if self.sidebar_items.get(vi).is_some_and(|x| x.depth == parent_depth) {
-                                                self.sidebar_sel = vi;
+                                            if self.outline.items.get(vi).is_some_and(|x| x.depth == parent_depth) {
+                                                self.outline.sel = vi;
                                                 break;
                                             }
                                         }
@@ -405,17 +406,17 @@ impl App {
                     }
                 } else {
                     // Go to the chapter of this item
-                    if let Some(it) = self.sidebar_items.get(i) {
+                    if let Some(it) = self.outline.items.get(i) {
                         if it.depth > 0 {
-                            if let Some(p) = self.sidebar_items[..i].iter().rposition(|x| x.depth == 0) {
-                                self.sidebar_sel = p;
+                            if let Some(p) = self.outline.items[..i].iter().rposition(|x| x.depth == 0) {
+                                self.outline.sel = p;
                             }
                         }
                     }
                 }
             }
             "za" | "space" => {
-                if let Some(it) = self.sidebar_items.get(self.sidebar_sel).cloned() {
+                if let Some(it) = self.outline.items.get(self.outline.sel).cloned() {
                     if it.is_comment {
                         if let Some(anchor) = &it.anchor {
                             self.fold_comment_id(anchor, None);
@@ -428,13 +429,13 @@ impl App {
                 }
             }
             "/" => {
-                self.sidebar_typing = true;
-                self.sidebar_filter.clear();
-                self.sidebar_sel = visible.first().copied().unwrap_or(0);
+                self.outline.typing = true;
+                self.outline.filter.clear();
+                self.outline.sel = visible.first().copied().unwrap_or(0);
             }
             "esc" | "tab" | "q" => {
-                self.sidebar_filter.clear();
-                self.sidebar_typing = false;
+                self.outline.filter.clear();
+                self.outline.typing = false;
                 self.focus = Focus::Text;
             }
             _ => return false,
@@ -445,14 +446,14 @@ impl App {
     pub(crate) fn normal_key(&mut self, k: KeyEvent) {
         let tok = key_token(&k);
         // While typing the outline filter, feed characters directly
-        if self.focus == Focus::Sidebar && self.sidebar_typing && self.pending.is_empty() {
+        if self.focus == Focus::Sidebar && self.outline.typing && self.pending.is_empty() {
             if let KeyCode::Char(c) = k.code {
                 if !k.modifiers.contains(KeyModifiers::CONTROL) {
-                    self.sidebar_filter.push(c);
+                    self.outline.filter.push(c);
                     // keep selection on the first visible match
                     let vis = self.sidebar_visible_items();
-                    if !vis.contains(&self.sidebar_sel) {
-                        self.sidebar_sel = vis.first().copied().unwrap_or(self.sidebar_sel);
+                    if !vis.contains(&self.outline.sel) {
+                        self.outline.sel = vis.first().copied().unwrap_or(self.outline.sel);
                     }
                     return;
                 }
@@ -718,29 +719,29 @@ impl App {
                     if self.focus == Focus::Sidebar {
                         self.focus = Focus::Text;
                     } else {
-                        self.sidebar_visible = true;
+                        self.outline.visible = true;
                         self.focus = Focus::Sidebar;
-                        self.sidebar_sel = self.sidebar_current();
+                        self.outline.sel = self.sidebar_current();
                     }
                 } else {
-                    self.sidebar_visible = !self.sidebar_visible;
-                    if !self.sidebar_visible && self.focus == Focus::Sidebar {
+                    self.outline.visible = !self.outline.visible;
+                    if !self.outline.visible && self.focus == Focus::Sidebar {
                         self.focus = Focus::Text;
                     }
                 }
-                self.state.sidebar = Some(self.sidebar_visible);
+                self.state.sidebar = Some(self.outline.visible);
                 self.needs_clear = true;
             }
             Action::FocusSidebar => {
                 // Space E: toggle between the outline and the text
                 if self.focus == Focus::Sidebar {
-                    self.sidebar_typing = false;
-                    self.sidebar_filter.clear();
+                    self.outline.typing = false;
+                    self.outline.filter.clear();
                     self.focus = Focus::Text;
                 } else {
-                    self.sidebar_visible = true;
+                    self.outline.visible = true;
                     self.focus = Focus::Sidebar;
-                    self.sidebar_sel = self.sidebar_current();
+                    self.outline.sel = self.sidebar_current();
                 }
             }
             Action::ToggleTerminal => self.toggle_terminal(),
@@ -824,10 +825,10 @@ impl App {
                 self.toast(format!("Width {}", self.config.width));
             }
             Action::ToggleOutlineWrap => {
-                self.sidebar_wrap = !self.sidebar_wrap;
-                self.state.sidebar_wrap = Some(self.sidebar_wrap);
+                self.outline.wrap = !self.outline.wrap;
+                self.state.sidebar_wrap = Some(self.outline.wrap);
                 self.state.mark_dirty();
-                self.toast(if self.sidebar_wrap {
+                self.toast(if self.outline.wrap {
                     "Long titles in the outline wrap"
                 } else {
                     "Long titles in the outline are cut off"
@@ -841,10 +842,10 @@ impl App {
                 self.toast(if self.reading_time { "Reading time in the status line" } else { "No reading time" });
             }
             Action::ToggleOutlineMarks => {
-                self.sidebar_marks = !self.sidebar_marks;
-                self.state.sidebar_marks = Some(self.sidebar_marks);
+                self.outline.marks = !self.outline.marks;
+                self.state.sidebar_marks = Some(self.outline.marks);
                 self.state.mark_dirty();
-                self.toast(if self.sidebar_marks {
+                self.toast(if self.outline.marks {
                     "✓ after chapters you've read"
                 } else {
                     "No ✓ after chapters you've read"

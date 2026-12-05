@@ -94,7 +94,7 @@ impl App {
         self.theme.sheet = std::sync::Arc::new(sheet);
         // The style's outline width, unless you dragged its edge
         if self.state.sidebar_width.is_none() {
-            self.sidebar_width = self.theme.props(crate::style::Element::Sidebar).width.unwrap_or(34);
+            self.outline.width = self.theme.props(crate::style::Element::Sidebar).width.unwrap_or(34);
         }
         self.layout_dirty = true;
         self.needs_clear = true;
@@ -123,9 +123,9 @@ impl App {
         vec![
             (Action::ToggleImages, "Images", self.images_on),
             (Action::ToggleMouse, "Mouse", self.mouse),
-            (Action::ToggleSidebar, "Outline", self.sidebar_visible),
-            (Action::ToggleOutlineWrap, "Outline: wrap long titles", self.sidebar_wrap),
-            (Action::ToggleOutlineMarks, "Outline: ✓ after chapters you've read", self.sidebar_marks),
+            (Action::ToggleSidebar, "Outline", self.outline.visible),
+            (Action::ToggleOutlineWrap, "Outline: wrap long titles", self.outline.wrap),
+            (Action::ToggleOutlineMarks, "Outline: ✓ after chapters you've read", self.outline.marks),
             (Action::ToggleReadingTime, "Reading time in the status line", self.reading_time),
             (Action::ToggleCodeStyle, "Code blocks with a border", self.theme.code_border),
             (Action::ToggleSmoothScroll, "Smooth scrolling", self.config.smooth_scroll),
@@ -144,9 +144,9 @@ impl App {
         vec![
             ("width", I(self.config.width as i64), Some(I(c.width as i64))),
             ("mouse", B(self.mouse), c.mouse.map(B)),
-            ("sidebar", B(self.sidebar_visible), c.sidebar.map(B)),
-            ("sidebar_wrap", B(self.sidebar_wrap), c.sidebar_wrap.map(B)),
-            ("sidebar_marks", B(self.sidebar_marks), c.sidebar_marks.map(B)),
+            ("sidebar", B(self.outline.visible), c.sidebar.map(B)),
+            ("sidebar_wrap", B(self.outline.wrap), c.sidebar_wrap.map(B)),
+            ("sidebar_marks", B(self.outline.marks), c.sidebar_marks.map(B)),
             ("reading_time", B(self.reading_time), c.reading_time.map(B)),
             ("dark", B(self.theme.dark), c.dark.map(B)),
             (
