@@ -87,7 +87,8 @@ child. `h`/`←` closes an open group or moves to its parent. `Enter`
 navigates to the selected item and returns focus to the text. `/` filters
 items as you type (Esc clears and exits); when filtering, matching items
 and all their ancestors are shown regardless of fold state. `zM`/`zR`
-close or open every group; `Space`/`za` toggles the selected one. `Esc`,
+close or open every group; `za` toggles the selected one. `Space` is
+the leader as in the text (wait, and which-key shows its keys). `Esc`,
 `Tab`, or `q` go back to the text. Only the branch to the current page is
 open by default; the choices you make stay while the book is open.
 

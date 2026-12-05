@@ -1474,7 +1474,7 @@ impl App {
             ("Enter", "Open the selected chapter"),
             ("l", "Open and stay in the outline"),
             ("h", "Go up to the chapter"),
-            ("Space / za", "Fold or unfold a section"),
+            ("za", "Fold or unfold a section"),
             ("zM / zR", "Fold or unfold all sections"),
             ("/", "Filter outline items as you type · Esc clears"),
             ("Esc / Tab / q", "Back to the text"),

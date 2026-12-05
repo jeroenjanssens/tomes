@@ -4843,3 +4843,18 @@ fn a_click_on_an_outline_item_goes_there() {
     assert_eq!(app.page.href, "chapter-5-scrubbing-data.html");
     assert_eq!(app.focus, crate::app::Focus::Text);
 }
+
+#[test]
+fn space_in_the_outline_is_the_leader() {
+    use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+    let mut app = reader("tests/fixtures/dsatcl", "index.html", 82);
+    app.build_sidebar();
+    app.action(crate::keys::Action::FocusSidebar, None);
+    assert_eq!(app.focus, crate::app::Focus::Sidebar);
+    let key = |app: &mut crate::app::App, c| app.on_msg(crate::app::Msg::Key(KeyEvent::new(c, KeyModifiers::NONE)));
+    key(&mut app, KeyCode::Char(' '));
+    assert_eq!(app.pending, vec!["space".to_string()], "Space waits for the next key (and which-key shows)");
+    // Space E: back to the text, as anywhere
+    key(&mut app, KeyCode::Char('E'));
+    assert_eq!(app.focus, crate::app::Focus::Text);
+}

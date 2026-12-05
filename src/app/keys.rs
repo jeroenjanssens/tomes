@@ -364,9 +364,10 @@ impl App {
             // ── Enter / o: navigate to item ──────────────────────────────────
             "enter" | "o" => self.open_outline_item(self.outline.selected()),
 
-            // ── za / space: toggle fold of the current item ──────────────────
-            // (also folds the section heading in the text when it's a section)
-            "za" | "space" => {
+            // ── za: toggle fold of the current item ──────────────────────────
+            // (also folds the section heading in the text when it's a section;
+            // Space is the leader here too: its keys and which-key, as anywhere)
+            "za" => {
                 let i = self.outline.selected();
                 if let Some(it) = self.outline.items.get(i).cloned() {
                     if it.is_group() {
