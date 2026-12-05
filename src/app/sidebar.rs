@@ -55,6 +55,7 @@ impl App {
                     parent: None,
                     children: vec![],
                     open: false,
+                    reply_count: 0,
                 });
                 last_part_idx = Some(i);
                 // Reset the depth stack; children of this part start at depth 1
@@ -112,6 +113,7 @@ impl App {
                 parent,
                 children: vec![],
                 open: false,
+                reply_count: 0,
             });
 
             // Update the depth stack
@@ -149,6 +151,7 @@ impl App {
                         parent: Some(i),
                         children: vec![],
                         open: false,
+                        reply_count: 0,
                     });
                 }
                 comments_at = Some((items.len(), c.href.clone()));
@@ -259,6 +262,7 @@ impl App {
                 parent: None,
                 children: vec![],
                 open: true, // orphan is open by default: its sections are shown
+                reply_count: 0,
             });
             let page_href = self.page.href.clone();
             let page_title = self.page.title.clone();
@@ -285,6 +289,7 @@ impl App {
                     parent: Some(orphan_idx),
                     children: vec![],
                     open: false,
+                    reply_count: 0,
                 });
             }
             // Wire children for orphan
@@ -410,6 +415,10 @@ impl App {
                 }
             }
         }
+        // Also show direct replies of any comment the user has explicitly opened.
+        for id in self.outline.opened_comment_ids() {
+            path_ids.insert(id);
+        }
 
         for h in &comment_headings {
             let crate::layout::HeadingKind::Comment { id } = &h.kind else { continue };
@@ -443,7 +452,8 @@ impl App {
 
             let base = h.title.as_str();
             // The label is just the author / title; fold state and child count are
-            // rendered by draw_sidebar from item.open and item.children.len().
+            // rendered by draw_sidebar from item.open, item.children.len(), and
+            // item.reply_count.
             let label = base.to_string();
             items.push(SidebarItem {
                 anchor: Some(id.clone()),
@@ -457,17 +467,37 @@ impl App {
                 current: cur_comment_id.as_deref() == Some(id.as_str()),
                 parent: None, // wired by build_sidebar after the splice
                 children: vec![],
-                // Open when the comment is on the path to the current cursor
+                // Open when the comment is on the path to the current cursor or
+                // when the user has explicitly opened it via l/za/zR.
                 open: !h.folded && path_ids.contains(id.as_str()),
+                // Total reply count so the fold indicator shows even when
+                // replies aren't listed yet.
+                reply_count: h.comment_children,
             });
         }
         self.outline.set_comment_cache(cur_comment_id, items[items_start..].to_vec());
     }
 
+    /// Rebuild the comment sidebar after a user fold action (l, h, za, zM,
+    /// zR on a comment group).  Clears the comment cache so the next
+    /// `build_sidebar` picks up the new `user_open` state, then re-anchors
+    /// the selection by node key so the cursor doesn't jump.
+    pub(crate) fn rebuild_comment_sidebar_keep_selection(&mut self) {
+        let key = self.outline.items.get(self.outline.selected()).map(|it| it.node_key());
+        self.outline.clear_comment();
+        self.outline.invalidate_kept();
+        self.build_sidebar();
+        if let Some(key) = key {
+            if let Some(new_i) = self.outline.items.iter().position(|it| it.node_key() == key) {
+                self.outline.select(new_i);
+            }
+        }
+    }
+
     /// Close (zM) or open (zR) all groups in the outline tree.
     pub(crate) fn fold_all_in_sidebar(&mut self, close: bool) {
         self.outline.set_all_open(!close);
-        // Invalidate so the view re-centres on the selection
-        self.outline.invalidate_kept();
+        // Rebuild so comment reply loading reflects the new user_open state.
+        self.rebuild_comment_sidebar_keep_selection();
     }
 }

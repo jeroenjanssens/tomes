@@ -232,7 +232,7 @@ impl Outline {
     /// `user_open` so it survives the next `build_sidebar` call.
     pub fn toggle_node_open(&mut self, i: usize) {
         if let Some(item) = self.items.get_mut(i) {
-            if item.children.is_empty() {
+            if !item.is_group() {
                 return;
             }
             item.open = !item.open;
@@ -245,7 +245,7 @@ impl Outline {
     /// Set item `i` to `open` and record in `user_open`.
     pub fn set_node_open(&mut self, i: usize, open: bool) {
         if let Some(item) = self.items.get_mut(i) {
-            if item.children.is_empty() {
+            if !item.is_group() {
                 return;
             }
             item.open = open;
@@ -255,11 +255,17 @@ impl Outline {
     }
 
     /// Open or close every group.  Clears `user_open` (zM/zR start fresh).
+    /// When opening, saves each group's key so that `opened_comment_ids`
+    /// can include them even before the sidebar is rebuilt.
     pub fn set_all_open(&mut self, open: bool) {
         self.user_open.clear();
         for item in &mut self.items {
-            if !item.children.is_empty() {
+            if item.is_group() {
                 item.open = open;
+                if open {
+                    let key = item.node_key();
+                    self.user_open.insert(key, true);
+                }
             }
         }
     }
@@ -270,11 +276,21 @@ impl Outline {
         let overrides: Vec<(String, bool)> = self.user_open.iter().map(|(k, v)| (k.clone(), *v)).collect();
         for (key, open) in overrides {
             for item in &mut self.items {
-                if item.node_key() == key && !item.children.is_empty() {
+                if item.node_key() == key && item.is_group() {
                     item.open = open;
                 }
             }
         }
+    }
+
+    /// Return the comment ids (without "cmt:" prefix) that the user has
+    /// explicitly opened.  Used by `build_comment_sidebar` to include their
+    /// direct replies even when the cursor isn't on that branch.
+    pub fn opened_comment_ids(&self) -> Vec<String> {
+        self.user_open
+            .iter()
+            .filter_map(|(k, &v)| if v { k.strip_prefix("cmt:").map(|s| s.to_string()) } else { None })
+            .collect()
     }
 
     // ------------------------------------------------- pure logic
@@ -386,6 +402,7 @@ mod tests {
             parent: None,
             children: vec![],
             open: false,
+            reply_count: 0,
         }
     }
 
@@ -415,6 +432,7 @@ mod tests {
                 parent: None,
                 children: vec![1],
                 open: false,
+                reply_count: 0,
             },
             SidebarItem {
                 depth: 1,
@@ -428,6 +446,7 @@ mod tests {
                 parent: Some(0),
                 children: vec![],
                 open: false,
+                reply_count: 0,
             },
         ];
         let o = Outline { items, ..Default::default() };
@@ -449,6 +468,7 @@ mod tests {
                 parent: None,
                 children: vec![1],
                 open: true, // open!
+                reply_count: 0,
             },
             SidebarItem {
                 depth: 1,
@@ -462,6 +482,7 @@ mod tests {
                 parent: Some(0),
                 children: vec![],
                 open: false,
+                reply_count: 0,
             },
         ];
         let o = Outline { items, ..Default::default() };
@@ -486,6 +507,7 @@ mod tests {
                 parent: None,
                 children: vec![1],
                 open: false,
+                reply_count: 0,
             },
             SidebarItem {
                 depth: 1,
@@ -499,6 +521,7 @@ mod tests {
                 parent: Some(0),
                 children: vec![2],
                 open: false,
+                reply_count: 0,
             },
             SidebarItem {
                 depth: 2,
@@ -512,6 +535,7 @@ mod tests {
                 parent: Some(1),
                 children: vec![],
                 open: false,
+                reply_count: 0,
             },
         ];
         let o = Outline { items, filter: "scrub".into(), ..Default::default() };
@@ -535,6 +559,7 @@ mod tests {
                 parent: None,
                 children: vec![],
                 open: false,
+                reply_count: 0,
             },
             SidebarItem {
                 depth: 0,
@@ -548,6 +573,7 @@ mod tests {
                 parent: None,
                 children: vec![],
                 open: false,
+                reply_count: 0,
             },
         ];
         let o = Outline { items, filter: "chapter".into(), ..Default::default() };
@@ -570,6 +596,7 @@ mod tests {
             parent: None,
             children: vec![1],
             open: false,
+            reply_count: 0,
         }];
         // Push a placeholder child so we can clone
         let mut o = Outline { items, ..Default::default() };
@@ -600,6 +627,7 @@ mod tests {
             parent: None,
             children: vec![1],
             open: false,
+            reply_count: 0,
         }];
         items.push(leaf("child", false, None, Some("g.html")));
         let mut o = Outline { items, ..Default::default() };
@@ -607,7 +635,8 @@ mod tests {
 
         o.set_all_open(true);
         assert!(o.items[0].open);
-        assert!(o.user_open.is_empty(), "user_open should be cleared by set_all_open");
+        // set_all_open(true) records each group's key so opened_comment_ids works
+        assert_eq!(o.user_open.get("ch:g.html"), Some(&true));
     }
 
     // ------------------------------------------------- current_item
@@ -717,6 +746,7 @@ mod tests {
             parent: None,
             children: vec![],
             open: false,
+            reply_count: 0,
         };
         assert_eq!(ch.node_key(), "ch:ch.html");
 
@@ -732,6 +762,7 @@ mod tests {
             parent: None,
             children: vec![],
             open: false,
+            reply_count: 0,
         };
         assert_eq!(cmt.node_key(), "cmt:cmt-42");
     }
@@ -753,6 +784,7 @@ mod tests {
             parent: None,
             children: vec![1],
             open: true, // auto-open from branch
+            reply_count: 0,
         }];
         let mut o = Outline { items, ..Default::default() };
         o.items.push(leaf("child", false, None, Some("g.html")));
@@ -762,5 +794,86 @@ mod tests {
 
         o.apply_user_open();
         assert!(!o.items[0].open, "user_open=false should override auto-open=true");
+    }
+
+    // ------------------------------------------------- virtual groups (reply_count)
+
+    #[test]
+    fn comment_with_reply_count_is_group() {
+        // A comment with no children in items but reply_count > 0 is a group.
+        let cmt = SidebarItem {
+            depth: 1,
+            label: "bob".into(),
+            href: Some("hn.html".into()),
+            anchor: Some("cmt-99".into()),
+            heading_line: Some(10),
+            is_part: false,
+            current: false,
+            is_comment: true,
+            parent: None,
+            children: vec![],
+            open: false,
+            reply_count: 5,
+        };
+        assert!(cmt.is_group(), "reply_count > 0 makes it a group");
+    }
+
+    #[test]
+    fn toggle_virtual_group_records_key() {
+        // toggle_node_open should work for a comment with reply_count > 0.
+        let items = vec![SidebarItem {
+            depth: 1,
+            label: "bob".into(),
+            href: Some("hn.html".into()),
+            anchor: Some("cmt-99".into()),
+            heading_line: Some(10),
+            is_part: false,
+            current: false,
+            is_comment: true,
+            parent: None,
+            children: vec![],
+            open: false,
+            reply_count: 3,
+        }];
+        let mut o = Outline { items, ..Default::default() };
+        o.toggle_node_open(0);
+        assert!(o.items[0].open, "virtual group should open");
+        assert_eq!(o.user_open.get("cmt:cmt-99"), Some(&true));
+    }
+
+    #[test]
+    fn opened_comment_ids_returns_open_comments() {
+        let mut o = Outline::default();
+        o.user_open.insert("cmt:cmt-42".into(), true);
+        o.user_open.insert("cmt:cmt-99".into(), false); // closed, not returned
+        o.user_open.insert("ch:page.html".into(), true); // chapter, not a comment
+        let mut ids = o.opened_comment_ids();
+        ids.sort();
+        assert_eq!(ids, vec!["cmt-42".to_string()]);
+    }
+
+    #[test]
+    fn set_all_open_true_records_virtual_group() {
+        // set_all_open(true) should record virtual groups (reply_count > 0)
+        // in user_open so that opened_comment_ids returns them.
+        let items = vec![SidebarItem {
+            depth: 1,
+            label: "bob".into(),
+            href: Some("hn.html".into()),
+            anchor: Some("cmt-55".into()),
+            heading_line: Some(5),
+            is_part: false,
+            current: false,
+            is_comment: true,
+            parent: None,
+            children: vec![],
+            open: false,
+            reply_count: 2,
+        }];
+        let mut o = Outline { items, ..Default::default() };
+        o.set_all_open(true);
+        assert!(o.items[0].open);
+        assert_eq!(o.user_open.get("cmt:cmt-55"), Some(&true));
+        assert_eq!(o.opened_comment_ids(), vec!["cmt-55".to_string()]);
     }
 }

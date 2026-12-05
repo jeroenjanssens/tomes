@@ -186,10 +186,16 @@ impl App {
                                 // guide is 2*depth chars starting at s.x; fold char follows.
                                 let d = self.outline.items[i].depth as u16;
                                 let fold_col = s.x + 2 * d;
-                                let has_children = !self.outline.items[i].children.is_empty();
-                                if has_children && x == fold_col {
+                                let (is_group, is_comment) = {
+                                    let it = &self.outline.items[i];
+                                    (it.is_group(), it.is_comment)
+                                };
+                                if is_group && x == fold_col {
                                     // Click on ▸/▾: toggle the group
                                     self.outline.toggle_node_open(i);
+                                    if is_comment {
+                                        self.rebuild_comment_sidebar_keep_selection();
+                                    }
                                 } else if self.geo.sidebar_overlay {
                                     // Overlay: click on title opens and returns focus
                                     self.sidebar_open(i);

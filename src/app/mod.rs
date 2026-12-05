@@ -262,11 +262,21 @@ pub struct SidebarItem {
     /// Indices of child nodes in `Outline::items`
     pub children: Vec<usize>,
     /// Whether this group is currently expanded (only meaningful when
-    /// `children` is non-empty)
+    /// `is_group()` returns true)
     pub open: bool,
+    /// For comment items: total reply count from `HeadingInfo::comment_children`.
+    /// Non-zero means this comment has replies even when `children` is empty
+    /// (replies are loaded on demand when the user opens the group).
+    pub reply_count: usize,
 }
 
 impl SidebarItem {
+    /// True when this item is a group: either it has loaded children, or it
+    /// is a comment with known replies that haven't been loaded yet.
+    pub fn is_group(&self) -> bool {
+        !self.children.is_empty() || self.reply_count > 0
+    }
+
     /// A stable string key used to persist the user's open/close choice
     /// for this node across sidebar rebuilds.
     pub fn node_key(&self) -> String {

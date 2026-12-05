@@ -701,12 +701,11 @@ impl App {
                 }
             }
             // Fold char: ▸ (closed group), ▾ (open group), or space (leaf)
-            let fold = if items[i].children.is_empty() {
+            let fold = if !items[i].is_group() {
                 " ".to_string()
             } else if items[i].open {
                 "▾".to_string()
             } else {
-                // Show child count in label suffix for closed groups
                 "▸".to_string()
             };
             (guide, fold)
@@ -734,9 +733,11 @@ impl App {
             // guide prefix width = 2*d, fold+space = 2 → prefix before label = 2*d + 2
             let prefix_w = 2 * d + 2;
             let room = (w as usize).saturating_sub(prefix_w + if read_of(it) { 2 } else { 0 }).max(4);
-            // Build label (may include child count for closed groups)
-            let label = if !it.children.is_empty() && !it.open {
-                let n = it.children.len();
+            // Build label (may include child/reply count for closed groups).
+            // For comment groups use reply_count (total descendants from the
+            // layout); for tree groups use children.len() (direct children).
+            let label = if it.is_group() && !it.open {
+                let n = if it.reply_count > 0 { it.reply_count } else { it.children.len() };
                 format!("{} {n}", it.label)
             } else {
                 it.label.clone()

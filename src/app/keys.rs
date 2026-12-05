@@ -318,12 +318,20 @@ impl App {
             // ── open (l / →): expand closed group, or enter open group ──────
             "l" | "right" => {
                 let i = self.outline.selected();
-                let has_children = self.outline.items.get(i).is_some_and(|it| !it.children.is_empty());
-                let is_open = self.outline.items.get(i).is_some_and(|it| it.open);
-                if has_children && !is_open {
+                let (is_group, is_open, is_comment) = self
+                    .outline
+                    .items
+                    .get(i)
+                    .map(|it| (it.is_group(), it.open, it.is_comment))
+                    .unwrap_or_default();
+                if is_group && !is_open {
                     // Closed group: open it
                     self.outline.set_node_open(i, true);
-                } else if has_children && is_open {
+                    if is_comment {
+                        // Reload the comment sidebar to fetch this comment's replies
+                        self.rebuild_comment_sidebar_keep_selection();
+                    }
+                } else if is_group && is_open {
                     // Open group: move into first child
                     let vis2 = self.sidebar_visible_items();
                     if let Some(pos) = vis2.iter().position(|&v| v == i) {
@@ -340,11 +348,19 @@ impl App {
             // ── close (h / ←): collapse open group, or move to parent ───────
             "h" | "left" => {
                 let i = self.outline.selected();
-                let has_children = self.outline.items.get(i).is_some_and(|it| !it.children.is_empty());
-                let is_open = self.outline.items.get(i).is_some_and(|it| it.open);
-                if has_children && is_open {
+                let (is_group, is_open, is_comment) = self
+                    .outline
+                    .items
+                    .get(i)
+                    .map(|it| (it.is_group(), it.open, it.is_comment))
+                    .unwrap_or_default();
+                if is_group && is_open {
                     // Open group: close it
                     self.outline.set_node_open(i, false);
+                    if is_comment {
+                        // Rebuild to remove loaded replies from the sidebar
+                        self.rebuild_comment_sidebar_keep_selection();
+                    }
                 } else {
                     // Already closed or leaf: move to parent
                     if let Some(parent) = self.outline.items.get(i).and_then(|it| it.parent) {
@@ -370,9 +386,12 @@ impl App {
             "za" | "space" => {
                 let i = self.outline.selected();
                 if let Some(it) = self.outline.items.get(i).cloned() {
-                    if !it.children.is_empty() {
+                    if it.is_group() {
                         // Toggle the outline tree group
                         self.outline.toggle_node_open(i);
+                        if it.is_comment {
+                            self.rebuild_comment_sidebar_keep_selection();
+                        }
                     } else if it.is_comment {
                         if let Some(anchor) = &it.anchor {
                             self.fold_comment_id(anchor, None);
