@@ -8,7 +8,6 @@
 //! The search picker calls `search` on a background thread after 300 ms without
 //! typing, and delivers results as `Msg::Found(scope, query, hits)`.
 
-use std::hash::{Hash, Hasher};
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -25,12 +24,17 @@ pub fn scope_cache_dir(scope_name: &str) -> Option<PathBuf> {
     crate::config::cache_dir().map(|d| d.join("search").join(scope_name))
 }
 
-/// A stable filename for a query: lowercase, non-alphanumeric → `_`.
+/// A stable filename for a query: FNV-1a of its lowercase form.
+///
+/// FNV-1a is written out here (no dependency) and is stable across Rust
+/// versions, so cached results survive a toolchain update.
 pub fn query_cache_name(query: &str) -> String {
-    use std::collections::hash_map::DefaultHasher;
-    let mut h = DefaultHasher::new();
-    query.to_lowercase().hash(&mut h);
-    format!("{:016x}", h.finish())
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in query.to_lowercase().bytes() {
+        h ^= b as u64;
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    format!("{h:016x}")
 }
 
 /// Load cached search results (raw API bytes) if younger than one day.
@@ -64,31 +68,29 @@ pub fn strip_html(s: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// Extract the words highlighted in `<span class="searchmatch">...</span>`
-/// (available for use by scopes and tests that want the matched words)
-#[allow(dead_code)]
-pub fn highlighted_words(s: &str) -> Vec<String> {
-    let mut words = Vec::new();
-    let mut rest = s;
-    while let Some(start) = rest.find("<span") {
-        let after_open = match rest[start..].find('>') {
-            Some(i) => start + i + 1,
-            None => break,
-        };
-        if let Some(end) = rest[after_open..].find("</span>") {
-            let matched = &rest[after_open..after_open + end];
-            words.push(matched.trim().to_string());
-            rest = &rest[after_open + end + 7..];
-        } else {
-            break;
-        }
-    }
-    words
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Extract the words highlighted in `<span class="searchmatch">...</span>`
+    fn highlighted_words(s: &str) -> Vec<String> {
+        let mut words = Vec::new();
+        let mut rest = s;
+        while let Some(start) = rest.find("<span") {
+            let after_open = match rest[start..].find('>') {
+                Some(i) => start + i + 1,
+                None => break,
+            };
+            if let Some(end) = rest[after_open..].find("</span>") {
+                let matched = &rest[after_open..after_open + end];
+                words.push(matched.trim().to_string());
+                rest = &rest[after_open + end + 7..];
+            } else {
+                break;
+            }
+        }
+        words
+    }
 
     #[test]
     fn strip_html_removes_tags() {
