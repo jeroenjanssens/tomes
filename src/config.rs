@@ -394,7 +394,32 @@ pub fn app_name() -> &'static str {
 
 /// `TOMES_HOME` or `DSATCL_HOME` puts the configuration, state, and cache in one directory
 fn home_override() -> Option<PathBuf> {
+    #[cfg(test)]
+    if let Some(h) = TEST_HOME.with(|h| h.borrow().clone()) {
+        return Some(h);
+    }
     std::env::var_os(format!("{}_HOME", app_name().to_uppercase())).map(PathBuf::from)
+}
+
+#[cfg(test)]
+thread_local! {
+    /// A test's own TOMES_HOME (a test runs on a thread of its own; the
+    /// environment is the whole process's)
+    static TEST_HOME: std::cell::RefCell<Option<PathBuf>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Run `f` with `TOMES_HOME` as a new temporary directory, on this thread
+#[cfg(test)]
+pub fn with_test_home<R>(f: impl FnOnce(&std::path::Path) -> R) -> R {
+    static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let dir = std::env::temp_dir().join(format!("tomes-test-{}-{n}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    TEST_HOME.with(|h| *h.borrow_mut() = Some(dir.clone()));
+    let result = f(&dir);
+    TEST_HOME.with(|h| *h.borrow_mut() = None);
+    let _ = std::fs::remove_dir_all(&dir);
+    result
 }
 
 fn xdg(var: &str, default: &str) -> Option<PathBuf> {

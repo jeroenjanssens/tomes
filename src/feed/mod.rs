@@ -1174,21 +1174,9 @@ mod tests {
 
     // ---------------------------------------------------------------- helpers
 
-    /// Run a test that needs TOMES_HOME. Serialized via a Mutex so parallel
-    /// tests don't stomp each other's env var.
+    /// Run a test with a TOMES_HOME of its own
     fn with_tmp_home<F: FnOnce(&std::path::Path) -> R, R>(f: F) -> R {
-        use std::sync::Mutex;
-        static LOCK: Mutex<()> = Mutex::new(());
-        let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let dir = std::env::temp_dir().join(format!("tomes-feedtest-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        // Safety: single-threaded access guaranteed by the Mutex above.
-        // The env var is restored before the guard drops.
-        unsafe { std::env::set_var("TOMES_HOME", &dir) };
-        let result = f(&dir);
-        unsafe { std::env::remove_var("TOMES_HOME") };
-        std::fs::remove_dir_all(&dir).ok();
-        result
+        crate::config::with_test_home(f)
     }
 
     /// Write a feed.json for `url` into the TOMES_HOME cache
