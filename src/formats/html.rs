@@ -673,11 +673,7 @@ impl<'f> Conv<'f> {
         for c in node.children() {
             if let Node::Element(ce) = c.value() {
                 if ce.name() == "code" && lang.is_none() {
-                    lang = ce
-                        .classes()
-                        .find_map(|c| c.strip_prefix("language-"))
-                        .map(String::from)
-                        .or_else(|| code_language(ce.classes()));
+                    lang = code_language(ce.classes());
                 }
             }
             self.inline(c, Style::default(), None, true, &mut runs);
@@ -815,29 +811,94 @@ impl<'f> Conv<'f> {
     }
 }
 
-/// The language of a code block from its classes, e.g. `r` in
-/// `downlit sourceCode r code-with-copy`: the classes that aren't about the
-/// language (downlit links functions to their documentation) don't count
+/// The language of a code block from its classes.
+///
+/// Priority order (returns the first match found left-to-right):
+/// 1. `language-X` or `lang-X` prefix — Prism, Rouge/Jekyll, Pandoc, most tools
+/// 2. `highlight-source-X` prefix — GitHub's rendered code
+/// 3. `brush:X` — SyntaxHighlighter (also handles `brush: X` with a space)
+/// 4. A bare class that syntect recognises as a language, or is on a
+///    known-extra list (`r`, `julia`, `shell-session`, …)
+///
+/// `text`, `plain`, `plaintext`, `none`, `nohighlight` → no label (returns
+/// `None`), even when prefixed (`language-text`, `lang-plain`, …).
 pub fn code_language<'a>(classes: impl Iterator<Item = &'a str>) -> Option<String> {
+    // Classes that mark the tool or presentation, never the language
     const NOT_A_LANGUAGE: &[&str] = &[
+        // Bookdown / Quarto / RMarkdown
         "sourceCode",
         "code-with-copy",
         "downlit",
         "cell-code",
         "code-annotation-code",
-        "hljs",
-        "highlight",
         "numberSource",
         "numberLines",
         "number-lines",
         "code-overflow-wrap",
         "code-overflow-scroll",
+        // highlight.js wrapper
+        "hljs",
+        // Generic wrapper class
+        "highlight",
+        // Jekyll / Rouge wrapper
+        "highlighter-rouge",
+        // Google Prettify
+        "prettyprint",
+        "linenums",
+        // Python-Markdown CodeHilite and MkDocs
+        "codehilite",
+        // Hugo's built-in highlighter
+        "chroma",
+        // Shiki (Vitepress, Nuxt, etc.)
+        "shiki",
+        // Google Translate hint
+        "notranslate",
+        // WordPress Gutenberg code block
+        "wp-block-code",
+        // Generic class used by many CMS and static-site generators
+        "code-block",
     ];
-    classes
-        .filter(|c| !NOT_A_LANGUAGE.contains(c) && !c.starts_with("number") && !c.starts_with("code-"))
-        .map(|c| c.strip_prefix("language-").unwrap_or(c))
-        .find(|c| !c.is_empty())
-        .map(String::from)
+    // These class names (or their `language-X` / `lang-X` equivalents) mean
+    // "no syntax highlighting" — show the block but don't label it
+    const NO_LABEL: &[&str] = &["text", "plain", "plaintext", "none", "nohighlight"];
+
+    let classes: Vec<&str> = classes.collect();
+
+    // Handle `brush: python` (SyntaxHighlighter with a space: two tokens)
+    if let Some(pos) = classes.iter().position(|&c| c == "brush:") {
+        if let Some(&lang) = classes.get(pos + 1) {
+            if !lang.is_empty() {
+                return if NO_LABEL.contains(&lang) { None } else { Some(lang.to_string()) };
+            }
+        }
+    }
+
+    // First pass: a prefix that says it's the language wins over bare names
+    // (Prism, Rouge, Pandoc: `language-X`; some tools: `lang-X`; GitHub:
+    // `highlight-source-X`; SyntaxHighlighter: `brush:X`)
+    const PREFIXES: &[&str] = &["language-", "lang-", "highlight-source-", "brush:"];
+    for &c in &classes {
+        if let Some(lang) = PREFIXES.iter().find_map(|p| c.strip_prefix(p)).map(str::trim) {
+            if !lang.is_empty() {
+                return (!NO_LABEL.contains(&lang)).then(|| lang.to_string());
+            }
+        }
+    }
+
+    // Second pass: bare class names — accept only if it looks like a language
+    for &c in &classes {
+        if NOT_A_LANGUAGE.contains(&c) || c.starts_with("number") || c.starts_with("code-") || c.starts_with("rouge-") {
+            continue;
+        }
+        if NO_LABEL.contains(&c) {
+            return None;
+        }
+        if highlight::is_known_language(c) {
+            return Some(c.to_string());
+        }
+    }
+
+    None
 }
 
 pub fn strip_math(s: &str) -> String {
@@ -1008,10 +1069,61 @@ mod tests {
     #[test]
     fn code_languages() {
         let lang = |c: &str| code_language(c.split_whitespace());
+
+        // Existing cases: Quarto / bookdown downlit classes
         assert_eq!(lang("downlit sourceCode r code-with-copy").as_deref(), Some("r"));
         assert_eq!(lang("sourceCode python code-with-copy").as_deref(), Some("python"));
         assert_eq!(lang("sourceCode numberSource bash number-lines").as_deref(), Some("bash"));
         assert_eq!(lang("language-sql").as_deref(), Some("sql"));
         assert_eq!(lang("downlit sourceCode code-with-copy"), None);
+
+        // Jekyll / Rouge: language-X highlighter-rouge
+        assert_eq!(lang("language-python highlighter-rouge").as_deref(), Some("python"));
+        // Jekyll without a language: only the wrapper class
+        assert_eq!(lang("highlighter-rouge"), None);
+        // Rouge internal classes
+        assert_eq!(lang("rouge-table rouge-code"), None);
+
+        // GitHub rendered code: highlight highlight-source-X
+        assert_eq!(lang("highlight highlight-source-python").as_deref(), Some("python"));
+        assert_eq!(lang("highlight highlight-source-ruby").as_deref(), Some("ruby"));
+        assert_eq!(lang("highlight").as_deref(), None);
+
+        // SyntaxHighlighter: brush:X (no space)
+        assert_eq!(lang("brush:python").as_deref(), Some("python"));
+        // SyntaxHighlighter: brush: X (space — two separate class tokens)
+        assert_eq!(lang("brush: python").as_deref(), Some("python"));
+
+        // No-label marker languages
+        assert_eq!(lang("language-text"), None);
+        assert_eq!(lang("language-plain"), None);
+        assert_eq!(lang("language-plaintext"), None);
+        assert_eq!(lang("language-none"), None);
+        assert_eq!(lang("language-nohighlight"), None);
+        // Bare no-label class
+        assert_eq!(lang("text"), None);
+        assert_eq!(lang("plain"), None);
+
+        // CodeHilite (Python-Markdown / MkDocs): wraps language-X
+        assert_eq!(lang("codehilite language-python").as_deref(), Some("python"));
+        // No language in codehilite
+        assert_eq!(lang("codehilite"), None);
+
+        // hugo chroma, shiki: usually add language- too, but bare wrapper alone
+        assert_eq!(lang("chroma"), None);
+        assert_eq!(lang("shiki"), None);
+
+        // Google Prettify: prettyprint lang-python
+        assert_eq!(lang("prettyprint lang-python linenums").as_deref(), Some("python"));
+        assert_eq!(lang("prettyprint linenums"), None);
+
+        // Bare known language (syntect knows it)
+        assert_eq!(lang("rust").as_deref(), Some("rust"));
+        assert_eq!(lang("javascript").as_deref(), Some("javascript"));
+        // julia is in the extra list
+        assert_eq!(lang("julia").as_deref(), Some("julia"));
+
+        // Unknown bare class: no label rather than a wrong one
+        assert_eq!(lang("highlighter-rouge foo-bar-baz"), None);
     }
 }

@@ -72,17 +72,43 @@ fn pygments(style: &mut Style, class: &str) {
 
 static SYNTAXES: OnceLock<SyntaxSet> = OnceLock::new();
 
+/// syntect's name for a language as books write it (`sh` is `bash`)
+fn token_of(lang: &str) -> &str {
+    match lang {
+        "sh" | "shell" | "zsh" | "console" => "bash",
+        "py" | "python3" => "python",
+        "javascript" => "js",
+        l => l,
+    }
+}
+
+/// Whether a class names a language: syntect knows it, or it's one of a
+/// few it doesn't (for code block labels)
+pub fn is_known_language(lang: &str) -> bool {
+    // Not in syntect's default set by this name
+    const EXTRA: &[&str] = &[
+        "r",             // R: syntect's default set uses "R" as the name token
+        "julia",         // not in syntect's defaults
+        "shell-session", // fenced-code-blocks style for interactive sessions
+        "make",          // may not be in syntect's default set
+        "makefile",
+        "awk",
+        "diff",
+        "dockerfile",
+        "nginx",
+    ];
+    if EXTRA.contains(&lang) {
+        return true;
+    }
+    let set = SYNTAXES.get_or_init(SyntaxSet::load_defaults_newlines);
+    set.find_syntax_by_token(token_of(lang)).is_some()
+}
+
 /// Highlight the lines of a code block in `lang`; `None` when syntect
 /// doesn't know the language
 pub fn syntect(lang: &str, lines: &[String]) -> Option<Vec<Vec<Run>>> {
     let set = SYNTAXES.get_or_init(SyntaxSet::load_defaults_newlines);
-    let token = match lang {
-        "sh" | "shell" | "zsh" | "console" => "bash",
-        "py" | "python3" => "python",
-        "js" | "javascript" => "js",
-        l => l,
-    };
-    let syntax = set.find_syntax_by_token(token)?;
+    let syntax = set.find_syntax_by_token(token_of(lang))?;
     let mut state = ParseState::new(syntax);
     let mut stack = ScopeStack::new();
     let mut out = Vec::new();

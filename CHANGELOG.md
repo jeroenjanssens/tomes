@@ -16,6 +16,9 @@
   comments below it).
 - The library opens at once too: it no longer waits for DevDocs' list of
   docs (that comes in on a thread) or for `manpath`.
+- Code blocks are labeled with their language, or not at all: Jekyll's
+  `highlighter-rouge`, GitHub's `highlight-source-python`, and other
+  classes that aren't a language no longer show as the label.
 - **API docs** from DevDocs (853 of them: Python, Rust, Git, pandas, …):
   `tomes docs python` downloads a doc once and reads it like a book;
   `tomes docs python open`, `:doc open`, and `gK` on a word look things
