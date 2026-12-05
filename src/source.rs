@@ -675,12 +675,11 @@ pub fn service_of(location: &str) -> Option<crate::config::Service> {
     }
     if let Some(url) = location.strip_prefix(crate::feed::PREFIX) {
         // The curated news sites
-        if crate::news::site_of(url).is_some() {
-            match crate::news::site_of(url) {
-                Some(crate::news::Site::Hn(_)) => return Some(Service::HackerNews),
-                Some(crate::news::Site::Slashdot) => return Some(Service::Slashdot),
-                Some(crate::news::Site::Lobsters) => return Some(Service::Lobsters),
-                None => {}
+        if let Some(site) = crate::news::site_of(url) {
+            match site {
+                crate::news::Site::Hn(_) => return Some(Service::HackerNews),
+                crate::news::Site::Slashdot => return Some(Service::Slashdot),
+                crate::news::Site::Lobsters => return Some(Service::Lobsters),
             }
         }
         return Some(Service::Feeds);
