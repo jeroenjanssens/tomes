@@ -17,22 +17,6 @@ pub fn cache_days() -> u64 {
     CACHE_DAYS.load(Ordering::Relaxed)
 }
 
-/// Feed read state to apply to the next FeedSource: (visited, unread_marked, hide_read)
-static FEED_STATE: std::sync::Mutex<Option<(Vec<String>, Vec<String>, bool)>> = std::sync::Mutex::new(None);
-
-/// Set the read state for the next feed opened (visited hrefs, explicitly
-/// unread hrefs, and whether to hide read items)
-pub fn set_next_feed_state(visited: Vec<String>, unread_marked: Vec<String>, hide_read: bool) {
-    if let Ok(mut g) = FEED_STATE.lock() {
-        *g = Some((visited, unread_marked, hide_read));
-    }
-}
-
-/// Take the read state for the next feed (used once)
-pub fn take_feed_state() -> Option<(Vec<String>, Vec<String>, bool)> {
-    FEED_STATE.lock().ok().and_then(|mut g| g.take())
-}
-
 /// Download the next book from the web again, instead of reading the cache
 static REFRESH: AtomicBool = AtomicBool::new(false);
 
@@ -95,6 +79,9 @@ pub trait Source: Send + Sync {
     fn local_path(&self, _path: &str) -> Option<PathBuf> {
         None
     }
+    /// What you've read of it, for a book that shows that itself (a feed's
+    /// list of items: their ✓, and leaving out what's read)
+    fn set_read_state(&self, _read: crate::feed::ReadState) {}
     /// For the "all unread" river: the original (feed_key, item_href) for
     /// this item href, so that marking it read propagates to the right feed
     fn river_item_origin(&self, _href: &str) -> Option<(String, String)> {

@@ -10,15 +10,27 @@ impl App {
             && crate::news::site_of(&self.book.source.key()[crate::feed::PREFIX.len()..]).is_none()
     }
 
-    /// Reload the current feed with fresh read state from state.books
+    /// What you've read of a book (for a feed's list of items)
+    pub(crate) fn read_state(&self, key: &str) -> crate::feed::ReadState {
+        let st = self.state.books.get(key);
+        crate::feed::ReadState {
+            visited: st.map(|b| b.visited.clone()).unwrap_or_default(),
+            unread_marked: st.map(|b| b.unread_marked.clone()).unwrap_or_default(),
+            hide_read: self.state.hide_read_feeds,
+        }
+    }
+
+    /// Show the feed again with what you've read now (its items are in
+    /// memory: nothing is downloaded)
     pub(crate) fn reload_feed_with_state(&mut self) {
         let key = self.book.source.key();
-        let st = self.state.books.get(&key);
-        let visited = st.map(|b| b.visited.clone()).unwrap_or_default();
-        let unread_marked = st.map(|b| b.unread_marked.clone()).unwrap_or_default();
-        let hide_read = self.state.hide_read_feeds;
-        crate::source::set_next_feed_state(visited, unread_marked, hide_read);
-        self.refresh_book();
+        self.book.source.set_read_state(self.read_state(&key));
+        self.save_state();
+        let location = self.state.books.get(&key).and_then(|b| b.location.clone()).unwrap_or(key);
+        match Book::open(self.book.source.clone()) {
+            Ok(book) => self.switch_book(book, &location, true),
+            Err(e) => self.toast(format!("Can't show the feed again: {e}")),
+        }
     }
 
     /// `gu`: mark the current feed item unread

@@ -14,15 +14,14 @@ impl App {
             self.open_library();
             return;
         }
-        // For feeds, pass current read state so the index shows checkmarks
-        if location.starts_with(crate::feed::PREFIX) {
-            let st = self.state.books.get(&location);
-            let visited = st.map(|b| b.visited.clone()).unwrap_or_default();
-            let unread_marked = st.map(|b| b.unread_marked.clone()).unwrap_or_default();
-            crate::source::set_next_feed_state(visited, unread_marked, self.state.hide_read_feeds);
-        }
+        // A feed shows what you've read (its key is its location)
+        let read = self.read_state(&location);
         let l = location.clone();
-        self.load_book(location, move || crate::source::open_location(&l));
+        self.load_book(location, move || {
+            let source = crate::source::open_location(&l)?;
+            source.set_read_state(read);
+            Ok(source)
+        });
     }
 
     /// Open a book on a thread (finding it too: that can mean downloading

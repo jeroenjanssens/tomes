@@ -392,11 +392,16 @@ pub struct FeedSource {
     wanted: Option<String>,
     /// Hacker News' lists: (slug, title, the ids of their stories)
     lists: Vec<(String, String, Vec<String>)>,
-    /// Pages visited (for ✓ and hide_read)
+    /// What you've read (the app tells: `Source::set_read_state`)
+    read: std::sync::RwLock<ReadState>,
+}
+
+/// What you've read of a feed: the pages you opened, the items you marked
+/// unread, and whether its list leaves out what's read
+#[derive(Clone, Debug, Default)]
+pub struct ReadState {
     pub visited: Vec<String>,
-    /// Items explicitly marked unread
     pub unread_marked: Vec<String>,
-    /// Whether to hide read items from the index
     pub hide_read: bool,
 }
 
@@ -478,9 +483,7 @@ impl FeedSource {
                 crate::library::books().0.iter().find(|e| e.url == url).and_then(|e| e.max_items).unwrap_or(1_000);
             feed.items.truncate(max);
         }
-        // Pick up read state set by the app before opening this feed
-        let (visited, unread_marked, hide_read) = crate::source::take_feed_state().unwrap_or_default();
-        Ok(FeedSource { url, feed, dir, full_text, site, wanted, lists, visited, unread_marked, hide_read })
+        Ok(FeedSource { url, feed, dir, full_text, site, wanted, lists, read: Default::default() })
     }
 
     /// A feed from its cached archive only — no network access.
@@ -496,9 +499,7 @@ impl FeedSource {
             site: None,
             wanted: None,
             lists: Vec::new(),
-            visited: Vec::new(),
-            unread_marked: Vec::new(),
-            hide_read: false,
+            read: Default::default(),
         })
     }
 
@@ -515,9 +516,7 @@ impl FeedSource {
             site: None,
             wanted: None,
             lists: Vec::new(),
-            visited: Vec::new(),
-            unread_marked: Vec::new(),
-            hide_read: false,
+            read: Default::default(),
         })
     }
 
@@ -577,6 +576,12 @@ pub fn absolute_links(html: &str, base: &str) -> String {
 }
 
 impl Source for FeedSource {
+    fn set_read_state(&self, read: ReadState) {
+        if let Ok(mut r) = self.read.write() {
+            *r = read;
+        }
+    }
+
     fn read(&self, path: &str) -> Option<Vec<u8>> {
         if path == "index.html" && !self.lists.is_empty() {
             // The lists, their stories below them
@@ -624,10 +629,11 @@ impl Source for FeedSource {
                 body.push_str(&format!("<p>{}</p>", escape(d)));
             }
             body.push_str("<ul>");
+            let state = self.read.read().map(|r| r.clone()).unwrap_or_default();
             for it in &self.feed.items {
                 let id = page_id(&it.id);
-                let read = is_read(&id, &self.visited, &self.unread_marked);
-                if self.hide_read && read {
+                let read = is_read(&id, &state.visited, &state.unread_marked);
+                if state.hide_read && read {
                     continue;
                 }
                 let page = self.page_of(it);
