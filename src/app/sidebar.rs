@@ -13,7 +13,9 @@ impl App {
         }
         let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
         let np = self.theme.props(crate::style::Element::SidebarNumber);
-        let mut comment_href: Option<String> = None;
+        // A discussion's comments go right after its story's entry: where,
+        // and the page (added after the loop, which borrows the book)
+        let mut comments_at: Option<(usize, String)> = None;
         for c in &self.book.info.chapters {
             if c.is_part {
                 items.push(SidebarItem {
@@ -88,14 +90,19 @@ impl App {
                         current: false,
                     });
                 }
-                // Add comment entries for discussions (after loop to avoid borrow conflict)
-                // We set a flag here and call it below
-                comment_href = Some(c.href.clone());
+                comments_at = Some((items.len(), c.href.clone()));
             }
         }
         // Add comment entries now (loop is done, no more immutable self.book borrow)
-        if let Some(href) = comment_href {
-            self.build_comment_sidebar(&mut items, &href);
+        if let Some((at, href)) = comments_at {
+            let mut comments = Vec::new();
+            self.build_comment_sidebar(&mut comments, &href);
+            // Under the entry before them ("Comments (365)")
+            let under = at.checked_sub(1).map_or(0, |i| items[i].depth + 1);
+            for c in &mut comments {
+                c.depth += under;
+            }
+            items.splice(at..at, comments);
         }
         if !items.iter().any(|i| i.current) {
             items.push(SidebarItem {
