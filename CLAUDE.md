@@ -7,13 +7,13 @@ Website: https://tomes.jeroenjanssens.com (Great Docs, in `docs/`).
 
 ## Current work
 
-**[PLAN.md](PLAN.md)** is the plan after 0.3.0: discussions as threads
-(Hacker News), feeds next to newsboat, `library.toml`, search with scopes
-(section to Wikipedia), going back, code block labels, the outline with
-the keyboard. Work through its steps in order (section "1. Steps"); step 1
-is code block labels. Update the plan's status line, and note there what
-turned out differently, as `notes/plan-0.2-formats.md` and
-`notes/plan-0.3-library.md` (the previous plans) do.
+**[PLAN.md](PLAN.md)** is the plan after 0.3.0 (discussions as threads,
+feeds next to newsboat, `library.toml`, search with scopes, going back,
+`[sources]`, DevDocs' versions): done, apart from the release; what
+turned out differently is at its end. The next plan goes in PLAN.md the
+same way (the done one moves to `notes/`, as `notes/plan-0.2-formats.md`
+and `notes/plan-0.3-library.md` did). `notes/architecture.md` is how the
+crate is organized, with two reviews and what's left to improve.
 
 - `notes/default-config.toml`: the complete default configuration with
   every planned style key; its `[style]` becomes `assets/style.toml`.
@@ -33,11 +33,18 @@ turned out differently, as `notes/plan-0.2-formats.md` and
   `jupyterbook`, `mdbook`, `generic`), the `Format` trait (`mod.rs`), the
   shared HTML converter (`html.rs`), code colors (`highlight.rs`: Pandoc,
   Pygments, syntect), CSS colors (`css.rs`).
-- `model.rs` (the document model), `layout.rs` (model → lines), `ui.rs`
-  (drawing), `app.rs` (state and keys), `theme.rs` (colors), `book.rs`,
-  `source.rs` (directories, the web with its cache, the built-in book),
-  `library.rs` (the list of free books), `cli.rs`, `config.rs`, `search.rs`,
-  `images.rs`, `termpane.rs` (the terminal inside the reader), `tests.rs`.
+- `model.rs` (the document model), `layout/` (model → lines; tables,
+  code, comments), `ui.rs` (drawing), `app/` (state and keys, a file per
+  area: books, navigation and history, keys, commands, pickers, search
+  scopes, sidebar, feeds, mouse, …), `reader.rs` (the terminal and the
+  event loop), `theme.rs` (colors), `book.rs`, `source.rs` (where books
+  come from: `open_location`), `library.rs` (`library.toml`), `libpage/`
+  (the library page; `docs.rs` its Docs tab), `feed/` (feeds, "All
+  unread", "Starred"), `news.rs` (Hacker News, Lobsters, Slashdot),
+  `scopes/` (the web's search scopes), `cli.rs`, `config.rs` (also
+  `[sources]`), `search.rs`, `images.rs`, `termpane.rs` (the terminal
+  inside the reader), `tests.rs`, `tests/startup.rs` (the reader starts
+  at once).
 - `tests/fixtures/`: a copy of DSatCL's HTML, and one small book per format
   (`src/` plus the rendered HTML, committed). `tests/fixtures/render.sh`
   renders them again (needs quarto; R with bookdown; `uvx --from
