@@ -1416,6 +1416,43 @@ fn man_pages_as_one_book() {
 }
 
 #[test]
+fn g3_man_index_and_section_pages() {
+    use crate::source::Source;
+    let dirs = [root().join("tests/fixtures/man/manpath")];
+    let source = crate::man::ManSource::from_dirs(&dirs, "").unwrap();
+
+    // index.html: model page and HTML-round-trip page must show the same text.
+    let model_index = source.page("index.html").expect("model index page");
+    let html_index = source.read("index.html").expect("HTML index");
+    let html_str = String::from_utf8_lossy(&html_index);
+    let doc = scraper::Html::parse_document(&html_str);
+    let old_index = crate::formats::parse_page("index.html", &html_str, crate::formats::detect(&doc));
+
+    let text_lines = |page: &Page| {
+        lay(page, 100)
+            .lines
+            .iter()
+            .map(|l| l.text().trim().to_string())
+            .filter(|l| !l.is_empty() && !l.chars().all(|c| c == '━'))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(text_lines(&model_index), text_lines(&old_index), "index.html model vs HTML differ");
+
+    // section-1.html: model page and HTML-round-trip page must show the same text.
+    let model_sec = source.page("section-1.html").expect("model section-1 page");
+    let html_sec = source.read("section-1.html").expect("HTML section-1");
+    let html_sec_str = String::from_utf8_lossy(&html_sec);
+    let doc2 = scraper::Html::parse_document(&html_sec_str);
+    let old_sec = crate::formats::parse_page("section-1.html", &html_sec_str, crate::formats::detect(&doc2));
+    assert_eq!(text_lines(&model_sec), text_lines(&old_sec), "section-1.html model vs HTML differ");
+
+    // Links from the index point to sections
+    assert!(model_index.links.iter().any(|l| l.href == "section-1.html"), "section-1 link");
+    // Links from section-1 point to man pages
+    assert!(model_sec.links.iter().any(|l| l.href == "hello.1.html"), "hello.1 link");
+}
+
+#[test]
 fn info_manuals_as_one_book() {
     let dirs = [root().join("tests/fixtures/texinfo/info")];
     let source = crate::info::InfoCollection::from_dirs(&dirs, "companion").unwrap();

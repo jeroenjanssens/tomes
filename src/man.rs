@@ -8,6 +8,8 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+use crate::model::build::{linked, PageBuilder};
+use crate::model::{Block, Run, Style};
 use crate::source::Source;
 
 /// Locations like `man:jq` and `man:printf.1`
@@ -676,6 +678,43 @@ impl Source for ManSource {
         // read (and search); not the library functions
         let (_, section) = parse_spec(path);
         section.is_some_and(|s| s.starts_with(['1', '5', '7', '8']))
+    }
+
+    fn page(&self, path: &str) -> Option<crate::model::Page> {
+        if path == "index.html" {
+            let mut pb = PageBuilder::new(path);
+            pb = pb.h(2, "Man pages");
+            pb = pb.p(format!("The {} man pages on this computer, by section.", self.pages.len()));
+            let mut items = Vec::new();
+            for s in self.sections() {
+                let n = self.pages.iter().filter(|(x, _, _)| x == s).count();
+                let idx = pb.internal(format!("section-{s}.html"));
+                let runs = vec![linked(format!("{s} {}", section_name(s)), idx), Run::plain(format!(": {n} pages"))];
+                items.push(vec![Block::Para(runs)]);
+            }
+            pb = pb.list(false, items);
+            return Some(pb.build());
+        }
+        if let Some(s) = path.strip_prefix("section-").and_then(|p| p.strip_suffix(".html")) {
+            let desc = descriptions();
+            let mut pb = PageBuilder::new(path);
+            pb = pb.h(2, format!("{s} {}", section_name(s)));
+            let mut items = Vec::new();
+            for (_, name, _) in self.pages.iter().filter(|(x, _, _)| x == s) {
+                let idx = pb.internal(format!("{name}.{s}.html"));
+                let name_run =
+                    Run { text: name.clone(), style: Style { bold: true, ..Default::default() }, link: Some(idx) };
+                let d = desc.get(&format!("{name}({s})")).map(|d| format!(": {d}")).unwrap_or_default();
+                let mut runs = vec![name_run];
+                if !d.is_empty() {
+                    runs.push(Run::plain(d));
+                }
+                items.push(vec![Block::Para(runs)]);
+            }
+            pb = pb.list(false, items);
+            return Some(pb.build());
+        }
+        None
     }
 }
 
