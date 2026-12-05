@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+The reader:
+
+- **Which-key follows focus**: the which-key panel now shows context-
+  correct entries when `Ctrl-w` is pending in the outline (`l`/`→` go to
+  text, `w`/`j`/`↓` go to the terminal or text) or in the terminal (`.`
+  sends `Ctrl-w`, `c`/`q` close, `h`/`←` go left).
+- **Clearer key and command labels**: `s` and `S` ("send to target" and
+  "send and run") have precise which-key labels. `:subscribe` and
+  `:refresh` are now in the command palette (`Ctrl-p`, then `>`).
+- **Clickable scopes**: clicking a scope label in the search picker's
+  scope row switches to that scope. Clicking a tab in the library
+  switches to that section.
+- **Wikipedia article sections in the outline**: following a link to
+  another Wikipedia article now shows its sections in the outline, the
+  same as the starting article.
+
 Breaking changes:
 
 - **`library.toml` instead of `books.toml`**: your list next to

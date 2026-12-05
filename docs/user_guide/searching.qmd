@@ -46,7 +46,7 @@ Section · Page · Book · Library
 
 The highlighted scope is the active one. `Ctrl-r` goes to the next scope;
 `Ctrl-e` to the previous. Tab and Shift-Tab switch scope when there is
-nothing to move to in the list.
+nothing to move to in the list. A click on a scope label switches to it.
 
 A prefix picks a scope directly: `s:` section, `p:` page, `b:` book,
 `l:` library. Switching scope keeps the words and searches again.

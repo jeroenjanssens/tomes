@@ -61,6 +61,11 @@ panel and go back up a level, or `Esc` to cancel. The panel only opens if
 you pause; typing the full sequence without pausing runs the action with
 no panel.
 
+The panel shows what `Ctrl-w` does in the current context. In the outline
+(`Ctrl-w` after `Space E`), it shows how to get to the text or the
+terminal. In the terminal, it shows how to send `Ctrl-w` to the program,
+close the terminal, or move focus.
+
 `which_key = false` turns the hints off; `which_key_delay = 300` sets how
 long to wait (in milliseconds) before the panel opens.
 
