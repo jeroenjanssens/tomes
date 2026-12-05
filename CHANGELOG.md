@@ -28,6 +28,13 @@ The reader:
 - **Wikipedia article sections in the outline**: following a link to
   another Wikipedia article now shows its sections in the outline, the
   same as the starting article.
+- **arXiv math with paper-specific macros**: LaTeXML expands custom
+  macros (`\colim`, `\Real`, `\FinReal`, …) in the MathML even when the
+  LaTeX alttext still uses the original macro names. tomes now detects
+  these unknown macros and builds TeX from the MathML instead, so
+  formulas like `\colim` render as `\operatorname{colim}` and sans-serif
+  names like `\FinReal` render as `\mathsf{FinReal}`. Formulas whose
+  alttext uses only standard commands are unchanged.
 
 Breaking changes:
 
