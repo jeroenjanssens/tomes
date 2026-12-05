@@ -294,6 +294,8 @@ pub fn companion() -> Option<&'static Companion> {
 /// (downloading it), so the reader does that on a thread.
 enum Wanted {
     At(String),
+    /// The built-in book (none was given)
+    BuiltIn(&'static str),
     /// The built-in book, from the web (`--online`)
     Online(&'static str),
     /// The book you read last (the library if there's none)
@@ -304,6 +306,7 @@ impl Wanted {
     fn open(&self) -> Result<Arc<dyn Source>> {
         match self {
             Wanted::At(l) => source::open_location(l),
+            Wanted::BuiltIn(key) => source::open_location(key),
             Wanted::Online(url) => Ok(Arc::new(UrlSource::new(url))),
             Wanted::Last(Some(l)) => source::open_location(l),
             Wanted::Last(None) => Ok(Arc::new(source::NoBook)),
@@ -313,7 +316,7 @@ impl Wanted {
     fn location(&self) -> Option<String> {
         match self {
             Wanted::At(l) | Wanted::Last(Some(l)) => Some(l.clone()),
-            Wanted::Online(url) => Some(url.to_string()),
+            Wanted::Online(url) | Wanted::BuiltIn(url) => Some(url.to_string()),
             Wanted::Last(None) => None,
         }
     }
@@ -373,7 +376,7 @@ fn wanted_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Wanted> {
         Some(l) => Wanted::At(l.to_string()),
         None => match &profile.companion {
             Some(c) if cli.online => Wanted::Online(c.url),
-            Some(c) => Wanted::At(c.key.to_string()),
+            Some(c) => Wanted::BuiltIn(c.key),
             None => Wanted::Last(last_read(state)),
         },
     })
@@ -1170,6 +1173,13 @@ fn run(profile: &Profile) -> Result<()> {
         }
     }
 
+    // No book given: the book you read last (or the built-in one), or with
+    // `start = "library"`, the library
+    let library_first = config.start == config::Start::Library
+        && cli.command.is_none()
+        && cli.chapter.is_none()
+        && matches!(wanted, Wanted::Last(_) | Wanted::BuiltIn(_));
+    let welcome = matches!(wanted, Wanted::Last(None));
     let (tx, rx) = mpsc::channel::<Msg>();
     let mut app = App::new(book, config, state, theme, keymap, images, tx.clone(), None);
     startup.toast = if let Some(e) = config_error {
@@ -1181,15 +1191,19 @@ fn run(profile: &Profile) -> Result<()> {
     } else {
         library::books().1.first().cloned()
     };
-    match wanted.location() {
+    match wanted.location().filter(|_| !library_first) {
         Some(location) => {
             app.startup = Some(startup);
             app.load_book(location, move || wanted.open());
         }
-        // No book yet: the library
+        // No book yet (or `start = "library"`): the library
         None => {
             app.open_library();
-            app.toast(startup.toast.unwrap_or_else(|| "Welcome! Pick a book with Enter; q quits".into()));
+            if let Some(t) = startup.toast {
+                app.toast(t);
+            } else if welcome {
+                app.toast("Welcome! Pick a book with Enter; q quits");
+            }
         }
     }
 

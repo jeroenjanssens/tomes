@@ -10,6 +10,7 @@ configuration, if anything. How the text looks (`[style]`) is on
 [Styling](styling.qmd).
 
 ```toml
+start = "last"              # without a book: the one you read last, or "library"
 colors = "book"             # "terminal": yours; "scheme": a color scheme
 dark_scheme = "nord"        # the schemes for dark and light (tomes schemes)
 light_scheme = "github-light"

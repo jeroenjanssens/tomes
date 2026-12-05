@@ -6,6 +6,8 @@
   with a spinner says what's loading ("Loading Hacker News …"), and `Esc`
   stops it. Opening a book from the library or with `:open` works the same
   way, and the reader keeps responding meanwhile.
+- `start = "library"` in the configuration: `tomes` without a book shows
+  the library, instead of the book you read last.
 - The library opens at once too: it no longer waits for DevDocs' list of
   docs (that comes in on a thread) or for `manpath`.
 - **API docs** from DevDocs (853 of them: Python, Rust, Git, pandas, …):

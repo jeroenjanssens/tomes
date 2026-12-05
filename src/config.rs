@@ -23,6 +23,17 @@ pub enum SendTo {
     Clipboard,
 }
 
+/// What the reader shows when you start it without a book
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Start {
+    /// The book you read last (or the built-in book)
+    #[default]
+    Last,
+    /// The library
+    Library,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum RunIn {
@@ -33,6 +44,8 @@ pub enum RunIn {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
+    /// Without a book: `last` (the book you read last) or `library`
+    pub start: Start,
     /// `terminal`, `book`, or `scheme` (overrides the saved choice)
     pub colors: Option<ColorMode>,
     /// The schemes for `colors = "scheme"`, dark and light (override the saved choice)
@@ -95,6 +108,7 @@ pub struct Config {
 impl Default for Config {
     fn default() -> Self {
         Config {
+            start: Start::Last,
             colors: None,
             dark_scheme: None,
             light_scheme: None,
@@ -353,6 +367,7 @@ impl State {
 
 pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are optional)
 
+# start = "last"             # without a book: the one you read last, or "library"
 # colors = "terminal"        # "book": the book's own palette; "scheme": a color scheme
 # dark_scheme = "github-dark"   # the schemes for dark and light (tomes schemes lists them)
 # light_scheme = "github-light"

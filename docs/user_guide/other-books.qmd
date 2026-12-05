@@ -42,7 +42,8 @@ tomes ~/Books/frankenstein.epub   # an EPUB
 ```
 
 `Space o` opens the library, also while you read (and `tomes library`
-from the command line; the first time, `tomes` opens it by itself). It has
+from the command line; the first time, `tomes` opens it by itself, and
+always with `start = "library"` in the configuration). It has
 five parts, and `Tab` goes to the next one (`Shift-Tab` back):
 
 - **Your books**: the ones you've read, newest first, with how far you are

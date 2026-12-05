@@ -312,3 +312,46 @@ fn the_book_you_read_last_is_gone_the_library() {
     r.quit_in_time();
     let _ = std::fs::remove_dir_all(home);
 }
+
+/// A home where you read the fixture mdBook last
+fn home_with_last_book(name: &str, config: &str) -> PathBuf {
+    let home = home(name);
+    let book = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mdbook/book");
+    let book = book.canonicalize().unwrap().display().to_string();
+    let state = format!(r#"{{"books": {{"{book}": {{"location": "{book}", "title": "Fixture Book", "opened": 1}}}}}}"#);
+    std::fs::write(home.join("state.json"), state).unwrap();
+    let mut c = std::fs::read_to_string(home.join("config.toml")).unwrap();
+    c.push_str(config);
+    std::fs::write(home.join("config.toml"), c).unwrap();
+    home
+}
+
+#[test]
+fn without_a_book_the_book_you_read_last() {
+    let home = home_with_last_book("last", "");
+    let mut r = Reader::start(&home, &[]);
+    assert!(r.wait_for("This is a fixture with a footnote", OPEN).is_some(), "{}", r.screen());
+    r.quit_in_time();
+    let _ = std::fs::remove_dir_all(home);
+}
+
+#[test]
+fn start_library_shows_the_library() {
+    let home = home_with_last_book("start-library", "start = \"library\"\n");
+    let mut r = Reader::start(&home, &[]);
+    r.first_frame("Library");
+    assert!(r.wait_for("Fixture Book", Duration::from_secs(5)).is_some(), "{}", r.screen());
+    assert!(!r.screen().contains("Loading"), "{}", r.screen());
+    // q quits: there's no book behind the library
+    r.quit_in_time();
+    let _ = std::fs::remove_dir_all(home);
+}
+
+#[test]
+fn start_library_still_opens_a_book_you_ask_for() {
+    let home = home_with_last_book("start-library-book", "start = \"library\"\n");
+    let mut r = Reader::start(&home, &["tests/fixtures/mdbook/book"]);
+    assert!(r.wait_for("This is a fixture with a footnote", OPEN).is_some(), "{}", r.screen());
+    r.quit_in_time();
+    let _ = std::fs::remove_dir_all(home);
+}
