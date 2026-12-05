@@ -497,3 +497,13 @@ work: terminal pane (`term`, `term_visible`, `term_ratio`, `send_to`,
 `images`, `covers`, `schemes`, `lib_index`, `lib_total`, `lib_done`).
 E.2 (Search, FeedView, View) is feasible but lower priority now that the
 three biggest clusters are out.
+
+## Left for later (2026-12-06)
+
+- `Search` out of `App` (the book's and the library's indexes, the last
+  scope, the far search's handle, Hacker News' order): when search is
+  worked on next. `FeedView` likewise. `View` stays in `App`.
+- Feeds' index and list pages are still HTML (the outline is read from
+  their `<nav>`); `formats/markdown.rs` makes HTML from Markdown.
+- `src/tests.rs` is long and flat; split it into modules when it's worked
+  on.

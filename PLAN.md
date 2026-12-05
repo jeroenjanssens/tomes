@@ -1,9 +1,10 @@
 # Plan: the shape of the code (before the next features)
 
-Status: **done** (2026-12-06), apart from step 9 (E.2: whether to take
-`Search`, `FeedView`, and `View` out of `App` too), which waits for a
-decision; how it turned out is in "3. What turned out differently" at the
-end. Decisions:
+Status: **done** (2026-12-06), apart from the release. E.2 (`Search`,
+`FeedView`, `View` out of `App`) isn't a step of its own: each comes out
+the next time that code is worked on anyway (see the end of section 3).
+How it turned out is in "3. What turned out differently" at the end.
+Decisions:
 
 - Addresses are an **enum** (C): the sources are a closed set, in the
   crate; a `match` that has to handle every kind makes the compiler find
@@ -389,4 +390,12 @@ then the snapshots after).
 - **E.1**: `History`, `Loader` (one `OpenRequest { from, then }` instead
   of `pending_goto`, `pending_picker`, `startup`, `going_back`), and
   `Outline` (most fields private); `App` went from 87 fields to 68.
+- **E.2** (decided 2026-12-06): not now. `Search` would take seven fields
+  (the book's and the library's indexes, the last scope, the far search's
+  handle, Hacker News' order), three of them used only in
+  `app/search_picker.rs` already; search's bugs weren't where the others
+  were, and five end-to-end flows cover it. It comes out of `App` the next
+  time search is worked on (a new scope, ranking). `FeedView` likewise;
+  `View` (`top`, `cursor`, the layout, folds) is used nearly everywhere,
+  and isn't worth it.
 
