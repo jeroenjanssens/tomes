@@ -2345,3 +2345,13 @@ mod sources {
         }
     }
 }
+
+#[test]
+fn another_version_opens_at_the_same_page_if_it_has_it() {
+    // What switching DevDocs versions does once the other version is open
+    let mut app = reader("tests/fixtures/dsatcl", "index.html", 82);
+    app.pick(crate::app::PickAction::TryPage("chapter-5-scrubbing-data.html".into()));
+    assert_eq!(app.page.href, "chapter-5-scrubbing-data.html", "the same page");
+    app.pick(crate::app::PickAction::TryPage("not-in-this-version.html".into()));
+    assert_eq!(app.page.href, "chapter-5-scrubbing-data.html", "stays where it is");
+}

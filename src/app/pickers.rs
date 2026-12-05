@@ -152,9 +152,79 @@ impl App {
             "sql" | "psql" => "postgresql".to_string(),
             l => l.to_string(),
         });
-        lang.and_then(|l| have.iter().find(|(s, _)| base(s) == l).map(|(s, _)| s.clone()))
-            .or_else(|| self.state.last_doc.clone().filter(|d| have.iter().any(|(s, _)| s == d)))
-            .or_else(|| (have.len() == 1).then(|| have[0].0.clone()))
+        lang.and_then(|l| {
+            // Prefer your version if it's downloaded
+            let catalog = crate::devdocs::catalog_cached();
+            let your = crate::devdocs::resolve_your_version(&l, &self.state.docs_versions, &catalog)
+                .map(|d| d.slug.clone())
+                .filter(|s| have.iter().any(|(h, _)| h == s));
+            your.or_else(|| have.iter().find(|(s, _)| base(s) == l).map(|(s, _)| s.clone()))
+        })
+        .or_else(|| self.state.last_doc.clone().filter(|d| have.iter().any(|(s, _)| s == d)))
+        .or_else(|| (have.len() == 1).then(|| have[0].0.clone()))
+    }
+
+    /// `g v` / `:doc version`: pick a version of the current DevDocs family
+    pub(crate) fn open_doc_version_picker(&mut self) {
+        let key = self.book.source.key();
+        let Some(slug) = key.strip_prefix(crate::devdocs::PREFIX) else {
+            self.toast("g v: pick a version of this doc (open a DevDocs doc first)");
+            return;
+        };
+        let slug = slug.to_string();
+        let catalog = crate::devdocs::catalog_cached();
+        let Some(doc) = catalog.iter().find(|d| d.slug == slug) else {
+            self.toast("Can't find this doc in the catalog");
+            return;
+        };
+        let family_name = doc.family().to_string();
+        let have = crate::devdocs::downloaded();
+        let have_set: std::collections::HashSet<&str> = have.iter().map(|(s, _)| s.as_str()).collect();
+        // All versions of this family
+        let versions: Vec<&crate::devdocs::Doc> = catalog.iter().filter(|d| d.family() == family_name).collect();
+        let current_page = self.page.href.clone();
+        let mut items: Vec<PickItem> = versions
+            .iter()
+            .map(|d| {
+                let is_downloaded = have_set.contains(d.slug.as_str());
+                let is_current = d.slug == slug;
+                let ver_label = d.version_label().unwrap_or(&d.slug).to_string();
+                let icon = if is_current {
+                    "▶"
+                } else if is_downloaded {
+                    "↺"
+                } else {
+                    "◇"
+                };
+                let detail = if is_downloaded {
+                    "downloaded".to_string()
+                } else if d.db_size > 0 {
+                    format!("{:.0} MB", (d.db_size as f64 / 1_000_000.0).max(1.0))
+                } else {
+                    String::new()
+                };
+                let target_slug = d.slug.clone();
+                let page = current_page.clone();
+                PickItem {
+                    icon: icon.to_string(),
+                    text: ver_label,
+                    detail,
+                    action: PickAction::DocSwitch { slug: target_slug, page },
+                }
+            })
+            .collect();
+        // Downloaded versions first (stable sort)
+        items.sort_by_key(|it| if it.icon == "◇" { 1 } else { 0 });
+        // Set selected to current
+        let selected = items.iter().position(|it| it.icon == "▶").unwrap_or(0);
+        self.mode = Mode::Picker(Picker {
+            kind: PickerKind::Chapters,
+            title: format!(" {} · pick a version · Enter opens ", family_name),
+            input: String::new(),
+            items,
+            selected,
+            scroll: 0,
+        });
     }
 
     /// Look up the first of `names` that's an entry in a doc: one match

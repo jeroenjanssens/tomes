@@ -11,6 +11,13 @@
   with whether each is on. The names: `books`, `gutenberg`,
   `standard-ebooks`, `feeds`, `hacker-news`, `lobsters`, `slashdot`,
   `wikipedia`, `arxiv`, `github`, `devdocs`, `man`, `info`, `tldr`, `help`.
+- **DevDocs' versions as one book**: the Docs tab has a row per doc
+  (Python, not 27 Pythons), with what you have and the newest version;
+  `l` shows its versions under it (GCC's `16 CPP` is one too). Enter opens
+  your version (the one you read last). In the reader, `g v` (or `:doc
+  version`) switches versions at the same page, and Backspace goes back.
+  `tomes docs python@3.12` opens a version; `D` removes a download, or all
+  of a doc's. Your books has a doc once, at your version.
 - **Unified navigation history**: `Backspace` goes back (books, chapters,
   the library), `Shift-Backspace` goes forward. Every page you open is
   remembered automatically; `g Backspace` (or `:history`) shows the full

@@ -36,13 +36,61 @@ pub struct Doc {
 }
 
 impl Doc {
-    /// `Python 3.14`
+    /// `Python 3.14`, `CMake 4.5` (uses version_label: version if set, else release)
     pub fn title(&self) -> String {
-        match self.version.as_deref().filter(|v| !v.is_empty()) {
+        match self.version_label() {
             Some(v) => format!("{} {v}", self.name),
             None => self.name.clone(),
         }
     }
+
+    /// The family name: "Python", "CMake", "GCC" (the `name` field)
+    pub fn family(&self) -> &str {
+        &self.name
+    }
+
+    /// The version label: `version` if set, else `release`, else `None`.
+    /// "3.14" for Python 3.14, "4.5" for CMake (the newest, whose slug has
+    /// no version), "5.3" for Bash.
+    pub fn version_label(&self) -> Option<&str> {
+        self.version.as_deref().filter(|v| !v.is_empty()).or_else(|| self.release.as_deref().filter(|r| !r.is_empty()))
+    }
+}
+
+/// A family of docs sharing a name: "Python" with 3.15, 3.14, … under it
+#[derive(Clone, Debug)]
+pub struct DocFamily {
+    pub name: String,
+    /// Versions in catalog order (newest first)
+    pub versions: Vec<Doc>,
+}
+
+impl DocFamily {
+    /// The newest version label
+    pub fn newest_label(&self) -> Option<&str> {
+        self.versions.first().and_then(|d| d.version_label())
+    }
+}
+
+/// Group the catalog by family (name), keeping catalog order within each
+/// family (newest first) and family order by first appearance.
+pub fn group_catalog(docs: &[Doc]) -> Vec<DocFamily> {
+    let mut order: Vec<String> = Vec::new();
+    let mut map: HashMap<String, Vec<Doc>> = HashMap::new();
+    for doc in docs {
+        let name = doc.name.clone();
+        if !map.contains_key(&name) {
+            order.push(name.clone());
+        }
+        map.entry(name).or_default().push(doc.clone());
+    }
+    order
+        .into_iter()
+        .map(|name| {
+            let versions = map.remove(&name).unwrap_or_default();
+            DocFamily { name, versions }
+        })
+        .collect()
 }
 
 /// An entry of a doc: `open` (Built-in Functions) at `library/functions#open`
@@ -139,9 +187,11 @@ pub fn downloaded() -> Vec<(String, String)> {
 }
 
 /// A doc's slug from what people type: `python` is the newest Python
-/// downloaded (else in the catalog), `python~3.14` itself
+/// downloaded (else in the catalog), `python~3.14` or `python@3.14` itself.
 pub fn resolve(name: &str, catalog: &[Doc]) -> Option<String> {
+    // `python@3.12` → `python~3.12`
     let name = name.trim().to_lowercase();
+    let name = if let Some((base, ver)) = name.split_once('@') { format!("{base}~{ver}") } else { name };
     let have = downloaded();
     if have.iter().any(|(s, _)| *s == name) || catalog.iter().any(|d| d.slug == name) {
         return Some(name);
@@ -152,6 +202,39 @@ pub fn resolve(name: &str, catalog: &[Doc]) -> Option<String> {
         .map(|(s, _)| s.clone())
         .find(|s| base(s) == name)
         .or_else(|| catalog.iter().find(|d| base(&d.slug) == name).map(|d| d.slug.clone()))
+}
+
+/// Resolve a family name to "your version": last read (from `docs_versions`),
+/// else the newest downloaded, else the newest in the catalog.
+pub fn resolve_your_version<'a>(
+    family: &str,
+    docs_versions: &std::collections::HashMap<String, String>,
+    catalog: &'a [Doc],
+) -> Option<&'a Doc> {
+    let family_lc = family.to_lowercase();
+    // 1. Last read
+    if let Some(slug) = docs_versions.get(&family_lc) {
+        if let Some(d) = catalog.iter().find(|d| d.slug == *slug) {
+            return Some(d);
+        }
+    }
+    let have = downloaded();
+    let have_slugs: std::collections::HashSet<&str> = have.iter().map(|(s, _)| s.as_str()).collect();
+    // 2. Newest downloaded
+    if let Some(d) =
+        catalog.iter().find(|d| d.family().to_lowercase() == family_lc && have_slugs.contains(d.slug.as_str()))
+    {
+        return Some(d);
+    }
+    // 3. Newest in catalog
+    catalog.iter().find(|d| d.family().to_lowercase() == family_lc)
+}
+
+/// The catalog from the fixture file for tests
+#[cfg(test)]
+pub fn catalog_fixture() -> Vec<Doc> {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/devdocs/docs.json");
+    serde_json::from_slice(&std::fs::read(path).expect("devdocs fixture")).expect("parse fixture")
 }
 
 /// Download a doc (or a newer one) into the cache; its directory
@@ -411,5 +494,73 @@ mod tests {
         assert_eq!(lookup(&entries, "split").iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["str.split()"]);
         assert_eq!(lookup(&entries, "push").iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["Vec::push"]);
         assert_eq!(lookup(&entries, "splitl").iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["splitlines"]);
+    }
+
+    #[test]
+    fn doc_family_and_version_label() {
+        let docs = catalog_fixture();
+        // Python 3.14 has name "Python", version "3.14"
+        let py = docs.iter().find(|d| d.slug == "python~3.14").unwrap();
+        assert_eq!(py.family(), "Python");
+        assert_eq!(py.version_label(), Some("3.14"));
+
+        // CMake (newest, no version): version_label falls back to release
+        let cmake = docs.iter().find(|d| d.slug == "cmake").unwrap();
+        assert_eq!(cmake.family(), "CMake");
+        assert_eq!(cmake.version_label(), Some("4.5"));
+
+        // Bash (no version, release only)
+        let bash = docs.iter().find(|d| d.slug == "bash").unwrap();
+        assert_eq!(bash.family(), "Bash");
+        assert_eq!(bash.version_label(), Some("5.3"));
+    }
+
+    #[test]
+    fn group_catalog_families_and_order() {
+        let docs = catalog_fixture();
+        let groups = group_catalog(&docs);
+
+        // 4 families: Python, CMake, GCC, Bash
+        assert_eq!(groups.len(), 4);
+        assert_eq!(groups[0].name, "Python");
+        assert_eq!(groups[1].name, "CMake");
+        assert_eq!(groups[2].name, "GCC");
+        assert_eq!(groups[3].name, "Bash");
+
+        // Python has 4 versions; newest first
+        let python = &groups[0];
+        assert_eq!(python.versions.len(), 4);
+        assert_eq!(python.versions[0].slug, "python~3.15");
+        assert_eq!(python.versions[3].slug, "python~3.12");
+
+        // CMake: first entry (newest) has empty version, uses release
+        let cmake = &groups[1];
+        assert_eq!(cmake.versions[0].slug, "cmake");
+        assert_eq!(cmake.newest_label(), Some("4.5"));
+
+        // GCC: variants (16 CPP) are under GCC alongside 16
+        let gcc = &groups[2];
+        let slugs: Vec<&str> = gcc.versions.iter().map(|d| d.slug.as_str()).collect();
+        assert!(slugs.contains(&"gcc~16"));
+        assert!(slugs.contains(&"gcc~16_cpp"));
+
+        // Bash has 1 version
+        assert_eq!(groups[3].versions.len(), 1);
+    }
+
+    #[test]
+    fn resolve_at_syntax() {
+        let docs = catalog_fixture();
+        // `python@3.12` resolves to `python~3.12` slug
+        let slug = resolve("python@3.12", &docs);
+        assert_eq!(slug.as_deref(), Some("python~3.12"));
+
+        // `python~3.14` works directly
+        let slug2 = resolve("python~3.14", &docs);
+        assert_eq!(slug2.as_deref(), Some("python~3.14"));
+
+        // `cmake` resolves to the newest (slug = "cmake")
+        let slug3 = resolve("cmake", &docs);
+        assert_eq!(slug3.as_deref(), Some("cmake"));
     }
 }

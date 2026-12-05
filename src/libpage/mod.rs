@@ -1,6 +1,8 @@
 //! The library page: your books and the list of free books, with filters.
 //! `Space o`, `tomes library`, and `tomes` the first time open it.
 
+mod docs;
+use docs::{devdocs_your_items, docs_items};
 mod draw;
 mod mouse;
 pub use draw::Grid;
@@ -106,56 +108,6 @@ fn page_label(page: &str) -> Option<String> {
     })
 }
 
-/// The Docs tab: the API docs you downloaded, then all of DevDocs
-fn docs_items(state: &State, current: &str) -> Vec<Item> {
-    if !crate::config::enabled(crate::config::Service::Devdocs) {
-        return Vec::new();
-    }
-    // From the cache: the reader downloads a newer one on a thread
-    let catalog = crate::devdocs::catalog_cached();
-    let have = crate::devdocs::downloaded();
-    let item = |slug: &str, title: String, about: String, size: Option<u64>| {
-        let location = format!("{}{slug}", crate::devdocs::PREFIX);
-        let b = state.books.get(&location);
-        let at = b.and_then(|b| b.at.as_ref()).and_then(|at| page_label(&at.page)).map(|p| format!("at {p}"));
-        Item {
-            entry: Entry {
-                title,
-                edition: None,
-                authors: Vec::new(),
-                publisher: None,
-                year: None,
-                url: location.clone(),
-                format: None,
-                topics: Vec::new(),
-                language: None,
-                license: None,
-                cover: None,
-                description: Some(about),
-                full_text: None,
-                mine: false,
-            },
-            key: Some(location.clone()),
-            progress: at.or_else(|| size.map(|s| format!("{:.0} MB", (s as f64 / 1e6).max(1.0)))),
-            finished: false,
-            built_in: false,
-            current: current == location,
-            in_state: b.is_some_and(|b| b.location.is_some()),
-            cached: size.is_none(),
-            opened: b.map(|b| b.opened).unwrap_or(0),
-            catalog: false,
-            location,
-        }
-    };
-    let mut items: Vec<Item> =
-        have.iter().map(|(s, t)| item(s, t.clone(), format!("{s} · downloaded, works offline"), None)).collect();
-    items.sort_by_key(|it| std::cmp::Reverse((it.current, it.opened)));
-    for d in catalog.iter().filter(|d| !have.iter().any(|(s, _)| *s == d.slug)) {
-        items.push(item(&d.slug, d.title(), format!("{} · Enter downloads it", d.slug), Some(d.db_size)));
-    }
-    items
-}
-
 /// Keys of collections (and of their pages, as older versions saved them)
 fn is_collection(key: &str) -> bool {
     key == crate::info::PREFIX || key.starts_with(crate::man::PREFIX) || key.starts_with(crate::tldr::PREFIX)
@@ -193,6 +145,10 @@ pub struct Item {
     pub opened: u64,
     /// Found in an ebook catalog (Project Gutenberg, Standard Ebooks)
     pub catalog: bool,
+    /// Docs tab tree: 0 = normal item, 1 = family header, 2 = version row
+    pub doc_level: u8,
+    /// For version rows (doc_level == 2): the parent family's name
+    pub doc_family_name: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -218,6 +174,8 @@ pub struct Library {
     pub computer: Vec<Item>,
     pub docs: Vec<Item>,
     pub discover: Vec<Item>,
+    /// Which Docs-tab families are currently expanded (family name, case-sensitive)
+    pub docs_expanded: std::collections::HashSet<String>,
     pub query: String,
     /// Typing in the filter (after `/`)
     pub typing: bool,
@@ -258,12 +216,24 @@ pub enum Outcome {
         location: String,
         cache: bool,
     },
+    /// Remove all downloaded versions of a DevDocs family (after confirm)
+    RemoveDocFamily {
+        family: String,
+        /// (slug, bytes) for each downloaded version
+        versions: Vec<(String, u64)>,
+    },
     /// Search all your books (`Ctrl-p`)
     FindAll,
     /// Search the ebook catalogs for these words
     SearchCatalogs(String),
     Close,
     Quit,
+}
+
+/// Approximate size of a directory in bytes (not recursive beyond one level)
+fn dir_size(dir: &std::path::Path) -> Option<u64> {
+    let total: u64 = std::fs::read_dir(dir).ok()?.flatten().filter_map(|e| e.metadata().ok()).map(|m| m.len()).sum();
+    Some(total)
 }
 
 /// Seconds since 1970
@@ -299,6 +269,8 @@ impl Library {
                 cached: crate::source::cache_dir_of(&e.url).is_some(),
                 opened: 0,
                 catalog: false,
+                doc_level: 0,
+                doc_family_name: None,
             };
             if let Some(b) = key.as_ref().and_then(|k| state.books.get(k)) {
                 it.in_state = b.location.is_some();
@@ -470,6 +442,13 @@ impl Library {
             }
         }
         yours.sort_by_key(|it| std::cmp::Reverse((it.current, it.opened)));
+        // DevDocs: one entry per family (at your version)
+        {
+            let catalog = crate::devdocs::catalog_cached();
+            let have = crate::devdocs::downloaded();
+            yours.extend(devdocs_your_items(state, current, &catalog, &have));
+            yours.sort_by_key(|it| std::cmp::Reverse((it.current, it.opened)));
+        }
         // On this computer: one entry per collection, with where you were
         let computer: Vec<Item> = collections()
             .into_iter()
@@ -505,6 +484,8 @@ impl Library {
                     cached: false,
                     opened: b.map(|b| b.opened).unwrap_or(0),
                     catalog: false,
+                    doc_level: 0,
+                    doc_family_name: None,
                 }
             })
             .collect();
@@ -537,6 +518,7 @@ impl Library {
             feeds,
             computer,
             docs: docs_items(state, current),
+            docs_expanded: std::collections::HashSet::new(),
             discover,
             query: String::new(),
             typing: false,
@@ -566,7 +548,8 @@ impl Library {
     pub fn reload_docs(&mut self, state: &State, current: &str) {
         self.docs = docs_items(state, current);
         if self.section == Section::Docs {
-            self.selected = self.selected.min(self.docs.len().saturating_sub(1));
+            let vis = self.visible().len();
+            self.selected = self.selected.min(vis.saturating_sub(1));
         }
     }
 
@@ -589,6 +572,8 @@ impl Library {
                 cached: false,
                 opened: 0,
                 catalog: true,
+                doc_level: 0,
+                doc_family_name: None,
                 entry: e,
             });
         }
@@ -646,6 +631,9 @@ impl Library {
 
     /// The books shown, as indexes into `items()`
     pub fn visible(&self) -> Vec<usize> {
+        if self.section == Section::Docs {
+            return self.docs_visible();
+        }
         let items = self.items();
         (0..items.len()).filter(|i| self.matches(&items[*i], None)).collect()
     }
@@ -732,6 +720,24 @@ impl Library {
             return Outcome::Open(q.to_string());
         }
         match self.selected_item() {
+            Some(it) if it.doc_level == 1 => {
+                // Family header: open "your version" (the first version row in
+                // this family that is downloaded, else the first)
+                let family_name = &it.entry.title;
+                // Find version rows for this family
+                let your_version = self.docs.iter().find(|v| {
+                    v.doc_level == 2 && v.doc_family_name.as_deref() == Some(family_name.as_str()) && v.cached
+                    // downloaded
+                });
+                let first_version = self
+                    .docs
+                    .iter()
+                    .find(|v| v.doc_level == 2 && v.doc_family_name.as_deref() == Some(family_name.as_str()));
+                match your_version.or(first_version) {
+                    Some(v) => Outcome::Open(v.location.clone()),
+                    None => Outcome::Stay,
+                }
+            }
             Some(it) => Outcome::Open(it.location.clone()),
             // Nothing in the list: the ebook catalogs
             None if !q.is_empty() && self.section == Section::Discover => Outcome::SearchCatalogs(q.to_string()),
@@ -850,6 +856,35 @@ impl Library {
             KeyCode::PageUp => self.move_by(-(self.fits as isize)),
             KeyCode::Down | KeyCode::Char('j') => self.move_by(self.cols as isize),
             KeyCode::Up | KeyCode::Char('k') => self.move_by(-(self.cols as isize)),
+            KeyCode::Right | KeyCode::Char('l') if self.section == Section::Docs => {
+                // Expand the selected family (or move right in grid)
+                let visible = self.visible();
+                if let Some(&idx) = visible.get(self.selected) {
+                    if self.docs[idx].doc_level == 1 {
+                        self.docs_toggle(true);
+                        return Outcome::Stay;
+                    }
+                }
+                if self.view == View::Grid {
+                    self.move_by(1);
+                }
+            }
+            KeyCode::Left | KeyCode::Char('h') if self.section == Section::Docs => {
+                // Collapse the selected family (or move left in grid)
+                let visible = self.visible();
+                if let Some(&idx) = visible.get(self.selected) {
+                    let doc_level = self.docs[idx].doc_level;
+                    let is_family = doc_level == 1;
+                    let is_version = doc_level == 2;
+                    if is_family || is_version {
+                        self.docs_toggle(false);
+                        return Outcome::Stay;
+                    }
+                }
+                if self.view == View::Grid {
+                    self.move_by(-1);
+                }
+            }
             KeyCode::Right | KeyCode::Char('l') if self.view == View::Grid => self.move_by(1),
             KeyCode::Left | KeyCode::Char('h') if self.view == View::Grid => self.move_by(-1),
             KeyCode::Char('v') => {
@@ -871,6 +906,43 @@ impl Library {
                     self.yours.remove(i);
                     self.selected = self.selected.min(self.visible().len().saturating_sub(1));
                     return out;
+                }
+            }
+            KeyCode::Char('D') if self.section == Section::Docs => {
+                // D on a version row: remove its download
+                // D on a family header: show a confirm dialog (handled by app via Outcome)
+                let visible = self.visible();
+                let Some(&idx) = visible.get(self.selected) else { return Outcome::Stay };
+                let item = &self.docs[idx];
+                if item.doc_level == 2 {
+                    // Version row: remove its download
+                    if !item.cached {
+                        return Outcome::Stay; // Not downloaded
+                    }
+                    let out = Outcome::Remove { key: item.key.clone(), location: item.location.clone(), cache: true };
+                    return out;
+                } else if item.doc_level == 1 {
+                    // Family header: build list of downloaded versions with sizes
+                    let family_name = item.entry.title.clone();
+                    let have = crate::devdocs::downloaded();
+                    let catalog = crate::devdocs::catalog_cached();
+                    let versions: Vec<(String, u64)> = have
+                        .into_iter()
+                        .filter(|(slug, _)| {
+                            catalog.iter().find(|d| d.slug == *slug).is_some_and(|d| d.family() == family_name)
+                        })
+                        .map(|(slug, _)| {
+                            let size = crate::config::cache_dir()
+                                .map(|d| d.join("devdocs").join(&slug))
+                                .and_then(|dir| dir_size(&dir))
+                                .unwrap_or(0);
+                            (slug, size)
+                        })
+                        .collect();
+                    if versions.is_empty() {
+                        return Outcome::Stay; // Nothing downloaded
+                    }
+                    return Outcome::RemoveDocFamily { family: family_name, versions };
                 }
             }
             _ => {}

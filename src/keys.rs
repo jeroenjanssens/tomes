@@ -67,6 +67,7 @@ actions! {
     Refresh => "refresh", "Fetch the book (a feed, Hacker News, a book on the web) again now";
     FullArticle => "full-article", "A feed item's full article, from its page on the web (and back)";
     DocLookup => "doc-lookup", "Look up a word on this line in the API docs (DevDocs) that fit";
+    DocVersion => "doc-version", "Pick a version of this API doc (g v)";
     Tldr => "tldr", "The tldr page of a command on this line: its common uses";
     Chapters => "chapters", "Pick a chapter";
     OpenBook => "open-book", "The library: your books, free books, or a URL or a path";
@@ -248,6 +249,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::ManPages,
                 Action::Tldr,
                 Action::DocLookup,
+                Action::DocVersion,
                 Action::FullArticle,
                 Action::Refresh,
             ],
@@ -421,6 +423,7 @@ const VIM: &[(&str, Action)] = &[
     ("g m", Action::ManPage),
     ("g e", Action::Tldr),
     ("g K", Action::DocLookup),
+    ("g v", Action::DocVersion),
     ("g f", Action::FullArticle),
     ("g r", Action::Refresh),
     ("<leader> M", Action::ManPages),

@@ -681,6 +681,7 @@ impl App {
             Action::ManPages => self.open_mans(),
             Action::Tldr => self.tldr_at_cursor(),
             Action::DocLookup => self.doc_at_cursor(),
+            Action::DocVersion => self.open_doc_version_picker(),
             Action::FullArticle => self.toggle_full_article(),
             Action::Refresh => self.refresh_book(),
             Action::ToggleMouse => {

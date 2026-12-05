@@ -25,7 +25,13 @@ impl Library {
         // The tabs
         let mut x = put(buf, x0, area.y, w, "Library  ", accent.add_modifier(Modifier::BOLD));
         for s in Section::visible() {
-            let (name, n) = (s.name(), self.section_items(s).len());
+            // The Docs tab counts families, not every version
+            let n = if s == Section::Docs {
+                self.docs.iter().filter(|it| it.doc_level == 1).count()
+            } else {
+                self.section_items(s).len()
+            };
+            let name = s.name();
             let st = if s == self.section { base.add_modifier(Modifier::BOLD | Modifier::UNDERLINED) } else { dim };
             x = put(buf, x, area.y, (x0 + w).saturating_sub(x), &format!("{name} ({n})"), st);
             x = put(buf, x, area.y, (x0 + w).saturating_sub(x), "   ", base);
@@ -129,46 +135,89 @@ impl Library {
                     put(buf, area.x, y + k, area.width, &" ".repeat(area.width as usize), st);
                 }
             }
-            let icon = if it.current {
-                "▶"
-            } else if it.finished {
-                "✓"
-            } else if it.in_state {
-                "↺"
+            if it.doc_level == 1 {
+                // Docs tab family header: ▸/▾ + family name + right + detail
+                // Effectively expanded if manually expanded or auto-expanded by filter
+                let q = self.query.trim().to_lowercase();
+                let filter_len = q.split('~').next().unwrap_or(&q).trim().len();
+                let auto_expanded = filter_len > 1;
+                let expanded = self.docs_expanded.contains(&it.entry.title) || auto_expanded;
+                let arrow = if expanded { "▾" } else { "▸" };
+                // A family with one version has no expand arrow
+                let has_versions = self
+                    .docs
+                    .iter()
+                    .any(|d| d.doc_level == 2 && d.doc_family_name.as_deref() == Some(it.entry.title.as_str()));
+                let icon = if has_versions { arrow } else { "◇" };
+                let x = put(buf, x0, y, 2, icon, st.fg(theme.accent()));
+                let right = it.progress.clone().unwrap_or_default();
+                let rw = right.width() as u16;
+                let tw = (x0 + w).saturating_sub(x + 1 + rw + 2) as usize;
+                put(buf, x + 1, y, tw as u16, &truncate(&it.entry.title, tw), st.add_modifier(Modifier::BOLD));
+                put(buf, (x0 + w).saturating_sub(rw), y, rw, &right, st.patch(theme.dim()));
+                let detail = it.entry.description.clone().unwrap_or_default();
+                let dw = w.saturating_sub(3) as usize;
+                put(buf, x0 + 3, y + 1, dw as u16, &truncate(&detail, dw), st.patch(theme.dim()));
+            } else if it.doc_level == 2 {
+                // Docs tab version row: indented, existing-style icon
+                let icon = if it.current {
+                    "▶"
+                } else if it.cached {
+                    "↺"
+                } else {
+                    "◇"
+                };
+                let x = put(buf, x0 + 2, y, 2, icon, st.fg(theme.accent()));
+                let right = it.progress.clone().unwrap_or_default();
+                let rw = right.width() as u16;
+                let tw = (x0 + w).saturating_sub(x + 1 + rw + 2) as usize;
+                put(buf, x + 1, y, tw as u16, &truncate(&it.entry.title, tw), st.add_modifier(Modifier::BOLD));
+                put(buf, (x0 + w).saturating_sub(rw), y, rw, &right, st.patch(theme.dim()));
+                let detail = it.entry.description.clone().unwrap_or_default();
+                let dw = w.saturating_sub(5) as usize;
+                put(buf, x0 + 5, y + 1, dw as u16, &truncate(&detail, dw), st.patch(theme.dim()));
             } else {
-                "◇"
-            };
-            let x = put(buf, x0, y, 2, icon, st.fg(theme.accent()));
-            let right = if it.built_in {
-                "in this program".to_string()
-            } else if let Some(p) = &it.progress {
-                p.clone()
-            } else {
-                it.entry.format.map(|k| k.label().to_string()).unwrap_or_default()
-            };
-            let rw = right.width() as u16;
-            let tw = (x0 + w).saturating_sub(x + 1 + rw + 2) as usize;
-            put(buf, x + 1, y, tw as u16, &truncate(&it.entry.full_title(), tw), st.add_modifier(Modifier::BOLD));
-            put(buf, (x0 + w).saturating_sub(rw), y, rw, &right, st.patch(theme.dim()));
-            let mut detail = Vec::new();
-            let authors = it.entry.authors_text();
-            if !authors.is_empty() {
-                detail.push(authors);
+                let icon = if it.current {
+                    "▶"
+                } else if it.finished {
+                    "✓"
+                } else if it.in_state {
+                    "↺"
+                } else {
+                    "◇"
+                };
+                let x = put(buf, x0, y, 2, icon, st.fg(theme.accent()));
+                let right = if it.built_in {
+                    "in this program".to_string()
+                } else if let Some(p) = &it.progress {
+                    p.clone()
+                } else {
+                    it.entry.format.map(|k| k.label().to_string()).unwrap_or_default()
+                };
+                let rw = right.width() as u16;
+                let tw = (x0 + w).saturating_sub(x + 1 + rw + 2) as usize;
+                put(buf, x + 1, y, tw as u16, &truncate(&it.entry.full_title(), tw), st.add_modifier(Modifier::BOLD));
+                put(buf, (x0 + w).saturating_sub(rw), y, rw, &right, st.patch(theme.dim()));
+                let mut detail = Vec::new();
+                let authors = it.entry.authors_text();
+                if !authors.is_empty() {
+                    detail.push(authors);
+                }
+                detail.extend(it.entry.publisher.clone());
+                if let Some(year) = it.entry.year {
+                    detail.push(year.to_string());
+                }
+                if self.section == Section::Discover && !it.entry.topics.is_empty() {
+                    detail.push(it.entry.topics.join(", "));
+                }
+                if detail.is_empty() {
+                    let about = matches!(self.section, Section::Computer | Section::Feeds | Section::Docs);
+                    let url = it.location.strip_prefix(crate::feed::PREFIX).unwrap_or(&it.location).to_string();
+                    detail.push(it.entry.description.clone().filter(|_| about).unwrap_or(url));
+                }
+                let dw = w.saturating_sub(3) as usize;
+                put(buf, x0 + 3, y + 1, dw as u16, &truncate(&detail.join(" · "), dw), st.patch(theme.dim()));
             }
-            detail.extend(it.entry.publisher.clone());
-            if let Some(year) = it.entry.year {
-                detail.push(year.to_string());
-            }
-            if self.section == Section::Discover && !it.entry.topics.is_empty() {
-                detail.push(it.entry.topics.join(", "));
-            }
-            if detail.is_empty() {
-                let about = matches!(self.section, Section::Computer | Section::Feeds | Section::Docs);
-                let url = it.location.strip_prefix(crate::feed::PREFIX).unwrap_or(&it.location).to_string();
-                detail.push(it.entry.description.clone().filter(|_| about).unwrap_or(url));
-            }
-            let dw = w.saturating_sub(3) as usize;
-            put(buf, x0 + 3, y + 1, dw as u16, &truncate(&detail.join(" · "), dw), st.patch(theme.dim()));
         }
     }
 
@@ -193,7 +242,8 @@ impl Library {
                 }
             }
         };
-        let count = format!("{shown} of {}", self.items().len());
+        let total = self.items().len();
+        let count = format!("{shown} of {total}");
         put(buf, x0, bottom, w.saturating_sub(count.width() as u16 + 2), &footer, dim);
         put(buf, (x0 + w).saturating_sub(count.width() as u16), bottom, count.width() as u16, &count, dim);
     }

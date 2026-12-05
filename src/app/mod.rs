@@ -84,6 +84,16 @@ pub enum PickAction {
         unit: u32,
         query: String,
     },
+    /// Go to a page if it exists in the current book; silently do nothing if not
+    TryPage(String),
+    /// Switch to another version of a DevDocs family, then try to open the given
+    /// page (falling back to the start if that page doesn't exist in the new version)
+    DocSwitch {
+        slug: String,
+        page: String,
+    },
+    /// Remove all downloaded versions of a DevDocs family (after confirm)
+    DocRemoveFamily(String),
 }
 
 #[derive(Clone, Debug)]
@@ -341,6 +351,8 @@ pub struct App {
     pub startup: Option<Startup>,
     /// Why the reader stopped (the book on the command line can't be read)
     pub fatal: Option<String>,
+    /// DevDocs families already noted with the "older version" toast this session
+    pub docs_noted: std::collections::HashSet<String>,
 }
 
 /// A book being opened
@@ -509,6 +521,7 @@ impl App {
             opening_id: 0,
             startup: None,
             fatal: None,
+            docs_noted: std::collections::HashSet::new(),
         };
         let chapter = app.book.label(&app.page.href);
         let p = app.page.clone();

@@ -549,6 +549,9 @@ pub struct State {
     pub recent_commands: Vec<String>,
     /// The API doc (DevDocs) you looked something up in last
     pub last_doc: Option<String>,
+    /// Your preferred version per DevDocs family: family name → slug
+    /// (e.g. `{"python": "python~3.12"}`); set when you open or switch
+    pub docs_versions: HashMap<String, String>,
     pub run_in: Option<RunIn>,
     pub sidebar_width: Option<u16>,
     pub code_blocks: Option<String>,

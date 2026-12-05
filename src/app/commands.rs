@@ -76,6 +76,9 @@ impl App {
             "wikipedia" | "wp" | "wiki" if !arg.is_empty() => {
                 self.open_book(&format!("{}{}", crate::wikipedia::PREFIX, arg.trim()));
             }
+            "doc" | "docs" if arg == "version" => {
+                self.open_doc_version_picker();
+            }
             "doc" | "docs" if !arg.is_empty() => {
                 // `:doc open` (the doc that fits), `:doc python open`
                 let (doc, name) = match arg.split_once(char::is_whitespace) {

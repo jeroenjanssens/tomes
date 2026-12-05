@@ -181,6 +181,17 @@ impl App {
         self.book_gen += 1;
         let gen = self.book_gen;
         let key = book.source.key();
+        // Track "your version" per DevDocs family
+        if let Some(slug) = key.strip_prefix(crate::devdocs::PREFIX) {
+            // Find the family name from the catalog (or derive it from the slug)
+            let catalog = crate::devdocs::catalog_cached();
+            let family_name = catalog
+                .iter()
+                .find(|d| d.slug == slug)
+                .map(|d| d.family().to_lowercase())
+                .unwrap_or_else(|| slug.split('~').next().unwrap_or(slug).to_lowercase());
+            self.state.docs_versions.insert(family_name, slug.to_string());
+        }
         {
             let st = self.state.books.entry(key.clone()).or_default();
             st.title = Some(book.info.title.clone());
@@ -222,6 +233,26 @@ impl App {
             Some(note) => note.clone(),
             None => format!("{} · Space o opens the library", self.book.info.title),
         });
+        // Once per family per session: when reading an older version, show a toast
+        {
+            let key_ref = self.book.source.key();
+            if let Some(slug) = key_ref.strip_prefix(crate::devdocs::PREFIX) {
+                let slug = slug.to_string();
+                let catalog = crate::devdocs::catalog_cached();
+                if let Some(doc) = catalog.iter().find(|d| d.slug == slug) {
+                    let family = doc.family().to_string();
+                    let is_newest = catalog.iter().find(|d| d.family() == family).is_some_and(|d| d.slug == slug);
+                    if !is_newest && !self.docs_noted.contains(&family) {
+                        if let Some(newest) = catalog.iter().find(|d| d.family() == family) {
+                            let ver = doc.version_label().unwrap_or(slug.as_str()).to_string();
+                            let newest_ver = newest.version_label().unwrap_or(newest.slug.as_str()).to_string();
+                            self.docs_noted.insert(family);
+                            self.toast(format!("{ver} · {newest_ver} is the newest (g v switches)"));
+                        }
+                    }
+                }
+            }
+        }
         if let Some(goto) = self.pending_goto.take() {
             self.ensure_layout();
             self.pick(goto);
@@ -322,6 +353,27 @@ impl App {
                 }
                 self.toast(msg);
                 self.mode = Mode::Library(lib);
+            }
+            Outcome::RemoveDocFamily { family, versions } => {
+                // Show a confirm dialog with the sizes
+                let total_mb: f64 = versions.iter().map(|(_, bytes)| *bytes as f64 / 1_000_000.0).sum();
+                let size_str = if total_mb >= 1.0 { format!("{total_mb:.0} MB") } else { "< 1 MB".into() };
+                let count = versions.len();
+                let desc = if count == 1 {
+                    format!("Remove 1 downloaded version of {family}? ({size_str})")
+                } else {
+                    format!("Remove {count} downloaded versions of {family}? ({size_str} total)")
+                };
+                self.mode = Mode::Library(lib);
+                self.mode = Mode::Dialog(crate::app::Dialog {
+                    title: desc,
+                    lines: Vec::new(),
+                    options: vec![
+                        ("Remove all".into(), PickAction::DocRemoveFamily(family)),
+                        ("Cancel".into(), PickAction::Exec(String::new())),
+                    ],
+                    selected: 1,
+                });
             }
         }
     }

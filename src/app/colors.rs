@@ -790,6 +790,44 @@ impl App {
                     self.navigate_to_entry(entry);
                 }
             }
+            PickAction::TryPage(href) => {
+                if self.book.page(&href).is_some() {
+                    self.goto(&href, None, false);
+                }
+            }
+            PickAction::DocSwitch { slug, page } => {
+                self.pending_goto = Some(PickAction::TryPage(page));
+                self.open_book(&format!("{}{slug}", crate::devdocs::PREFIX));
+            }
+            PickAction::DocRemoveFamily(family) => {
+                let cache = crate::config::cache_dir().map(|d| d.join("devdocs"));
+                let catalog = crate::devdocs::catalog_cached();
+                let have = crate::devdocs::downloaded();
+                let mut removed = 0usize;
+                for (slug, _) in &have {
+                    let is_family = catalog
+                        .iter()
+                        .find(|d| d.slug == *slug)
+                        .is_some_and(|d| d.family().to_lowercase() == family.to_lowercase());
+                    if is_family {
+                        if let Some(dir) = cache.as_ref().map(|c| c.join(slug)) {
+                            if std::fs::remove_dir_all(&dir).is_ok() {
+                                removed += 1;
+                            }
+                        }
+                        // Remove from state
+                        let key = format!("{}{slug}", crate::devdocs::PREFIX);
+                        self.state.books.remove(&key);
+                    }
+                }
+                self.state.docs_versions.remove(&family.to_lowercase());
+                self.state.save();
+                if removed > 0 {
+                    self.toast(format!("Removed {removed} downloaded version(s) of {family}"));
+                } else {
+                    self.toast(format!("Nothing downloaded for {family}"));
+                }
+            }
         }
     }
 

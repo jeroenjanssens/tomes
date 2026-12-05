@@ -1,0 +1,220 @@
+[
+  {
+    "name": "Python",
+    "slug": "python~3.15",
+    "type": "python",
+    "links": {
+      "home": "https://www.python.org/",
+      "code": "https://github.com/python/cpython"
+    },
+    "version": "3.15",
+    "release": "3.15.0",
+    "mtime": 1791835216,
+    "db_size": 22169218,
+    "attribution": "&copy; 2001 Python Software Foundation<br>\n      Licensed under the PSF License.",
+    "alias": "py"
+  },
+  {
+    "name": "Python",
+    "slug": "python~3.14",
+    "type": "python",
+    "links": {
+      "home": "https://www.python.org/",
+      "code": "https://github.com/python/cpython"
+    },
+    "version": "3.14",
+    "release": "3.14.8",
+    "mtime": 1791121287,
+    "db_size": 20789756,
+    "attribution": "&copy; 2001 Python Software Foundation<br>\n      Licensed under the PSF License.",
+    "alias": "py"
+  },
+  {
+    "name": "Python",
+    "slug": "python~3.13",
+    "type": "python",
+    "links": {
+      "home": "https://www.python.org/",
+      "code": "https://github.com/python/cpython"
+    },
+    "version": "3.13",
+    "release": "3.13.8",
+    "mtime": 1759906687,
+    "db_size": 19127630,
+    "attribution": "&copy; 2001 Python Software Foundation<br>\n      Licensed under the PSF License.",
+    "alias": "py"
+  },
+  {
+    "name": "Python",
+    "slug": "python~3.12",
+    "type": "python",
+    "links": {
+      "home": "https://www.python.org/",
+      "code": "https://github.com/python/cpython"
+    },
+    "version": "3.12",
+    "release": "3.12.9",
+    "mtime": 1741250406,
+    "db_size": 18129117,
+    "attribution": "&copy; 2001 Python Software Foundation<br>\n      Licensed under the PSF License.",
+    "alias": "py"
+  },
+  {
+    "name": "CMake",
+    "slug": "cmake",
+    "type": "sphinx_simple",
+    "links": {
+      "home": "https://cmake.org/",
+      "code": "https://gitlab.kitware.com/cmake/cmake/"
+    },
+    "version": "",
+    "release": "4.5",
+    "mtime": 1795054869,
+    "db_size": 9290010,
+    "attribution": "&copy; 2000&ndash;2026 Kitware, Inc. and Contributors<br>\n      Licensed under the BSD 3-clause License.",
+    "alias": "cm"
+  },
+  {
+    "name": "CMake",
+    "slug": "cmake~4.4",
+    "type": "sphinx_simple",
+    "links": {
+      "home": "https://cmake.org/",
+      "code": "https://gitlab.kitware.com/cmake/cmake/"
+    },
+    "version": "4.4",
+    "release": "4.4",
+    "mtime": 1795054871,
+    "db_size": 8945354,
+    "attribution": "&copy; 2000&ndash;2026 Kitware, Inc. and Contributors<br>\n      Licensed under the BSD 3-clause License.",
+    "alias": "cm"
+  },
+  {
+    "name": "CMake",
+    "slug": "cmake~3.31",
+    "type": "sphinx_simple",
+    "links": {
+      "home": "https://cmake.org/",
+      "code": "https://gitlab.kitware.com/cmake/cmake/"
+    },
+    "version": "3.31",
+    "release": "3.31",
+    "mtime": 1732213877,
+    "db_size": 7148034,
+    "attribution": "&copy; 2000&ndash;2026 Kitware, Inc. and Contributors<br>\n      Licensed under the BSD 3-clause License.",
+    "alias": "cm"
+  },
+  {
+    "name": "CMake",
+    "slug": "cmake~3.30",
+    "type": "sphinx_simple",
+    "links": {
+      "home": "https://cmake.org/",
+      "code": "https://gitlab.kitware.com/cmake/cmake/"
+    },
+    "version": "3.30",
+    "release": "3.30",
+    "mtime": 1732213851,
+    "db_size": 6987685,
+    "attribution": "&copy; 2000&ndash;2026 Kitware, Inc. and Contributors<br>\n      Licensed under the BSD 3-clause License.",
+    "alias": "cm"
+  },
+  {
+    "name": "GCC",
+    "slug": "gcc~16",
+    "type": "simple",
+    "links": {
+      "home": "https://gcc.gnu.org/"
+    },
+    "version": "16",
+    "release": "16.2.0",
+    "mtime": 1788091813,
+    "db_size": 4433162,
+    "attribution": "&copy; Free Software Foundation<br>\n      Licensed under the GNU Free Documentation License, Version 1.3.",
+    "alias": null
+  },
+  {
+    "name": "GCC",
+    "slug": "gcc~16_cpp",
+    "type": "simple",
+    "links": {
+      "home": "https://gcc.gnu.org/"
+    },
+    "version": "16 CPP",
+    "release": "16.2.0",
+    "mtime": 1788091817,
+    "db_size": 322219,
+    "attribution": "&copy; Free Software Foundation<br>\n      Licensed under the GNU Free Documentation License, Version 1.3.",
+    "alias": null
+  },
+  {
+    "name": "GCC",
+    "slug": "gcc~15",
+    "type": "simple",
+    "links": {
+      "home": "https://gcc.gnu.org/"
+    },
+    "version": "15",
+    "release": "15.3.0",
+    "mtime": 1788091786,
+    "db_size": 4420323,
+    "attribution": "&copy; Free Software Foundation<br>\n      Licensed under the GNU Free Documentation License, Version 1.3.",
+    "alias": null
+  },
+  {
+    "name": "GCC",
+    "slug": "gcc~15_cpp",
+    "type": "simple",
+    "links": {
+      "home": "https://gcc.gnu.org/"
+    },
+    "version": "15 CPP",
+    "release": "15.3.0",
+    "mtime": 1788091794,
+    "db_size": 317329,
+    "attribution": "&copy; Free Software Foundation<br>\n      Licensed under the GNU Free Documentation License, Version 1.3.",
+    "alias": null
+  },
+  {
+    "name": "GCC",
+    "slug": "gcc~14",
+    "type": "simple",
+    "links": {
+      "home": "https://gcc.gnu.org/"
+    },
+    "version": "14",
+    "release": "14.4.0",
+    "mtime": 1788091831,
+    "db_size": 4282954,
+    "attribution": "&copy; Free Software Foundation<br>\n      Licensed under the GNU Free Documentation License, Version 1.3.",
+    "alias": null
+  },
+  {
+    "name": "GCC",
+    "slug": "gcc~14_cpp",
+    "type": "simple",
+    "links": {
+      "home": "https://gcc.gnu.org/"
+    },
+    "version": "14 CPP",
+    "release": "14.2.0",
+    "mtime": 1788091837,
+    "db_size": 307242,
+    "attribution": "&copy; Free Software Foundation<br>\n      Licensed under the GNU Free Documentation License, Version 1.3.",
+    "alias": null
+  },
+  {
+    "name": "Bash",
+    "slug": "bash",
+    "type": "bash",
+    "links": {
+      "home": "https://www.gnu.org/software/bash/",
+      "code": "http://git.savannah.gnu.org/cgit/bash.git"
+    },
+    "release": "5.3",
+    "mtime": 1784459519,
+    "db_size": 958336,
+    "attribution": "Copyright &copy; 2000, 2001, 2002, 2007, 2008 Free Software Foundation, Inc.<br>\n      Licensed under the GNU Free Documentation License.",
+    "alias": null
+  }
+]

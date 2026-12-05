@@ -757,9 +757,13 @@ fn run(profile: &Profile) -> Result<()> {
             return Ok(());
         }
         Some(Cmd::Docs { what, all }) if what.is_empty() => {
+            let catalog = crate::devdocs::catalog();
+            let groups = crate::devdocs::group_catalog(&catalog);
             if *all {
-                for d in crate::devdocs::catalog() {
-                    say!("{:<24} {:<40} {:>4} MB", d.slug, d.title(), (d.db_size as f64 / 1e6).round().max(1.0));
+                // One line per family: Python  3.14 3.13 3.12 …
+                for f in &groups {
+                    let versions: Vec<&str> = f.versions.iter().filter_map(|d| d.version_label()).collect();
+                    say!("{:<24} {}", f.name, versions.join("  "));
                 }
                 return Ok(());
             }
@@ -769,9 +773,20 @@ fn run(profile: &Profile) -> Result<()> {
                     "No API docs yet. `{0} docs --all` lists them; `{0} docs python` downloads and reads one.",
                     profile.name
                 );
+                return Ok(());
             }
-            for (slug, title) in have {
-                say!("{slug:<24} {title}");
+            let have_set: std::collections::HashSet<&str> = have.iter().map(|(s, _)| s.as_str()).collect();
+            // One line per family you have, with its downloaded versions
+            for f in &groups {
+                let dl: Vec<&str> = f
+                    .versions
+                    .iter()
+                    .filter(|d| have_set.contains(d.slug.as_str()))
+                    .filter_map(|d| d.version_label())
+                    .collect();
+                if !dl.is_empty() {
+                    say!("{:<24} {}", f.name, dl.join("  "));
+                }
             }
             return Ok(());
         }
