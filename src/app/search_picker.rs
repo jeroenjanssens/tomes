@@ -173,13 +173,26 @@ impl App {
             if enabled(Service::Devdocs) {
                 return Scope::Devdocs;
             }
-        } else if key.starts_with("feed:https://news.ycombinator.com") {
+        } else if let Some(url) = key.strip_prefix(crate::feed::PREFIX) {
             use crate::config::{enabled, Service};
-            if enabled(Service::HackerNews) {
+            if enabled(Service::HackerNews) && matches!(crate::news::site_of(url), Some(crate::news::Site::Hn(_))) {
                 return Scope::HackerNews;
             }
         }
         self.start_scope()
+    }
+
+    /// Index any pages of the current book that haven't been indexed yet.
+    fn ensure_book_indexed(&mut self) {
+        let hrefs = self.book.order.clone();
+        for h in hrefs {
+            if !self.index.has(&h) {
+                if let Some(p) = self.book.parsed.get(&h).cloned() {
+                    let label = self.book.label(&h);
+                    self.index.add(&p, &label);
+                }
+            }
+        }
     }
 
     /// Open the unified search picker at `scope`. Called by `open_find` (Book)
@@ -189,15 +202,7 @@ impl App {
             self.start_lib_index();
         }
         if scope == Scope::Book {
-            let hrefs = self.book.order.clone();
-            for h in hrefs {
-                if !self.index.has(&h) {
-                    if let Some(p) = self.book.parsed.get(&h).cloned() {
-                        let label = self.book.label(&h);
-                        self.index.add(&p, &label);
-                    }
-                }
-            }
+            self.ensure_book_indexed();
         }
         self.last_search_scope = scope;
         if self.config.search_scope == "last" {
@@ -241,15 +246,7 @@ impl App {
             self.start_lib_index();
         }
         if scope == Scope::Book {
-            let hrefs = self.book.order.clone();
-            for h in hrefs {
-                if !self.index.has(&h) {
-                    if let Some(p) = self.book.parsed.get(&h).cloned() {
-                        let label = self.book.label(&h);
-                        self.index.add(&p, &label);
-                    }
-                }
-            }
+            self.ensure_book_indexed();
         }
         self.update_search();
     }
