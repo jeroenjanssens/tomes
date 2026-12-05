@@ -760,6 +760,7 @@ impl App {
             Action::MarkFeedRead => self.mark_feed_read(),
             Action::MarkAllFeedsRead => self.mark_all_feeds_read(),
             Action::HideReadItems => self.toggle_hide_read(),
+            Action::StarItem => self.toggle_star(),
             Action::ToggleMouse => {
                 self.mouse = !self.mouse;
                 self.mouse_changed = true;

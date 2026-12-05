@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Stars**: `g s` on a feed item stars or unstars it (`m` is taken for
+  Vim-style marks). A "Starred" book appears at the top of the Feeds tab,
+  showing all starred items from every feed. Stars are saved in state.
+
 - **Enclosures**: an item's attached files (podcast episodes, videos, PDFs)
   are shown at the bottom of its page as links with their type and size.
   Enter opens them the same way any link opens — in the browser, or with

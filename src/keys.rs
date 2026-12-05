@@ -71,6 +71,7 @@ actions! {
     MarkFeedRead => "mark-feed-read", "Mark the whole feed read, or unread if all are already read (gU)";
     MarkAllFeedsRead => "mark-all-feeds-read", "Mark all feeds read (ga)";
     HideReadItems => "hide-read-items", "Hide or show read items in this feed (gh)";
+    StarItem => "star-item", "Star or unstar this feed item (g s)";
     FullArticle => "full-article", "A feed item's full article, from its page on the web (and back)";
     DocLookup => "doc-lookup", "Look up a word on this line in the API docs (DevDocs) that fit";
     DocVersion => "doc-version", "Pick a version of this API doc (g v)";
@@ -268,6 +269,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::MarkFeedRead,
                 Action::MarkAllFeedsRead,
                 Action::HideReadItems,
+                Action::StarItem,
             ],
         ),
         (
@@ -456,6 +458,7 @@ const VIM: &[(&str, Action)] = &[
     ("g U", Action::MarkFeedRead),
     ("g a", Action::MarkAllFeedsRead),
     ("g h", Action::HideReadItems),
+    ("g s", Action::StarItem),
     ("<leader> M", Action::ManPages),
     ("<leader> m", Action::ToggleMouse),
     ("<leader> i", Action::ToggleImages),

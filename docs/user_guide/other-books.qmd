@@ -219,6 +219,10 @@ each item's feed name. Reading an item there marks it read in its own feed.
 `feeds:unread` opens it directly; `feeds:unread:TAG` shows only items from
 feeds tagged TAG.
 
+**Stars**: `g s` on a feed item stars or unstars it (`m` is taken for
+Vim-style marks, so the key is `g s`). A "Starred" book appears at the top
+of the Feeds tab, below "All unread". `feeds:starred` opens it directly.
+
 **Enclosures**: if an item has attached files (a podcast episode, a video,
 a PDF), they appear at the bottom of the item's page as links with their
 type and size. Enter on a link opens it, the same way any other link works

@@ -506,6 +506,9 @@ pub struct BookState {
     pub visited: Vec<String>,
     /// Feed items explicitly marked unread (a page href: `items/{id}.html`)
     pub unread_marked: Vec<String>,
+    /// Feed items starred with `g s` (a page href: `items/{id}.html`)
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub starred: Vec<String>,
     /// The book's title and where it came from (for the list of books)
     pub title: Option<String>,
     pub location: Option<String>,

@@ -761,6 +761,12 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
         let state = crate::config::State::load();
         return crate::feed::unread::open(location, &state);
     }
+    // The "Starred" virtual book: `feeds:starred`
+    if location == crate::feed::starred::STARRED_KEY {
+        Service::Feeds.require()?;
+        let state = crate::config::State::load();
+        return Ok(std::sync::Arc::new(crate::feed::starred::StarredSource::new(&state)?));
+    }
     if let Some(url) = location.strip_prefix(crate::feed::PREFIX) {
         Service::Feeds.require()?;
         // `full_text = true` in your list: items open as their article

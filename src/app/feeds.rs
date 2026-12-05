@@ -59,6 +59,34 @@ impl App {
         self.reload_feed_with_state();
     }
 
+    /// `g s`: star or unstar the current feed item
+    pub(crate) fn toggle_star(&mut self) {
+        if !self.is_own_feed() {
+            self.toast("g s is for feed items");
+            return;
+        }
+        let href = &self.page.href;
+        let item_href = if let Some(id) = href.strip_prefix("full/") {
+            format!("items/{id}")
+        } else if href.starts_with("items/") {
+            href.clone()
+        } else {
+            self.toast("g s works on a feed item");
+            return;
+        };
+        let key = self.book.source.key();
+        let st = self.state.books.entry(key).or_default();
+        if let Some(pos) = st.starred.iter().position(|s| s == &item_href) {
+            st.starred.remove(pos);
+            self.state.save();
+            self.toast("Unstarred");
+        } else {
+            st.starred.push(item_href);
+            self.state.save();
+            self.toast("Starred");
+        }
+    }
+
     /// `gU`: mark the whole feed read, or unread if all items are already read
     pub(crate) fn mark_feed_read(&mut self) {
         if !self.is_own_feed() {

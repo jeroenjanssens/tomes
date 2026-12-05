@@ -123,6 +123,11 @@ fn unread_label((unread, all): (usize, usize)) -> String {
     }
 }
 
+/// Total number of starred items across all feeds
+fn count_starred(state: &State) -> usize {
+    state.books.values().map(|b| b.starred.len()).sum()
+}
+
 /// Keys of collections (and of their pages, as older versions saved them)
 fn is_collection(key: &str) -> bool {
     key == crate::info::PREFIX || key.starts_with(crate::man::PREFIX) || key.starts_with(crate::tldr::PREFIX)
@@ -498,6 +503,41 @@ impl Library {
                 doc_family_name: None,
             };
             feeds.insert(0, all_unread_it);
+            // "Starred" at position 1 (right after "All unread")
+            let starred_key = crate::feed::starred::STARRED_KEY.to_string();
+            let starred_count = count_starred(state);
+            let starred_it = Item {
+                entry: Entry {
+                    title: "Starred".to_string(),
+                    edition: None,
+                    authors: Vec::new(),
+                    publisher: None,
+                    year: None,
+                    url: starred_key.clone(),
+                    format: Some(Kind::Feed),
+                    topics: Vec::new(),
+                    language: None,
+                    license: None,
+                    cover: None,
+                    description: Some("Items you starred with g s".to_string()),
+                    full_text: None,
+                    max_items: None,
+                    mine: false,
+                },
+                location: starred_key.clone(),
+                key: Some(starred_key.clone()),
+                progress: Some(format!("{starred_count} starred")),
+                finished: false,
+                built_in: false,
+                current: starred_key == current,
+                in_state: false,
+                cached: false,
+                opened: 0,
+                catalog: false,
+                doc_level: 0,
+                doc_family_name: None,
+            };
+            feeds.insert(1, starred_it);
         }
         for it in known {
             let seen = yours.iter().any(|y| y.key.is_some() && y.key == it.key);
@@ -622,10 +662,11 @@ impl Library {
         }
         // And the total in "All unread"
         let river = crate::feed::unread::UNREAD_PREFIX;
+        let starred = crate::feed::starred::STARRED_KEY;
         let total: usize = self
             .feeds
             .iter()
-            .filter(|f| f.location != river)
+            .filter(|f| f.location != river && f.location != starred)
             .filter_map(|f| feed_unread(&f.entry.url, f.key.as_deref()?, state))
             .map(|(n, _)| n)
             .sum();
