@@ -7,6 +7,8 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
+use crate::model::build::{linked, PageBuilder};
+use crate::model::{Block, Footnote, Run, Style};
 use crate::source::Source;
 
 /// Locations like `info:sed`
@@ -351,6 +353,297 @@ pub fn node_html(node: &Node, cross: bool) -> String {
     body.replace("</dl>\n<dl>", "")
 }
 
+/// Inline text from an info node with `*Note` references and footnote markers
+/// converted to `Run`s with registered links.
+///
+/// `page_href` is the page's href (for resolving relative cross-links).
+fn note_runs(text: &str, cross: bool, page_href: &str, pb: &mut PageBuilder) -> Vec<Run> {
+    let re =
+        regex::Regex::new(r"\*[Nn]ote[ \n]+([^:*]+?)::|\*[Nn]ote[ \n]+([^:*]+?):[ \n]+([^.,]+)[.,]").expect("a regex");
+    let mark = regex::Regex::new(r"(\w|[.,;:!?)])\((\d+)\)").expect("a regex");
+    let mut runs = Vec::new();
+    let squash_note = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
+
+    let mut pos = 0;
+    for c in re.captures_iter(text) {
+        let m = c.get(0).expect("match");
+        if m.start() > pos {
+            runs.extend(plain_runs(&text[pos..m.start()], pb, &mark));
+        }
+        let (label, node_name) = match (c.get(1), c.get(2), c.get(3)) {
+            (Some(n), _, _) => (squash_note(n.as_str()), squash_note(n.as_str())),
+            (_, Some(l), Some(n)) => (squash_note(l.as_str()), squash_note(n.as_str())),
+            _ => (m.as_str().to_string(), m.as_str().to_string()),
+        };
+        let see = m.as_str().starts_with("*N");
+        match target(&node_name, cross) {
+            Some(rel_href) => {
+                let abs_href = crate::formats::html::resolve_path(page_href, &rel_href);
+                let idx = pb.internal(abs_href);
+                if see {
+                    runs.push(Run::plain("See "));
+                }
+                runs.push(linked(label, idx));
+            }
+            None => {
+                if see {
+                    runs.push(Run::plain(format!("See {label}")));
+                } else {
+                    runs.push(Run::plain(label));
+                }
+            }
+        }
+        // Keep trailing punctuation for `*note Label: Node.`
+        if c.get(3).is_some() {
+            let tail = m.as_str();
+            runs.push(Run::plain(tail[tail.len() - 1..].to_string()));
+        }
+        pos = m.end();
+    }
+    if pos < text.len() {
+        runs.extend(plain_runs(&text[pos..], pb, &mark));
+    }
+    runs
+}
+
+/// Convert plain text (no `*Note`) to runs, converting `word(N)` footnote markers.
+fn plain_runs(text: &str, pb: &mut PageBuilder, mark: &regex::Regex) -> Vec<Run> {
+    let mut runs = Vec::new();
+    let mut pos = 0;
+    for c in mark.captures_iter(text) {
+        let m = c.get(0).expect("match");
+        let n = c.get(2).expect("n").as_str();
+        if m.start() + 1 > pos {
+            runs.push(Run::plain(&text[pos..m.start() + 1])); // the char before `(`
+        }
+        let fn_id = format!("fn{n}");
+        let idx = pb.footnote_ref(fn_id);
+        runs.push(Run {
+            text: crate::formats::html::superscript(n),
+            style: Style { note: true, ..Default::default() },
+            link: Some(idx),
+        });
+        pos = m.end();
+    }
+    if pos < text.len() {
+        runs.push(Run::plain(&text[pos..]));
+    }
+    runs
+}
+
+/// Build a node's page model directly via [`PageBuilder`] (no HTML round-trip).
+///
+/// `page_href` is the absolute path of this page within the book (e.g.
+/// `companion/Top.html`), used to resolve relative cross-manual links.
+pub fn node_to_page(node: &Node, cross: bool, page_href: &str) -> crate::model::Page {
+    // Keep blocks in a separate Vec so we can merge adjacent DefLists at the end.
+    // `pb` is used only for link/footnote registration.
+    let mut pb = PageBuilder::new(page_href);
+    let mut blocks: Vec<Block> = Vec::new();
+    let mut footnotes: Vec<Footnote> = Vec::new();
+    let lines: Vec<&str> = node.text.lines().collect();
+    let mut i = 0;
+    let mut para_lines: Vec<String> = Vec::new();
+    let item = regex::Regex::new(r"^\* ([^:]+)::\s*(.*)$|^\* ([^:]+): ([^.,\t]+)[.,\t]\s*(.*)$").expect("a regex");
+    let mut in_footnotes = false;
+
+    macro_rules! flush_para {
+        () => {
+            if !para_lines.is_empty() {
+                // Join with a space: in HTML, whitespace is normalized, so
+                // para_lines.join("\n") and para_lines.join(" ") produce the
+                // same visual output after parsing.
+                let joined = para_lines.join(" ");
+                para_lines.clear();
+                let runs = note_runs(&joined, cross, page_href, &mut pb);
+                if !runs.is_empty() {
+                    blocks.push(Block::Para(runs));
+                }
+            }
+        };
+    }
+
+    while i < lines.len() {
+        let l = lines[i];
+
+        if l.trim() == "---------- Footnotes ----------" {
+            flush_para!();
+            in_footnotes = true;
+            i += 1;
+            continue;
+        }
+        if in_footnotes {
+            let t = l.trim();
+            if let Some(rest) = t.strip_prefix('(').and_then(|r| r.split_once(')')) {
+                let (n, text_start) = rest;
+                let fn_id = format!("fn{n}");
+                let mut fn_text = text_start.trim().to_string();
+                i += 1;
+                while i < lines.len() && !lines[i].trim().is_empty() && !lines[i].trim().starts_with('(') {
+                    fn_text.push(' ');
+                    fn_text.push_str(lines[i].trim());
+                    i += 1;
+                }
+                let fn_runs = note_runs(&fn_text, cross, page_href, &mut pb);
+                let fn_blocks = if fn_runs.is_empty() { vec![] } else { vec![Block::Para(fn_runs)] };
+                footnotes.push(Footnote { id: fn_id, label: n.to_string(), blocks: fn_blocks });
+                continue;
+            }
+            i += 1;
+            continue;
+        }
+
+        // Heading from underline
+        if let Some(next) = lines.get(i + 1) {
+            if let Some(level) = underline_level(next, l) {
+                flush_para!();
+                let t = l.trim();
+                let (num, title_text) = match t.split_once(' ') {
+                    Some((n, rest))
+                        if n.chars().next().is_some_and(|c| c.is_ascii_digit() || c.is_ascii_uppercase())
+                            && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '.')
+                            && n.chars().any(|c| c.is_ascii_digit()) =>
+                    {
+                        (Some(n.to_string()), rest.trim().to_string())
+                    }
+                    _ => (None, t.to_string()),
+                };
+                let runs = vec![Run::plain(&title_text)];
+                blocks.push(Block::Heading { level, number: num, runs, id: None });
+                i += 2;
+                continue;
+            }
+        }
+
+        // Menu
+        if l.trim() == "* Menu:" {
+            flush_para!();
+            let mut items: Vec<Vec<Block>> = Vec::new();
+            i += 1;
+            while i < lines.len() {
+                let t = lines[i];
+                if let Some(c) = item.captures(t) {
+                    let (label, node_name, what) = match (c.get(1), c.get(3)) {
+                        (Some(l_m), _) => (
+                            squash(l_m.as_str()),
+                            l_m.as_str().to_string(),
+                            c.get(2).map(|m| m.as_str()).unwrap_or("").to_string(),
+                        ),
+                        (_, Some(l_m)) => (
+                            squash(l_m.as_str()),
+                            c.get(4).map(|m| m.as_str()).unwrap_or("").to_string(),
+                            c.get(5).map(|m| m.as_str()).unwrap_or("").to_string(),
+                        ),
+                        _ => break,
+                    };
+                    let what_trimmed = what.trim();
+                    let mut runs: Vec<Run> = Vec::new();
+                    match target(&node_name, cross) {
+                        Some(rel_href) => {
+                            let abs_href = crate::formats::html::resolve_path(page_href, &rel_href);
+                            let idx = pb.internal(abs_href);
+                            runs.push(linked(label, idx));
+                        }
+                        None => {
+                            runs.push(Run::plain(label));
+                        }
+                    }
+                    if !what_trimmed.is_empty() {
+                        runs.push(Run::plain(format!(": {what_trimmed}")));
+                    }
+                    items.push(vec![Block::Para(runs)]);
+                } else if (!t.trim().is_empty() && !t.starts_with(' ')) || t.trim().starts_with("----------") {
+                    break;
+                }
+                i += 1;
+            }
+            if !items.is_empty() {
+                blocks.push(Block::List { ordered: false, start: 1, markers: None, items });
+            }
+            continue;
+        }
+
+        if l.trim().is_empty() {
+            flush_para!();
+            i += 1;
+            continue;
+        }
+
+        // Example block: 5+ space indent
+        if l.starts_with("     ") && para_lines.is_empty() {
+            let mut ex_lines: Vec<Vec<Run>> = Vec::new();
+            while i < lines.len() && (lines[i].starts_with("     ") || lines[i].trim().is_empty()) {
+                if lines[i].trim().is_empty() && lines.get(i + 1).is_none_or(|n| !n.starts_with("     ")) {
+                    break;
+                }
+                ex_lines.push(vec![Run::plain(lines[i].get(5..).unwrap_or(""))]);
+                i += 1;
+            }
+            if !ex_lines.is_empty() {
+                blocks.push(Block::Code { lang: None, lines: ex_lines, hidden: Vec::new() });
+            }
+            continue;
+        }
+
+        // Table entry
+        if para_lines.is_empty() && !l.starts_with(' ') {
+            let mut j = i;
+            while j < lines.len() && !lines[j].trim().is_empty() && !lines[j].starts_with(' ') {
+                j += 1;
+            }
+            let indented = lines.get(j).is_some_and(|n| n.starts_with("     ") && !n.trim().is_empty());
+            if indented && j - i <= 4 && lines[i..j].iter().all(|t| t.trim().chars().count() < 60) {
+                let mut key_runs: Vec<Run> = Vec::new();
+                for (ti, term) in lines[i..j].iter().enumerate() {
+                    if ti > 0 {
+                        key_runs.push(Run::plain(", "));
+                    }
+                    key_runs.extend(note_runs(term.trim(), cross, page_href, &mut pb));
+                }
+                let mut dd_lines: Vec<String> = Vec::new();
+                let mut k = j;
+                while k < lines.len() && lines[k].starts_with("     ") && !lines[k].trim().is_empty() {
+                    dd_lines.push(lines[k].trim().to_string());
+                    k += 1;
+                }
+                let dd_runs = note_runs(&dd_lines.join("\n"), cross, page_href, &mut pb);
+                let dd_blocks = if dd_runs.is_empty() { vec![] } else { vec![Block::Para(dd_runs)] };
+                blocks.push(Block::DefList(vec![(key_runs, dd_blocks)]));
+                i = k;
+                continue;
+            }
+        }
+
+        para_lines.push(l.trim().to_string());
+        i += 1;
+    }
+    flush_para!();
+
+    // Merge adjacent DefList blocks (matches node_html's `body.replace("</dl>\n<dl>", "")`)
+    let mut merged: Vec<Block> = Vec::new();
+    for block in blocks {
+        if let Block::DefList(ref new_entries) = block {
+            if let Some(Block::DefList(prev)) = merged.last_mut() {
+                prev.extend(new_entries.clone());
+                continue;
+            }
+        }
+        merged.push(block);
+    }
+
+    // Build the final Page from the parts we collected separately.
+    let mut page = pb.build();
+    page.blocks = merged;
+    page.footnotes = footnotes;
+    // Set the title from the first heading
+    page.title = page
+        .blocks
+        .iter()
+        .find_map(|b| if let Block::Heading { runs, .. } = b { Some(crate::model::runs_text(runs)) } else { None })
+        .unwrap_or_else(|| node.name.clone());
+    page
+}
+
 /// A manual's nodes, as a book with a page per node
 pub struct InfoSource {
     path: PathBuf,
@@ -483,6 +776,8 @@ impl InfoCollection {
 
 impl Source for InfoCollection {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
+        // index.html is kept as HTML so book_info can extract the outline from
+        // the nav; page() provides its content.  Node pages use page() only.
         if path == "index.html" {
             let mut nav = String::from("<nav id=\"tomes-files\"><ul>");
             nav.push_str("<li data-depth=\"0\"><a href=\"index.html\">Info manuals</a></li>");
@@ -499,10 +794,7 @@ impl Source for InfoCollection {
             body.push_str("</ul>");
             return Some(Self::page("Info manuals", &nav, &body));
         }
-        let (manual, page) = path.split_once('/')?;
-        let (_, title, nodes) = self.manuals.iter().find(|(m, _, _)| m == manual)?;
-        let node = nodes.iter().find(|n| page_of(&n.name) == page)?;
-        Some(Self::page(if node.name == "Top" { title } else { &node.name }, "", &node_html(node, true)))
+        None
     }
     fn key(&self) -> String {
         PREFIX.to_string()
@@ -512,6 +804,34 @@ impl Source for InfoCollection {
     }
     fn wanted(&self) -> Option<String> {
         self.wanted.clone()
+    }
+
+    fn page(&self, path: &str) -> Option<crate::model::Page> {
+        if path == "index.html" {
+            let mut pb = PageBuilder::new(path);
+            pb = pb.h(1, "Info manuals");
+            pb = pb.p(format!("The {} manuals on this computer.", self.manuals.len()));
+            let mut items = Vec::new();
+            for (name, title, _) in &self.manuals {
+                let top = format!("{name}/{}", page_of("Top"));
+                let idx = pb.internal(top);
+                let mut runs = vec![linked(title.clone(), idx)];
+                if let Some(about) = self.about.get(name) {
+                    runs.push(Run::plain(format!(": {about}")));
+                }
+                items.push(vec![Block::Para(runs)]);
+            }
+            pb = pb.list(false, items);
+            return Some(pb.build());
+        }
+        let (manual, pg) = path.split_once('/')?;
+        let (_, title, nodes) = self.manuals.iter().find(|(m, _, _)| m == manual)?;
+        let node = nodes.iter().find(|n| page_of(&n.name) == pg)?;
+        let mut p = node_to_page(node, true, path);
+        if node.name == "Top" {
+            p.title = title.clone();
+        }
+        Some(p)
     }
 }
 
@@ -558,11 +878,17 @@ fn heading_of(n: &Node) -> String {
 
 impl Source for InfoSource {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
+        // The Top node includes the outline nav; page() provides the content.
+        // For the Top page we still return HTML so book_info gets the nav.
+        // Other nodes are handled entirely by page().
         let node = self.nodes.iter().find(|n| page_of(&n.name) == path)?;
-        let nav = if node.name == "Top" { self.outline() } else { String::new() };
+        if node.name != "Top" {
+            return None;
+        }
+        let nav = self.outline();
         let html = format!(
             "<html><head><meta name=\"generator\" content=\"tomes info\"><title>{}</title></head><body>{nav}<main>{}</main></body></html>",
-            escape(if node.name == "Top" { &self.title } else { &node.name }),
+            escape(&self.title),
             node_html(node, false)
         );
         Some(html.into_bytes())
@@ -572,6 +898,15 @@ impl Source for InfoSource {
     }
     fn start(&self) -> String {
         page_of(if self.nodes.iter().any(|n| n.name == "Top") { "Top" } else { &self.nodes[0].name })
+    }
+
+    fn page(&self, path: &str) -> Option<crate::model::Page> {
+        let node = self.nodes.iter().find(|n| page_of(&n.name) == path)?;
+        let mut p = node_to_page(node, false, path);
+        if node.name == "Top" {
+            p.title = self.title.clone();
+        }
+        Some(p)
     }
 }
 

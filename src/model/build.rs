@@ -109,6 +109,18 @@ impl PageBuilder {
         self.link(url.clone(), Target::External(url))
     }
 
+    /// Register a link to a footnote on the same page.
+    pub fn footnote_ref(&mut self, id: impl Into<String>) -> usize {
+        let id = id.into();
+        self.link(format!("#{id}"), Target::Footnote(id))
+    }
+
+    /// Add a footnote (collected at the bottom of the page).
+    #[allow(dead_code)]
+    pub fn add_footnote(&mut self, footnote: Footnote) {
+        self.footnotes.push(footnote);
+    }
+
     /// Absorb all blocks and links from `page` into this builder.
     ///
     /// Link indices inside `page`'s blocks are remapped so they point into

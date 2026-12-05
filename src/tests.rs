@@ -1482,6 +1482,62 @@ fn info_manuals_as_one_book() {
 }
 
 #[test]
+fn g3_info_node_pages() {
+    use crate::source::Source;
+
+    let text_lines = |page: &Page| {
+        lay(page, 100)
+            .lines
+            .iter()
+            .map(|l| l.text().trim().to_string())
+            .filter(|l| !l.is_empty() && !l.chars().all(|c| c == '━'))
+            .collect::<Vec<_>>()
+    };
+
+    // companion/Top.html: build via node_to_page and via old HTML path, compare
+    let comp_path = root().join("tests/fixtures/texinfo/info/companion.info");
+    let comp_nodes = crate::info::nodes(&comp_path).unwrap();
+    let top_node = comp_nodes.iter().find(|n| n.name == "Top").unwrap();
+
+    let model_top = crate::info::node_to_page(top_node, true, "companion/Top.html");
+    let html = crate::info::node_html(top_node, true);
+    let html_page = format!(
+        "<html><head><meta name=\"generator\" content=\"tomes info\"><title>Top</title></head><body><main>{html}</main></body></html>"
+    );
+    let doc = scraper::Html::parse_document(&html_page);
+    let old_top = crate::formats::parse_page("companion/Top.html", &html_page, crate::formats::detect(&doc));
+    assert_eq!(text_lines(&model_top), text_lines(&old_top), "companion/Top.html model vs HTML differ");
+
+    // Cross-manual links are resolved to absolute book paths
+    assert!(model_top.links.iter().any(|l| l.href == "fixture/Top.html"), "cross-link to fixture/Top.html");
+    assert!(model_top.links.iter().any(|l| l.href == "fixture/Usage.html"), "cross-link to fixture/Usage.html");
+
+    // fixture.info Introduction node: footnote, code block, link to Details
+    let fix_path = root().join("tests/fixtures/texinfo/info/fixture.info");
+    let fix_nodes = crate::info::nodes(&fix_path).unwrap();
+    let intro_node = fix_nodes.iter().find(|n| n.name == "Introduction").unwrap();
+
+    let model_intro = crate::info::node_to_page(intro_node, false, "Introduction.html");
+    let html_intro = crate::info::node_html(intro_node, false);
+    let html_intro_page = format!(
+        "<html><head><meta name=\"generator\" content=\"tomes info\"><title>Introduction</title></head><body><main>{html_intro}</main></body></html>"
+    );
+    let doc2 = scraper::Html::parse_document(&html_intro_page);
+    let old_intro = crate::formats::parse_page("Introduction.html", &html_intro_page, crate::formats::detect(&doc2));
+    assert_eq!(text_lines(&model_intro), text_lines(&old_intro), "Introduction.html model vs HTML differ");
+
+    assert_eq!(model_intro.footnotes.len(), 1, "Introduction has one footnote");
+    assert!(model_intro.blocks.iter().any(|b| matches!(b, Block::Code { .. })), "Introduction has code block");
+    assert!(model_intro.links.iter().any(|l| l.href == "Details.html"), "link to Details");
+
+    // InfoSource: pages returned via Source::page have same content
+    let single_source = crate::info::InfoSource::new(comp_path.to_str().unwrap()).unwrap();
+    let top_via_source = single_source.page("Top.html").expect("InfoSource Top model");
+    let model_top_single = crate::info::node_to_page(top_node, false, "Top.html");
+    assert_eq!(text_lines(&top_via_source), text_lines(&model_top_single), "InfoSource Top model");
+}
+
+#[test]
 fn reader_mode_for_a_web_article() {
     let path = root().join("tests/fixtures/article/index.html");
     let mut book = Book::open(crate::source::open_location(path.to_str().unwrap()).unwrap()).unwrap();
