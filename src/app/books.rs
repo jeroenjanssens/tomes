@@ -80,7 +80,10 @@ impl App {
     /// Download the book from the web again (`:refresh`)
     pub(crate) fn refresh_book(&mut self) {
         let key = self.book.source.key();
-        if !key.starts_with("http://") && !key.starts_with("https://") && !key.starts_with(crate::feed::PREFIX) {
+        if !matches!(
+            crate::address::Address::parse(&key).ok(),
+            Some(crate::address::Address::Web(_) | crate::address::Address::Feed(_))
+        ) {
             self.toast("This book isn't from the web, so it's always up to date");
             return;
         }
@@ -190,15 +193,15 @@ impl App {
         let gen = self.book_gen;
         let key = book.source.key();
         // Track "your version" per DevDocs family
-        if let Some(slug) = key.strip_prefix(crate::devdocs::PREFIX) {
+        if let Ok(crate::address::Address::Docs(slug)) = crate::address::Address::parse(&key) {
             // Find the family name from the catalog (or derive it from the slug)
             let catalog = crate::devdocs::catalog_cached();
             let family_name = catalog
                 .iter()
                 .find(|d| d.slug == slug)
                 .map(|d| d.family().to_lowercase())
-                .unwrap_or_else(|| slug.split('~').next().unwrap_or(slug).to_lowercase());
-            self.state.docs_versions.insert(family_name, slug.to_string());
+                .unwrap_or_else(|| slug.split('~').next().unwrap_or(&slug).to_lowercase());
+            self.state.docs_versions.insert(family_name, slug);
         }
         {
             let st = self.state.books.entry(key.clone()).or_default();
@@ -252,8 +255,7 @@ impl App {
         // Once per family per session: when reading an older version, show a toast
         {
             let key_ref = self.book.source.key();
-            if let Some(slug) = key_ref.strip_prefix(crate::devdocs::PREFIX) {
-                let slug = slug.to_string();
+            if let Ok(crate::address::Address::Docs(slug)) = crate::address::Address::parse(&key_ref) {
                 let catalog = crate::devdocs::catalog_cached();
                 if let Some(doc) = catalog.iter().find(|d| d.slug == slug) {
                     let family = doc.family().to_string();
@@ -388,11 +390,11 @@ impl App {
                     self.state.mark_dirty();
                     // Refresh the library to show updated counts
                     let book_key = self.book.source.key();
-                    lib.update_feed_progress(
-                        key.strip_prefix(crate::feed::PREFIX).unwrap_or(&key),
-                        &self.state,
-                        &book_key,
-                    );
+                    let feed_url = match crate::address::Address::parse(&key).ok() {
+                        Some(crate::address::Address::Feed(url)) => url,
+                        _ => key.clone(),
+                    };
+                    lib.update_feed_progress(&feed_url, &self.state, &book_key);
                     self.toast(msg);
                 }
                 self.mode = Mode::Library(lib);

@@ -71,7 +71,7 @@ pub fn parse(data: &[u8]) -> Vec<PickItem> {
                 2 => format!("{} & {} · {published}", authors[0], authors[1]),
                 n => format!("{} et al. ({n}) · {published}", authors[0]),
             };
-            let location = format!("{}{id}", crate::arxiv::PREFIX);
+            let location = crate::address::Address::Arxiv(id.to_string()).to_string();
             let key = location.clone();
             Some(PickItem {
                 icon: "📄".to_string(),

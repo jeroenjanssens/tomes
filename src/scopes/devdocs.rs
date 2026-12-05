@@ -32,7 +32,7 @@ pub fn search(query: &str) -> Vec<PickItem> {
                 break 'outer;
             }
             if entry.name.to_lowercase().contains(&q) {
-                let location = format!("{}{slug}", devdocs::PREFIX);
+                let location = crate::address::Address::Docs(slug.to_string()).to_string();
                 let key = location.clone();
                 // The page is the entry's path (e.g. `library/functions#open`)
                 let (page, _anchor) = entry.path.split_once('#').unwrap_or((&entry.path, ""));
@@ -65,8 +65,8 @@ pub fn search(query: &str) -> Vec<PickItem> {
                     text: doc.title(),
                     detail: "DevDocs catalog — not downloaded (Enter to get it)".to_string(),
                     action: PickAction::BookGoto {
-                        location: format!("{}{}", devdocs::PREFIX, doc.slug),
-                        key: format!("{}{}", devdocs::PREFIX, doc.slug),
+                        location: crate::address::Address::Docs(doc.slug.clone()).to_string(),
+                        key: crate::address::Address::Docs(doc.slug.clone()).to_string(),
                         page: "index.html".to_string(),
                         unit: 0,
                         query: q.clone(),

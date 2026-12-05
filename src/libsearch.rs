@@ -47,7 +47,14 @@ pub fn books(state: &crate::config::State) -> Vec<(String, String)> {
             continue;
         }
         // Only include feeds with something archived
-        let url = it.location.strip_prefix(crate::feed::PREFIX).unwrap_or(&it.location);
+        let feed_url;
+        let url = match crate::address::Address::parse(&it.location).ok() {
+            Some(crate::address::Address::Feed(u)) => {
+                feed_url = u;
+                feed_url.as_str()
+            }
+            _ => &it.location,
+        };
         if crate::feed::archived(url).is_some_and(|f| !f.items.is_empty()) {
             out.push((it.location.clone(), it.entry.full_title()));
         }
@@ -64,8 +71,8 @@ pub fn offline_source(location: &str) -> Option<Arc<dyn Source>> {
         return crate::source::UrlSource::cached_only(location).map(|s| Arc::new(s) as Arc<dyn Source>);
     }
     // Feeds: use the archive only, no network access
-    if let Some(url) = location.strip_prefix(crate::feed::PREFIX) {
-        return crate::feed::FeedSource::from_archive(url).map(|s| Arc::new(s) as Arc<dyn Source>);
+    if let Ok(crate::address::Address::Feed(url)) = crate::address::Address::parse(location) {
+        return crate::feed::FeedSource::from_archive(&url).map(|s| Arc::new(s) as Arc<dyn Source>);
     }
     crate::source::open_location(location).ok()
 }

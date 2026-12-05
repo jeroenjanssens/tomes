@@ -42,7 +42,7 @@ impl Book {
             if let Some(url) = source.web_url(&start).filter(|u| u.starts_with("http")) {
                 let url = url.strip_suffix("/index.html").unwrap_or(&url).to_string();
                 return Self::open_following(
-                    crate::source::open_location(&format!("{}{url}", crate::feed::PREFIX))?,
+                    crate::address::Address::Feed(url.clone()).open(&Default::default())?,
                     hops + 1,
                 );
             }

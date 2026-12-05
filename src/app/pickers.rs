@@ -34,7 +34,7 @@ impl App {
             self.toast(format!("No man page for {spec}"));
             return;
         }
-        self.open_book(&format!("{}{spec}", crate::man::PREFIX));
+        self.open_book(&crate::address::Address::Man(Some(spec.to_string())).to_string());
     }
 
     /// `gm`: the man page of a word on this line (a tool's name)
@@ -58,7 +58,7 @@ impl App {
             self.toast(format!("No tldr page for {name}"));
             return;
         }
-        self.open_book(&format!("{}{}", crate::tldr::PREFIX, crate::tldr::normalize(name)));
+        self.open_book(&crate::address::Address::Tldr(Some(crate::tldr::normalize(name))).to_string());
     }
 
     /// `gK`: a word on this line in the API docs that fit; the words before
@@ -81,8 +81,8 @@ impl App {
     /// downloaded ones)
     pub(crate) fn fitting_doc(&self) -> Option<String> {
         let key = self.book.source.key();
-        if let Some(s) = key.strip_prefix(crate::devdocs::PREFIX) {
-            return Some(s.to_string());
+        if let Ok(crate::address::Address::Docs(s)) = crate::address::Address::parse(&key) {
+            return Some(s);
         }
         let have = crate::devdocs::downloaded();
         let base = |s: &str| s.split('~').next().unwrap_or(s).to_string();
@@ -120,11 +120,10 @@ impl App {
     /// `g v` / `:doc version`: pick a version of the current DevDocs family
     pub(crate) fn open_doc_version_picker(&mut self) {
         let key = self.book.source.key();
-        let Some(slug) = key.strip_prefix(crate::devdocs::PREFIX) else {
+        let Ok(crate::address::Address::Docs(slug)) = crate::address::Address::parse(&key) else {
             self.toast("g v: pick a version of this doc (open a DevDocs doc first)");
             return;
         };
-        let slug = slug.to_string();
         let catalog = crate::devdocs::catalog_cached();
         let Some(doc) = catalog.iter().find(|d| d.slug == slug) else {
             self.toast("Can't find this doc in the catalog");
@@ -222,7 +221,7 @@ impl App {
         };
         self.state.last_doc = Some(slug.clone());
         let entries: Vec<crate::devdocs::Entry> = found.into_iter().cloned().collect();
-        let here = self.book.source.key() == format!("{}{slug}", crate::devdocs::PREFIX);
+        let here = self.book.source.key() == crate::address::Address::Docs(slug.clone()).to_string();
         let goto = |e: &crate::devdocs::Entry| {
             let (page, anchor) = crate::devdocs::page_of(&e.path);
             PickAction::Entry(page, anchor)
@@ -233,13 +232,13 @@ impl App {
                 self.pick(target);
             } else {
                 self.pending_goto = Some(target);
-                self.open_book(&format!("{}{slug}", crate::devdocs::PREFIX));
+                self.open_book(&crate::address::Address::Docs(slug.clone()).to_string());
             }
             return;
         }
         // Several: pick one (in this doc, or after it opens)
         if !here {
-            self.open_book(&format!("{}{slug}", crate::devdocs::PREFIX));
+            self.open_book(&crate::address::Address::Docs(slug.clone()).to_string());
         }
         let items = entries
             .iter()
@@ -398,7 +397,12 @@ impl App {
     /// `gf`: a feed item's full article (its page on the web, in reader
     /// mode), or back to the feed's text of it
     pub(crate) fn toggle_full_article(&mut self) {
-        if !self.book.source.key().starts_with(crate::feed::PREFIX) {
+        if !matches!(
+            crate::address::Address::parse(&self.book.source.key()).ok(),
+            Some(
+                crate::address::Address::Feed(_) | crate::address::Address::River(_) | crate::address::Address::Starred
+            )
+        ) {
             self.toast("gf is for a feed's items");
             return;
         }

@@ -59,9 +59,9 @@ fn docs_items_with(state: &State, current: &str, catalog: &[crate::devdocs::Doc]
             (right, detail)
         };
 
-        let family_location = format!("{}family:{}", crate::devdocs::PREFIX, family.name);
+        let family_location = crate::address::Address::Docs(format!("family:{}", family.name)).to_string();
         let is_current_family =
-            family.versions.iter().any(|d| current == format!("{}{}", crate::devdocs::PREFIX, d.slug));
+            family.versions.iter().any(|d| current == crate::address::Address::Docs(d.slug.clone()).to_string());
 
         items.push(Item {
             entry: Entry {
@@ -98,7 +98,7 @@ fn docs_items_with(state: &State, current: &str, catalog: &[crate::devdocs::Doc]
 
         // Version rows (always present in the data; visible() hides them when collapsed)
         for doc in &family.versions {
-            let location = format!("{}{}", crate::devdocs::PREFIX, doc.slug);
+            let location = crate::address::Address::Docs(doc.slug.clone()).to_string();
             let is_downloaded = have_set.contains(doc.slug.as_str());
             let b = state.books.get(&location);
             let at = b.and_then(|b| b.at.as_ref()).and_then(|at| page_label(&at.page)).map(|p| format!("at {p}"));
@@ -170,15 +170,15 @@ pub(super) fn devdocs_your_items(
     let mut seen_families: std::collections::HashSet<String> = std::collections::HashSet::new();
     let mut devdocs_families: Vec<(String, u64)> = Vec::new();
     for (key, b) in &state.books {
-        if !key.starts_with(crate::devdocs::PREFIX) || b.location.is_none() {
+        if b.location.is_none() {
             continue;
         }
-        let slug = key.strip_prefix(crate::devdocs::PREFIX).unwrap_or("");
+        let Ok(crate::address::Address::Docs(slug)) = crate::address::Address::parse(key) else { continue };
         let family_name = catalog
             .iter()
             .find(|d| d.slug == slug)
             .map(|d| d.family().to_string())
-            .unwrap_or_else(|| slug.split('~').next().unwrap_or(slug).to_string());
+            .unwrap_or_else(|| slug.split('~').next().unwrap_or(&slug).to_string());
         if seen_families.insert(family_name.clone()) {
             devdocs_families.push((family_name, b.opened));
         }
@@ -194,20 +194,21 @@ pub(super) fn devdocs_your_items(
                 state
                     .books
                     .keys()
-                    .filter(|k| k.starts_with(crate::devdocs::PREFIX))
-                    .find(|k| {
-                        let s = k.strip_prefix(crate::devdocs::PREFIX).unwrap_or("");
-                        catalog.iter().find(|d| d.slug == s).is_some_and(|d| d.family() == family_name)
+                    .filter_map(|k| {
+                        if let Ok(crate::address::Address::Docs(s)) = crate::address::Address::parse(k) {
+                            Some(s)
+                        } else {
+                            None
+                        }
                     })
-                    .and_then(|k| k.strip_prefix(crate::devdocs::PREFIX))
-                    .unwrap_or("")
-                    .to_string()
+                    .find(|s| catalog.iter().find(|d| &d.slug == s).is_some_and(|d| d.family() == family_name))
+                    .unwrap_or_default()
             }
         };
         if slug.is_empty() {
             continue;
         }
-        let location = format!("{}{}", crate::devdocs::PREFIX, slug);
+        let location = crate::address::Address::Docs(slug.clone()).to_string();
         let b = state.books.get(&location);
         let ver_label = your.and_then(|d| d.version_label()).unwrap_or(&slug);
         let title = format!("{family_name} {ver_label}");
@@ -287,8 +288,10 @@ impl Library {
                         if expanded {
                             // Filter version rows when ver_q is set
                             let ver_title = self.docs[j].entry.title.to_lowercase();
-                            let ver_slug =
-                                self.docs[j].location.strip_prefix(crate::devdocs::PREFIX).unwrap_or("").to_lowercase();
+                            let ver_slug = match crate::address::Address::parse(&self.docs[j].location).ok() {
+                                Some(crate::address::Address::Docs(s)) => s.to_lowercase(),
+                                _ => String::new(),
+                            };
                             let ver_matches = ver_q
                                 .as_ref()
                                 .map(|vq| ver_title.contains(vq.as_str()) || ver_slug.contains(vq.as_str()))

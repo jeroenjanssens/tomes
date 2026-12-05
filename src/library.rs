@@ -141,7 +141,7 @@ impl Entry {
     /// with `feed:` before it
     pub fn location(&self) -> String {
         if self.format == Some(Kind::Feed) {
-            return format!("{}{}", crate::feed::PREFIX, self.url);
+            return crate::address::Address::Feed(self.url.clone()).to_string();
         }
         let u = self.url.strip_prefix("file://").unwrap_or(&self.url);
         u.to_string()

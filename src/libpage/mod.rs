@@ -130,12 +130,23 @@ fn count_starred(state: &State) -> usize {
 
 /// Keys of collections (and of their pages, as older versions saved them)
 fn is_collection(key: &str) -> bool {
-    key == crate::info::PREFIX || key.starts_with(crate::man::PREFIX) || key.starts_with(crate::tldr::PREFIX)
+    matches!(
+        crate::address::Address::parse(key).ok(),
+        Some(
+            crate::address::Address::InfoManuals(None)
+                | crate::address::Address::Man(_)
+                | crate::address::Address::Tldr(_)
+        )
+    )
 }
 
 /// Keys that aren't books: collections and feeds
 fn not_a_book(key: &str) -> bool {
-    is_collection(key) || key.starts_with(crate::feed::PREFIX) || key.starts_with(crate::devdocs::PREFIX)
+    is_collection(key)
+        || matches!(
+            crate::address::Address::parse(key).ok(),
+            Some(crate::address::Address::Feed(_) | crate::address::Address::Docs(_))
+        )
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -375,7 +386,8 @@ impl Library {
             Vec::new()
         };
         for (key, b) in &state.books {
-            let Some(url) = key.strip_prefix(crate::feed::PREFIX) else { continue };
+            let Ok(crate::address::Address::Feed(url)) = crate::address::Address::parse(key) else { continue };
+            let url = url.as_str();
             if b.location.is_none() || feeds.iter().any(|f| f.key.as_deref() == Some(key)) {
                 continue;
             }
@@ -431,7 +443,7 @@ impl Library {
             if !crate::config::enabled(svc) {
                 continue;
             }
-            let key = format!("{}{url}", crate::feed::PREFIX);
+            let key = crate::address::Address::Feed(url.to_string()).to_string();
             if feeds.iter().any(|f| f.key.as_deref() == Some(key.as_str())) {
                 continue;
             }
@@ -611,17 +623,18 @@ impl Library {
             })
             .collect();
         // The tab with the book you're reading, or your books if you have any
-        let raw_section = if current.starts_with(crate::devdocs::PREFIX) {
-            Section::Docs
-        } else if computer.iter().any(|it| it.current) {
-            Section::Computer
-        } else if feeds.iter().any(|it| it.current) {
-            Section::Feeds
-        } else if yours.iter().any(|it| it.in_state) {
-            Section::Yours
-        } else {
-            Section::Discover
-        };
+        let raw_section =
+            if matches!(crate::address::Address::parse(current).ok(), Some(crate::address::Address::Docs(_))) {
+                Section::Docs
+            } else if computer.iter().any(|it| it.current) {
+                Section::Computer
+            } else if feeds.iter().any(|it| it.current) {
+                Section::Feeds
+            } else if yours.iter().any(|it| it.in_state) {
+                Section::Yours
+            } else {
+                Section::Discover
+            };
         // Fall back to the first visible tab if the chosen one isn't visible
         let section = if raw_section.is_visible() {
             raw_section
@@ -667,7 +680,7 @@ impl Library {
 
     /// A feed was refreshed: update its progress in the Feeds tab
     pub fn update_feed_progress(&mut self, url: &str, state: &State, current: &str) {
-        let key = format!("{}{url}", crate::feed::PREFIX);
+        let key = crate::address::Address::Feed(url.to_string()).to_string();
         if let Some(f) = self.feeds.iter_mut().find(|f| f.key.as_deref() == Some(&key)) {
             f.progress = feed_unread(url, &key, state).map(unread_label);
             f.current = key == current;

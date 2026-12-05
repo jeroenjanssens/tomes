@@ -7,21 +7,25 @@ splitting `app.rs` into submodules (2026-12-05).
 
 ## How the crate is organised
 
-**Sources and books.** `source.rs` defines the `Source` trait (read a file by
-path, give the start page, its key, the page asked for, a web URL) and
-`open_location` / `open_location_with(location, &OpenOptions)`, which turn
-what you type (a path, a URL, `man:ls`, `tldr:tar`, a Hacker News address, …)
-into a source. The `OpenOptions` struct carries per-call options (currently
-just `refresh: bool`); callers that need to bypass the cache pass
-`OpenOptions { refresh: true }` directly instead of going through a global
-flag. There are many sources: on disk (`DirSource`, `MarkdownSource`,
-`EpubSource`), on the web (`UrlSource`, with a disk cache), built in
-(`StaticSource`), and ones whose pages are made in memory (`ManSource`,
-`InfoCollection`, `InfoSource`, `TldrSource`, `HelpSource`, `DocSource` for
-DevDocs, `FeedSource`, `GitHubSource`, `WikipediaSource`, `ArxivSource`),
-plus `NoBook`, the empty book behind the library. `book.rs` takes a source,
-detects the format, reads the outline, and parses pages on demand (all of them
-on a thread); a `Book` owns its source and a map of `Arc<Page>`.
+**Sources and books.** `address.rs` defines `pub enum Address` — every kind
+of location you can open (a path, a URL, `man:ls`, `tldr:tar`, a feed, …).
+`Address::parse(&str)` turns a raw location string into a typed address;
+`Address::open(&OpenOptions)` opens it into a `Source`; `Address::key()`,
+`describe()`, and `service()` replace the old PREFIX-based helpers.
+`source.rs` defines the `Source` trait (read a file by path, give the start
+page, its key, a web URL) and thin wrappers `open_location` /
+`open_location_with` that delegate to `Address`. The `OpenOptions` struct
+carries per-call options (currently just `refresh: bool`); callers that need
+to bypass the cache pass `OpenOptions { refresh: true }` directly instead of
+going through a global flag. There are many sources: on disk (`DirSource`,
+`MarkdownSource`, `EpubSource`), on the web (`UrlSource`, with a disk cache),
+built in (`StaticSource`), and ones whose pages are made in memory
+(`ManSource`, `InfoCollection`, `InfoSource`, `TldrSource`, `HelpSource`,
+`DocSource` for DevDocs, `FeedSource`, `GitHubSource`, `WikipediaSource`,
+`ArxivSource`), plus `NoBook`, the empty book behind the library. `book.rs`
+takes a source, detects the format, reads the outline, and parses pages on
+demand (all of them on a thread); a `Book` owns its source and a map of
+`Arc<Page>`.
 
 **Settings that don't change.** `env.rs` holds `Env`: how long books
 from the web come from the cache, and the sources that are on. It's made

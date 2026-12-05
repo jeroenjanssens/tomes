@@ -359,38 +359,38 @@ fn wanted_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Wanted> {
         Some(Cmd::Slashdot) => Some("https://slashdot.org/"),
         Some(Cmd::Lobsters) => Some("https://lobste.rs/"),
         Some(Cmd::Docs { what, .. }) if !what.is_empty() => {
-            man = format!("{}{}", crate::devdocs::PREFIX, what.join(" "));
+            man = crate::address::Address::Docs(what.join(" ")).to_string();
             Some(man.as_str())
         }
         Some(Cmd::Help { command: Some(command) }) => {
-            man = format!("{}{command}", crate::cmdhelp::PREFIX);
+            man = crate::address::Address::Help(command.clone()).to_string();
             Some(man.as_str())
         }
         Some(Cmd::Arxiv { paper }) => {
             let id = crate::arxiv::paper_of(paper)
                 .with_context(|| format!("{paper:?} isn't an arXiv paper's number (like 2401.04088)"))?;
-            man = format!("{}{id}", crate::arxiv::PREFIX);
+            man = crate::address::Address::Arxiv(id).to_string();
             Some(man.as_str())
         }
         Some(Cmd::Wikipedia { title }) => {
-            man = format!("{}{}", crate::wikipedia::PREFIX, title.join(" "));
+            man = crate::address::Address::Wikipedia { lang: "en".to_string(), title: title.join(" ") }.to_string();
             Some(man.as_str())
         }
         Some(Cmd::Info { manual }) => {
-            man = format!("{}{}", crate::info::PREFIX, manual.as_deref().unwrap_or(""));
+            man = crate::address::Address::InfoManuals(manual.clone()).to_string();
             Some(man.as_str())
         }
         Some(Cmd::Tldr { name }) => {
-            man = format!("{}{}", crate::tldr::PREFIX, crate::tldr::normalize(&name.join(" ")));
+            man = crate::address::Address::Tldr(Some(crate::tldr::normalize(&name.join(" ")))).to_string();
             Some(man.as_str())
         }
         Some(Cmd::Man { page }) => {
             man = match page.as_slice() {
                 [section, name] if section.chars().next().is_some_and(|c| c.is_ascii_digit()) => {
-                    format!("{}{name}.{section}", crate::man::PREFIX)
+                    crate::address::Address::Man(Some(format!("{name}.{section}"))).to_string()
                 }
-                [name] => format!("{}{name}", crate::man::PREFIX),
-                [] => crate::man::PREFIX.to_string(),
+                [name] => crate::address::Address::Man(Some(name.to_string())).to_string(),
+                [] => crate::address::Address::Man(None).to_string(),
                 _ => bail!("which page? `{0} man NAME` or `{0} man SECTION NAME`", profile.name),
             };
             Some(man.as_str())
@@ -920,9 +920,9 @@ fn run(profile: &Profile) -> Result<()> {
                 .map(|e| (e.title, e.url))
                 .collect();
             for (key, b) in &state.books {
-                if let Some(url) = key.strip_prefix(crate::feed::PREFIX) {
-                    if !feeds.iter().any(|(_, u)| u == url) {
-                        feeds.push((b.title.clone().unwrap_or_else(|| url.to_string()), url.to_string()));
+                if let Ok(crate::address::Address::Feed(url)) = crate::address::Address::parse(key) {
+                    if !feeds.iter().any(|(_, u)| u == &url) {
+                        feeds.push((b.title.clone().unwrap_or_else(|| url.clone()), url));
                     }
                 }
             }
@@ -989,7 +989,7 @@ fn run(profile: &Profile) -> Result<()> {
             }
             let empty = std::collections::BTreeSet::new();
             for (title, url) in &feeds {
-                let key = format!("{}{url}", crate::feed::PREFIX);
+                let key = crate::address::Address::Feed(url.clone()).to_string();
                 let (visited, unread_marked) =
                     state.books.get(&key).map(|b| (&b.visited, &b.unread_marked)).unwrap_or((&empty, &empty));
                 let unread = crate::feed::unread(url, visited, unread_marked)

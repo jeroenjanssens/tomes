@@ -6,8 +6,8 @@ use super::*;
 impl App {
     /// Whether the current book is a feed (not a news site like HN)
     fn is_own_feed(&self) -> bool {
-        self.book.source.key().starts_with(crate::feed::PREFIX)
-            && crate::news::site_of(&self.book.source.key()[crate::feed::PREFIX.len()..]).is_none()
+        let key = self.book.source.key();
+        matches!(crate::address::Address::parse(&key).ok(), Some(crate::address::Address::Feed(url)) if crate::news::site_of(&url).is_none())
     }
 
     /// What you've read of a book (for a feed's list of items)
@@ -123,9 +123,9 @@ impl App {
         }
         // Also from state (feeds opened directly)
         for key in self.state.books.keys() {
-            if let Some(url) = key.strip_prefix(crate::feed::PREFIX) {
-                if crate::news::site_of(url).is_none() && !urls.contains(&url.to_string()) {
-                    urls.push(url.to_string());
+            if let Ok(crate::address::Address::Feed(url)) = crate::address::Address::parse(key) {
+                if crate::news::site_of(&url).is_none() && !urls.contains(&url) {
+                    urls.push(url);
                 }
             }
         }

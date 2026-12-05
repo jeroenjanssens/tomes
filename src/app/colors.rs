@@ -798,7 +798,7 @@ impl App {
             }
             PickAction::DocSwitch { slug, page } => {
                 self.pending_goto = Some(PickAction::TryPage(page));
-                self.open_book(&format!("{}{slug}", crate::devdocs::PREFIX));
+                self.open_book(&crate::address::Address::Docs(slug).to_string());
             }
             PickAction::DocRemoveFamily(family) => {
                 let cache = crate::config::cache_dir().map(|d| d.join("devdocs"));
@@ -817,7 +817,7 @@ impl App {
                             }
                         }
                         // Remove from state
-                        let key = format!("{}{slug}", crate::devdocs::PREFIX);
+                        let key = crate::address::Address::Docs(slug.clone()).to_string();
                         self.state.books.remove(&key);
                     }
                 }

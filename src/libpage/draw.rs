@@ -212,7 +212,10 @@ impl Library {
                 }
                 if detail.is_empty() {
                     let about = matches!(self.section, Section::Computer | Section::Feeds | Section::Docs);
-                    let url = it.location.strip_prefix(crate::feed::PREFIX).unwrap_or(&it.location).to_string();
+                    let url = match crate::address::Address::parse(&it.location).ok() {
+                        Some(crate::address::Address::Feed(u)) => u,
+                        _ => it.location.clone(),
+                    };
                     detail.push(it.entry.description.clone().filter(|_| about).unwrap_or(url));
                 }
                 let dw = w.saturating_sub(3) as usize;

@@ -238,7 +238,16 @@ impl Address {
     /// it.  Returns `None` only for `WebEpub` before the file is downloaded.
     pub fn key(&self) -> Option<String> {
         match self {
-            Address::Dir(p) | Address::Markdown(p) | Address::Epub(p) => Some(p.display().to_string()),
+            // DirSource uses the root directory, which for a single HTML file
+            // is the parent directory, not the file itself.
+            Address::Dir(p) => {
+                if p.is_file() {
+                    p.parent().map(|d| d.display().to_string())
+                } else {
+                    Some(p.display().to_string())
+                }
+            }
+            Address::Markdown(p) | Address::Epub(p) => Some(p.display().to_string()),
             Address::InfoFile(p) => Some(format!("{}{}", crate::info::PREFIX, p.display())),
             Address::Web(url) => Some(crate::source::split_url(url).0),
             Address::WebEpub(url) => {

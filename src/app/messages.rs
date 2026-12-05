@@ -122,7 +122,7 @@ impl App {
             }
             Msg::FeedRefreshed(url) => {
                 // Update the unread count for this feed in the library
-                let key = format!("{}{url}", crate::feed::PREFIX);
+                let key = crate::address::Address::Feed(url.clone()).to_string();
                 // Trim visited/unread_marked to items still in the archive
                 crate::feed::trim_feed_visited(&mut self.state, &key);
                 if let Mode::Library(lib) = &mut self.mode {

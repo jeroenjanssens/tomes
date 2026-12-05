@@ -163,21 +163,27 @@ impl App {
             return self.start_scope();
         }
         let key = self.book.source.key();
-        if key.starts_with(crate::wikipedia::PREFIX) {
-            use crate::config::{enabled, Service};
-            if enabled(Service::Wikipedia) {
-                return Scope::Wikipedia;
+        match crate::address::Address::parse(&key).ok() {
+            Some(crate::address::Address::Wikipedia { .. }) => {
+                use crate::config::{enabled, Service};
+                if enabled(Service::Wikipedia) {
+                    return Scope::Wikipedia;
+                }
             }
-        } else if key.starts_with(crate::devdocs::PREFIX) {
-            use crate::config::{enabled, Service};
-            if enabled(Service::Devdocs) {
-                return Scope::Devdocs;
+            Some(crate::address::Address::Docs(_)) => {
+                use crate::config::{enabled, Service};
+                if enabled(Service::Devdocs) {
+                    return Scope::Devdocs;
+                }
             }
-        } else if let Some(url) = key.strip_prefix(crate::feed::PREFIX) {
-            use crate::config::{enabled, Service};
-            if enabled(Service::HackerNews) && matches!(crate::news::site_of(url), Some(crate::news::Site::Hn(_))) {
-                return Scope::HackerNews;
+            Some(crate::address::Address::Feed(url)) => {
+                use crate::config::{enabled, Service};
+                if enabled(Service::HackerNews) && matches!(crate::news::site_of(&url), Some(crate::news::Site::Hn(_)))
+                {
+                    return Scope::HackerNews;
+                }
             }
+            _ => {}
         }
         self.start_scope()
     }
@@ -363,10 +369,9 @@ impl App {
     /// Wikipedia book, otherwise `config.language` (defaults to "en").
     fn wiki_search_lang(&self) -> String {
         let key = self.book.source.key();
-        if let Some(rest) = key.strip_prefix(crate::wikipedia::PREFIX) {
-            // rest is like "fr" or "en"
-            if !rest.is_empty() && rest.len() <= 3 {
-                return rest.to_string();
+        if let Ok(crate::address::Address::Wikipedia { lang, .. }) = crate::address::Address::parse(&key) {
+            if !lang.is_empty() && lang.len() <= 3 {
+                return lang;
             }
         }
         // Fall back to "en" (a `language` config key could override this in the future)

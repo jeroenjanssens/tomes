@@ -25,7 +25,7 @@ impl App {
             "refresh" => self.refresh_book(),
             "reload" => self.reload_config(),
             "info" if !arg.is_empty() => {
-                self.open_book(&format!("{}{arg}", crate::info::PREFIX));
+                self.open_book(&crate::address::Address::InfoManuals(Some(arg.to_string())).to_string());
             }
             "info" => {
                 let b = &self.book;
@@ -52,7 +52,7 @@ impl App {
                 self.open_man(&spec);
             }
             "man" => {
-                self.open_book(crate::man::PREFIX);
+                self.open_book(&crate::address::Address::Man(None).to_string());
             }
             "save" | "w" | "write" => self.save_page(arg),
             "settings" => self.save_settings(),
@@ -73,10 +73,18 @@ impl App {
                 self.open_book("https://lobste.rs/");
             }
             "arxiv" if !arg.is_empty() => {
-                self.open_book(&format!("{}{}", crate::arxiv::PREFIX, arg.trim()));
+                self.open_book(&crate::address::Address::Arxiv(arg.trim().to_string()).to_string());
             }
             "wikipedia" | "wp" | "wiki" if !arg.is_empty() => {
-                self.open_book(&format!("{}{}", crate::wikipedia::PREFIX, arg.trim()));
+                // wikipedia:en:TITLE opens the English article; a user may
+                // include a language prefix like "fr:Paris".
+                let (lang, title) = match arg.trim().split_once(':') {
+                    Some((l, t)) if l.len() <= 3 && l.chars().all(|c| c.is_ascii_lowercase()) => {
+                        (l.to_string(), t.to_string())
+                    }
+                    _ => ("en".to_string(), arg.trim().to_string()),
+                };
+                self.open_book(&crate::address::Address::Wikipedia { lang, title }.to_string());
             }
             "doc" | "docs" if arg == "version" => {
                 self.open_doc_version_picker();
@@ -105,7 +113,7 @@ impl App {
                 self.open_tldr(arg);
             }
             "tldr" => {
-                self.open_book(crate::tldr::PREFIX);
+                self.open_book(&crate::address::Address::Tldr(None).to_string());
             }
             "tool" => match self.book.tool(arg) {
                 Some((href, anchor)) => {
@@ -245,7 +253,7 @@ impl App {
             "sidebar" | "outline" => self.action(Action::ToggleSidebar, None),
             // `:help rg`: its --help; `:help` alone: the keys
             "help" | "h" if !arg.is_empty() => {
-                self.open_book(&format!("{}{}", crate::cmdhelp::PREFIX, arg.trim()));
+                self.open_book(&crate::address::Address::Help(arg.trim().to_string()).to_string());
             }
             "help" | "h" | "keys" => self.mode = Mode::Help { scroll: 0 },
             "history" => self.open_history_picker(),

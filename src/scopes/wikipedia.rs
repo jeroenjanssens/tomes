@@ -45,9 +45,12 @@ pub fn parse(data: &[u8], lang: &str) -> Vec<PickItem> {
             // The article's encoded title for the Wikipedia source
             let page_name = encode_title(&title);
             // Location to open: wikipedia:{lang}:{title}
-            let location = format!("{}{}:{}", crate::wikipedia::PREFIX, lang, title);
+            let location =
+                crate::address::Address::Wikipedia { lang: lang.to_string(), title: title.clone() }.to_string();
             // Key of the Wikipedia source for this language
-            let key = format!("{}{}", crate::wikipedia::PREFIX, lang);
+            let key = crate::address::Address::Wikipedia { lang: lang.to_string(), title: String::new() }
+                .key()
+                .unwrap_or_default();
             Some(PickItem {
                 icon: "📄".to_string(),
                 text: title.clone(),
