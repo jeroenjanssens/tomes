@@ -1,5 +1,5 @@
 # The complete default configuration of tomes, as worked out on 2026-12-03
-# (PLAN.md, F). Everything before [style] exists today; [style] and the
+# (notes/plan-0.3-library.md, F). Everything before [style] exists today; [style] and the
 # colors/scheme keys are planned. This becomes assets/style.toml.
 #
 # Two new kinds of color values: "mix:6" (6% from the background to the text

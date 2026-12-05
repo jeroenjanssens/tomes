@@ -7,16 +7,18 @@ Website: https://tomes.jeroenjanssens.com (Great Docs, in `docs/`).
 
 ## Current work
 
-**[PLAN.md](PLAN.md)** is the plan for 0.3.0–0.5.0 (a library with
-`books.toml`, color schemes, styles and presets, EPUB, search across books,
-man pages, Texinfo, math). Work through its steps in order (section "1.
-Steps"); step 1 is `books.toml`. Update the plan's status line, and note
-there what turned out differently, as `notes/plan-0.2-formats.md` does.
+**[PLAN.md](PLAN.md)** is the plan after 0.3.0: discussions as threads
+(Hacker News), feeds next to newsboat, `library.toml`, search with scopes
+(section to Wikipedia), going back, code block labels, the outline with
+the keyboard. Work through its steps in order (section "1. Steps"); step 1
+is code block labels. Update the plan's status line, and note there what
+turned out differently, as `notes/plan-0.2-formats.md` and
+`notes/plan-0.3-library.md` (the previous plans) do.
 
 - `notes/default-config.toml`: the complete default configuration with
   every planned style key; its `[style]` becomes `assets/style.toml`.
 - `notes/related-tools.md`: how tomes differs from epy, glow, w3m, info,
-  Dash, …; becomes a page on the website (PLAN.md, J).
+  Dash, …; becomes a page on the website (notes/plan-0.3-library.md, J).
 - quarto-term (whose 29 color schemes tomes will use) is at
   `~/repos/mine/quarto-term`; the schemes are
   `_extensions/term/themes/*.css`.
@@ -57,8 +59,8 @@ docs/build.sh                  # the website, into docs/_site (commit it)
 ## Rules
 
 - **Behavior that shouldn't change, doesn't**: for refactors (like the
-  styles' steps in PLAN.md, F.5), take a snapshot before and after; they must
-  be identical. Say so in the commit message.
+  styles' steps in notes/plan-0.3-library.md, F.5), take a snapshot before
+  and after; they must be identical. Say so in the commit message.
 - **Test and commit early and often**: each step of the plan ends with
   `cargo test`, `cargo fmt`, clippy clean for new code, and a commit. Try new
   formats on real books too (`tomes -b URL toc`, `tomes -b URL cat N`).
