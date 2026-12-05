@@ -329,3 +329,43 @@ before and after are identical, all tests pass.
   refresh (`app/books.rs`'s `:refresh`, `cli.rs`'s `--refresh`) pass
   `OpenOptions { refresh: true }` directly.
 - Snapshots before and after identical; all tests pass; clippy clean.
+
+---
+
+## PLAN.md G.1 done (2026-12-05)
+
+**Generated pages made as model, without an HTML round-trip.**
+
+Previously, sources that generated their own pages (feeds, discussions,
+unread river, starred list) built HTML strings and fed them through
+`formats::parse_page`.  G.1 adds a second path: `Source::page(&self, path)
+-> Option<Page>` alongside `read()`.  `Book::page()`, `Book::open_following()`,
+and `Book::load_all()` check `source.page()` first; `read()` is the fallback.
+
+**`src/model/build.rs`** — new `PageBuilder` for constructing pages block by
+block.  Key methods: `h(level, text)`, `para(runs)`, `rule()`, `list(ordered,
+items)`, `push(block)`, `link/internal/external(&mut self) -> usize` to
+register links and get back an index for `Run.link`, and
+`append_page(page: Page)` which remaps all link indices from the absorbed page
+into the builder's growing link table.  Helper free functions: `linked(text,
+idx)`, `dim(text)`, `code_run(text)`.
+
+**Discussions** — `news::discussion_html()` removed.  `discussion_blocks()`
+builds `Block::Comment` trees directly from `Vec<Comment>`.  The JSON cache
+(`.json` files, `serde_json` for `Vec<Comment>`) replaces the old HTML cache.
+The `tomes-comment` class and `tomes_comment()` in `formats/html.rs` are
+gone.  `news::html_to_page(html)` converts the comment *body* HTML (from the
+site) into a `Page`, used by `comment_block()`.
+
+**Feeds** — `FeedSource::item_page()`, `UnreadSource::page()`, and
+`StarredSource::page()` build items via `PageBuilder`.  Index pages
+(`index.html`, `list/X.html`) still use HTML so `book_info` / format
+detection work normally.  `full/X.html` pages are still fetched from the web.
+
+**G.3** — two tests compare the new path against the expected output.
+`g3_feed_item_model_matches_html_path` reconstructs the old HTML string in
+the test and compares text with the model page; both are identical.
+`g3_discussion_page_has_expected_content` checks all expected comment
+headings, body text, and guide characters against the model page.
+
+Snapshots before and after identical; all 265 tests pass; clippy clean.
