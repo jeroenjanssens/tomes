@@ -1599,11 +1599,8 @@ fn feed_item_old_html(it: &crate::feed::Item, feed_title: &str) -> String {
             esc(&d[..d.len().min(10)])
         ));
     }
-    let body_html = it
-        .link
-        .as_deref()
-        .map(|l| crate::feed::absolute_links(&it.html, l))
-        .unwrap_or_else(|| it.html.clone());
+    let body_html =
+        it.link.as_deref().map(|l| crate::feed::absolute_links(&it.html, l)).unwrap_or_else(|| it.html.clone());
     let mut body = body_html;
     if let Some(l) = &it.link {
         body.push_str(&format!(
@@ -1622,8 +1619,7 @@ fn feed_item_old_html(it: &crate::feed::Item, feed_title: &str) -> String {
 fn g3_feed_item_model_matches_html_path() {
     // Build the "Gaia & the Milky Way" item both ways and compare visible text.
     let data = feed_fixture("rss.xml");
-    let source =
-        crate::feed::FeedSource::from_bytes("https://example.org/science/rss", &data).unwrap();
+    let source = crate::feed::FeedSource::from_bytes("https://example.org/science/rss", &data).unwrap();
     let feed = crate::feed::parse(&data).unwrap();
     let gaia = &feed.items[1]; // "Gaia & the Milky Way"
     let path = format!("items/{}.html", crate::feed::page_id(&gaia.id));

@@ -19,10 +19,10 @@ fn agent() -> &'static ureq::Agent {
             // DevDocs' Rust docs are ~70 MB and need several minutes on slow
             // connections.
             .timeout_global(Some(Duration::from_secs(600)))
-            // Short per-read timeout so the read loop can check the cancel token
-            // between reads. Without this, a blocked read (server holds the body)
-            // cannot be interrupted even if the token is set.
-            .timeout_per_read(Some(Duration::from_millis(200)))
+            // A connection that sends nothing for this long has stalled. (It
+            // covers every read, the response's headers and TLS too: short,
+            // it would fail every server that's slow to answer.)
+            .timeout_per_read(Some(Duration::from_secs(30)))
             .user_agent(concat!("tomes/", env!("CARGO_PKG_VERSION"), " (a terminal reader)"))
             .build()
             .into()
@@ -57,19 +57,7 @@ pub fn get(url: &str, cancel: &Cancel) -> anyhow::Result<Vec<u8>> {
         match reader.read(&mut buf) {
             Ok(0) => break,
             Ok(n) => out.extend_from_slice(&buf[..n]),
-            Err(e) => {
-                // timeout_per_read fires ureq::Error::Timeout(PerRead), which
-                // reaches us as io::Error { kind: Other, inner: ureq::Error }.
-                // Treat it as a retry point: check cancel and loop.
-                let is_per_read_timeout = e
-                    .get_ref()
-                    .and_then(|x| x.downcast_ref::<ureq::Error>())
-                    .is_some_and(|ue| matches!(ue, ureq::Error::Timeout(ureq::Timeout::PerRead)));
-                if is_per_read_timeout {
-                    continue;
-                }
-                return Err(e.into());
-            }
+            Err(e) => return Err(e.into()),
         }
     }
     Ok(out)

@@ -202,25 +202,13 @@ fn streaming_slow_server() -> (String, Arc<AtomicBool>) {
                 let _ = stream.write_all(chunk_hdr);
                 let _ = stream.write_all(chunk_dat);
 
-                // Now hold the rest of the body — just wait until the client
-                // closes the connection (or a safety timeout)
-                stream.set_read_timeout(Some(Duration::from_millis(20))).ok();
-                let mut tmp = [0u8; 1];
+                // Then the rest, slowly (a byte every 100 ms, as a slow
+                // download), until the client goes away (writing fails)
                 let start = std::time::Instant::now();
                 let client_closed = loop {
-                    match stream.read(&mut tmp) {
-                        Ok(0) => break true,
-                        Err(e)
-                            if matches!(
-                                e.kind(),
-                                std::io::ErrorKind::ConnectionReset | std::io::ErrorKind::BrokenPipe
-                            ) =>
-                        {
-                            break true;
-                        }
-                        Err(e) if matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) => {
-                        }
-                        _ => {}
+                    std::thread::sleep(Duration::from_millis(100));
+                    if stream.write_all(b"1\r\nx\r\n").and_then(|_| stream.flush()).is_err() {
+                        break true;
                     }
                     if start.elapsed() > Duration::from_secs(15) {
                         break false;
@@ -238,10 +226,9 @@ fn streaming_slow_server() -> (String, Arc<AtomicBool>) {
 /// When Esc cancels a slow download, the HTTP connection is actually closed
 /// so the server sees the peer disconnect (the download stops, not just hides).
 ///
-/// The server sends HTTP headers immediately (so `call()` returns and body
-/// reading starts), then holds the body. When the cancel token is set by Esc,
-/// `net::get` returns an error between chunks, the `BodyReader` is dropped,
-/// and the TCP socket is closed. The server detects this as a connection close.
+/// The server sends its headers at once, then the body slowly. When Esc
+/// cancels, `net::get` stops between chunks, the reader is dropped, and the
+/// connection closes: the server's next write fails.
 #[test]
 fn esc_closes_the_connection() {
     let home = TestHome::new("esc-close");
