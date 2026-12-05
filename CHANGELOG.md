@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Scripts as feeds**: `url = "exec:~/bin/myfeed"` in a `[[feed]]` entry
+  runs the script and treats its stdout as the feed (RSS, Atom, or JSON
+  Feed). The output is cached like a fetched feed (refreshed after an
+  hour or with `g r`); if the script fails, the cached copy is used.
+
 - **Feed filters**: `ignore = ["title:Sponsored", "author:bot"]` in a
   `[[feed]]` entry hides matching items from that feed; `[feeds] ignore =
   [...]` in `config.toml` applies to all feeds. Patterns: `title:word`,

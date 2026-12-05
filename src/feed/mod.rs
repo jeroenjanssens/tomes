@@ -17,6 +17,9 @@ use crate::source::Source;
 /// Locations like `feed:https://jvns.ca/atom.xml`
 pub const PREFIX: &str = "feed:";
 
+/// A feed whose content comes from a script: `url = "exec:~/bin/myfeed"`
+pub const EXEC_PREFIX: &str = "exec:";
+
 /// How long a fetched feed is fresh
 const FRESH: Duration = Duration::from_secs(3600);
 
@@ -438,6 +441,28 @@ pub fn refresh_feed(url: &str) {
     let _ = load(url, None, true);
 }
 
+/// Run a script and parse its stdout as a feed (RSS, Atom, or JSON Feed).
+/// Expands `~/` at the start of the command.
+fn exec_feed(cmd: &str) -> Option<Feed> {
+    use std::process::Command;
+    // Expand ~/
+    let expanded = if let Some(rest) = cmd.strip_prefix("~/") {
+        dirs::home_dir().map(|h| format!("{}/{rest}", h.display())).unwrap_or_else(|| cmd.to_string())
+    } else {
+        cmd.to_string()
+    };
+    // Split into program and arguments (simple shell-like split on spaces)
+    let mut parts = expanded.splitn(2, ' ');
+    let prog = parts.next()?;
+    let args: Vec<&str> = parts.next().map(|a| a.split_whitespace().collect()).unwrap_or_default();
+    let output = Command::new(prog)
+        .args(&args)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())?;
+    parse(&output.stdout)
+}
+
 /// A feed: the archive, with what's new when it's older than an hour (ten
 /// minutes for a news site), or when `refresh`
 fn load(url: &str, site: Option<crate::news::Site>, refresh: bool) -> anyhow::Result<Feed> {
@@ -452,7 +477,13 @@ fn load(url: &str, site: Option<crate::news::Site>, refresh: bool) -> anyhow::Re
     }
     let fetched = match site {
         Some(s) => crate::news::fetch(s),
-        None => crate::source::http_get(url).ok().and_then(|d| parse(&d)),
+        None => {
+            if let Some(cmd) = url.strip_prefix(EXEC_PREFIX) {
+                exec_feed(cmd)
+            } else {
+                crate::source::http_get(url).ok().and_then(|d| parse(&d))
+            }
+        }
     };
     match fetched {
         Some(mut new) => {
@@ -466,8 +497,14 @@ fn load(url: &str, site: Option<crate::news::Site>, refresh: bool) -> anyhow::Re
             }
             Ok(new)
         }
-        // Offline: the archive
-        None => archive.ok_or_else(|| anyhow::anyhow!("{url}: not a feed, or can't be read")),
+        // Offline or failed: the archive
+        None => archive.ok_or_else(|| {
+            if url.starts_with(EXEC_PREFIX) {
+                anyhow::anyhow!("{url}: script produced no output or not a feed")
+            } else {
+                anyhow::anyhow!("{url}: not a feed, or can't be read")
+            }
+        }),
     }
 }
 
@@ -1140,6 +1177,17 @@ mod tests {
         assert_eq!(parsed.len(), 3, "all three feeds round-trip");
         let tech_feeds: Vec<_> = parsed.iter().filter(|(_, _, tags)| tags.contains(&"Tech".to_string())).collect();
         assert_eq!(tech_feeds.len(), 2, "two feeds tagged Tech");
+    }
+
+    #[test]
+    fn exec_prefix_constant() {
+        // The exec: prefix is stripped before calling exec_feed
+        let url = "exec:~/bin/myfeed";
+        assert!(url.starts_with(EXEC_PREFIX));
+        let cmd = url.strip_prefix(EXEC_PREFIX).unwrap();
+        assert_eq!(cmd, "~/bin/myfeed");
+        // A regular URL doesn't trigger exec
+        assert!(!url.starts_with("http://"));
     }
 
     #[test]

@@ -223,6 +223,17 @@ feeds tagged TAG.
 Vim-style marks, so the key is `g s`). A "Starred" book appears at the top
 of the Feeds tab, below "All unread". `feeds:starred` opens it directly.
 
+**Script feeds**: `url = "exec:~/bin/myfeed"` runs the script and uses its
+stdout as the feed (RSS, Atom, or JSON Feed). The output is cached like any
+fetched feed (refreshed after an hour, or with `g r`). If the script fails,
+the most recent cached copy is shown.
+
+```toml
+[[feed]]
+title = "My custom feed"
+url = "exec:~/bin/myfeed --format=rss"
+```
+
 **Filtering**: `ignore = [...]` in a `[[feed]]` entry hides matching items
 from that feed. `[feeds] ignore = [...]` in `config.toml` applies to all
 feeds. Patterns: `title:word`, `author:name`, `link:domain`, or plain text
