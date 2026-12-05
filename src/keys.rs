@@ -60,21 +60,21 @@ actions! {
     SearchNext => "search-next", "Next match";
     SearchPrev => "search-prev", "Previous match";
     SearchWord => "search-word", "Search the word under the cursor";
-    Find => "find", "Search the whole book";
-    FindAll => "find-all", "Search all your books (the ones that open offline)";
+    Find => "find", "Search: the book first, Ctrl-r for the section, page, library, or the web";
+    FindAll => "find-all", "Search your library (the books that open offline, and your feeds)";
     FindWikipedia => "find-wikipedia", "Search Wikipedia";
     ManPage => "man-page", "The man page of a command on this line";
     ManPages => "man-pages", "Pick a man page";
     Refresh => "refresh", "Fetch the book (a feed, Hacker News, a book on the web) again now";
-    RefreshAllFeeds => "refresh-all-feeds", "Fetch all feeds again now (gR)";
-    MarkUnread => "mark-unread", "Mark this feed item unread (gu)";
-    MarkFeedRead => "mark-feed-read", "Mark the whole feed read, or unread if all are already read (gU)";
-    MarkAllFeedsRead => "mark-all-feeds-read", "Mark all feeds read (ga)";
-    HideReadItems => "hide-read-items", "Hide or show read items in this feed (gh)";
-    StarItem => "star-item", "Star or unstar this feed item (g s)";
+    RefreshAllFeeds => "refresh-all-feeds", "Fetch all your feeds again now";
+    MarkUnread => "mark-unread", "Mark this feed item unread";
+    MarkFeedRead => "mark-feed-read", "Mark the whole feed read, or unread if all are already read";
+    MarkAllFeedsRead => "mark-all-feeds-read", "Mark all your feeds read";
+    HideReadItems => "hide-read-items", "Hide or show the items you've read in feeds";
+    StarItem => "star-item", "Star or unstar this feed item";
     FullArticle => "full-article", "A feed item's full article, from its page on the web (and back)";
     DocLookup => "doc-lookup", "Look up a word on this line in the API docs (DevDocs) that fit";
-    DocVersion => "doc-version", "Pick a version of this API doc (g v)";
+    DocVersion => "doc-version", "Another version of this API doc, at the same page";
     Tldr => "tldr", "The tldr page of a command on this line: its common uses";
     Chapters => "chapters", "Pick a chapter";
     OpenBook => "open-book", "The library: your books, free books, or a URL or a path";
@@ -91,14 +91,14 @@ actions! {
     Peek => "peek", "Show the footnote or reference at the cursor";
     NextLink => "next-link", "Select the next link";
     PrevLink => "prev-link", "Select the previous link";
-    FoldToggle => "fold-toggle", "Fold or unfold";
-    FoldOpen => "fold-open", "Unfold";
-    FoldClose => "fold-close", "Fold";
-    FoldAll => "fold-all", "Fold all sections";
+    FoldToggle => "fold-toggle", "Fold or unfold the section, comment, table, or block at the cursor";
+    FoldOpen => "fold-open", "Unfold the section, comment, table, or block at the cursor";
+    FoldClose => "fold-close", "Fold the section, comment, table, or block at the cursor";
+    FoldAll => "fold-all", "Fold all sections, comments, and tables";
     UnfoldAll => "unfold-all", "Unfold everything";
-    Back => "back", "Go back (jump list and books)";
-    Forward => "forward", "Go forward";
-    History => "history", "Browse the navigation history";
+    Back => "back", "Back to where you were: in this book, another one, or the library";
+    Forward => "forward", "Forward again, after going back";
+    History => "history", "Where you have been, to go back to any of it";
     SetMark => "set-mark", "Set a mark (m + letter)";
     GotoMark => "goto-mark", "Go to a mark (' + letter)";
     Bookmark => "bookmark", "Bookmark this place";
@@ -113,7 +113,7 @@ actions! {
     ToggleSidebar => "toggle-sidebar", "Show or hide the outline";
     FocusSidebar => "focus-sidebar", "Move to the outline";
     ToggleTerminal => "toggle-terminal", "Show or hide the terminal";
-    FocusTerminal => "focus-terminal", "Move to the terminal";
+    FocusTerminal => "focus-terminal", "Move to the terminal (starts one if there is none)";
     ToggleColors => "toggle-colors", "Colors: the terminal's, the book's, or a scheme";
     ToggleDark => "toggle-dark", "Light or dark";
     PickScheme => "pick-scheme", "Pick a color scheme (previewed as you move)";
@@ -134,7 +134,7 @@ actions! {
     CommentParent => "comment-parent", "Go to the parent comment";
     CommentNext => "comment-next", "Next comment at the same level";
     CommentPrev => "comment-prev", "Previous comment at the same level";
-    CommentRoot => "comment-root", "Go to the root of this thread";
+    CommentRoot => "comment-root", "Go to the start of this thread";
 }
 
 pub fn key_token(k: &KeyEvent) -> String {

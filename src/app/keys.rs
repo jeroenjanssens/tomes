@@ -227,24 +227,7 @@ impl App {
         if self.pending.first().is_some_and(|p| p == "ctrl-w") {
             self.pending.clear();
             self.which_key_start = None;
-            match tok.as_str() {
-                "." => {
-                    if let Some(t) = self.term.as_mut() {
-                        t.write(&[23]);
-                    }
-                }
-                "c" | "q" => {
-                    if let Some(t) = self.term.as_mut() {
-                        t.kill();
-                    }
-                    self.term_visible = false;
-                    self.focus = Focus::Text;
-                }
-                "h" | "left" => {
-                    self.focus = if self.outline.is_visible() { Focus::Sidebar } else { Focus::Text };
-                }
-                _ => self.focus = Focus::Text,
-            }
+            self.pane_step(PaneStep::after_ctrl_w(CTRL_W_IN_TERMINAL, &tok));
             return;
         }
         if tok == "ctrl-w" {
@@ -473,13 +456,7 @@ impl App {
         if self.focus == Focus::Sidebar && self.pending.first().is_some_and(|p| p == "ctrl-w") {
             self.pending.clear();
             self.which_key_start = None;
-            match tok.as_str() {
-                "j" | "l" | "w" | "ctrl-w" | "right" | "down" => {
-                    self.focus =
-                        if self.term_visible && tok != "l" && tok != "right" { Focus::Terminal } else { Focus::Text }
-                }
-                _ => self.focus = Focus::Text,
-            }
+            self.pane_step(PaneStep::after_ctrl_w(CTRL_W_IN_OUTLINE, &tok));
             return;
         }
         if tok == "esc" {
@@ -1263,28 +1240,99 @@ impl App {
     /// so the panel always matches what will actually happen.
     pub(crate) fn which_key_entries(&self) -> Vec<(String, crate::keys::Continuation)> {
         use crate::keys::Continuation;
-        // Sidebar: ctrl-w leads to focus changes
-        if self.focus == Focus::Sidebar && self.pending.first().is_some_and(|p| p == "ctrl-w") {
-            // j/w/Ctrl-w/↓ go to the terminal when it's visible, otherwise text
-            let to_right = if self.term_visible { "go to terminal" } else { "go to text" };
-            return vec![
-                ("w".to_string(), Continuation::Label(to_right)),
-                ("j".to_string(), Continuation::Label(to_right)),
-                ("↓".to_string(), Continuation::Label(to_right)),
-                ("l".to_string(), Continuation::Label("go to text")),
-                ("→".to_string(), Continuation::Label("go to text")),
-            ];
-        }
-        // Terminal: ctrl-w either sends the byte, closes, or changes focus
-        if self.focus == Focus::Terminal && self.pending.first().is_some_and(|p| p == "ctrl-w") {
-            return vec![
-                (".".to_string(), Continuation::Label("send Ctrl-w to terminal")),
-                ("c".to_string(), Continuation::Label("close terminal")),
-                ("q".to_string(), Continuation::Label("close terminal")),
-                ("h".to_string(), Continuation::Label("go to outline or text")),
-                ("←".to_string(), Continuation::Label("go to outline or text")),
-            ];
+        // In the outline and the terminal, Ctrl-w's keys are their own
+        let table = match self.focus {
+            Focus::Sidebar => Some(CTRL_W_IN_OUTLINE),
+            Focus::Terminal => Some(CTRL_W_IN_TERMINAL),
+            Focus::Text => None,
+        };
+        if let Some(table) = table.filter(|_| self.pending.first().is_some_and(|p| p == "ctrl-w")) {
+            return table
+                .iter()
+                .map(|(key, step)| {
+                    let label = step.label(self.term_visible, self.outline.is_visible());
+                    (crate::keys::pretty_token(key), Continuation::Label(label))
+                })
+                .collect();
         }
         self.keymap.continuations(&self.pending)
+    }
+}
+
+/// What a key after Ctrl-w does in the outline or in the terminal: the
+/// handlers and the which-key panel both read these tables
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum PaneStep {
+    /// To the text
+    Text,
+    /// To the terminal when it's shown, else the text
+    TerminalOrText,
+    /// To the outline when it's shown, else the text
+    OutlineOrText,
+    /// Ctrl-w itself, to the program in the terminal
+    SendCtrlW,
+    CloseTerminal,
+}
+
+/// Ctrl-w in the outline (any other key: to the text)
+pub(crate) const CTRL_W_IN_OUTLINE: &[(&str, PaneStep)] = &[
+    ("l", PaneStep::Text),
+    ("right", PaneStep::Text),
+    ("j", PaneStep::TerminalOrText),
+    ("down", PaneStep::TerminalOrText),
+    ("w", PaneStep::TerminalOrText),
+    ("ctrl-w", PaneStep::TerminalOrText),
+];
+
+/// Ctrl-w in the terminal (any other key: to the text)
+pub(crate) const CTRL_W_IN_TERMINAL: &[(&str, PaneStep)] = &[
+    ("h", PaneStep::OutlineOrText),
+    ("left", PaneStep::OutlineOrText),
+    (".", PaneStep::SendCtrlW),
+    ("c", PaneStep::CloseTerminal),
+    ("q", PaneStep::CloseTerminal),
+];
+
+impl PaneStep {
+    fn after_ctrl_w(table: &[(&str, PaneStep)], tok: &str) -> PaneStep {
+        table.iter().find(|(k, _)| *k == tok).map_or(PaneStep::Text, |(_, s)| *s)
+    }
+
+    pub(crate) fn label(self, term_visible: bool, outline_visible: bool) -> &'static str {
+        match self {
+            PaneStep::Text => "go to the text",
+            PaneStep::TerminalOrText if term_visible => "go to the terminal",
+            PaneStep::TerminalOrText => "go to the text",
+            PaneStep::OutlineOrText if outline_visible => "go to the outline",
+            PaneStep::OutlineOrText => "go to the text",
+            PaneStep::SendCtrlW => "Ctrl-w to the terminal's program",
+            PaneStep::CloseTerminal => "close the terminal",
+        }
+    }
+}
+
+impl App {
+    fn pane_step(&mut self, step: PaneStep) {
+        match step {
+            PaneStep::Text => self.focus = Focus::Text,
+            PaneStep::TerminalOrText => {
+                self.focus = if self.term_visible { Focus::Terminal } else { Focus::Text };
+            }
+            PaneStep::OutlineOrText => {
+                self.focus = if self.outline.is_visible() { Focus::Sidebar } else { Focus::Text };
+            }
+            PaneStep::SendCtrlW => {
+                if let Some(t) = self.term.as_mut() {
+                    t.write(&[23]);
+                }
+            }
+            PaneStep::CloseTerminal => {
+                if let Some(t) = self.term.as_mut() {
+                    t.kill();
+                }
+                self.term_visible = false;
+                self.focus = Focus::Text;
+            }
+        }
     }
 }
