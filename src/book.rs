@@ -154,14 +154,11 @@ impl Book {
     }
 
     pub fn load_all<T: Send + 'static>(&self, tx: Sender<T>, wrap: impl Fn(Arc<Page>) -> T + Send + 'static) {
-        let todo: Vec<String> = self
-            .order
-            .iter()
-            // preload: too many pages (man, tldr) would slow the index down
-            // is_fast: skip pages not yet cached — navigation fetches them on demand
-            .filter(|h| !self.parsed.contains_key(*h) && self.source.preload(h) && self.source.is_fast(h))
-            .cloned()
-            .collect();
+        // Every page, also from the web (on this thread: search, the outline,
+        // and reading offline later need them); not where there are too many
+        // (man, tldr: `preload`)
+        let todo: Vec<String> =
+            self.order.iter().filter(|h| !self.parsed.contains_key(*h) && self.source.preload(h)).cloned().collect();
         let source = self.source.clone();
         let format = self.format;
         std::thread::spawn(move || {

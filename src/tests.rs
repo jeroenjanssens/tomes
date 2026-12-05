@@ -4402,3 +4402,12 @@ mod page_loading {
         assert!(s.is_fast("chapter_1.html"));
     }
 }
+
+#[test]
+fn the_popup_names_the_article_not_its_book() {
+    let mut app = reader("tests/fixtures/mdbook/book", "index.html", 82);
+    let st = app.state.books.entry("wikipedia:en".into()).or_default();
+    st.title = Some("Wikipedia".into());
+    assert_eq!(app.name_of("wikipedia:Netherlands"), "Netherlands");
+    assert_eq!(app.name_of("wikipedia:fr:Tour_Eiffel"), "Tour Eiffel");
+}

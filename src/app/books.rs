@@ -53,6 +53,20 @@ impl App {
     /// What a book is called, before it's open: its title if it was read
     /// before or is in the list of books, otherwise from its address
     pub fn name_of(&self, location: &str) -> String {
+        // A page in a book of many (an article, a man page, a tldr page):
+        // its own name, not the book's ("Netherlands", not "Wikipedia")
+        use crate::address::Address;
+        if let Ok(
+            a @ (Address::Wikipedia { .. }
+            | Address::Man(Some(_))
+            | Address::Tldr(Some(_))
+            | Address::InfoManuals(Some(_))
+            | Address::Help(_)
+            | Address::Arxiv(_)),
+        ) = Address::parse(location)
+        {
+            return a.describe();
+        }
         let built_in = crate::source::built_in().filter(|b| location == b.key || location == b.url);
         let key = match &built_in {
             Some(b) => Some(b.key.to_string()),

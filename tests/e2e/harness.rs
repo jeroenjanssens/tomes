@@ -54,8 +54,16 @@ pub struct Reader {
 impl Reader {
     /// Start the program in a new pty with `TOMES_HOME` from `home`.
     pub fn start(home: &Path, args: &[&str]) -> Reader {
-        let pair = native_pty_system()
-            .openpty(PtySize { rows: ROWS, cols: COLS, pixel_width: 0, pixel_height: 0 })
+        // (Opening a pty can fail for a moment when many are open at once:
+        // tests in parallel, next to other programs' terminals)
+        let size = PtySize { rows: ROWS, cols: COLS, pixel_width: 0, pixel_height: 0 };
+        let pair = (0..20)
+            .find_map(|i| {
+                native_pty_system().openpty(size).ok().or_else(|| {
+                    std::thread::sleep(Duration::from_millis(50 * (i + 1)));
+                    None
+                })
+            })
             .expect("open a pty");
         let mut cmd = CommandBuilder::new(env!("CARGO_BIN_EXE_tomes"));
         cmd.args(args);
