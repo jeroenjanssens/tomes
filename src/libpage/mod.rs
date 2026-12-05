@@ -108,6 +108,21 @@ fn page_label(page: &str) -> Option<String> {
     })
 }
 
+/// How many of a feed's items you haven't read, and how many it has
+fn feed_unread(url: &str, key: &str, state: &State) -> Option<(usize, usize)> {
+    let (visited, marked) =
+        state.books.get(key).map(|b| (b.visited.clone(), b.unread_marked.clone())).unwrap_or_default();
+    crate::feed::unread(url, &visited, &marked)
+}
+
+/// "20 unread", or "all read"
+fn unread_label((unread, all): (usize, usize)) -> String {
+    match unread {
+        0 if all > 0 => "all read".to_string(),
+        n => format!("{n} unread"),
+    }
+}
+
 /// Keys of collections (and of their pages, as older versions saved them)
 fn is_collection(key: &str) -> bool {
     key == crate::info::PREFIX || key.starts_with(crate::man::PREFIX) || key.starts_with(crate::tldr::PREFIX)
@@ -441,21 +456,16 @@ impl Library {
                 .and_then(|k| state.books.get(k))
                 .map(|b| (b.visited.clone(), b.unread_marked.clone()))
                 .unwrap_or_default();
-            f.progress = crate::feed::unread(&f.entry.url, &visited, &unread_marked).map(|(n, all)| match n {
-                0 if all > 0 => "all read".to_string(),
-                n => format!("{n} unread"),
-            });
-            if let Some((n, _)) = crate::feed::unread(&f.entry.url, &visited, &unread_marked) {
-                total_unread += n;
-            }
+            let counts = crate::feed::unread(&f.entry.url, &visited, &unread_marked);
+            f.progress = counts.map(unread_label);
+            total_unread += counts.map_or(0, |(n, _)| n);
         }
         feeds.sort_by_key(|it| std::cmp::Reverse((it.current, it.opened)));
         // "All unread" river at the top (only when there are feeds)
         if !feeds.is_empty() {
             let all_unread_key = crate::feed::unread::UNREAD_PREFIX.to_string();
             let all_unread_loc = all_unread_key.clone();
-            let progress =
-                if total_unread == 0 { Some("all read".to_string()) } else { Some(format!("{total_unread} unread")) };
+            let progress = Some(unread_label((total_unread, total_unread.max(1))));
             let all_unread_it = Item {
                 entry: Entry {
                     title: "All unread".to_string(),
@@ -607,13 +617,20 @@ impl Library {
     pub fn update_feed_progress(&mut self, url: &str, state: &State, current: &str) {
         let key = format!("{}{url}", crate::feed::PREFIX);
         if let Some(f) = self.feeds.iter_mut().find(|f| f.key.as_deref() == Some(&key)) {
-            let (visited, unread_marked) =
-                state.books.get(&key).map(|b| (b.visited.clone(), b.unread_marked.clone())).unwrap_or_default();
-            f.progress = crate::feed::unread(url, &visited, &unread_marked).map(|(n, all)| match n {
-                0 if all > 0 => "all read".to_string(),
-                n => format!("{n} unread"),
-            });
+            f.progress = feed_unread(url, &key, state).map(unread_label);
             f.current = key == current;
+        }
+        // And the total in "All unread"
+        let river = crate::feed::unread::UNREAD_PREFIX;
+        let total: usize = self
+            .feeds
+            .iter()
+            .filter(|f| f.location != river)
+            .filter_map(|f| feed_unread(&f.entry.url, f.key.as_deref()?, state))
+            .map(|(n, _)| n)
+            .sum();
+        if let Some(r) = self.feeds.iter_mut().find(|f| f.location == river) {
+            r.progress = Some(unread_label((total, total.max(1))));
         }
     }
 
