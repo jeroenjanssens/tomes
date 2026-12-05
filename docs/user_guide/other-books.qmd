@@ -198,6 +198,7 @@ title = "The Guardian: Science"
 url = "https://www.theguardian.com/science/rss"
 full_text = true        # items open as their full article
 tags = ["news"]         # optional tags for filtering
+max_items = 200         # keep at most this many items (default 1 000)
 ```
 
 tomes fetches a feed again when it's more than an hour old; `gr` (or

@@ -103,6 +103,8 @@ pub struct Entry {
     pub description: Option<String>,
     /// A feed's items open as their full article
     pub full_text: Option<bool>,
+    /// Maximum items to keep for a feed (default 1 000)
+    pub max_items: Option<usize>,
     /// From your own `library.toml`
     #[serde(skip)]
     pub mine: bool,
@@ -153,6 +155,7 @@ struct FeedEntry {
     #[serde(default)]
     tags: Vec<String>,
     full_text: Option<bool>,
+    max_items: Option<usize>,
     description: Option<String>,
     cover: Option<String>,
 }
@@ -173,6 +176,7 @@ impl From<FeedEntry> for Entry {
             cover: f.cover,
             description: f.description,
             full_text: f.full_text,
+            max_items: f.max_items,
             mine: false,
         }
     }
@@ -496,5 +500,23 @@ format = "feed"
         assert_eq!(Kind::of_format("bookdown (GitBook)"), Some(Kind::Bookdown));
         assert_eq!(Kind::of_format("Jupyter Book"), Some(Kind::JupyterBook));
         assert_eq!(Kind::of_format("HTML"), None);
+    }
+
+    #[test]
+    fn feed_max_items_is_parsed() {
+        let list = parse(
+            r#"
+version = 2
+
+[[feed]]
+title = "Example"
+url = "https://example.com/feed"
+max_items = 50
+"#,
+            "test",
+        );
+        assert!(list.warnings.is_empty(), "{:?}", list.warnings);
+        assert_eq!(list.books.len(), 1);
+        assert_eq!(list.books[0].max_items, Some(50));
     }
 }

@@ -20,6 +20,7 @@ fn entry(title: String, authors: Vec<String>, url: String, cover: Option<String>
         cover,
         description: None,
         full_text: None,
+        max_items: None,
         mine: false,
     }
 }

@@ -11,6 +11,10 @@
   typing; results are cached for one day. `Ctrl-s` toggles HN Newest /
   Best. `tomes search --in SCOPE QUERY` prints results on the terminal
   (title, location, and excerpt, tab-separated when piped).
+- **Feed item limit**: `max_items = 200` in a `[[feed]]` entry caps how
+  many items tomes keeps for that feed (default 1 000). Useful for
+  high-volume feeds where old items pile up.
+
 - **OPML export**: `tomes feeds --export FILE.opml` (or `--export -` for
   stdout) writes your feeds as an OPML file with their tags as folders,
   for importing into another feed reader.

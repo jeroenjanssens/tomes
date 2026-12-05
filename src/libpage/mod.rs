@@ -330,6 +330,7 @@ impl Library {
                         cover: None,
                         description: None,
                         full_text: None,
+                        max_items: None,
                         mine: false,
                     });
                     it.built_in = built_in.as_ref().is_some_and(|bi| bi.key == location);
@@ -372,6 +373,7 @@ impl Library {
                 cover: None,
                 description: None,
                 full_text: None,
+                max_items: None,
                 mine: false,
             });
             it.key = Some(key.clone());
@@ -420,6 +422,7 @@ impl Library {
                 cover: None,
                 description: Some(about.into()),
                 full_text: None,
+                max_items: None,
                 mine: false,
             });
             it.key = Some(key.clone());
@@ -468,6 +471,7 @@ impl Library {
                     cover: None,
                     description: Some("All unread items from your feeds, newest first".to_string()),
                     full_text: None,
+                    max_items: None,
                     mine: false,
                 },
                 location: all_unread_loc,
@@ -523,6 +527,7 @@ impl Library {
                         cover: None,
                         description: Some(what.into()),
                         full_text: None,
+                        max_items: None,
                         mine: false,
                     },
                     location: location.into(),

@@ -472,6 +472,12 @@ impl FeedSource {
                 let _ = std::fs::remove_dir_all(d.join("comments"));
             }
         }
+        // Apply per-feed item limit (default 1 000); news sites use their own ordering, skip
+        if site.is_none() {
+            let max =
+                crate::library::books().0.iter().find(|e| e.url == url).and_then(|e| e.max_items).unwrap_or(1_000);
+            feed.items.truncate(max);
+        }
         // Pick up read state set by the app before opening this feed
         let (visited, unread_marked, hide_read) = crate::source::take_feed_state().unwrap_or_default();
         Ok(FeedSource { url, feed, dir, full_text, site, wanted, lists, visited, unread_marked, hide_read })
