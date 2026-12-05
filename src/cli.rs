@@ -604,36 +604,18 @@ fn run(profile: &Profile) -> Result<()> {
             return Ok(());
         }
         Some(Cmd::Search { query, limit, scope, .. })
-            if scope
-                .as_deref()
-                .map(|s| {
-                    matches!(
-                        s,
-                        "wikipedia"
-                            | "wiki"
-                            | "w"
-                            | "arxiv"
-                            | "a"
-                            | "devdocs"
-                            | "docs"
-                            | "d"
-                            | "hn"
-                            | "hackernews"
-                            | "h"
-                            | "ebooks"
-                            | "e"
-                    )
-                })
-                .unwrap_or(false) =>
+            if scope.as_deref().and_then(crate::app::search_picker::Scope::from_name).is_some_and(|s| s.is_far()) =>
         {
+            use crate::app::search_picker::Scope;
             let q = query.join(" ");
             let scope_name = scope.as_deref().unwrap_or("book");
-            let items = match scope_name {
-                "wikipedia" | "wiki" | "w" => crate::scopes::wikipedia::search("en", &q),
-                "arxiv" | "a" => crate::scopes::arxiv::search(&q),
-                "devdocs" | "docs" | "d" => crate::scopes::devdocs::search(&q),
-                "hn" | "hackernews" | "h" => crate::scopes::hn::search(&q, crate::scopes::hn::HnSort::Best),
-                "ebooks" | "e" => crate::scopes::ebooks::search(&q),
+            let sc = Scope::from_name(scope_name).unwrap();
+            let items = match sc {
+                Scope::Wikipedia => crate::scopes::wikipedia::search("en", &q),
+                Scope::Arxiv => crate::scopes::arxiv::search(&q),
+                Scope::Devdocs => crate::scopes::devdocs::search(&q),
+                Scope::HackerNews => crate::scopes::hn::search(&q, crate::scopes::hn::HnSort::Best),
+                Scope::Ebooks => crate::scopes::ebooks::search(&q),
                 _ => unreachable!(),
             };
             let display_limit = *limit;
