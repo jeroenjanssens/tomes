@@ -2,15 +2,6 @@
 
 ## Unreleased
 
-Internals:
-
-- **Smaller state file, saved less often**: `state.json` now has
-  `"version": 2`; the read/unread/starred sets are stored as sorted
-  lists (same JSON shape, no duplicates). The file is written at most
-  once every few seconds during reading, and always on quit, instead of
-  on every page turn. A file from a newer version of tomes is never
-  overwritten.
-
 Breaking changes:
 
 - **`library.toml` instead of `books.toml`**: your list next to
@@ -25,30 +16,30 @@ Breaking changes:
 
 The reader:
 
-- **Which-key hints**: after pressing a prefix key (`Space`, `g`, `z`,
-  `[`, `]`, `Ctrl-w`, or the first key of any multi-key binding), wait a
-  moment and a panel opens listing the keys that can follow, with what each
-  does. Groups — keys that are themselves prefixes — are shown in a
-  different color with `+name`. Press the next key to run the action,
-  `Backspace` to close and go back up a level, or `Esc` to cancel. Typing
-  fast runs the action without showing the panel. `which_key = false`
-  turns it off; `which_key_delay = 300` sets how long to wait (ms).
+- **Which-key**: press `Space` (or `g`, `z`, `[`, `]`, `Ctrl-w`) and wait,
+  and a panel lists the keys that can follow, with what they do (`+name`
+  for a group of keys). `Backspace` goes up a level, `Esc` closes it;
+  typing fast never shows it. `which_key = false` turns it off,
+  `which_key_delay` (300 ms) is the wait.
 - **It starts at once**, however long the book takes: a popup with a
   spinner says what's loading ("Loading Hacker News …"), and `Esc` stops
-  it. Opening a book from the library or with `:open` works the same way,
+  it (the download too). Opening a book from the library or with `:open` works the same way,
   and the reader keeps responding meanwhile. The library opens at once
   too.
 - `start = "library"` in the configuration: `tomes` without a book shows
   the library, instead of the book you read last.
 - **Going back**: `Backspace` goes back to whatever you looked at before,
-  in this book, another one, or the library; `Shift-Backspace` (or
-  `Ctrl-i`) goes forward. `g Backspace` (or `:history`) lists where you've
+  in this book, another one, or the library (also from the library);
+  `Shift-Backspace`, `Ctrl-i`, or `Alt-→` goes forward. `g Backspace` (or `:history`) lists where you've
   been.
 - **The outline**: `Space E` goes to it and back (`Space e` still shows
   and hides it), and so does a click in it; `/` there filters it, and
   `zM`/`zR` fold and open everything. It has a scrollbar on its edge when
   it's longer than the screen (drag it; drag the edge elsewhere to make
   it wider), and stays where you scrolled it.
+- `state.json` is version 2, smaller, and written every few seconds and
+  on quit instead of after every page; a file from a newer tomes isn't
+  overwritten.
 - Code blocks are labeled with their language, or not at all (not
   Jekyll's `highlighter-rouge`).
 - `:save` (or `:save FILE`) writes the page as Markdown.
@@ -110,6 +101,8 @@ Feeds:
 
 The library:
 
+- An address after `/` (`feeds:unread`, `man:ls`, a URL, a path) opens
+  it, instead of searching for it.
 - **Which sources you want**: `[sources]` in the configuration, with
   `include = [...]` (only these; new ones stay off) or `exclude = [...]`
   (all but these; new ones come on). One that's off isn't offered
