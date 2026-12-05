@@ -293,8 +293,8 @@ impl App {
             return;
         }
 
-        // `>` command palette (only in Book scope)
-        if query.starts_with('>') && scope == Scope::Book {
+        // `>` command palette (any scope)
+        if query.starts_with('>') {
             let q = query.trim_start_matches('>').to_string();
             let items = self.palette_items(&q);
             if let Mode::Picker(p) = &mut self.mode {
@@ -478,7 +478,7 @@ pub fn search_title(scope: Scope, hn_sort: crate::scopes::hn::HnSort) -> String 
         Scope::Section => " Search the section (#headings $code @tools !figures ^footnotes) · > commands ".into(),
         Scope::Page => " Search the page (#headings $code @tools !figures ^footnotes) · > commands ".into(),
         Scope::Book => " Search the book (#headings $code @tools !figures ^footnotes) · > commands ".into(),
-        Scope::Library => " Search your books (#headings $code @tools !figures ^footnotes) ".into(),
+        Scope::Library => " Search your books (#headings $code @tools !figures ^footnotes) · > commands ".into(),
         Scope::Wikipedia => " Wikipedia full-text search · Enter opens the article ".into(),
         Scope::Arxiv => " arXiv papers · Enter opens the paper ".into(),
         Scope::Devdocs => " DevDocs entries · Enter opens the doc ".into(),

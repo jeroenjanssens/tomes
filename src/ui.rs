@@ -1111,12 +1111,12 @@ impl App {
         let Mode::Picker(p) = &mut self.mode else { return };
         let area = picker_rect(&geo, p);
         let is_search = matches!(p.kind, PickerKind::Search { .. });
-        // `>`: the command palette (Book scope only)
-        let commands = matches!(p.kind, PickerKind::Search { scope: Scope::Book }) && p.input.starts_with('>');
+        // `>`: the command palette (any search scope)
+        let commands = is_search && p.input.starts_with('>');
         let footer = if p.kind == PickerKind::Toggles {
             " ↑↓ choose · Enter on/off · Esc close "
         } else if commands {
-            " ↑↓ choose · Enter run · without > it searches the book · Esc close "
+            " ↑↓ choose · Enter run · without > it searches · Esc close "
         } else if is_search {
             " ↑↓ choose · Enter go · Ctrl-r next scope · Esc close "
         } else {
@@ -1170,48 +1170,50 @@ impl App {
         put(buf, x, input_y, 1, "▏", base.fg(theme.accent()));
         let visible = App::filtered_items(p);
         let info = if is_search {
-            let scope = if let PickerKind::Search { scope } = p.kind { scope } else { Scope::Book };
-            match scope {
-                Scope::Library => {
-                    let progress = if lib_done < lib_total {
-                        format!("searching {lib_done} of {lib_total} books … ")
-                    } else {
-                        format!("{lib_books} books · ")
-                    };
-                    if p.input.trim().is_empty() {
-                        format!("{progress}type to search ")
-                    } else {
-                        format!("{progress}{} results ", visible.len())
-                    }
-                }
-                Scope::Book => {
-                    if commands {
-                        format!("{} commands ", visible.len())
-                    } else if p.input.trim().is_empty() {
-                        if loaded < total {
-                            format!("indexing {loaded}/{total} ")
+            if commands {
+                format!("{} commands ", visible.len())
+            } else {
+                let scope = if let PickerKind::Search { scope } = p.kind { scope } else { Scope::Book };
+                match scope {
+                    Scope::Library => {
+                        let progress = if lib_done < lib_total {
+                            format!("searching {lib_done} of {lib_total} books … ")
                         } else {
-                            "type to search ".to_string()
+                            format!("{lib_books} books · ")
+                        };
+                        if p.input.trim().is_empty() {
+                            format!("{progress}type to search ")
+                        } else {
+                            format!("{progress}{} results ", visible.len())
                         }
-                    } else {
-                        format!("{} results ", visible.len())
                     }
-                }
-                Scope::Section | Scope::Page => {
-                    if p.input.trim().is_empty() {
-                        "type to search ".to_string()
-                    } else {
-                        format!("{} results ", visible.len())
+                    Scope::Book => {
+                        if p.input.trim().is_empty() {
+                            if loaded < total {
+                                format!("indexing {loaded}/{total} ")
+                            } else {
+                                "type to search ".to_string()
+                            }
+                        } else {
+                            format!("{} results ", visible.len())
+                        }
                     }
-                }
-                // Far scopes: show results count, or "searching…" while waiting
-                Scope::Wikipedia | Scope::Arxiv | Scope::Devdocs | Scope::HackerNews | Scope::Ebooks => {
-                    if p.input.trim().is_empty() {
-                        "type to search ".to_string()
-                    } else if p.items.is_empty() {
-                        "searching… ".to_string()
-                    } else {
-                        format!("{} results ", visible.len())
+                    Scope::Section | Scope::Page => {
+                        if p.input.trim().is_empty() {
+                            "type to search ".to_string()
+                        } else {
+                            format!("{} results ", visible.len())
+                        }
+                    }
+                    // Far scopes: show results count, or "searching…" while waiting
+                    Scope::Wikipedia | Scope::Arxiv | Scope::Devdocs | Scope::HackerNews | Scope::Ebooks => {
+                        if p.input.trim().is_empty() {
+                            "type to search ".to_string()
+                        } else if p.items.is_empty() {
+                            "searching… ".to_string()
+                        } else {
+                            format!("{} results ", visible.len())
+                        }
                     }
                 }
             }

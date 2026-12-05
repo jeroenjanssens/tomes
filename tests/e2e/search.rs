@@ -94,6 +94,32 @@ fn far_scope_from_cache() {
     r.quit();
 }
 
+/// `>` opens the command palette from any search scope, not only Book.
+///
+/// The test opens the picker at Book scope (Ctrl-p), switches to Library scope
+/// with `l:`, then types `>quit` and verifies the command palette entry for
+/// "Quit" appears.  This confirms `>` works outside the Book scope.
+#[test]
+fn commands_palette_from_non_book_scope() {
+    let home = TestHome::new("search-commands-scope");
+    let book = fixture("tests/fixtures/mdbook/book");
+    let mut r = Reader::start(&home.path, &[&book]);
+    r.expect("This is a fixture with a footnote", OPEN);
+
+    // Open picker at default (Book) scope
+    r.press(CTRL_P);
+    r.expect("Book", ACTION);
+
+    // Switch to Library scope, then type `>quit`
+    r.press("l:>quit");
+    // The command palette should show "Quit" (from Action::Quit)
+    r.expect("Quit", ACTION);
+
+    r.press(ESC);
+    std::thread::sleep(std::time::Duration::from_millis(200));
+    r.quit();
+}
+
 /// Search in the Library scope, then Enter opens the selected book.
 ///
 /// The mdBook fixture is in state.json and also in library.toml.
