@@ -1,6 +1,9 @@
 # Plan: the shape of the code (before the next features)
 
-Status: **agreed** (2026-12-05); nothing is built yet. Decisions:
+Status: **done** (2026-12-06), apart from step 9 (E.2: whether to take
+`Search`, `FeedView`, and `View` out of `App` too), which waits for a
+decision; how it turned out is in "3. What turned out differently" at the
+end. Decisions:
 
 - Addresses are an **enum** (C): the sources are a closed set, in the
   crate; a `match` that has to handle every kind makes the compiler find
@@ -345,3 +348,45 @@ then the snapshots after).
   moving tests for E, but not a step of its own.
 - Making math and images optional features to make the binary smaller
   (16.2 MB): only if wheel size starts to matter.
+
+## 3. What turned out differently
+
+- **B**: the first version moved the globals into one `Env` with atomics
+  and setters, so they could still change at any time (and a test that
+  turned a source off could be seen by another test). `Env` is made once
+  (`env::init`, after the command line) and doesn't change; a test sets
+  its own for its own thread (`env::set_test_env`). "Download it again" is
+  `OpenOptions { refresh }`.
+- **F**: saving only happened when the reader was idle, so while keys kept
+  coming nothing was written; and "All unread" and "Starred" read the
+  state from the file. Now the check runs every time round the loop, and
+  the state is written before a book opens.
+- **A**: 28 flows. They found two things the reader did wrong, which the
+  first version of the tests worked around: `Backspace` and `Alt-→` did
+  nothing in the library (and `back()` closed the library over a book
+  instead of going back), and an address after `/` in the library was
+  searched for. Both fixed; the tests check the right behavior. The
+  harness keeps Esc and the next key apart itself (a test pausing by hand
+  failed once under load).
+- **C**: `Address` in `src/address.rs`; 54 prefix checks became 12 (in
+  the sources' own parsers and the state's feed keys). `key()` without
+  opening was wrong for project folders (the key is their `_book`) and
+  folders with one Markdown file; a test compares it with the opened
+  book's key for every fixture.
+- **D**: `tasks::spawn`, and one HTTP client (`net.rs`). The first
+  version's 200 ms timeout per read (so a held download could be
+  cancelled) covered the response's headers too, and broke every server
+  slower than that (Hacker News): it's 30 s now, and cancelling works
+  between chunks. The token reaches `net` as a thread-local that only
+  `tasks::spawn` sets.
+- **G**: `Source::page` and `model::build::PageBuilder`; discussions,
+  feed items, man pages' indexes, info nodes, tldr's indexes, DevDocs'
+  indexes, arXiv's abstract, and help pages are built as the model. Still
+  HTML: feeds' index and list pages (the outline is read from them), and
+  everything that is HTML from elsewhere (mandoc, groff, LaTeXML,
+  DevDocs' pages, the web). On the way: a discussion's comments were at
+  the end of the outline (after every story); they're under the story now.
+- **E.1**: `History`, `Loader` (one `OpenRequest { from, then }` instead
+  of `pending_goto`, `pending_picker`, `startup`, `going_back`), and
+  `Outline` (most fields private); `App` went from 87 fields to 68.
+
