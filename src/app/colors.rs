@@ -740,7 +740,7 @@ impl App {
                 if key == self.book.source.key() {
                     self.pick(goto);
                 } else {
-                    self.pending_goto = Some(goto);
+                    self.loader.pending_goto = Some(goto);
                     self.open_book(&location);
                 }
             }
@@ -797,7 +797,7 @@ impl App {
                 }
             }
             PickAction::DocSwitch { slug, page } => {
-                self.pending_goto = Some(PickAction::TryPage(page));
+                self.loader.pending_goto = Some(PickAction::TryPage(page));
                 self.open_book(&crate::address::Address::Docs(slug).to_string());
             }
             PickAction::DocRemoveFamily(family) => {

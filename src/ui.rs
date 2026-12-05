@@ -354,7 +354,7 @@ impl App {
             return;
         }
         // Nothing to show behind the popup yet (the reader just started)
-        if self.opening.is_some() && self.book.source.key() == crate::source::NO_BOOK {
+        if self.loader.is_loading() && self.book.source.key() == crate::source::NO_BOOK {
             self.draw_opening(buf, area);
             return;
         }
@@ -383,7 +383,7 @@ impl App {
 
     /// The book that's loading: a popup with a spinner
     fn draw_opening(&self, buf: &mut Buffer, area: Rect) {
-        let Some(o) = &self.opening else { return };
+        let Some(o) = &self.loader.opening else { return };
         let (text, footer) = opening_text(&o.name, o.since.elapsed());
         let w = (text.width() as u16 + 6).max(footer.width() as u16 + 4).min(area.width.saturating_sub(4)).max(10);
         let r = Rect {

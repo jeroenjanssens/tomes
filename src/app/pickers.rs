@@ -234,7 +234,7 @@ impl App {
             if here {
                 self.pick(target);
             } else {
-                self.pending_goto = Some(target);
+                self.loader.pending_goto = Some(target);
                 self.open_book(&crate::address::Address::Docs(slug.clone()).to_string());
             }
             return;
@@ -258,7 +258,7 @@ impl App {
         if here {
             self.mode = Mode::Picker(picker);
         } else {
-            self.pending_picker = Some(picker);
+            self.loader.pending_picker = Some(picker);
         }
     }
 

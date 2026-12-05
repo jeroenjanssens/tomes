@@ -1183,7 +1183,7 @@ fn reader_with_messages(
 /// open (as the event loop does)
 fn pump(app: &mut crate::app::App, rx: &std::sync::mpsc::Receiver<crate::app::Msg>) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
-    while app.opening.is_some() {
+    while app.loader.is_loading() {
         let left = deadline.saturating_duration_since(std::time::Instant::now());
         let msg = rx.recv_timeout(left).expect("the book opened in time");
         app.on_msg(msg);

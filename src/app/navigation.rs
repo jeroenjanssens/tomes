@@ -170,7 +170,7 @@ impl App {
                 } else {
                     // Different book: open it; `switch_book` restores the
                     // position with jump=false when from_history is set
-                    self.pending_goto = Some(PickAction::Location(loc));
+                    self.loader.pending_goto = Some(PickAction::Location(loc));
                     self.open_book_from_history(&key);
                 }
             }

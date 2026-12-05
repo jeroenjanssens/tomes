@@ -167,7 +167,7 @@ pub(crate) fn event_loop(app: &mut App, rx: mpsc::Receiver<Msg>) -> Result<()> {
         if first_frame.is_none() {
             first_frame = START.get().map(|s| s.elapsed());
         }
-        if book_open.is_none() && app.opening.is_none() {
+        if book_open.is_none() && app.loader.opening.is_none() {
             book_open = START.get().map(|s| s.elapsed());
         }
         if app.quit {
@@ -189,7 +189,7 @@ pub(crate) fn event_loop(app: &mut App, rx: mpsc::Receiver<Msg>) -> Result<()> {
         // Wait for something to happen
         let mut timeout = if app.anim.is_some() {
             Duration::from_millis(16)
-        } else if app.opening.is_some() {
+        } else if app.loader.is_loading() {
             // The spinner
             Duration::from_millis(80)
         } else if app.toast.as_ref().is_some_and(|(_, t)| t.elapsed() < Duration::from_millis(3600)) {

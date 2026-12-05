@@ -21,6 +21,7 @@ use crate::termpane::{tmux, PtyMsg, TermPane};
 use crate::theme::{ColorMode, Theme};
 
 pub use history::History;
+pub use loader::Loader;
 
 pub enum Msg {
     Key(KeyEvent),
@@ -278,10 +279,8 @@ pub struct App {
     /// The scope the last search used (session-level; persisted when
     /// `config.search_scope = "last"`)
     pub last_search_scope: search_picker::Scope,
-    /// Where to go once the book that's opening is open
-    pub pending_goto: Option<PickAction>,
-    /// A picker to show once the book that's opening is open
-    pub pending_picker: Option<Picker>,
+    /// Opening a book, what to do after, and fatal errors
+    pub loader: Loader,
     /// The lines a note (`v`, then `n`) is for, while it's typed
     pub pending_note: Option<(usize, usize)>,
     /// A feed found on the current page (`:subscribe` adds it)
@@ -377,12 +376,6 @@ pub struct App {
     pub image_spots: Vec<(String, i16)>,
     /// Goes up when another book is opened, so late messages are ignored
     pub book_gen: u64,
-    /// The book being opened (on a thread), shown in a popup with a spinner
-    pub opening: Option<Opening>,
-    /// What the command line asked for, once its book is open
-    pub startup: Option<Startup>,
-    /// Why the reader stopped (the book on the command line can't be read)
-    pub fatal: Option<String>,
     /// DevDocs families already noted with the "older version" toast this session
     pub docs_noted: std::collections::HashSet<String>,
     /// Whether the DevDocs catalog refresh was already requested this session
@@ -503,10 +496,9 @@ impl App {
             lib_total: None,
             lib_done: 0,
             last_search_scope,
-            pending_goto: None,
+            loader: Loader::new(),
             pending_note: None,
             pending_feed: None,
-            pending_picker: None,
             history: History::new(),
             math_failed: false,
             far_search_handle: None,
@@ -568,9 +560,6 @@ impl App {
             total_pages_loaded: 0,
             image_spots: Vec::new(),
             book_gen: 0,
-            opening: None,
-            startup: None,
-            fatal: None,
             docs_noted: std::collections::HashSet::new(),
             asked_docs: false,
             asked_feeds: false,
@@ -601,6 +590,7 @@ mod geometry;
 mod hints;
 pub mod history;
 mod keys;
+pub mod loader;
 mod messages;
 mod mouse;
 mod navigation;

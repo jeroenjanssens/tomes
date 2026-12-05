@@ -7,7 +7,7 @@ impl App {
             return;
         }
         // Esc stops loading a book (before it closes anything else)
-        if self.opening.is_some() && k.code == KeyCode::Esc && matches!(self.mode, Mode::Normal | Mode::Library(_)) {
+        if self.loader.is_loading() && k.code == KeyCode::Esc && matches!(self.mode, Mode::Normal | Mode::Library(_)) {
             self.cancel_opening();
             return;
         }

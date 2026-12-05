@@ -48,7 +48,7 @@ impl App {
             let _ = tx.send(Msg::BookOpened(cancel.id, location, result));
         });
         // Replacing opening drops the old handle, which cancels the old task.
-        self.opening = Some(Opening { handle, name, since: Instant::now(), from_history });
+        self.loader.opening = Some(Opening { handle, name, since: Instant::now(), from_history });
     }
 
     /// What a book is called, before it's open: its title if it was read
@@ -73,11 +73,11 @@ impl App {
 
     /// Stop opening a book (Esc while the popup is up)
     pub(crate) fn cancel_opening(&mut self) {
-        let Some(o) = self.opening.take() else { return };
-        self.pending_goto = None;
-        self.pending_picker = None;
+        let Some(o) = self.loader.opening.take() else { return };
+        self.loader.pending_goto = None;
+        self.loader.pending_picker = None;
         // Nothing to read yet: the library
-        if self.startup.take().is_some() && self.book.source.key() == crate::source::NO_BOOK {
+        if self.loader.startup.take().is_some() && self.book.source.key() == crate::source::NO_BOOK {
             self.open_library();
         }
         self.toast(format!("Stopped loading {}", o.name));
@@ -104,14 +104,14 @@ impl App {
     /// The book that opened on a thread
     pub(crate) fn book_opened(&mut self, id: u64, location: String, result: Result<Box<Book>, String>) {
         // Cancelled (handle dropped), or another book was asked for since
-        if self.opening.as_ref().is_none_or(|o| o.handle.id != id) {
+        if self.loader.opening.as_ref().is_none_or(|o| o.handle.id != id) {
             return;
         }
-        let (name, from_history) = self.opening.take().map(|o| (o.name, o.from_history)).unwrap_or_default();
+        let (name, from_history) = self.loader.opening.take().map(|o| (o.name, o.from_history)).unwrap_or_default();
         let mut book = match result {
             Ok(b) => b,
             Err(e) => {
-                match self.startup.take() {
+                match self.loader.startup.take() {
                     // The book you read last is gone: the library
                     Some(st) if st.last => {
                         self.open_library();
@@ -120,7 +120,7 @@ impl App {
                     // The book on the command line: an error, as before the
                     // reader started
                     Some(_) => {
-                        self.fatal = Some(e);
+                        self.loader.fatal = Some(e);
                         self.quit = true;
                     }
                     None => self.toast(format!("Can't open {name}: {e}")),
@@ -129,14 +129,14 @@ impl App {
             }
         };
         // The book you're reading: the page asked for
-        if self.startup.is_none() && book.source.key() == self.book.source.key() {
+        if self.loader.startup.is_none() && book.source.key() == self.book.source.key() {
             match book.source.wanted() {
                 Some(w) if w != self.page.href => self.goto(&w, None, true),
                 _ => self.toast("That's the book you're reading"),
             }
             return;
         }
-        let startup = self.startup.take();
+        let startup = self.loader.startup.take();
         // The chapter or tool asked for (before switching, so an error
         // leaves nothing half done)
         let mut start = None;
@@ -145,7 +145,7 @@ impl App {
                 match book.tool(name) {
                     Some((href, anchor)) => start = Some((href, Some(anchor))),
                     None => {
-                        self.fatal = Some(format!("no tool {name:?} in the book"));
+                        self.loader.fatal = Some(format!("no tool {name:?} in the book"));
                         self.quit = true;
                         return;
                     }
@@ -154,7 +154,7 @@ impl App {
                 match book.find(c) {
                     Some(href) => start = Some((href, None)),
                     None => {
-                        self.fatal = Some(format!("no chapter {c:?} (try `{} toc`)", crate::config::app_name()));
+                        self.loader.fatal = Some(format!("no chapter {c:?} (try `{} toc`)", crate::config::app_name()));
                         self.quit = true;
                         return;
                     }
@@ -275,7 +275,7 @@ impl App {
                 }
             }
         }
-        if let Some(goto) = self.pending_goto.take() {
+        if let Some(goto) = self.loader.pending_goto.take() {
             self.ensure_layout();
             // When restoring a position from the navigation history, don't add
             // a new jump entry: use jump=false for the Location case.
@@ -284,7 +284,7 @@ impl App {
                 (_, goto) => self.pick(goto),
             }
         }
-        if let Some(p) = self.pending_picker.take() {
+        if let Some(p) = self.loader.pending_picker.take() {
             self.mode = Mode::Picker(p);
         }
     }
