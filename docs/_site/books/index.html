@@ -292,7 +292,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 <section id="adding-your-book" class="level1">
 <h1>Adding your book</h1>
-<p>The list is <a href="https://github.com/jeroenjanssens/tomes/blob/main/books.toml"><code>books.toml</code></a> in the tomes repository, and tomes fetches it from this website once a week, so a new book shows up without a new release. A good entry:</p>
+<p>The list is <a href="https://github.com/jeroenjanssens/tomes/blob/main/library.toml"><code>library.toml</code></a> in the tomes repository, and tomes fetches it from this website once a week, so a new book shows up without a new release. A good entry:</p>
 <ul>
 <li>is <strong>free to read online</strong>, in full (not a preview, no login);</li>
 <li>is made with a tool that tomes reads: Quarto, bookdown, Jupyter Book, or mdBook;</li>
@@ -307,7 +307,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dt">year</span> <span class="op">=</span> <span class="dv">2023</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://r4ds.hadley.nz/"</span>   <span class="co"># required: the start page</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="dt">format</span> <span class="op">=</span> <span class="st">"quarto"</span>                 <span class="co"># quarto, bookdown, jupyter-book, mdbook</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="dt">topics</span> <span class="op">=</span> <span class="op">[</span><span class="st">"r"</span><span class="op">,</span> <span class="st">"data-science"</span><span class="op">]</span>    <span class="co"># from the list at the top of books.toml</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="dt">topics</span> <span class="op">=</span> <span class="op">[</span><span class="st">"r"</span><span class="op">,</span> <span class="st">"data-science"</span><span class="op">]</span>    <span class="co"># from the list at the top of library.toml</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="dt">cover</span> <span class="op">=</span> <span class="st">"https://r4ds.hadley.nz/cover.jpg"</span></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">description</span> <span class="op">=</span> <span class="st">"Import, tidy, transform, visualize, and model data with R."</span></span></code></pre></div>
 <p>Check it before you open a pull request:</p>
@@ -315,7 +315,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> https://r4ds.hadley.nz/ cat 3    <span class="co"># a chapter: does it read well?</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://r4ds.hadley.nz/             <span class="co"># and a look in the reader</span></span></code></pre></div>
 <p>A weekly check opens every book in the list and opens an issue when one moved or broke. More in <a href="https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md#adding-a-book">CONTRIBUTING.md</a>.</p>
-<p>Books that aren’t for everyone go in your own <code>books.toml</code>, next to your <code>config.toml</code>; see <a href="../user-guide/other-books.html#your-own-list">Other books</a>.</p>
+<p>Books that aren’t for everyone go in your own <code>library.toml</code>, next to your <code>config.toml</code>; see <a href="../user-guide/other-books.html#your-own-list">Other books</a>.</p>
 
 
 </section>

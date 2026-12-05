@@ -10,7 +10,7 @@ tomes page.html                   # a single page
 tomes ~/Books/frankenstein.epub   # an EPUB
 ```
 
-`Space o` opens the library, also while you read (and `tomes library` from the command line; the first time, `tomes` opens it by itself). It has five parts, and `Tab` goes to the next one (`Shift-Tab` back):
+`Space o` opens the library, also while you read (and `tomes library` from the command line; the first time, `tomes` opens it by itself, and always with `start = "library"` in the configuration). It has five parts, and `Tab` goes to the next one (`Shift-Tab` back):
 
 - **Your books**: the ones you've read, newest first, with how far you are (`ch. 5 of 29`, and `✓` when you've reached the last chapter), and the ones in your own list and in the cache.
 - **Feeds**: the feeds in your list and the ones you opened, with how many items you haven't read (see [Feeds](#feeds)).
@@ -145,22 +145,52 @@ tomes feeds                           # your feeds, with what you haven't read
 tomes feeds --import subscriptions.opml
 ```
 
-Keep your feeds in your own `books.toml` (next to `config.toml`), and the library shows them under "Feeds", with how many items you haven't read. `tomes feeds --import` adds the feeds of an OPML file, which other feed readers export.
+Keep your feeds in your own `library.toml` (next to `config.toml`), and the library shows them under "Feeds", with how many items you haven't read. `tomes feeds --import FILE.opml` adds the feeds of an OPML file, which other feed readers export. `tomes feeds --export FILE.opml` (or `--export -` for stdout) writes your feeds as OPML, with their tags as folders, so you can move them to another reader.
+
+When you open a web page that has a feed linked in its `<head>`, tomes shows a toast "This site has a feed · :subscribe adds it". `:subscribe` adds that feed to your `library.toml`; `:subscribe URL` subscribes to any feed by URL. `d` in the Feeds tab removes a feed you added (Hacker News and similar stay).
 
 ``` toml
-[[book]]
+[[feed]]
 title = "Julia Evans"
 url = "https://jvns.ca/atom.xml"
-format = "feed"
 
-[[book]]
+[[feed]]
 title = "The Guardian: Science"
 url = "https://www.theguardian.com/science/rss"
-format = "feed"
 full_text = true        # items open as their full article
+tags = ["news"]         # optional tags for filtering
+max_items = 200         # keep at most this many items (default 1 000)
 ```
 
-tomes fetches a feed again when it's more than an hour old; `gr` (or `:refresh`, or `tomes --refresh`) does it now. It keeps the items it has seen, also after they drop out of the feed.
+tomes fetches a feed again when it's more than an hour old; `gr` (or `:refresh`, or `tomes --refresh`) does it now. `gR` refreshes all your feeds at once (and the Feeds tab does so in the background when it opens). It keeps the items it has seen, also after they drop out of the feed.
+
+**Marking items**: `gu` marks the current item unread (useful after re-reading something you want to come back to); `gU` marks the whole feed read, or unread again if everything is already read; `ga` marks all feeds read. In the Feeds tab, `gU` on a selected feed does the same. `gh` toggles hiding read items in the feed (`H` in the Feeds tab); when on, the index only lists what you haven't read yet.
+
+**All unread**: the Feeds tab has an "All unread" entry at the top. Opening it shows every unread item from all your feeds, newest first, with each item's feed name. Reading an item there marks it read in its own feed. `feeds:unread` opens it directly; `feeds:unread:TAG` shows only items from feeds tagged TAG.
+
+**Stars**: `g s` on a feed item stars or unstars it (`m` is taken for Vim-style marks, so the key is `g s`). A "Starred" book appears at the top of the Feeds tab, below "All unread". `feeds:starred` opens it directly.
+
+**Script feeds**: `url = "exec:~/bin/myfeed"` runs the script and uses its stdout as the feed (RSS, Atom, or JSON Feed). The output is cached like any fetched feed (refreshed after an hour, or with `g r`). If the script fails, the most recent cached copy is shown. A script runs only from a `[[feed]]` in your own `library.toml`, never from the list on the website or from a link.
+
+``` toml
+[[feed]]
+title = "My custom feed"
+url = "exec:~/bin/myfeed --format=rss"
+```
+
+**Filtering**: `ignore = [...]` in a `[[feed]]` entry hides matching items from that feed. `[feeds] ignore = [...]` in `config.toml` applies to all feeds. Patterns: `title:word`, `author:name`, `link:domain`, or plain text (matches the title). Ignored items don't appear and don't count as unread.
+
+``` toml
+[[feed]]
+title = "Example"
+url = "https://example.com/feed.rss"
+ignore = ["title:Sponsored", "author:promo-bot"]
+
+[feeds]
+ignore = ["link:tracking.example.com"]
+```
+
+**Enclosures**: if an item has attached files (a podcast episode, a video, a PDF), they appear at the bottom of the item's page as links with their type and size. Enter on a link opens it, the same way any other link works in the reader (browser, `mpv` for audio and video).
 
 ## API docs
 
@@ -205,9 +235,15 @@ tomes lobsters
 tomes https://news.ycombinator.com/item?id=42   # one story
 ```
 
-Hacker News is one book: the outline has the front page, New, Ask HN, and Show HN, with their stories below each. Slashdot is its stories. A story's page has its points or summary, links to the article (`gf` reads it in reader mode) and to the story on the site, and the comments: a heading per thread, so the outline lists the threads and `za` folds one, with the replies in quotes below it. Both are in the library under Feeds, with how many stories you haven't read.
+Hacker News is one book: the outline has the front page, New, Ask HN, and Show HN, with their stories below each. Slashdot is its stories. A story's page has its points or summary, links to the article (`gf` reads it in reader mode) and to the story on the site, and the threaded comments. Both are in the library under Feeds, with how many stories you haven't read.
 
 Lobsters reads the same way, with its points, tags, and comments.
+
+**Threads**: each comment is indented under its parent, with a vertical guide line on the left. The original poster's comments are highlighted. The outline shows the top-level comments with their reply counts, the path to the comment you're reading, and its direct replies.
+
+**Folding**: `za` or a click on the author line folds or unfolds a comment and all its replies. `[-]` on the author line means it is open; `[+N]` shows how many comments are hidden inside it. Folded comments show `▸` in the outline. `zM` and `zR` fold and unfold the whole thread.
+
+**Navigation**: `]n` goes to the next top-level comment, `[n` to the previous one, `]r` back to the root comment, `[p` to the parent. In the outline, `l` or `→` on a comment opens its replies in the outline without going there; `h` or `←` closes them or goes to the parent comment.
 
 The stories and the comments are fetched again after ten minutes, and `gr` fetches them now. The comments come when you open a story (not in the background), so `Ctrl-p` searches the titles of the stories, and the comments of the stories you've opened.
 
@@ -338,13 +374,13 @@ tomes
 
 The library's list has good books that are free to read online, from R and Python to Rust, statistics, and the command line, and the GNU manuals; the [Books](../books/index.md) page shows them all, with their covers.
 
-Know a good one? The list is [`books.toml`](https://github.com/jeroenjanssens/tomes/blob/main/books.toml): add it there (see [Adding a book](https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md#adding-a-book)), or [open an issue](https://github.com/jeroenjanssens/tomes/issues).
+Know a good one? The list is [`library.toml`](https://github.com/jeroenjanssens/tomes/blob/main/library.toml): add it there (see [Adding a book](https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md#adding-a-book)), or [open an issue](https://github.com/jeroenjanssens/tomes/issues).
 
-tomes has a copy of the list built in, and fetches the latest one from `https://tomes.jeroenjanssens.com/books.toml` at most once a week (with `cache_days`), so new books show up without a new release. That request sends nothing about you. `library_url = ""` in the configuration turns it off.
+tomes has a copy of the list built in, and fetches the latest one from `https://tomes.jeroenjanssens.com/library.toml` at most once a week (with `cache_days`), so new books show up without a new release. That request sends nothing about you. `library_url = ""` in the configuration turns it off.
 
 ### Your own list
 
-Put books of your own (private ones, books on your computer) in a `books.toml` next to your `config.toml`, in the same format:
+Put books of your own (private ones, books on your computer) in a `library.toml` next to your `config.toml`:
 
 ``` toml
 [[book]]
@@ -356,9 +392,13 @@ url = "~/thesis/_book"
 title = "The Team Handbook"
 authors = ["Our Team"]
 url = "https://handbook.example.com/"
+
+[[feed]]
+title = "Julia Evans"
+url = "https://jvns.ca/atom.xml"
 ```
 
-They appear under "Your books" in the library, and feeds (`format = "feed"`, see [Feeds](#feeds)) under "Feeds". `tomes config --check` says what's wrong with the file, if anything.
+Books appear under "Your books" in the library, and feeds (see [Feeds](#feeds)) under "Feeds". `tomes config --check` says what's wrong with the file, if anything.
 
 ## Books on the web
 

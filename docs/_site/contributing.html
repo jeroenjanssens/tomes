@@ -280,7 +280,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Drawing</td>
 </tr>
 <tr class="even">
-<td><code>libpage.rs</code>, <code>library.rs</code>, <code>books.toml</code></td>
+<td><code>libpage.rs</code>, <code>library.rs</code>, <code>library.toml</code></td>
 <td>The library page and the list of books</td>
 </tr>
 <tr class="odd">
@@ -308,7 +308,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> run <span class="at">--release</span> <span class="at">--</span> https://r4ds.hadley.nz/</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uvx</span> maturin build <span class="at">--release</span>          <span class="co"># a wheel in target/wheels</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">scripts/snapshot.sh</span> /tmp/before      <span class="co"># every fixture page, to compare before and after a change</span></span></code></pre></div>
-<p><code>TOMES_NO_QUERY=1</code> makes tomes ask the terminal nothing at startup (for terminals that don’t answer); <code>TOMES_TIMING=1</code> prints how long the first frame took; <code>TOMES_HOME</code> keeps the configuration, state, and cache in one directory.</p>
+<p><code>TOMES_NO_QUERY=1</code> makes tomes ask the terminal nothing at startup (for terminals that don’t answer); <code>TOMES_TIMING=1</code> prints how long the first frame took, and when the book was open; <code>TOMES_HOME</code> keeps the configuration, state, and cache in one directory.</p>
+<p>The reader starts at once: it opens the book on a thread, with a popup that says what’s loading. Keep it that way: nothing slow (downloading, running a program, reading a whole book) before the first frame. <code>tests/startup.rs</code> checks this, in a terminal of its own: the first frame comes while the book’s web server hasn’t answered yet, and in less than 500 ms (in a debug build).</p>
 </section>
 <section id="the-website" class="level1">
 <h1>The website</h1>
@@ -321,7 +322,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="adding-a-book" class="level1">
 <h1>Adding a book</h1>
-<p>The library in tomes (<code>Space o</code>) lists good books that are free to read online. The list is <a href="books.toml"><code>books.toml</code></a>; tomes fetches the latest version from the website once a week, so a new book shows up without a new release.</p>
+<p>The library in tomes (<code>Space o</code>) lists good books that are free to read online. The list is <a href="library.toml"><code>library.toml</code></a>; tomes fetches the latest version from the website once a week, so a new book shows up without a new release.</p>
 <section id="what-makes-a-good-entry" class="level2">
 <h2 class="anchored" data-anchor-id="what-makes-a-good-entry">What makes a good entry</h2>
 <ul>
@@ -341,14 +342,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">year</span> <span class="op">=</span> <span class="dv">2023</span>                       <span class="co"># of that edition</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"https://r4ds.hadley.nz/"</span>   <span class="co"># required: the start page</span></span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">format</span> <span class="op">=</span> <span class="st">"quarto"</span>                 <span class="co"># quarto, bookdown, jupyter-book, mdbook, sphinx, mkdocs, epub, texinfo</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">topics</span> <span class="op">=</span> <span class="op">[</span><span class="st">"r"</span><span class="op">,</span> <span class="st">"data-science"</span><span class="op">]</span>    <span class="co"># from the list at the top of books.toml</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">topics</span> <span class="op">=</span> <span class="op">[</span><span class="st">"r"</span><span class="op">,</span> <span class="st">"data-science"</span><span class="op">]</span>    <span class="co"># from the list at the top of library.toml</span></span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="dt">language</span> <span class="op">=</span> <span class="st">"en"</span>                   <span class="co"># ISO 639-1 (default "en")</span></span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="dt">license</span> <span class="op">=</span> <span class="st">"CC BY-NC-ND 3.0"</span></span>
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="dt">cover</span> <span class="op">=</span> <span class="st">"https://r4ds.hadley.nz/cover.jpg"</span></span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="dt">description</span> <span class="op">=</span> <span class="st">"Import, tidy, transform, visualize, and model data with R."</span></span></code></pre></div>
 <ul>
 <li>Leave out what you don’t know; only <code>title</code>, <code>authors</code>, and <code>url</code> are required.</li>
-<li><code>topics</code> must come from the list at the top of <code>books.toml</code>. If none fits, say so in the pull request.</li>
+<li><code>topics</code> must come from the list at the top of <code>library.toml</code>. If none fits, say so in the pull request.</li>
 <li>The description is one sentence about what the book covers.</li>
 </ul>
 </section>
@@ -357,13 +358,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> https://r4ds.hadley.nz/ toc      <span class="co"># the outline: complete?</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> <span class="at">-b</span> https://r4ds.hadley.nz/ cat 3    <span class="co"># a chapter: does it read well?</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://r4ds.hadley.nz/             <span class="co"># and look at it in the reader</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> test library                        <span class="co"># books.toml is valid</span></span></code></pre></div>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> test library                        <span class="co"># library.toml is valid</span></span></code></pre></div>
 <p>A weekly check opens every book in the list, and opens an issue when one moved or broke.</p>
 </section>
 </section>
 <section id="your-own-list" class="level1">
 <h1>Your own list</h1>
-<p>Books that aren’t for everyone (private ones, books on your computer, EPUBs you bought) go in your own <code>books.toml</code>, next to <code>config.toml</code> (see <code>tomes config</code>). It has the same format; <code>url</code> can also be a path, and <code>topics</code> can be your own. <code>tomes config --check</code> says what’s wrong with it.</p>
+<p>Books that aren’t for everyone (private ones, books on your computer, EPUBs you bought) go in your own <code>library.toml</code>, next to <code>config.toml</code> (see <code>tomes config</code>). It has the same format; <code>url</code> can also be a path, and <code>topics</code> can be your own. Feeds go in <code>[[feed]]</code> sections. <code>tomes config --check</code> says what’s wrong with it.</p>
 
 
 </section>

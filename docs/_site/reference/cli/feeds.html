@@ -332,6 +332,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../reference/cli/sources.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes sources</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../reference/cli/toc.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text"><span class="doc-object-name doc-function doc-label doc-label-cli">tomes toc</span></span></a>
   </div>
@@ -397,7 +403,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <div class="doc-subject">
-<p>List your feeds, with how many items you haven’t read; <code>--import</code> adds the feeds of an OPML file (from another feed reader) to your list</p>
+<p>List your feeds, with how many items you haven’t read; <code>--import</code> adds the feeds of an OPML file (from another feed reader) to your list; <code>--refresh</code> fetches all of them now; <code>--export</code> writes an OPML file (use <code>-</code> for stdout)</p>
 </div>
 <div class="doc-signature doc-function">
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> feeds <span class="pp">[</span><span class="ss">OPTIONS</span><span class="pp">]</span></span></code></pre></div>
@@ -406,12 +412,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <summary class="gd-details-summary"><span class="gd-details-chevron" aria-hidden="true"></span><span class="gd-details-title">Full <code>--help</code> output</span></summary>
 <div class="gd-details-body">
 <div class="cli-manpage">
-<pre><code>List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list
+<pre><code>List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list; `--refresh` fetches all of them now; `--export` writes an OPML file (use `-` for stdout)
 
 Usage: tomes feeds [OPTIONS]
 
 Options:
-      --import &lt;FILE&gt;      An OPML file
+      --import &lt;FILE&gt;      An OPML file to import
+      --refresh            Fetch all feeds now, then list them
+      --export &lt;FILE&gt;      Export feeds to an OPML file (`-` for stdout)
   -c, --chapter &lt;CHAPTER&gt;  Open this chapter (a number, a file name, or part of the title)
       --colors &lt;COLORS&gt;    Colors: `terminal` (your palette), `book` (the book's palette), or `scheme` [possible values: terminal, book, scheme]
       --scheme &lt;NAME&gt;      Use a color scheme, e.g. `nord` (`schemes` lists them)
@@ -422,7 +430,6 @@ Options:
       --no-images          Don't show images
       --no-mouse           Don't use the mouse (the terminal selects text as usual)
       --width &lt;WIDTH&gt;      Maximum width of the text
-      --refresh            Download a book from the web again instead of reading it from the cache
   -b, --book &lt;LOCATION&gt;    Another book or website (a directory, an HTML file, or a URL) for any command, e.g. `--book ./_book toc`
   -h, --help               Print help</code></pre>
 </div>
@@ -434,7 +441,15 @@ Options:
 <dl>
 <dt><code><span class="doc-parameter-name">--import &lt;FILE&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">file</span></code></dt>
 <dd>
-An OPML file
+An OPML file to import
+</dd>
+<dt><code><span class="doc-parameter-name">--refresh</span></code></dt>
+<dd>
+Fetch all feeds now, then list them
+</dd>
+<dt><code><span class="doc-parameter-name">--export &lt;FILE&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">file</span></code></dt>
+<dd>
+Export feeds to an OPML file (<code>-</code> for stdout)
 </dd>
 <dt><code><span class="doc-parameter-name">-c, --chapter &lt;CHAPTER&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">chapter</span></code></dt>
 <dd>
@@ -471,10 +486,6 @@ Don’t use the mouse (the terminal selects text as usual)
 <dt><code><span class="doc-parameter-name">--width &lt;WIDTH&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">width</span></code></dt>
 <dd>
 Maximum width of the text
-</dd>
-<dt><code><span class="doc-parameter-name">--refresh</span></code></dt>
-<dd>
-Download a book from the web again instead of reading it from the cache
 </dd>
 <dt><code><span class="doc-parameter-name">-b, --book &lt;LOCATION&gt;</span><span class="doc-parameter-annotation-sep">:</span> <span class="doc-parameter-annotation">location</span></code></dt>
 <dd>

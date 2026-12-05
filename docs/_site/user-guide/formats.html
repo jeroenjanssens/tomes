@@ -509,7 +509,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Documentation sites made with Sphinx (Python’s documentation, pytest, requests, and most Python libraries on Read the Docs) or MkDocs (with its own theme, Material, or Read the Docs’) read as books: the outline is the site’s table of contents, with Sphinx’s numbers when it has them, and code keeps its colors.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://docs.python.org/3/tutorial/</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://typer.tiangolo.com/</span></code></pre></div>
-<p>In <code>books.toml</code>, their formats are <code>sphinx</code> and <code>mkdocs</code>.</p>
+<p>In <code>library.toml</code>, their formats are <code>sphinx</code> and <code>mkdocs</code>.</p>
 </section>
 <section id="a-commands-help" class="level1">
 <h1>A command’s help</h1>
@@ -529,7 +529,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Footnotes and endnotes open with <code>K</code>, also endnotes on a page of their own.</li>
 <li>EPUBs made with Pandoc (Quarto, bookdown) keep Pandoc’s code colors, callouts, and tabsets; in others, code with a language is colored by tomes.</li>
 <li>An EPUB protected with DRM can’t be read: tomes says so.</li>
-<li>Add EPUBs to your own <code>books.toml</code> (<code>url = "~/Books/frankenstein.epub"</code>) and they’re in the library with their covers.</li>
+<li>Add EPUBs to your own <code>library.toml</code> (<code>url = "~/Books/frankenstein.epub"</code>) and they’re in the library with their covers.</li>
 </ul>
 </section>
 <section id="markdown-files" class="level1">

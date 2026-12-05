@@ -356,10 +356,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul class="collapse">
   <li><a href="#keys" id="toc-keys" class="nav-link active" data-scroll-target="#keys">Keys</a></li>
+  <li><a href="#search-scope" id="toc-search-scope" class="nav-link" data-scroll-target="#search-scope">Search scope</a></li>
   <li><a href="#the-command-palette" id="toc-the-command-palette" class="nav-link" data-scroll-target="#the-command-palette">The command palette</a></li>
   <li><a href="#saving-settings" id="toc-saving-settings" class="nav-link" data-scroll-target="#saving-settings">Saving settings</a></li>
   <li><a href="#the-command-line-inside-the-reader" id="toc-the-command-line-inside-the-reader" class="nav-link" data-scroll-target="#the-command-line-inside-the-reader">The command line inside the reader</a></li>
   <li><a href="#what-tomes-remembers" id="toc-what-tomes-remembers" class="nav-link" data-scroll-target="#what-tomes-remembers">What tomes remembers</a></li>
+  <li><a href="#which-sources-to-use" id="toc-which-sources-to-use" class="nav-link" data-scroll-target="#which-sources-to-use">Which sources to use</a></li>
   <li><a href="#the-cache" id="toc-the-cache" class="nav-link" data-scroll-target="#the-cache">The cache</a></li>
   <li><a href="#environment-variables" id="toc-environment-variables" class="nav-link" data-scroll-target="#environment-variables">Environment variables</a></li>
   </ul>
@@ -393,33 +395,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>tomes works without configuration. To change its defaults, write them to <code>~/.config/tomes/config.toml</code>; <code>tomes config --init</code> writes an example with every setting, and <code>tomes config --check</code> says what’s wrong with your configuration, if anything. How the text looks (<code>[style]</code>) is on <a href="../user-guide/styling.html">Styling</a>.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">colors</span> <span class="op">=</span> <span class="st">"book"</span>             <span class="co"># "terminal": yours; "scheme": a color scheme</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">dark_scheme</span> <span class="op">=</span> <span class="st">"nord"</span>        <span class="co"># the schemes for dark and light (tomes schemes)</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">light_scheme</span> <span class="op">=</span> <span class="st">"github-light"</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">dark</span> <span class="op">=</span> <span class="cn">true</span>                 <span class="co"># light or dark (default: what your terminal uses)</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="dt">width</span> <span class="op">=</span> <span class="dv">82</span>                  <span class="co"># maximum width of the text</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dt">code_blocks</span> <span class="op">=</span> <span class="st">"border"</span>      <span class="co"># or "fill"</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="dt">images</span> <span class="op">=</span> <span class="st">"auto"</span>             <span class="co"># kitty, iterm2, sixel, halfblocks, or none</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="dt">max_image_rows</span> <span class="op">=</span> <span class="dv">30</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="dt">mouse</span> <span class="op">=</span> <span class="cn">true</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="dt">hyperlinks</span> <span class="op">=</span> <span class="cn">true</span>           <span class="co"># clickable links (OSC 8)</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">sidebar</span> <span class="op">=</span> <span class="cn">true</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="dt">sidebar_wrap</span> <span class="op">=</span> <span class="cn">false</span>        <span class="co"># wrap long titles in the outline (true) or cut them off</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="dt">sidebar_marks</span> <span class="op">=</span> <span class="cn">true</span>        <span class="co"># a ✓ after chapters you've read</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="dt">fold_output_after</span> <span class="op">=</span> <span class="dv">30</span>      <span class="co"># fold long output (0: never)</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="dt">clipboard</span> <span class="op">=</span> <span class="st">"auto"</span>          <span class="co"># system, tmux, or osc52</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="dt">send</span> <span class="op">=</span> <span class="st">"auto"</span>               <span class="co"># where s sends commands: tmux, terminal, clipboard</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="dt">terminal_position</span> <span class="op">=</span> <span class="st">"auto"</span>  <span class="co"># bottom or right</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="dt">shell</span> <span class="op">=</span> <span class="st">"/bin/zsh"</span>          <span class="co"># for the terminal in the reader</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="dt">scrolloff</span> <span class="op">=</span> <span class="dv">4</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="dt">smooth_scroll</span> <span class="op">=</span> <span class="cn">false</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="dt">keys_preset</span> <span class="op">=</span> <span class="st">"vim"</span>         <span class="co"># or "less"</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="dt">library_url</span> <span class="op">=</span> <span class="st">"https://tomes.jeroenjanssens.com/books.toml"</span>  <span class="co"># the list of books ("": don't fetch it)</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="dt">cover_width</span> <span class="op">=</span> <span class="dv">20</span>            <span class="co"># covers in the library's grid, in columns</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="kw">[keys]</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="dt">next-chapter</span> <span class="op">=</span> <span class="op">[</span><span class="st">"ctrl-n"</span><span class="op">,</span> <span class="st">"g t"</span><span class="op">]</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="dt">prev-chapter</span> <span class="op">=</span> <span class="op">[</span><span class="st">"ctrl-b"</span><span class="op">,</span> <span class="st">"g T"</span><span class="op">]</span></span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">start</span> <span class="op">=</span> <span class="st">"last"</span>              <span class="co"># without a book: the one you read last, or "library"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">colors</span> <span class="op">=</span> <span class="st">"book"</span>             <span class="co"># "terminal": yours; "scheme": a color scheme</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">dark_scheme</span> <span class="op">=</span> <span class="st">"nord"</span>        <span class="co"># the schemes for dark and light (tomes schemes)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">light_scheme</span> <span class="op">=</span> <span class="st">"github-light"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="dt">dark</span> <span class="op">=</span> <span class="cn">true</span>                 <span class="co"># light or dark (default: what your terminal uses)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dt">width</span> <span class="op">=</span> <span class="dv">82</span>                  <span class="co"># maximum width of the text</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="dt">code_blocks</span> <span class="op">=</span> <span class="st">"border"</span>      <span class="co"># or "fill"</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="dt">images</span> <span class="op">=</span> <span class="st">"auto"</span>             <span class="co"># kitty, iterm2, sixel, halfblocks, or none</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="dt">max_image_rows</span> <span class="op">=</span> <span class="dv">30</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="dt">mouse</span> <span class="op">=</span> <span class="cn">true</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="dt">hyperlinks</span> <span class="op">=</span> <span class="cn">true</span>           <span class="co"># clickable links (OSC 8)</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="dt">sidebar</span> <span class="op">=</span> <span class="cn">true</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="dt">sidebar_wrap</span> <span class="op">=</span> <span class="cn">false</span>        <span class="co"># wrap long titles in the outline (true) or cut them off</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="dt">sidebar_marks</span> <span class="op">=</span> <span class="cn">true</span>        <span class="co"># a ✓ after chapters you've read</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="dt">fold_output_after</span> <span class="op">=</span> <span class="dv">30</span>      <span class="co"># fold long output (0: never)</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="dt">clipboard</span> <span class="op">=</span> <span class="st">"auto"</span>          <span class="co"># system, tmux, or osc52</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="dt">send</span> <span class="op">=</span> <span class="st">"auto"</span>               <span class="co"># where s sends commands: tmux, terminal, clipboard</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="dt">terminal_position</span> <span class="op">=</span> <span class="st">"auto"</span>  <span class="co"># bottom or right</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="dt">shell</span> <span class="op">=</span> <span class="st">"/bin/zsh"</span>          <span class="co"># for the terminal in the reader</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="dt">scrolloff</span> <span class="op">=</span> <span class="dv">4</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="dt">smooth_scroll</span> <span class="op">=</span> <span class="cn">false</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="dt">keys_preset</span> <span class="op">=</span> <span class="st">"vim"</span>         <span class="co"># or "less"</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="dt">library_url</span> <span class="op">=</span> <span class="st">"https://tomes.jeroenjanssens.com/library.toml"</span>  <span class="co"># the list of books ("": don't fetch it)</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="dt">cover_width</span> <span class="op">=</span> <span class="dv">20</span>            <span class="co"># covers in the library's grid, in columns</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="kw">[keys]</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="dt">next-chapter</span> <span class="op">=</span> <span class="op">[</span><span class="st">"ctrl-n"</span><span class="op">,</span> <span class="st">"g t"</span><span class="op">]</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="dt">prev-chapter</span> <span class="op">=</span> <span class="op">[</span><span class="st">"ctrl-b"</span><span class="op">,</span> <span class="st">"g T"</span><span class="op">]</span></span></code></pre></div>
 <section id="keys" class="level1">
 <h1>Keys</h1>
 <p><code>[keys]</code> gives actions their keys: an action’s name, then one key or a list of them. These replace the action’s own keys, so list the ones you want to keep too; <code>[]</code> leaves an action without a key. The names are in the command palette (<code>Ctrl-p</code>, then <code>&gt;</code>), like <code>next-chapter</code>, <code>find</code>, <code>send</code>, <code>toggle-colors</code>.</p>
@@ -432,6 +435,41 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><code>tomes keys</code> lists every action with its keys, as they are after your <code>[keys]</code>. <code>tomes config --check</code> also says when a key of yours keeps others from working (<code>g</code> alone would make <code>gg</code> impossible), and when an action lost all its keys to other actions.</p>
 <p><code>[keys]</code> written the way 0.2.0 had it, a key and its action (<code>"ctrl-n" = "next-chapter"</code>), still works and adds that key; <code>tomes config --check</code> shows how to write it the new way.</p>
 </section>
+<section id="search-scope" class="level1">
+<h1>Search scope</h1>
+<p><code>Ctrl-p</code> opens the search at the Book scope by default. <code>search_scope</code> in <code>config.toml</code> changes where it starts:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Value</th>
+<th>Starts at</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>"book"</code></td>
+<td>Book (default)</td>
+</tr>
+<tr class="even">
+<td><code>"section"</code></td>
+<td>Section (the heading you are in)</td>
+</tr>
+<tr class="odd">
+<td><code>"page"</code></td>
+<td>Page (the current chapter)</td>
+</tr>
+<tr class="even">
+<td><code>"library"</code></td>
+<td>Library (all your books)</td>
+</tr>
+<tr class="odd">
+<td><code>"last"</code></td>
+<td>The scope you used last, kept across runs</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb3"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">search_scope</span> <span class="op">=</span> <span class="st">"last"</span></span></code></pre></div>
+</section>
 <section id="the-command-palette" class="level1">
 <h1>The command palette</h1>
 <p><code>Ctrl-p</code> searches the book; type <code>&gt;</code> first and it lists every command instead (<code>Space p</code> opens it like that). Each one shows its name, its keys, and, for a setting, whether it’s on. Type a few words to narrow it down (<code>&gt;outline</code>, <code>&gt;dark</code>, <code>&gt;man</code>), and <code>Enter</code> runs the one you picked. The commands you used last come first. A command that needs something more (<code>:man NAME</code>, <code>:width N</code>) opens the command line with the start typed for you.</p>
@@ -439,7 +477,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="saving-settings" class="level1">
 <h1>Saving settings</h1>
-<p>What you switch in the reader (the mouse, the outline, light or dark, code blocks) is kept for next time, unless <code>config.toml</code> says otherwise: the file wins when tomes starts. <code>:save</code> (also in the palette) writes the settings you changed into <code>config.toml</code>, so the file agrees: it changes only those lines and leaves the rest of the file as it is.</p>
+<p>What you switch in the reader (the mouse, the outline, light or dark, code blocks) is kept for next time, unless <code>config.toml</code> says otherwise: the file wins when tomes starts. <code>:settings</code> (also in the palette) writes the settings you changed into <code>config.toml</code>, so the file agrees: it changes only those lines and leaves the rest of the file as it is.</p>
 </section>
 <section id="the-command-line-inside-the-reader" class="level1">
 <h1>The command line inside the reader</h1>
@@ -493,6 +531,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>The book: its title, format, address, and how many pages are loaded</td>
 </tr>
 <tr class="odd">
+<td><code>:save</code>, <code>:save FILE</code>, <code>:w</code></td>
+<td>Save the current page as Markdown</td>
+</tr>
+<tr class="even">
+<td><code>:subscribe</code>, <code>:subscribe URL</code></td>
+<td>Add the feed on this page (or any URL) to your feeds</td>
+</tr>
+<tr class="odd">
+<td><code>:settings</code></td>
+<td>Write the style settings you changed to <code>config.toml</code></td>
+</tr>
+<tr class="even">
 <td><code>:fold</code>, <code>:unfold</code>, <code>:bookmarks</code>, <code>:web</code>, <code>:q</code></td>
 <td>And more</td>
 </tr>
@@ -502,6 +552,70 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="what-tomes-remembers" class="level1">
 <h1>What tomes remembers</h1>
 <p><code>~/.local/state/tomes/state.json</code> keeps, for every book, where you were, your marks and bookmarks, the chapters you’ve read, and how far you are; and your choices (colors, light or dark, the color schemes, the style preset, the mouse, the outline, and the library as a list or a grid). Your settings in <code>config.toml</code> win over these when tomes starts. <code>tomes config</code> shows where both files are. <code>TOMES_HOME</code> puts them, and the cache, in another directory.</p>
+</section>
+<section id="which-sources-to-use" class="level1">
+<h1>Which sources to use</h1>
+<p>By default every source is on. Add a <code>[sources]</code> section to turn some off.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[sources]</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Only these (sources added in a later version stay off until you add them):</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">include</span> <span class="op">=</span> <span class="op">[</span><span class="st">"books"</span><span class="op">,</span> <span class="st">"wikipedia"</span><span class="op">,</span> <span class="st">"man"</span><span class="op">,</span> <span class="st">"tldr"</span><span class="op">,</span> <span class="st">"devdocs"</span><span class="op">,</span> <span class="st">"github"</span><span class="op">]</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Or everything but these (new sources come on automatically):</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># exclude = ["hacker-news", "slashdot", "lobsters"]</span></span></code></pre></div>
+<p>Both forms may appear together: a source must be in <code>include</code> and not in <code>exclude</code> to be on.</p>
+<p>The names (run <code>tomes sources</code> to see the full list with descriptions):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>books</code></td>
+<td>Curated list of free books (Discover)</td>
+</tr>
+<tr class="even">
+<td><code>gutenberg</code>, <code>standard-ebooks</code></td>
+<td>Ebook catalogs searched from Discover</td>
+</tr>
+<tr class="odd">
+<td><code>feeds</code></td>
+<td>Your feeds (the Feeds tab)</td>
+</tr>
+<tr class="even">
+<td><code>hacker-news</code>, <code>lobsters</code>, <code>slashdot</code></td>
+<td>News sites with discussions</td>
+</tr>
+<tr class="odd">
+<td><code>wikipedia</code></td>
+<td>Wikipedia</td>
+</tr>
+<tr class="even">
+<td><code>arxiv</code></td>
+<td>arXiv papers</td>
+</tr>
+<tr class="odd">
+<td><code>github</code></td>
+<td>GitHub repositories</td>
+</tr>
+<tr class="even">
+<td><code>devdocs</code></td>
+<td>API docs (the Docs tab, <code>gK</code>, <code>:doc</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>man</code>, <code>info</code>, <code>tldr</code></td>
+<td>Collections on this computer</td>
+</tr>
+<tr class="even">
+<td><code>help</code></td>
+<td>A command’s <code>--help</code> as a page (<code>:help rg</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>A wrong name is an error that <code>tomes config --check</code> reports.</p>
+<p>What off means: a source that’s off isn’t offered anywhere and tomes doesn’t contact it. Its library tab, entries, commands, and keys go. Its addresses (links you follow or type) open as plain web pages instead of the source’s book. Books you read from an off source stay in your state and come back when you turn it on again.</p>
 </section>
 <section id="the-cache" class="level1">
 <h1>The cache</h1>
@@ -532,7 +646,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td><code>TOMES_TIMING=1</code></td>
-<td>Print how long the first frame took</td>
+<td>Print how long the first frame took, and when the book was open</td>
 </tr>
 <tr class="even">
 <td><code>NO_COLOR</code></td>

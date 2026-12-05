@@ -18,6 +18,7 @@ Full `--help` output
     Options:
       -n, --limit <LIMIT>      [default: 20]
           --all                Search all your books (the ones that open without downloading)
+          --in <SCOPE>         Which scope to search: section, page, book (default), library, wikipedia, arxiv, devdocs, hn, ebooks (or their one-letter prefix: s, p, b, l, w, a, d, h, e)
       -c, --chapter <CHAPTER>  Open this chapter (a number, a file name, or part of the title)
           --colors <COLORS>    Colors: `terminal` (your palette), `book` (the book's palette), or `scheme` [possible values: terminal, book, scheme]
           --scheme <NAME>      Use a color scheme, e.g. `nord` (`schemes` lists them)
@@ -44,6 +45,9 @@ Optional.
 
 `--all`  
 Search all your books (the ones that open without downloading)
+
+`--in <SCOPE>: scope`  
+Which scope to search: section, page, book (default), library, wikipedia, arxiv, devdocs, hn, ebooks (or their one-letter prefix: s, p, b, l, w, a, d, h, e)
 
 `-c, --chapter <CHAPTER>: chapter`  
 Open this chapter (a number, a file name, or part of the title)

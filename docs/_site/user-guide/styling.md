@@ -2112,7 +2112,7 @@ Use it with `preset = "mine"`, `:style mine`, or `--style mine`. To share a styl
 
 `[style]` in `config.toml` changes any element, on top of the preset (or the default). There are three layers, each only saying what it changes: the default, then the preset (and what it extends), then your `[style]`.
 
-**Inheritance**: `[style.heading]` is for every heading, and `[style.heading.h1]` for chapter titles only; what `h1` doesn't set comes from `heading`. The same for callouts (`[style.callout]`, `[style.callout.warning]`), code (`[style.syntax]`, `[style.syntax.comment]`), and the outline (`[style.sidebar]`).
+**Inheritance**: `[style.heading]` is for every heading, and `[style.heading.h1]` for chapter titles only; what `h1` doesn't set comes from `heading`. The same for callouts (`[style.callout]`, `[style.callout.warning]`), code (`[style.syntax]`, `[style.syntax.comment]`), the outline (`[style.sidebar]`), and discussion comments (`[style.comment]`, `[style.comment.author]`, `[style.comment.op]`, `[style.comment.meta]`, `[style.comment.guide]`, `[style.comment.fold]`).
 
 **Modes**: `[style.light.…]` and `[style.dark.…]` apply in light or dark mode only; `[style.terminal.…]`, `[style.book.…]`, and `[style.scheme.…]` with your terminal's colors, the book's, or a scheme; and `[style.book.light.…]` both. The default uses these for links (bright blue in a dark terminal, blue in a light one).
 
@@ -2616,6 +2616,27 @@ indent = 4
 dim = true
 rule = "─"
 rule_width = "full"
+
+# ── Discussion comments ─────────────────────────────────────────────────
+
+[style.comment]
+
+[style.comment.author]
+bold = true
+
+[style.comment.op]
+bold = true
+color = "yellow"
+
+[style.comment.meta]
+dim = true
+
+[style.comment.guide]
+# bar = "│"           # the guide-line character
+# color = "dim"       # override per-level palette cycling with one color
+
+[style.comment.fold]
+dim = true
 
 [style.tabset]
 

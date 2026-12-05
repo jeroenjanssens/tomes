@@ -21,7 +21,9 @@ tomes uses Vim's keys, and counts work too (`5j`, `50%`).
 
 ## The outline
 
-The outline lists the chapters, and the sections of the chapter you're reading; the one you're in is marked with `▸`. Chapters you've read get a `✓`. `Space e` shows or hides it, and `Ctrl-w h` moves into it: then `j`, `k`, and `Enter` pick a section, and `Esc` goes back to the text. In a narrow terminal the outline opens on top of the text.
+The outline lists the chapters, and the sections of the chapter you're reading; the one you're in is marked with `▸`. Chapters you've read get a `✓`. `Space e` shows or hides it. `Space E` moves into it (or back to the text), as does `Ctrl-w h`. A click in the outline gives it the focus.
+
+In the outline: `j`, `k`, and `Enter` pick a section; `/` filters items as you type (Esc clears and exits); `Space`/`za` folds or unfolds a section, `zM`/`zR` fold or unfold all; `Esc`, `Tab`, or `q` go back to the text. The status line shows "Outline · j k move · Enter open · / filter · Esc back to the text" while the outline has the focus. In a narrow terminal the outline opens on top of the text.
 
 Long titles are cut off with `…`; to see them in full, let them wrap (`sidebar_wrap = true`, or in `Space T`). The `✓` marks can go too (`sidebar_marks = false`).
 
@@ -154,6 +156,8 @@ tomes
 
 Long output of terminal sessions is folded from the start, with a line that says how much is hidden; `za` on it (or a click) shows it.
 
+On a discussion page (Hacker News, Lobsters, Slashdot), `za` folds a comment and all its replies. `]n` goes to the next top-level comment, `[n` to the previous, `[p` to the parent comment, and `]r` back to the root.
+
 ## Going back
 
 Following a link, searching, and jumping to a section remember where you were. `Ctrl-o` (or `Backspace`) goes back, `Ctrl-i` forward again.
@@ -184,4 +188,4 @@ The colors are the style elements `highlight` and `highlight.note` (see [Styling
 
 ## The mouse
 
-Everything works with the keyboard, but the mouse works too: scroll with the wheel, click links, sections in the outline, headings (to fold), figures, and the `⧉ copy` and `▶ send` buttons. Drag to select lines and copy them. `Space m` turns the mouse off, so your terminal selects text as usual (with the mouse on, hold Shift).
+Everything works with the keyboard, but the mouse works too: scroll with the wheel, click links, sections in the outline, headings (to fold), figures, and the `⧉ copy` and `▶ send` buttons. Drag to select lines and copy them. The text and the outline have scrollbars: drag them, or click the text's to jump. Drag the outline's edge to make it wider or narrower. `Space m` turns the mouse off, so your terminal selects text as usual (with the mouse on, hold Shift).

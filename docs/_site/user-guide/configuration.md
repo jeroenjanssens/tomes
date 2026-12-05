@@ -3,6 +3,7 @@
 tomes works without configuration. To change its defaults, write them to `~/.config/tomes/config.toml`; `tomes config --init` writes an example with every setting, and `tomes config --check` says what's wrong with your configuration, if anything. How the text looks (`[style]`) is on [Styling](styling.md).
 
 ``` toml
+start = "last"              # without a book: the one you read last, or "library"
 colors = "book"             # "terminal": yours; "scheme": a color scheme
 dark_scheme = "nord"        # the schemes for dark and light (tomes schemes)
 light_scheme = "github-light"
@@ -24,7 +25,7 @@ shell = "/bin/zsh"          # for the terminal in the reader
 scrolloff = 4
 smooth_scroll = false
 keys_preset = "vim"         # or "less"
-library_url = "https://tomes.jeroenjanssens.com/books.toml"  # the list of books ("": don't fetch it)
+library_url = "https://tomes.jeroenjanssens.com/library.toml"  # the list of books ("": don't fetch it)
 cover_width = 20            # covers in the library's grid, in columns
 
 [keys]
@@ -50,6 +51,22 @@ A key is a character (`j`, `G`, `?`) or a name (`enter`, `tab`, `space`, `up`, `
 
 `[keys]` written the way 0.2.0 had it, a key and its action (`"ctrl-n" = "next-chapter"`), still works and adds that key; `tomes config --check` shows how to write it the new way.
 
+## Search scope
+
+`Ctrl-p` opens the search at the Book scope by default. `search_scope` in `config.toml` changes where it starts:
+
+| Value       | Starts at                                 |
+|-------------|-------------------------------------------|
+| `"book"`    | Book (default)                            |
+| `"section"` | Section (the heading you are in)          |
+| `"page"`    | Page (the current chapter)                |
+| `"library"` | Library (all your books)                  |
+| `"last"`    | The scope you used last, kept across runs |
+
+``` toml
+search_scope = "last"
+```
+
 ## The command palette
 
 `Ctrl-p` searches the book; type `>` first and it lists every command instead (`Space p` opens it like that). Each one shows its name, its keys, and, for a setting, whether it's on. Type a few words to narrow it down (`>outline`, `>dark`, `>man`), and `Enter` runs the one you picked. The commands you used last come first. A command that needs something more (`:man NAME`, `:width N`) opens the command line with the start typed for you.
@@ -58,7 +75,7 @@ The settings that are only in `config.toml` are in it too, with what they are no
 
 ## Saving settings
 
-What you switch in the reader (the mouse, the outline, light or dark, code blocks) is kept for next time, unless `config.toml` says otherwise: the file wins when tomes starts. `:save` (also in the palette) writes the settings you changed into `config.toml`, so the file agrees: it changes only those lines and leaves the rest of the file as it is.
+What you switch in the reader (the mouse, the outline, light or dark, code blocks) is kept for next time, unless `config.toml` says otherwise: the file wins when tomes starts. `:settings` (also in the palette) writes the settings you changed into `config.toml`, so the file agrees: it changes only those lines and leaves the rest of the file as it is.
 
 ## The command line inside the reader
 
@@ -76,11 +93,48 @@ What you switch in the reader (the mouse, the outline, light or dark, code block
 | `:target tmux` | Where commands go |
 | `:images` | Which image protocol tomes found |
 | `:info` | The book: its title, format, address, and how many pages are loaded |
+| `:save`, `:save FILE`, `:w` | Save the current page as Markdown |
+| `:subscribe`, `:subscribe URL` | Add the feed on this page (or any URL) to your feeds |
+| `:settings` | Write the style settings you changed to `config.toml` |
 | `:fold`, `:unfold`, `:bookmarks`, `:web`, `:q` | And more |
 
 ## What tomes remembers
 
 `~/.local/state/tomes/state.json` keeps, for every book, where you were, your marks and bookmarks, the chapters you've read, and how far you are; and your choices (colors, light or dark, the color schemes, the style preset, the mouse, the outline, and the library as a list or a grid). Your settings in `config.toml` win over these when tomes starts. `tomes config` shows where both files are. `TOMES_HOME` puts them, and the cache, in another directory.
+
+## Which sources to use
+
+By default every source is on. Add a `[sources]` section to turn some off.
+
+``` toml
+[sources]
+# Only these (sources added in a later version stay off until you add them):
+include = ["books", "wikipedia", "man", "tldr", "devdocs", "github"]
+
+# Or everything but these (new sources come on automatically):
+# exclude = ["hacker-news", "slashdot", "lobsters"]
+```
+
+Both forms may appear together: a source must be in `include` and not in `exclude` to be on.
+
+The names (run `tomes sources` to see the full list with descriptions):
+
+| Name | What |
+|----|----|
+| `books` | Curated list of free books (Discover) |
+| `gutenberg`, `standard-ebooks` | Ebook catalogs searched from Discover |
+| `feeds` | Your feeds (the Feeds tab) |
+| `hacker-news`, `lobsters`, `slashdot` | News sites with discussions |
+| `wikipedia` | Wikipedia |
+| `arxiv` | arXiv papers |
+| `github` | GitHub repositories |
+| `devdocs` | API docs (the Docs tab, `gK`, `:doc`) |
+| `man`, `info`, `tldr` | Collections on this computer |
+| `help` | A command's `--help` as a page (`:help rg`) |
+
+A wrong name is an error that `tomes config --check` reports.
+
+What off means: a source that's off isn't offered anywhere and tomes doesn't contact it. Its library tab, entries, commands, and keys go. Its addresses (links you follow or type) open as plain web pages instead of the source's book. Books you read from an off source stay in your state and come back when you turn it on again.
 
 ## The cache
 
@@ -96,5 +150,5 @@ A book from the web is downloaded once and kept in your cache folder (`~/Library
 |----|----|
 | `TOMES_HOME` | Directory for the configuration and the state |
 | `TOMES_NO_QUERY=1` | Ask the terminal nothing at startup (for terminals that don't answer) |
-| `TOMES_TIMING=1` | Print how long the first frame took |
+| `TOMES_TIMING=1` | Print how long the first frame took, and when the book was open |
 | `NO_COLOR` | `cat` prints without colors |

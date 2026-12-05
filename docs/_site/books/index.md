@@ -624,7 +624,7 @@ The editor: buffers, windows, editing commands, and customization.
 
 ## Adding your book
 
-The list is [`books.toml`](https://github.com/jeroenjanssens/tomes/blob/main/books.toml) in the tomes repository, and tomes fetches it from this website once a week, so a new book shows up without a new release. A good entry:
+The list is [`library.toml`](https://github.com/jeroenjanssens/tomes/blob/main/library.toml) in the tomes repository, and tomes fetches it from this website once a week, so a new book shows up without a new release. A good entry:
 
 - is **free to read online**, in full (not a preview, no login);
 - is made with a tool that tomes reads: Quarto, bookdown, Jupyter Book, or mdBook;
@@ -640,7 +640,7 @@ publisher = "O'Reilly"            # of the printed edition, if there is one
 year = 2023
 url = "https://r4ds.hadley.nz/"   # required: the start page
 format = "quarto"                 # quarto, bookdown, jupyter-book, mdbook
-topics = ["r", "data-science"]    # from the list at the top of books.toml
+topics = ["r", "data-science"]    # from the list at the top of library.toml
 cover = "https://r4ds.hadley.nz/cover.jpg"
 description = "Import, tidy, transform, visualize, and model data with R."
 ```
@@ -655,4 +655,4 @@ tomes https://r4ds.hadley.nz/             # and a look in the reader
 
 A weekly check opens every book in the list and opens an issue when one moved or broke. More in [CONTRIBUTING.md](https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md#adding-a-book).
 
-Books that aren't for everyone go in your own `books.toml`, next to your `config.toml`; see [Other books](../user-guide/other-books.md#your-own-list).
+Books that aren't for everyone go in your own `library.toml`, next to your `config.toml`; see [Other books](../user-guide/other-books.md#your-own-list).

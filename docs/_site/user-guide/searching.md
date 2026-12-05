@@ -4,6 +4,18 @@
 
 `/` searches as you type and highlights every match; `Enter` keeps it, `n` and `N` go to the next and previous match, and `*` searches the word under the cursor. The search ignores case unless you type a capital.
 
+## Scopes
+
+`Ctrl-p` opens the search. A row of scopes at the top shows where it looks:
+
+    Section · Page · Book · Library
+
+The highlighted scope is the active one. `Ctrl-r` goes to the next scope; `Ctrl-e` to the previous. Tab and Shift-Tab switch scope when there is nothing to move to in the list.
+
+A prefix picks a scope directly: `s:` section, `p:` page, `b:` book, `l:` library. Switching scope keeps the words and searches again.
+
+`Space /` opens the search at the Library scope. The scope you last used is kept for the next search.
+
 ## In the whole book
 
 `Ctrl-p` searches every chapter and goes to the exact line. Type `>` first to find a command instead (see [the command palette](configuration.md#the-command-palette)). The book's pages load in the background as soon as tomes starts, so the search covers the whole book after a moment.

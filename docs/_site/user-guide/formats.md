@@ -28,7 +28,7 @@ tomes https://docs.python.org/3/tutorial/
 tomes https://typer.tiangolo.com/
 ```
 
-In `books.toml`, their formats are `sphinx` and `mkdocs`.
+In `library.toml`, their formats are `sphinx` and `mkdocs`.
 
 ## A command's help
 
@@ -51,7 +51,7 @@ tomes https://jvns.ca/blog/2023/08/03/behind--hello-world/
 - Footnotes and endnotes open with `K`, also endnotes on a page of their own.
 - EPUBs made with Pandoc (Quarto, bookdown) keep Pandoc's code colors, callouts, and tabsets; in others, code with a language is colored by tomes.
 - An EPUB protected with DRM can't be read: tomes says so.
-- Add EPUBs to your own `books.toml` (`url = "~/Books/frankenstein.epub"`) and they're in the library with their covers.
+- Add EPUBs to your own `library.toml` (`url = "~/Books/frankenstein.epub"`) and they're in the library with their covers.
 
 ## Markdown files
 

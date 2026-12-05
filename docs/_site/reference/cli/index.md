@@ -51,13 +51,16 @@ Print your highlights and notes as Markdown: of one book (a URL or a path), or o
 A few highlights to look at again: the ones that are due (after 1, 2, 4, … days), then the ones you saw least lately
 
 [tomes feeds](feeds.md)  
-List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list
+List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list; `--refresh`…
 
 [tomes styles](styles.md)  
 List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
 
 [tomes schemes](schemes.md)  
 List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)
+
+[tomes sources](sources.md)  
+List the sources: what each is and whether it's on (from `[sources]` in the configuration)
 
 [tomes toc](toc.md)  
 Print the outline

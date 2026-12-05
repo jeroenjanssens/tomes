@@ -459,7 +459,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="the-outline" class="level1">
 <h1>The outline</h1>
-<p>The outline lists the chapters, and the sections of the chapter you’re reading; the one you’re in is marked with <code>▸</code>. Chapters you’ve read get a <code>✓</code>. <code>Space e</code> shows or hides it, and <code>Ctrl-w h</code> moves into it: then <code>j</code>, <code>k</code>, and <code>Enter</code> pick a section, and <code>Esc</code> goes back to the text. In a narrow terminal the outline opens on top of the text.</p>
+<p>The outline lists the chapters, and the sections of the chapter you’re reading; the one you’re in is marked with <code>▸</code>. Chapters you’ve read get a <code>✓</code>. <code>Space e</code> shows or hides it. <code>Space E</code> moves into it (or back to the text), as does <code>Ctrl-w h</code>. A click in the outline gives it the focus.</p>
+<p>In the outline: <code>j</code>, <code>k</code>, and <code>Enter</code> pick a section; <code>/</code> filters items as you type (Esc clears and exits); <code>Space</code>/<code>za</code> folds or unfolds a section, <code>zM</code>/<code>zR</code> fold or unfold all; <code>Esc</code>, <code>Tab</code>, or <code>q</code> go back to the text. The status line shows “Outline · j k move · Enter open · / filter · Esc back to the text” while the outline has the focus. In a narrow terminal the outline opens on top of the text.</p>
 <p>Long titles are cut off with <code>…</code>; to see them in full, let them wrap (<code>sidebar_wrap = true</code>, or in <code>Space T</code>). The <code>✓</code> marks can go too (<code>sidebar_marks = false</code>).</p>
 </section>
 <section id="reading-aloud" class="level1">
@@ -585,6 +586,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 
 <p>Long output of terminal sessions is folded from the start, with a line that says how much is hidden; <code>za</code> on it (or a click) shows it.</p>
+<p>On a discussion page (Hacker News, Lobsters, Slashdot), <code>za</code> folds a comment and all its replies. <code>]n</code> goes to the next top-level comment, <code>[n</code> to the previous, <code>[p</code> to the parent comment, and <code>]r</code> back to the root.</p>
 </section>
 <section id="going-back" class="level1">
 <h1>Going back</h1>
@@ -605,7 +607,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="the-mouse" class="level1">
 <h1>The mouse</h1>
-<p>Everything works with the keyboard, but the mouse works too: scroll with the wheel, click links, sections in the outline, headings (to fold), figures, and the <code>⧉ copy</code> and <code>▶ send</code> buttons. Drag to select lines and copy them. <code>Space m</code> turns the mouse off, so your terminal selects text as usual (with the mouse on, hold Shift).</p>
+<p>Everything works with the keyboard, but the mouse works too: scroll with the wheel, click links, sections in the outline, headings (to fold), figures, and the <code>⧉ copy</code> and <code>▶ send</code> buttons. Drag to select lines and copy them. The text and the outline have scrollbars: drag them, or click the text’s to jump. Drag the outline’s edge to make it wider or narrower. <code>Space m</code> turns the mouse off, so your terminal selects text as usual (with the mouse on, hold Shift).</p>
 
 
 

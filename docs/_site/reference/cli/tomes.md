@@ -29,9 +29,10 @@ Full `--help` output
       wikipedia  Read a Wikipedia article: `tomes wikipedia Rust`, `tomes wikipedia fr:Paris` (another language)
       notes      Print your highlights and notes as Markdown: of one book (a URL or a path), or of all your books
       review     A few highlights to look at again: the ones that are due (after 1, 2, 4, … days), then the ones you saw least lately
-      feeds      List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list
+      feeds      List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list; `--refresh` fetches all of them now; `--export` writes an OPML file (use `-` for stdout)
       styles     List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
       schemes    List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)
+      sources    List the sources: what each is and whether it's on (from `[sources]` in the configuration)
       toc        Print the outline
       search     Search the book and print the matches
       commands   Print every command of a chapter (as a script you can follow)
@@ -192,13 +193,16 @@ Optional.
 [A few highlights to look at again: the ones that are due (after 1, 2, 4, … days), then the ones you saw least lately](review.md)
 
 `feeds`  
-[List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list](feeds.md)
+[List your feeds, with how many items you haven't read; `--import` adds the feeds of an OPML file (from another feed reader) to your list; `--refresh`…](feeds.md)
 
 `styles`  
 [List the style presets (for `--style`, `:style`, and `preset` in `[style]`)](styles.md)
 
 `schemes`  
 [List the color schemes (for `--scheme`, `:scheme`, and `dark_scheme`)](schemes.md)
+
+`sources`  
+[List the sources: what each is and whether it's on (from `[sources]` in the configuration)](sources.md)
 
 `toc`  
 [Print the outline](toc.md)
