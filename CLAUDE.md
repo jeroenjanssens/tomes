@@ -7,8 +7,8 @@ Website: https://tomes.jeroenjanssens.com (Great Docs, in `docs/`).
 
 ## Current work
 
-**[PLAN.md](PLAN.md)** is the next plan (a draft): the shape of the code
-before the next features (end-to-end tests, no globals, addresses as a
+**[PLAN.md](PLAN.md)** is the last plan (done, but its E.2): the shape of
+the code before the next features (end-to-end tests, no globals, addresses as a
 type, background tasks, `App` in parts, the state file, pages made as the
 model). The plan before it is `notes/plan-0.4-reader.md` (done, apart
 from the release), as `notes/plan-0.2-formats.md` and
@@ -37,14 +37,18 @@ is organized, with two reviews.
   code, comments), `ui.rs` (drawing), `app/` (state and keys, a file per
   area: books, navigation and history, keys, commands, pickers, search
   scopes, sidebar, feeds, mouse, …), `reader.rs` (the terminal and the
-  event loop), `theme.rs` (colors), `book.rs`, `source.rs` (where books
-  come from: `open_location`), `library.rs` (`library.toml`), `libpage/`
+  event loop), `theme.rs` (colors), `book.rs`, `source.rs` (the sources),
+  `address.rs` (what you type or click, as an `Address`: parsed once,
+  opened, its key), `env.rs` (settings fixed at start-up), `tasks.rs`
+  (background work that can be cancelled) and `net.rs` (the HTTP
+  client), `model/build.rs` (pages tomes makes itself, as the model), `library.rs` (`library.toml`), `libpage/`
   (the library page; `docs.rs` its Docs tab), `feed/` (feeds, "All
   unread", "Starred"), `news.rs` (Hacker News, Lobsters, Slashdot),
   `scopes/` (the web's search scopes), `cli.rs`, `config.rs` (also
   `[sources]`), `search.rs`, `images.rs`, `termpane.rs` (the terminal
-  inside the reader), `tests.rs`, `tests/startup.rs` (the reader starts
-  at once).
+  inside the reader), `tests.rs`, `tests/e2e/` (the real reader in a pty:
+  startup, opening, going back, the outline, search, feeds, discussions,
+  sources, which-key).
 - `tests/fixtures/`: a copy of DSatCL's HTML, and one small book per format
   (`src/` plus the rendered HTML, committed). `tests/fixtures/render.sh`
   renders them again (needs quarto; R with bookdown; `uvx --from
