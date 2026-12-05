@@ -210,6 +210,12 @@ read. In the Feeds tab, `gU` on a selected feed does the same. `gh`
 toggles hiding read items in the feed (`H` in the Feeds tab); when on,
 the index only lists what you haven't read yet.
 
+**All unread**: the Feeds tab has an "All unread" entry at the top.
+Opening it shows every unread item from all your feeds, newest first, with
+each item's feed name. Reading an item there marks it read in its own feed.
+`feeds:unread` opens it directly; `feeds:unread:TAG` shows only items from
+feeds tagged TAG.
+
 ## API docs
 
 The documentation of a language or a library, from

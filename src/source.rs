@@ -95,6 +95,11 @@ pub trait Source: Send + Sync {
     fn local_path(&self, _path: &str) -> Option<PathBuf> {
         None
     }
+    /// For the "all unread" river: the original (feed_key, item_href) for
+    /// this item href, so that marking it read propagates to the right feed
+    fn river_item_origin(&self, _href: &str) -> Option<(String, String)> {
+        None
+    }
     /// An EPUB: its format comes from the file, not from the HTML
     fn is_epub(&self) -> bool {
         false
@@ -501,6 +506,13 @@ pub fn describe(location: &str) -> String {
     if let Some(repo) = crate::github::repo_of(l) {
         return repo;
     }
+    // Unread river
+    if l == crate::feed::unread::UNREAD_PREFIX {
+        return "All unread".to_string();
+    }
+    if let Some(tag) = l.strip_prefix(&format!("{}:", crate::feed::unread::UNREAD_PREFIX)) {
+        return format!("All unread: {tag}");
+    }
     let prefixed = [
         (crate::man::PREFIX, "man", "the man pages"),
         (crate::tldr::PREFIX, "tldr", "the tldr pages"),
@@ -754,6 +766,14 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
     if let Some(spec) = location.strip_prefix(crate::man::PREFIX) {
         Service::Man.require()?;
         return Ok(std::sync::Arc::new(crate::man::ManSource::new(spec)?));
+    }
+    // The "all unread" river: `feeds:unread` or `feeds:unread:TAG`
+    if location == crate::feed::unread::UNREAD_PREFIX
+        || location.starts_with(&format!("{}:", crate::feed::unread::UNREAD_PREFIX))
+    {
+        Service::Feeds.require()?;
+        let state = crate::config::State::load();
+        return crate::feed::unread::open(location, &state);
     }
     if let Some(url) = location.strip_prefix(crate::feed::PREFIX) {
         Service::Feeds.require()?;

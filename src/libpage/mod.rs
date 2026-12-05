@@ -430,6 +430,7 @@ impl Library {
             }
             feeds.push(it);
         }
+        let mut total_unread: usize = 0;
         for f in &mut feeds {
             let (visited, unread_marked) = f
                 .key
@@ -441,8 +442,49 @@ impl Library {
                 0 if all > 0 => "all read".to_string(),
                 n => format!("{n} unread"),
             });
+            if let Some((n, _)) = crate::feed::unread(&f.entry.url, &visited, &unread_marked) {
+                total_unread += n;
+            }
         }
         feeds.sort_by_key(|it| std::cmp::Reverse((it.current, it.opened)));
+        // "All unread" river at the top (only when there are feeds)
+        if !feeds.is_empty() {
+            let all_unread_key = crate::feed::unread::UNREAD_PREFIX.to_string();
+            let all_unread_loc = all_unread_key.clone();
+            let progress =
+                if total_unread == 0 { Some("all read".to_string()) } else { Some(format!("{total_unread} unread")) };
+            let all_unread_it = Item {
+                entry: Entry {
+                    title: "All unread".to_string(),
+                    edition: None,
+                    authors: Vec::new(),
+                    publisher: None,
+                    year: None,
+                    url: all_unread_loc.clone(),
+                    format: Some(Kind::Feed),
+                    topics: Vec::new(),
+                    language: None,
+                    license: None,
+                    cover: None,
+                    description: Some("All unread items from your feeds, newest first".to_string()),
+                    full_text: None,
+                    mine: false,
+                },
+                location: all_unread_loc,
+                key: Some(all_unread_key.clone()),
+                progress,
+                finished: false,
+                built_in: false,
+                current: all_unread_key == current,
+                in_state: false,
+                cached: false,
+                opened: 0,
+                catalog: false,
+                doc_level: 0,
+                doc_family_name: None,
+            };
+            feeds.insert(0, all_unread_it);
+        }
         for it in known {
             let seen = yours.iter().any(|y| y.key.is_some() && y.key == it.key);
             if !seen && it.entry.format != Some(Kind::Feed) && (it.built_in || it.entry.mine || it.cached) {

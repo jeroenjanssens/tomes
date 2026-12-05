@@ -89,26 +89,43 @@ impl App {
         if key == crate::source::NO_BOOK {
             return;
         }
-        let st = self.state.books.entry(key.clone()).or_default();
-        st.title = Some(title);
-        st.location = Some(key);
-        st.opened =
+        // Precompute before any borrows (river_item_origin needs self.book.source)
+        let river_origin = self.book.source.river_item_origin(&self.page.href);
+        let page_href = self.page.href.clone();
+        let opened =
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-        if !st.visited.contains(&self.page.href) {
-            st.visited.push(self.page.href.clone());
-        }
-        // A feed item's full article: the item is read
-        if let Some(id) = self.page.href.strip_prefix("full/") {
-            let item = format!("items/{id}");
-            if !st.visited.contains(&item) {
-                st.visited.push(item);
+        let chapters = self.book.order.len();
+        let chapter_idx = self.book.order.iter().position(|h| *h == self.page.href);
+        // Update this book's state
+        {
+            let st = self.state.books.entry(key.clone()).or_default();
+            st.title = Some(title);
+            st.location = Some(key);
+            st.opened = opened;
+            if !st.visited.contains(&page_href) {
+                st.visited.push(page_href.clone());
+            }
+            // A feed item's full article: the item is read
+            if let Some(id) = page_href.strip_prefix("full/") {
+                let item = format!("items/{id}");
+                if !st.visited.contains(&item) {
+                    st.visited.push(item);
+                }
+            }
+            if let Some(i) = chapter_idx {
+                st.chapter = i + 1;
+                st.chapters = chapters;
+                st.finished |= chapters > 1 && i + 1 == chapters;
             }
         }
-        let chapters = self.book.order.len();
-        if let Some(i) = self.book.order.iter().position(|h| *h == self.page.href) {
-            st.chapter = i + 1;
-            st.chapters = chapters;
-            st.finished |= chapters > 1 && i + 1 == chapters;
+        // Unread river: also mark the item in its original feed
+        if let Some((feed_key, orig_href)) = river_origin {
+            let orig_st = self.state.books.entry(feed_key).or_default();
+            // Remove from unread_marked if present (opening counts as reading)
+            orig_st.unread_marked.retain(|h| h != &orig_href);
+            if !orig_st.visited.contains(&orig_href) {
+                orig_st.visited.push(orig_href);
+            }
         }
     }
 

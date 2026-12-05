@@ -4,6 +4,8 @@
 //! again when it's older than an hour. An item's full article (the page it
 //! links to, in reader mode) is a page too: `full/ID.html`.
 
+pub mod unread;
+
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 

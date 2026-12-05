@@ -11,6 +11,11 @@
   typing; results are cached for one day. `Ctrl-s` toggles HN Newest /
   Best. `tomes search --in SCOPE QUERY` prints results on the terminal
   (title, location, and excerpt, tab-separated when piped).
+- **"All unread" river**: `feeds:unread` is a virtual book of every unread
+  item from your feeds, newest first, each labeled with its feed's name.
+  Reading an item marks it read in its own feed. The Feeds tab shows it
+  at the top. `feeds:unread:TAG` filters to one tag.
+
 - **Refresh all feeds**: `tomes feeds --refresh` fetches all your feeds
   now, then lists them. `gR` does the same in the reader. When you open
   the Feeds tab, stale feeds are refreshed in the background (at most 4
