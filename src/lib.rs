@@ -26,6 +26,7 @@
 //! });
 //! ```
 
+pub mod address;
 mod app;
 mod arxiv;
 mod book;

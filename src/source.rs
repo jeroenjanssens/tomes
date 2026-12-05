@@ -198,7 +198,7 @@ pub struct MarkdownSource {
     start: String,
 }
 
-fn is_markdown(p: &Path) -> bool {
+pub(crate) fn is_markdown(p: &Path) -> bool {
     p.extension()
         .and_then(|e| e.to_str())
         .is_some_and(|e| e.eq_ignore_ascii_case("md") || e.eq_ignore_ascii_case("markdown"))
@@ -271,7 +271,7 @@ impl Source for MarkdownSource {
 }
 
 /// A directory with Markdown files and no book's HTML
-fn markdown_dir(dir: &Path) -> bool {
+pub(crate) fn markdown_dir(dir: &Path) -> bool {
     let has_html = ["index.html", "_book/index.html", "_site/index.html", "book/index.html", "_build/html/index.html"]
         .iter()
         .any(|p| dir.join(p).exists())
@@ -282,7 +282,7 @@ fn markdown_dir(dir: &Path) -> bool {
 }
 
 /// The one EPUB in a directory that has no book of its own
-fn single_epub(dir: &Path) -> Option<PathBuf> {
+pub(crate) fn single_epub(dir: &Path) -> Option<PathBuf> {
     if dir.join("index.html").exists() {
         return None;
     }
@@ -372,7 +372,7 @@ impl UrlSource {
         Self::new_with(url, false)
     }
 
-    fn new_with(url: &str, refresh: bool) -> Self {
+    pub(crate) fn new_with(url: &str, refresh: bool) -> Self {
         let (base, start) = split_url(url);
         let cache = online_cache_dir().map(|d| d.join(cache_name(&base)));
         let days = cache_days();
@@ -395,7 +395,7 @@ impl UrlSource {
 }
 
 /// The base URL (ending in `/`) and the start page
-fn split_url(url: &str) -> (String, String) {
+pub(crate) fn split_url(url: &str) -> (String, String) {
     // Just the host: `https://r4ds.hadley.nz`
     let after_scheme = url.split_once("://").map(|(_, r)| r).unwrap_or(url);
     if url.ends_with('/') || !after_scheme.contains('/') {
@@ -453,7 +453,7 @@ pub fn key_of_address(location: &str) -> Option<String> {
     }
 }
 
-fn expand(location: &str) -> PathBuf {
+pub(crate) fn expand(location: &str) -> PathBuf {
     match location.strip_prefix("~/") {
         Some(rest) => dirs::home_dir().map(|h| h.join(rest)).unwrap_or_else(|| PathBuf::from(location)),
         None => PathBuf::from(location),
