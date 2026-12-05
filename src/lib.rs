@@ -51,6 +51,7 @@ mod mathjax;
 mod model;
 mod news;
 mod notes;
+mod reader;
 mod schemes;
 mod search;
 mod source;
