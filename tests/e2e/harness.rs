@@ -394,6 +394,12 @@ impl FixtureServer {
         srv
     }
 
+    /// Hold the next request (set before the request arrives).
+    #[allow(dead_code)]
+    pub fn set_slow(&self) {
+        self.slow.store(true, Ordering::SeqCst);
+    }
+
     /// Let through all currently-waiting responses (and clear the slow flag).
     pub fn release(&self) {
         self.slow.store(false, Ordering::SeqCst);

@@ -80,6 +80,16 @@ pub trait Source: Send + Sync {
     fn is_epub(&self) -> bool {
         false
     }
+
+    /// True when reading `path` is fast (local file, in-memory, or cached).
+    ///
+    /// Return `false` for paths that may require a network download.  The
+    /// default is `true`; sources that may be slow for some paths override it.
+    /// Used by navigation to decide whether to open a page on the main thread
+    /// (fast) or as a background task (slow).
+    fn is_fast(&self, _path: &str) -> bool {
+        true
+    }
 }
 
 /// A book built into the program (dsatcl builds in Data Science at the
@@ -525,6 +535,11 @@ impl Source for UrlSource {
     fn local_path(&self, path: &str) -> Option<PathBuf> {
         let c = self.cache.as_ref()?.join(path);
         c.exists().then_some(c)
+    }
+    fn is_fast(&self, path: &str) -> bool {
+        // Fast when the cache is known fresh, we're offline, or the file is
+        // already on disk (a fresh book or a page fetched in this session).
+        self.fresh || self.offline || self.cache.as_ref().is_some_and(|c| c.join(path).exists())
     }
 }
 

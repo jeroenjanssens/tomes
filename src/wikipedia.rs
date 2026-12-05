@@ -199,6 +199,20 @@ impl Source for WikipediaSource {
         // Every other article is a download
         false
     }
+    fn is_fast(&self, path: &str) -> bool {
+        let Some(title) = path.strip_suffix(".html") else { return true };
+        if title.contains('/') || title.contains("..") {
+            return true;
+        }
+        let days = crate::source::cache_days().max(1);
+        self.cache.as_ref().is_some_and(|c| {
+            let f = c.join(format!("{title}.html"));
+            f.metadata()
+                .ok()
+                .and_then(|m| m.modified().ok()?.elapsed().ok())
+                .is_some_and(|age| age < std::time::Duration::from_secs(days * 86400))
+        })
+    }
 }
 
 #[cfg(test)]

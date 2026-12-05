@@ -35,6 +35,9 @@ pub enum Msg {
     /// Another book, opened on a background thread: (which opening, the
     /// location, the book)
     BookOpened(u64, String, Result<Box<Book>, String>),
+    /// A page fetched on a background thread: (task id, result).
+    /// Used for slow (web) pages in the current book.
+    PageOpened(u64, Result<std::sync::Arc<crate::model::Page>, String>),
     Pty(PtyMsg),
     /// A cover for the library: (key, image)
     Cover(String, Option<image::DynamicImage>),

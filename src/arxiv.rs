@@ -259,6 +259,14 @@ impl Source for ArxivSource {
             _ => format!("https://arxiv.org/abs/{}", self.id),
         })
     }
+    fn is_fast(&self, path: &str) -> bool {
+        // abs.html is built from the metadata in memory (fast).
+        // paper.html is downloaded unless already cached.
+        if path != "paper.html" {
+            return true;
+        }
+        self.cache.as_ref().is_some_and(|c| c.join("paper.html").exists())
+    }
 }
 
 #[cfg(test)]

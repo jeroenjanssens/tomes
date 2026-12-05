@@ -946,6 +946,11 @@ impl Source for FeedSource {
         // a download
         !path.starts_with("full/") && !(self.site.is_some() && path.starts_with("items/"))
     }
+    fn is_fast(&self, path: &str) -> bool {
+        // The same paths that preload skips need a network round-trip at
+        // navigation time too: full article fetches and news-site discussions.
+        self.preload(path)
+    }
     fn wanted(&self) -> Option<String> {
         self.wanted.clone()
     }

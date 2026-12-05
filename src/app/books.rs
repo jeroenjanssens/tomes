@@ -70,14 +70,17 @@ impl App {
         crate::source::describe(location)
     }
 
-    /// Stop opening a book (Esc while the popup is up)
+    /// Stop opening a book or page (Esc while the popup is up)
     pub(crate) fn cancel_opening(&mut self) {
-        let Some((name, then)) = self.loader.cancel() else { return };
-        // Nothing to read yet: the library
-        if matches!(then, AfterOpen::Startup(_)) && self.book.source.key() == crate::source::NO_BOOK {
-            self.open_library();
+        if let Some((name, then)) = self.loader.cancel() {
+            // Nothing to read yet: the library
+            if matches!(then, AfterOpen::Startup(_)) && self.book.source.key() == crate::source::NO_BOOK {
+                self.open_library();
+            }
+            self.toast(format!("Stopped loading {name}"));
+        } else if let Some(name) = self.loader.cancel_page() {
+            self.toast(format!("Stopped loading {name}"));
         }
-        self.toast(format!("Stopped loading {name}"));
     }
 
     /// Download the book from the web again (`:refresh`)

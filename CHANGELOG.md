@@ -25,7 +25,11 @@ The reader:
   spinner says what's loading ("Loading Hacker News …"), and `Esc` stops
   it (the download too). Opening a book from the library or with `:open` works the same way,
   and the reader keeps responding meanwhile. The library opens at once
-  too.
+  too. Every page loads the same way: following a link to an uncached web
+  page, another Wikipedia article, a Hacker News discussion, a full feed
+  article, or a paper on arXiv shows the popup instead of hanging the
+  reader. Other keys work while it loads; a newer navigation cancels the
+  older one.
 - `start = "library"` in the configuration: `tomes` without a book shows
   the library, instead of the book you read last.
 - **Going back**: `Backspace` goes back to whatever you looked at before,

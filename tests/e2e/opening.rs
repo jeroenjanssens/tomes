@@ -248,3 +248,60 @@ fn esc_closes_the_connection() {
     assert!(closed.load(Ordering::SeqCst), "server should detect the connection was closed after Esc");
     r.quit_in_time();
 }
+
+// ------------------------------------------------------------------ page-level loading
+
+/// Navigating to a second web page that isn't cached yet shows the loading
+/// popup (not a hang), and clears it once the page arrives.
+///
+/// Flow: open a web book (first page fast) → server slow → navigate to page 2
+/// → popup shows "Loading" → release server → page 2 appears.
+#[test]
+fn slow_web_page_shows_loading_popup() {
+    let home = TestHome::new("page-popup");
+    let srv = FixtureServer::start("tests/fixtures");
+    let url = format!("{}/mdbook/book/", srv.url);
+    let mut r = Reader::start(&home.path, &[&url]);
+    // Wait for the first page (served at normal speed)
+    r.expect("This is a fixture with a footnote", OPEN);
+    assert!(!r.screen().contains("Loading"), "first page already loaded; no popup");
+
+    // Make subsequent requests slow so the second page triggers the popup
+    srv.set_slow();
+    // `:2` navigates to the second chapter (code.html, not yet cached)
+    r.press(":2\r");
+    // The loading popup should appear while the page is held
+    r.expect("Loading", ACTION);
+
+    // Let the server answer
+    srv.release();
+    // The second page should arrive and the popup should clear
+    r.expect("Code", OPEN);
+    r.wait_gone("Loading", ACTION);
+
+    r.quit();
+}
+
+/// Pressing Esc while a page-level load is in flight cancels it and shows a toast.
+#[test]
+fn esc_cancels_slow_page_load() {
+    let home = TestHome::new("page-esc");
+    let srv = FixtureServer::start("tests/fixtures");
+    let url = format!("{}/mdbook/book/", srv.url);
+    let mut r = Reader::start(&home.path, &[&url]);
+    r.expect("This is a fixture with a footnote", OPEN);
+
+    srv.set_slow();
+    r.press(":2\r");
+    r.expect("Loading", ACTION);
+
+    // Cancel with Esc
+    r.press(ESC);
+    r.wait_gone("Loading", ACTION);
+    // The first page is still showing (didn't navigate away)
+    assert!(r.screen().contains("This is a fixture"), "first page should still show after cancel");
+    // A toast ("Stopped loading") should appear
+    r.expect("Stopped loading", ACTION);
+
+    r.quit();
+}

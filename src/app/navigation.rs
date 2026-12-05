@@ -107,10 +107,19 @@ impl App {
     }
 
     pub fn goto(&mut self, href: &str, anchor: Option<&str>, jump: bool) {
+        let href = if href.is_empty() { self.page.href.clone() } else { href.to_string() };
+        // If the page isn't parsed and reading it may be slow (web source, not
+        // cached), fetch it on a background thread and show the loading popup.
+        if !self.book.parsed.contains_key(&href) && !self.book.source.is_fast(&href) {
+            if jump {
+                self.push_jump();
+            }
+            self.start_page_load(&href, anchor, false);
+            return;
+        }
         if jump {
             self.push_jump();
         }
-        let href = if href.is_empty() { self.page.href.clone() } else { href.to_string() };
         if !self.open_page(&href) {
             return;
         }
@@ -135,6 +144,61 @@ impl App {
                 self.top = 0;
             }
             self.clamp();
+        }
+    }
+
+    /// Start a background task to fetch a slow (web) page.
+    /// Replaces (and cancels) any previous page fetch.
+    fn start_page_load(&mut self, href: &str, anchor: Option<&str>, jump: bool) {
+        let href = href.to_string();
+        let anchor = anchor.map(str::to_string);
+        // A human-readable name for the popup: chapter title, or the href
+        let label = self.book.label(&href);
+        let name = if label.is_empty() || label == href {
+            href.rsplit('/').next().unwrap_or(&href).trim_end_matches(".html").to_string()
+        } else {
+            label
+        };
+        let source = self.book.source.clone();
+        let format = self.book.format;
+        let href2 = href.clone();
+        let tx = self.tx.clone();
+        let handle = crate::tasks::spawn(move |cancel| {
+            let page = source.page(&href2).map(std::sync::Arc::new).or_else(|| {
+                source.read(&href2).map(|html| {
+                    std::sync::Arc::new(crate::formats::parse_page(&href2, &String::from_utf8_lossy(&html), format))
+                })
+            });
+            if cancel.is_cancelled() {
+                return;
+            }
+            let result = page.ok_or_else(|| format!("can't read {href2}"));
+            let _ = tx.send(Msg::PageOpened(cancel.id, result));
+        });
+        self.loader.start_page(name, handle, href, anchor, jump);
+    }
+
+    /// A page fetched in the background arrived: navigate to it.
+    pub(crate) fn page_opened(&mut self, id: u64, result: Result<std::sync::Arc<crate::model::Page>, String>) {
+        let Some((href, anchor, jump)) = self.loader.take_page_if_matches(id) else {
+            return; // cancelled or superseded
+        };
+        match result {
+            Err(e) => {
+                self.toast(format!("Can't load page: {e}"));
+            }
+            Ok(page) => {
+                // Add to the book's parsed cache (don't overwrite if already present)
+                if self.book.add_palettes(&page) {
+                    self.theme.set_palettes(&self.book.info.palettes);
+                }
+                let label = self.book.label(&page.href);
+                self.index.add(&page, &label);
+                self.page_words.insert(page.href.clone(), words_of(&page));
+                self.book.parsed.entry(href.clone()).or_insert_with(|| page);
+                // Now navigate synchronously (the page is in parsed)
+                self.goto(&href, anchor.as_deref(), jump);
+            }
         }
     }
 

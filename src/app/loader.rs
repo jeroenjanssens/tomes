@@ -60,14 +60,30 @@ struct Opening {
     then: AfterOpen,
 }
 
+/// An in-flight page fetch (for a slow page in the current book).
+struct PageOpening {
+    handle: TaskHandle,
+    /// What the popup shows: the chapter title or the href.
+    name: String,
+    since: Instant,
+    /// The page being fetched.
+    pub href: String,
+    /// Where on the page to scroll once it arrives.
+    pub anchor: Option<String>,
+    /// Whether this navigation should push the jump list.
+    pub jump: bool,
+}
+
 // ------------------------------------------------------------------ Loader
 
-/// Loading state: at most one book is opening at a time.
+/// Loading state: at most one book or page is opening at a time.
 ///
 /// Fields are private; callers use the methods below.
 #[derive(Default)]
 pub struct Loader {
     opening: Option<Opening>,
+    /// An in-flight page fetch for the current book.
+    page: Option<PageOpening>,
     /// Why the reader stopped (set when a fatal error prevents starting).
     fatal: Option<String>,
 }
@@ -79,14 +95,18 @@ impl Loader {
 
     // -------------------------------------------------- public (crate-wide)
 
-    /// True when a book is opening in the background.
+    /// True when a book or page is loading in the background.
     pub fn is_loading(&self) -> bool {
-        self.opening.is_some()
+        self.opening.is_some() || self.page.is_some()
     }
 
     /// For the loading popup in `ui.rs`: `(name, elapsed)` while loading.
+    /// Book loading takes precedence over page loading.
     pub fn opening_display(&self) -> Option<(&str, Duration)> {
-        self.opening.as_ref().map(|o| (o.name.as_str(), o.since.elapsed()))
+        if let Some(o) = &self.opening {
+            return Some((o.name.as_str(), o.since.elapsed()));
+        }
+        self.page.as_ref().map(|p| (p.name.as_str(), p.since.elapsed()))
     }
 
     /// Take the fatal error message (called once on exit in `cli.rs`).
@@ -114,6 +134,33 @@ impl Loader {
     /// Cancel the in-flight opening; returns `(name, then)` for cleanup.
     pub(crate) fn cancel(&mut self) -> Option<(String, AfterOpen)> {
         self.opening.take().map(|o| (o.name, o.then))
+    }
+
+    /// Start a background page fetch; replaces (and cancels) any in-flight one.
+    pub(crate) fn start_page(
+        &mut self,
+        name: String,
+        handle: TaskHandle,
+        href: String,
+        anchor: Option<String>,
+        jump: bool,
+    ) {
+        self.page = Some(PageOpening { handle, name, since: Instant::now(), href, anchor, jump });
+    }
+
+    /// Take the in-flight page fetch if its task id still matches.
+    /// Returns `(href, anchor, jump)`, or `None` when cancelled or superseded.
+    pub(crate) fn take_page_if_matches(&mut self, id: u64) -> Option<(String, Option<String>, bool)> {
+        if self.page.as_ref().is_some_and(|p| p.handle.id == id) {
+            self.page.take().map(|p| (p.href, p.anchor, p.jump))
+        } else {
+            None
+        }
+    }
+
+    /// Cancel the in-flight page fetch; returns its display name.
+    pub(crate) fn cancel_page(&mut self) -> Option<String> {
+        self.page.take().map(|p| p.name)
     }
 
     /// Set a fatal error (prevents the reader from starting).
@@ -190,5 +237,81 @@ mod tests {
         l.start("second".into(), h2, OpenedFrom::Command, AfterOpen::Nothing);
         // id2 matches; id of h1 no longer does
         assert!(l.take_if_matches(id2).is_some());
+    }
+
+    // ------------------------------------------------- page-loading tests
+
+    #[test]
+    fn page_start_makes_loader_busy() {
+        let mut l = Loader::new();
+        let handle = crate::tasks::spawn(|_| {});
+        l.start_page("Chapter 2".into(), handle, "ch2.html".into(), None, true);
+        assert!(l.is_loading());
+    }
+
+    #[test]
+    fn page_opening_display_shown_when_no_book() {
+        let mut l = Loader::new();
+        let handle = crate::tasks::spawn(|_| {});
+        l.start_page("Chapter 2".into(), handle, "ch2.html".into(), None, false);
+        let (name, _elapsed) = l.opening_display().expect("display while page loading");
+        assert_eq!(name, "Chapter 2");
+    }
+
+    #[test]
+    fn book_takes_precedence_over_page_in_display() {
+        let mut l = Loader::new();
+        let hb = crate::tasks::spawn(|_| {});
+        let hp = crate::tasks::spawn(|_| {});
+        l.start("Book".into(), hb, OpenedFrom::Command, AfterOpen::Nothing);
+        l.start_page("Page".into(), hp, "p.html".into(), None, false);
+        let (name, _) = l.opening_display().unwrap();
+        assert_eq!(name, "Book");
+    }
+
+    #[test]
+    fn take_page_if_matches_correct_id() {
+        let mut l = Loader::new();
+        let handle = crate::tasks::spawn(|_| {});
+        let id = handle.id;
+        l.start_page("Ch".into(), handle, "ch.html".into(), Some("sec1".into()), true);
+        let result = l.take_page_if_matches(id);
+        assert!(result.is_some());
+        let (href, anchor, jump) = result.unwrap();
+        assert_eq!(href, "ch.html");
+        assert_eq!(anchor.as_deref(), Some("sec1"));
+        assert!(jump);
+        assert!(!l.is_loading());
+    }
+
+    #[test]
+    fn take_page_if_matches_wrong_id() {
+        let mut l = Loader::new();
+        let handle = crate::tasks::spawn(|_| {});
+        l.start_page("Ch".into(), handle, "ch.html".into(), None, false);
+        assert!(l.take_page_if_matches(9999).is_none());
+        assert!(l.is_loading(), "still loading after wrong id");
+    }
+
+    #[test]
+    fn cancel_page_clears_and_returns_name() {
+        let mut l = Loader::new();
+        let handle = crate::tasks::spawn(|_| {});
+        l.start_page("Chapter 3".into(), handle, "ch3.html".into(), None, false);
+        let name = l.cancel_page();
+        assert_eq!(name.as_deref(), Some("Chapter 3"));
+        assert!(!l.is_loading());
+    }
+
+    #[test]
+    fn start_page_replaces_in_flight() {
+        let mut l = Loader::new();
+        let h1 = crate::tasks::spawn(|_| {});
+        let h2 = crate::tasks::spawn(|_| {});
+        let id2 = h2.id;
+        l.start_page("first".into(), h1, "a.html".into(), None, false);
+        l.start_page("second".into(), h2, "b.html".into(), None, true);
+        // id2 matches; h1's id no longer does
+        assert!(l.take_page_if_matches(id2).is_some());
     }
 }

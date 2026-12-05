@@ -4173,3 +4173,232 @@ mod tasks_tests {
         assert!(p >= 1, "at least one refresh should have run (got peak {p})");
     }
 }
+
+// ------------------------------------------------------------------ page_loading
+/// Unit tests for the background page-loading feature.
+///
+/// We use a custom `SlowSource` that marks specific pages as slow (needs
+/// network), so we can verify the loading path without real HTTP.
+mod page_loading {
+    use std::collections::HashMap;
+    use std::path::{Path, PathBuf};
+    use std::sync::{Arc, Mutex};
+    use std::time::Duration;
+
+    use crate::app::{App, Msg};
+    use crate::book::Book;
+    use crate::config::{Config, State};
+    use crate::images::Images;
+    use crate::keys::Keymap;
+    use crate::model::Page;
+    use crate::source::Source;
+    use crate::theme::{ColorMode, Theme};
+
+    // ---------------------------------------------------------------- SlowSource
+    // A source that wraps a DirSource but can flag individual paths as slow.
+
+    struct SlowSource {
+        inner: crate::source::DirSource,
+        slow: Vec<String>,
+        /// Extra pages to return from page()
+        pages: Mutex<HashMap<String, Page>>,
+    }
+
+    impl SlowSource {
+        fn new(dir: &Path, slow: Vec<String>) -> Self {
+            SlowSource { inner: crate::source::DirSource::new(dir).unwrap(), slow, pages: Mutex::new(HashMap::new()) }
+        }
+        /// Pre-populate a page so the source returns it from page()
+        fn set_page(&self, href: &str, page: Page) {
+            self.pages.lock().unwrap().insert(href.to_string(), page);
+        }
+    }
+
+    impl Source for SlowSource {
+        fn read(&self, path: &str) -> Option<Vec<u8>> {
+            self.inner.read(path)
+        }
+        fn key(&self) -> String {
+            format!("slow:{}", self.inner.key())
+        }
+        fn start(&self) -> String {
+            self.inner.start()
+        }
+        fn is_fast(&self, path: &str) -> bool {
+            !self.slow.iter().any(|s| s == path)
+        }
+        fn page(&self, path: &str) -> Option<crate::model::Page> {
+            self.pages.lock().unwrap().remove(path)
+        }
+        fn local_path(&self, path: &str) -> Option<PathBuf> {
+            self.inner.local_path(path)
+        }
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    fn root() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
+    }
+
+    fn make_app_with_source(source: Arc<dyn Source>) -> (App, std::sync::mpsc::Receiver<Msg>) {
+        let b = Book::open(source.clone()).unwrap();
+        let images = Images::new(None, source);
+        let (keymap, _) = Keymap::new("vim", &Default::default());
+        let (tx, rx) = std::sync::mpsc::channel();
+        let theme = Theme::new(ColorMode::Terminal, true, true, &[]);
+        let mut app = App::new(b, Config::default(), State::default(), theme, keymap, images, tx, None);
+        app.compute_geo(ratatui::layout::Rect::new(0, 0, 120, 40));
+        app.ensure_layout();
+        (app, rx)
+    }
+
+    // ---------------------------------------------------------------- tests
+
+    /// A fast page (is_fast = true, already on disk) opens synchronously:
+    /// the loader stays idle and the page changes immediately.
+    #[test]
+    fn fast_page_opens_synchronously() {
+        crate::config::with_test_home(|_| {
+            let dir = root().join("tests/fixtures/mdbook/book");
+            let source = Arc::new(SlowSource::new(&dir, vec![])); // nothing is slow
+            let (mut app, _rx) = make_app_with_source(source);
+            let start = app.page.href.clone();
+            let second = app.book.order.iter().find(|h| h.as_str() != start).cloned();
+            let Some(second) = second else { return };
+            app.goto(&second, None, false);
+            assert!(!app.loader.is_loading(), "fast page should not start background task");
+            assert_eq!(app.page.href, second, "page should have changed immediately");
+        });
+    }
+
+    /// A slow page (is_fast = false) starts a background task and shows the
+    /// loading popup; the current page does not change yet.
+    #[test]
+    fn slow_page_starts_background_task() {
+        crate::config::with_test_home(|_| {
+            let dir = root().join("tests/fixtures/mdbook/book");
+            // Use the source first to find out the start page, then rebuild with slow flag
+            let probe = Arc::new(SlowSource::new(&dir, vec![]));
+            let probe_book = Book::open(probe.clone()).unwrap();
+            let start_page = probe_book.start();
+            let second = probe_book.order.iter().find(|h| h.as_str() != start_page).cloned();
+            let Some(second) = second else { return };
+            drop(probe_book);
+            drop(probe);
+
+            let source = Arc::new(SlowSource::new(&dir, vec![second.clone()]));
+            let (mut app, _rx) = make_app_with_source(source);
+            assert_eq!(app.page.href, start_page);
+            app.goto(&second, None, false);
+            assert!(app.loader.is_loading(), "slow page should start a background task");
+            assert_eq!(app.page.href, start_page, "page should not change before task completes");
+            assert!(app.loader.opening_display().is_some(), "opening_display should be set");
+        });
+    }
+
+    /// A second slow-page goto replaces (and cancels) the first task.
+    #[test]
+    fn newer_goto_cancels_older_task() {
+        crate::config::with_test_home(|_| {
+            let dir = root().join("tests/fixtures/mdbook/book");
+            let probe = Arc::new(SlowSource::new(&dir, vec![]));
+            let probe_book = Book::open(probe).unwrap();
+            let start = probe_book.start();
+            let pages: Vec<String> = probe_book.order.iter().filter(|h| h.as_str() != start).take(2).cloned().collect();
+            if pages.len() < 2 {
+                return; // fixture has fewer than 2 non-start pages; skip
+            }
+            drop(probe_book);
+            let source = Arc::new(SlowSource::new(&dir, pages.clone()));
+            let (mut app, _rx) = make_app_with_source(source);
+            app.goto(&pages[0], None, false);
+            assert!(app.loader.is_loading(), "first task loading");
+            app.goto(&pages[1], None, false);
+            assert!(app.loader.is_loading(), "second task is now loading");
+            let (name, _) = app.loader.opening_display().unwrap();
+            assert!(!name.is_empty());
+        });
+    }
+
+    /// When PageOpened arrives, the app navigates to the page.
+    #[test]
+    fn page_arrives_and_reader_navigates() {
+        crate::config::with_test_home(|_| {
+            let dir = root().join("tests/fixtures/mdbook/book");
+            let probe = Arc::new(SlowSource::new(&dir, vec![]));
+            let probe_book = Book::open(probe).unwrap();
+            let start = probe_book.start();
+            let target = probe_book.order.iter().find(|h| h.as_str() != start).cloned().expect("second page");
+            drop(probe_book);
+
+            let source = Arc::new(SlowSource::new(&dir, vec![target.clone()]));
+            // Pre-populate the page so the background task returns it instantly
+            let page = Page { href: target.clone(), ..Default::default() };
+            source.set_page(&target, page);
+            let (mut app, rx) = make_app_with_source(source);
+            app.goto(&target, None, false);
+            assert!(app.loader.is_loading(), "task started");
+            let msg = rx.recv_timeout(Duration::from_secs(5)).expect("PageOpened should arrive");
+            app.on_msg(msg);
+            assert!(!app.loader.is_loading(), "loader should be idle after page arrives");
+            assert_eq!(app.page.href, target, "reader should be at the target page");
+        });
+    }
+
+    /// Esc while a page is loading cancels it and shows a toast.
+    #[test]
+    fn esc_cancels_page_load() {
+        crate::config::with_test_home(|_| {
+            let dir = root().join("tests/fixtures/mdbook/book");
+            let probe = Arc::new(SlowSource::new(&dir, vec![]));
+            let probe_book = Book::open(probe).unwrap();
+            let start = probe_book.start();
+            let target = probe_book.order.iter().find(|h| h.as_str() != start).cloned().expect("second page");
+            drop(probe_book);
+
+            let source = Arc::new(SlowSource::new(&dir, vec![target.clone()]));
+            let (mut app, _rx) = make_app_with_source(source);
+            app.goto(&target, None, false);
+            assert!(app.loader.is_loading());
+            let esc =
+                crossterm::event::KeyEvent::new(crossterm::event::KeyCode::Esc, crossterm::event::KeyModifiers::NONE);
+            app.on_msg(Msg::Key(esc));
+            assert!(!app.loader.is_loading(), "Esc should cancel page load");
+            assert!(app.toast.is_some(), "cancellation toast should appear");
+        });
+    }
+
+    /// A stale PageOpened (wrong task id) is silently ignored.
+    #[test]
+    fn stale_page_opened_is_ignored() {
+        crate::config::with_test_home(|_| {
+            let dir = root().join("tests/fixtures/mdbook/book");
+            let source = Arc::new(SlowSource::new(&dir, vec![]));
+            let (mut app, _rx) = make_app_with_source(source);
+            let start = app.page.href.clone();
+            let fake_href = "some-other.html";
+            let fake_page = Arc::new(Page { href: fake_href.to_string(), ..Default::default() });
+            app.on_msg(Msg::PageOpened(9999, Ok(fake_page)));
+            assert_eq!(app.page.href, start, "stale message should not change page");
+        });
+    }
+
+    /// UrlSource::is_fast returns false when the page isn't in the cache.
+    #[test]
+    fn url_source_is_slow_for_uncached_path() {
+        crate::config::with_test_home(|_| {
+            let s = crate::source::UrlSource::new("https://example.com/book/");
+            assert!(!s.is_fast("index.html"), "uncached web page should not be fast");
+        });
+    }
+
+    /// DirSource::is_fast is always true (local files).
+    #[test]
+    fn dir_source_is_always_fast() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mdbook/book");
+        let s = crate::source::DirSource::new(&dir).unwrap();
+        assert!(s.is_fast("index.html"));
+        assert!(s.is_fast("chapter_1.html"));
+    }
+}

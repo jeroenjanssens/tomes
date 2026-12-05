@@ -94,6 +94,7 @@ impl App {
                 self.images.on_decoded(gen, src, img);
             }
             Msg::BookOpened(id, location, result) => self.book_opened(id, location, result),
+            Msg::PageOpened(id, result) => self.page_opened(id, result),
             Msg::DocsCatalog => {
                 let key = self.book.source.key();
                 if let Mode::Library(lib) = &mut self.mode {
