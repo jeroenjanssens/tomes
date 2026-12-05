@@ -39,7 +39,7 @@ terminal_position = "auto"    # the terminal in the reader: "auto", "bottom", or
 
 # ── Books from the web ──────────────────────────────────────────────────
 cache_days = 7                # read from the cache this long, then check the web (0: always)
-# library_url = "https://tomes.jeroenjanssens.com/books.toml"   # "" never fetches the list
+# library_url = "https://tomes.jeroenjanssens.com/library.toml"   # "" never fetches the list
 
 [keys]                        # actions and their keys, e.g. next-chapter = ["ctrl-n", "g t"]
 

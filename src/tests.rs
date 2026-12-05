@@ -482,7 +482,7 @@ fn formats_are_detected() {
 fn library_formats_exist() {
     for f in crate::formats::all() {
         let kind = crate::library::Kind::of_format(f.name());
-        // Plain HTML, man pages, and Wikipedia aren't in books.toml
+        // Plain HTML, man pages, and Wikipedia aren't in library.toml
         assert_eq!(kind.is_none(), matches!(f.name(), "HTML" | "man page" | "Wikipedia" | "arXiv"), "{}", f.name());
     }
 }

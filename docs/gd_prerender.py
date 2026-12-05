@@ -38,7 +38,7 @@ for d in [build, *[p for p in build.iterdir() if p.is_dir() and not p.name.start
 #
 # The books page and parts of the styling page are made from what the tomes
 # binary supports (`tomes config --reference`, `tomes schemes --json`,
-# `tomes styles --json`) and from books.toml, so they can't drift from the
+# `tomes styles --json`) and from library.toml, so they can't drift from the
 # code. Pages have placeholders like `<!-- tomes:schemes -->`.
 
 import html
@@ -161,7 +161,7 @@ def elements_md(ref):
 
 
 def books_html():
-    data = tomllib.loads((repo / "books.toml").read_text())
+    data = tomllib.loads((repo / "library.toml").read_text())
     labels = {"quarto": "Quarto", "bookdown": "bookdown", "jupyter-book": "Jupyter Book", "mdbook": "mdBook",
               "epub": "EPUB", "texinfo": "Texinfo"}
     topics = sorted({t for b in data["book"] for t in b.get("topics", [])})

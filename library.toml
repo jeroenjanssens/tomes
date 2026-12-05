@@ -1,11 +1,13 @@
 # The books that tomes shows in its library: good books that are free to read
 # online. tomes has a copy built in, and fetches the latest from
-# https://tomes.jeroenjanssens.com/books.toml once a week.
+# https://tomes.jeroenjanssens.com/library.toml once a week.
 #
 # To add a book, see CONTRIBUTING.md ("Adding a book"). Required: title,
 # authors, url. Topics must come from the list below.
+# To add a feed, use [[feed]] with title and url (and optionally tags and
+# full_text).
 
-version = 1
+version = 2
 
 topics = ["r", "python", "julia", "rust", "command-line", "data-science",
           "statistics", "machine-learning", "visualization", "programming",

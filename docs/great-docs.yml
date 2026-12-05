@@ -73,7 +73,7 @@ user_guide:
       - related-tools.qmd
       - troubleshooting.qmd
 
-# The gallery of free books (made from books.toml by gd_prerender.py)
+# The gallery of free books (made from library.toml by gd_prerender.py)
 sections:
   - title: Books
     dir: books

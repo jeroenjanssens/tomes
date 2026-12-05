@@ -223,7 +223,7 @@ enum Cmd {
         #[arg(long)]
         clear: bool,
     },
-    /// Check every book in a list (default: the built-in books.toml): does
+    /// Check every book in a list (default: the built-in library.toml): does
     /// it open, with an outline, in the listed format, with its cover?
     #[command(hide = true)]
     CheckBooks {
@@ -671,7 +671,7 @@ fn run(profile: &Profile) -> Result<()> {
                 Some(f) => std::fs::read_to_string(f).with_context(|| format!("can't read {}", f.display()))?,
                 None => library::BUILT_IN.to_string(),
             };
-            let list = library::parse(&text, "books.toml");
+            let list = library::parse(&text, "library.toml");
             source::set_cache_days(0);
             let results: Vec<_> = std::thread::scope(|s| {
                 let handles: Vec<_> = list
@@ -685,12 +685,12 @@ fn run(profile: &Profile) -> Result<()> {
             let errors = list.warnings.len() + broken.iter().filter(|(_, p)| p.iter().any(|(e, _)| *e)).count();
             if *markdown {
                 say!(
-                    "Checked {} books in books.toml: {} with problems.\n",
+                    "Checked {} books in library.toml: {} with problems.\n",
                     list.books.len(),
                     broken.len() + list.warnings.len()
                 );
                 for w in &list.warnings {
-                    say!("- **books.toml**: {w}");
+                    say!("- **library.toml**: {w}");
                 }
                 for (e, problems) in &broken {
                     for (error, p) in problems {
@@ -699,7 +699,7 @@ fn run(profile: &Profile) -> Result<()> {
                 }
             } else {
                 for w in &list.warnings {
-                    say!("books.toml: {w}");
+                    say!("library.toml: {w}");
                 }
                 for (e, problems) in &results {
                     if problems.is_empty() {
@@ -849,7 +849,7 @@ fn run(profile: &Profile) -> Result<()> {
                 }
             }
             if feeds.is_empty() {
-                say!("No feeds yet: `{} URL-OF-A-FEED`, or `format = \"feed\"` in your books.toml", profile.name);
+                say!("No feeds yet: `{} URL-OF-A-FEED`, or add a [[feed]] entry to your library.toml", profile.name);
             }
             for (title, url) in feeds {
                 let key = format!("{}{url}", crate::feed::PREFIX);

@@ -915,7 +915,7 @@ impl Library {
             } else if self.section == Section::Docs {
                 "No API docs: DevDocs can't be reached (offline?)".to_string()
             } else if self.section == Section::Feeds {
-                "No feeds yet. Open one with / and its address, or add it to your books.toml (format = \"feed\")."
+                "No feeds yet. Open one with / and its address, or add a [[feed]] entry to your library.toml."
                     .to_string()
             } else {
                 "No books in the list.".to_string()

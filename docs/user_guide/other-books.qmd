@@ -181,22 +181,21 @@ tomes feeds                           # your feeds, with what you haven't read
 tomes feeds --import subscriptions.opml
 ```
 
-Keep your feeds in your own `books.toml` (next to `config.toml`), and the
+Keep your feeds in your own `library.toml` (next to `config.toml`), and the
 library shows them under "Feeds", with how many items you haven't read.
 `tomes feeds --import` adds the feeds of an OPML file, which other feed
 readers export.
 
 ```toml
-[[book]]
+[[feed]]
 title = "Julia Evans"
 url = "https://jvns.ca/atom.xml"
-format = "feed"
 
-[[book]]
+[[feed]]
 title = "The Guardian: Science"
 url = "https://www.theguardian.com/science/rss"
-format = "feed"
 full_text = true        # items open as their full article
+tags = ["news"]         # optional tags for filtering
 ```
 
 tomes fetches a feed again when it's more than an hour old; `gr` (or
@@ -332,13 +331,13 @@ Python to Rust, statistics, and the command line, and the GNU manuals; the
 [Books](../books/index.qmd) page shows them all, with their covers.
 
 Know a good one? The list is
-[`books.toml`](https://github.com/jeroenjanssens/tomes/blob/main/books.toml):
+[`library.toml`](https://github.com/jeroenjanssens/tomes/blob/main/library.toml):
 add it there (see [Adding a
 book](https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md#adding-a-book)),
 or [open an issue](https://github.com/jeroenjanssens/tomes/issues).
 
 tomes has a copy of the list built in, and fetches the latest one from
-`https://tomes.jeroenjanssens.com/books.toml` at most once a week (with
+`https://tomes.jeroenjanssens.com/library.toml` at most once a week (with
 `cache_days`), so new books show up without a new release. That request
 sends nothing about you. `library_url = ""` in the configuration turns it
 off.
@@ -346,7 +345,7 @@ off.
 ### Your own list
 
 Put books of your own (private ones, books on your computer) in a
-`books.toml` next to your `config.toml`, in the same format:
+`library.toml` next to your `config.toml`:
 
 ```toml
 [[book]]
@@ -358,11 +357,15 @@ url = "~/thesis/_book"
 title = "The Team Handbook"
 authors = ["Our Team"]
 url = "https://handbook.example.com/"
+
+[[feed]]
+title = "Julia Evans"
+url = "https://jvns.ca/atom.xml"
 ```
 
-They appear under "Your books" in the library, and feeds (`format =
-"feed"`, see [Feeds](#feeds)) under "Feeds". `tomes config --check` says
-what's wrong with the file, if anything.
+Books appear under "Your books" in the library, and feeds (see
+[Feeds](#feeds)) under "Feeds". `tomes config --check` says what's wrong
+with the file, if anything.
 
 ## Books on the web
 

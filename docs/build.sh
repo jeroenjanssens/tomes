@@ -12,11 +12,11 @@ export TOMES_DOCS_BIN="$PWD/target/release"
 export TOMES_DOCS_ROOT="$PWD"
 # The development version: 0.17.0 has no docs/ layout (switch to the next release)
 GREAT_DOCS="great-docs @ git+https://github.com/posit-dev/great-docs@c2521aeea3141dbbc9b7d47fe02da5b566a17618"
-# Great Docs only builds into a site it made: books.toml goes in after
-rm -f docs/_site/books.toml
+# Great Docs only builds into a site it made: library.toml goes in after
+rm -f docs/_site/library.toml
 uvx --python 3.13 --from "$GREAT_DOCS" great-docs build
 # The list of books, where tomes fetches it (library_url)
-cp books.toml docs/_site/books.toml
+cp library.toml docs/_site/library.toml
 # README.md is the homepage as Markdown (as quarto-term does it): rendered
 # in Great Docs' build directory, which has the extensions and the project,
 # from the homepage as written (Great Docs adds a hero and links to its copy)

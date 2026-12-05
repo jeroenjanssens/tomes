@@ -32,7 +32,7 @@ shell = "/bin/zsh"          # for the terminal in the reader
 scrolloff = 4
 smooth_scroll = false
 keys_preset = "vim"         # or "less"
-library_url = "https://tomes.jeroenjanssens.com/books.toml"  # the list of books ("": don't fetch it)
+library_url = "https://tomes.jeroenjanssens.com/library.toml"  # the list of books ("": don't fetch it)
 cover_width = 20            # covers in the library's grid, in columns
 
 [keys]

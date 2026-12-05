@@ -19,6 +19,13 @@
 - Code blocks are labeled with their language, or not at all: Jekyll's
   `highlighter-rouge`, GitHub's `highlight-source-python`, and other
   classes that aren't a language no longer show as the label.
+- **`library.toml` instead of `books.toml`** (a breaking change): your
+  list next to `config.toml`, the one built in, and the website's are
+  `library.toml` (version 2), with `[[book]]` for books and `[[feed]]` for
+  feeds (`title`, `url`, `tags`, `full_text`). To keep your list, rename
+  it, and make its feeds `[[feed]]` without `format = "feed"`.
+  `tomes feeds --import` writes `[[feed]]`s, with an OPML file's folders as
+  their tags.
 - **API docs** from DevDocs (853 of them: Python, Rust, Git, pandas, …):
   `tomes docs python` downloads a doc once and reads it like a book;
   `tomes docs python open`, `:doc open`, and `gK` on a word look things

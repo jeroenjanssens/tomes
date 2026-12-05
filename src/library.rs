@@ -1,12 +1,12 @@
-//! The library: good books that are free to read online, from `books.toml`.
+//! The library: good books that are free to read online, from `library.toml`.
 //!
 //! Three lists, merged in this order (a later entry with the same URL
 //! replaces an earlier one):
 //!
-//! 1. the copy built into the program (`books.toml` in the repository);
+//! 1. the copy built into the program (`library.toml` in the repository);
 //! 2. the latest one from the website, fetched in the background at most
 //!    once every `cache_days`, and cached;
-//! 3. yours: `books.toml` next to `config.toml`, for private books, local
+//! 3. yours: `library.toml` next to `config.toml`, for private books, local
 //!    paths, and EPUBs you bought.
 
 use std::path::PathBuf;
@@ -15,13 +15,13 @@ use std::time::Duration;
 use serde::Deserialize;
 
 /// The list built into the program
-pub const BUILT_IN: &str = include_str!("../books.toml");
+pub const BUILT_IN: &str = include_str!("../library.toml");
 
 /// Where the latest list is (`library_url` in the configuration changes it)
-pub const DEFAULT_URL: &str = "https://tomes.jeroenjanssens.com/books.toml";
+pub const DEFAULT_URL: &str = "https://tomes.jeroenjanssens.com/library.toml";
 
 /// The version of the list's format that this program reads
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 
 /// How a book is made
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
@@ -103,7 +103,7 @@ pub struct Entry {
     pub description: Option<String>,
     /// A feed's items open as their full article
     pub full_text: Option<bool>,
-    /// From your own `books.toml`
+    /// From your own `library.toml`
     #[serde(skip)]
     pub mine: bool,
 }
@@ -143,11 +143,47 @@ impl Entry {
     }
 }
 
+/// A feed in a list (`[[feed]]`): read into an `Entry` with `format =
+/// Kind::Feed` (its tags are the entry's topics)
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FeedEntry {
+    title: String,
+    url: String,
+    #[serde(default)]
+    tags: Vec<String>,
+    full_text: Option<bool>,
+    description: Option<String>,
+    cover: Option<String>,
+}
+
+impl From<FeedEntry> for Entry {
+    fn from(f: FeedEntry) -> Entry {
+        Entry {
+            title: f.title,
+            edition: None,
+            authors: Vec::new(),
+            publisher: None,
+            year: None,
+            url: f.url,
+            format: Some(Kind::Feed),
+            topics: f.tags,
+            language: None,
+            license: None,
+            cover: f.cover,
+            description: f.description,
+            full_text: f.full_text,
+            mine: false,
+        }
+    }
+}
+
 /// A list as read from a file: its entries, and what was wrong with it
 #[derive(Default)]
 pub struct List {
     pub version: u32,
     pub topics: Vec<String>,
+    /// The books, then the feeds (`format = Kind::Feed`)
     pub books: Vec<Entry>,
     pub warnings: Vec<String>,
 }
@@ -180,40 +216,60 @@ pub fn parse(text: &str, name: &str) -> List {
     };
     for (i, b) in books.iter().enumerate() {
         let title = b.get("title").and_then(|t| t.as_str()).map(|t| format!(" ({t:?})")).unwrap_or_default();
+        if b.get("format").and_then(|f| f.as_str()) == Some("feed") {
+            list.warnings.push(format!("{name}: book {}{title}: a feed is a [[feed]], not a [[book]]", i + 1));
+            continue;
+        }
         match Entry::deserialize(b.clone()) {
-            Ok(e)
-                if e.title.is_empty() || e.url.is_empty() || (e.authors.is_empty() && e.format != Some(Kind::Feed)) =>
-            {
+            Ok(e) if e.title.is_empty() || e.url.is_empty() || e.authors.is_empty() => {
                 list.warnings.push(format!("{name}: book {}{title}: title, authors, and url can't be empty", i + 1))
             }
             Ok(e) => list.books.push(e),
             Err(e) => list.warnings.push(format!("{name}: book {}{title}: {}", i + 1, e.message())),
         }
     }
+    let feeds = match table.get("feed") {
+        None => &Vec::new(),
+        Some(toml::Value::Array(a)) => a,
+        Some(_) => {
+            list.warnings.push(format!("{name}: `feed` must be a list of [[feed]] tables"));
+            return list;
+        }
+    };
+    for (i, f) in feeds.iter().enumerate() {
+        let title = f.get("title").and_then(|t| t.as_str()).map(|t| format!(" ({t:?})")).unwrap_or_default();
+        match FeedEntry::deserialize(f.clone()) {
+            Ok(e) if e.title.is_empty() || e.url.is_empty() => {
+                list.warnings.push(format!("{name}: feed {}{title}: title and url can't be empty", i + 1))
+            }
+            Ok(e) => list.books.push(e.into()),
+            Err(e) => list.warnings.push(format!("{name}: feed {}{title}: {}", i + 1, e.message())),
+        }
+    }
     list
 }
 
-/// Your own list: `books.toml` next to `config.toml` (`tomes feeds --import`
+/// Your own list: `library.toml` next to `config.toml` (`tomes feeds --import`
 /// adds to it)
 pub fn user_path() -> Option<PathBuf> {
-    crate::config::config_path().and_then(|p| p.parent().map(|d| d.join("books.toml")))
+    crate::config::config_path().and_then(|p| p.parent().map(|d| d.join("library.toml")))
 }
 
 /// Where the list from the website is cached
 fn cache_path() -> Option<PathBuf> {
-    crate::config::cache_dir().map(|d| d.join("books.toml"))
+    crate::config::cache_dir().map(|d| d.join("library.toml"))
 }
 
 /// The list from the website, if it was fetched and has a version this
 /// program reads
 fn cached() -> Option<List> {
     let text = std::fs::read_to_string(cache_path()?).ok()?;
-    let list = parse(&text, "books.toml from the web");
+    let list = parse(&text, "library.toml from the web");
     (list.version == VERSION && !list.books.is_empty()).then_some(list)
 }
 
-/// Every book: the built-in list, the one from the website, and yours.
-/// The warnings are about your list.
+/// Every book and feed: the built-in list, the one from the website, and
+/// yours. The warnings are about your list.
 pub fn books() -> (Vec<Entry>, Vec<String>) {
     let mut books: Vec<Entry> = Vec::new();
     let add = |books: &mut Vec<Entry>, e: Entry| {
@@ -223,7 +279,8 @@ pub fn books() -> (Vec<Entry>, Vec<String>) {
             None => books.push(e),
         }
     };
-    for e in cached().unwrap_or_else(|| parse(BUILT_IN, "books.toml")).books {
+    let base = cached().unwrap_or_else(|| parse(BUILT_IN, "library.toml"));
+    for e in base.books {
         add(&mut books, e);
     }
     let mut warnings = Vec::new();
@@ -232,7 +289,7 @@ pub fn books() -> (Vec<Entry>, Vec<String>) {
             let list = parse(&text, &path.display().to_string());
             warnings = list.warnings;
             if list.version != VERSION {
-                warnings.push(format!("{}: version {} isn't known (1 is)", path.display(), list.version));
+                warnings.push(format!("{}: version {} isn't known (2 is)", path.display(), list.version));
             }
             for mut e in list.books {
                 e.mine = true;
@@ -262,7 +319,7 @@ pub fn refresh_in_background(url: &str, days: u64) {
     std::thread::spawn(move || {
         let Ok(data) = crate::source::http_get(&url) else { return };
         let Ok(text) = String::from_utf8(data) else { return };
-        let list = parse(&text, "books.toml from the web");
+        let list = parse(&text, "library.toml from the web");
         if list.version != VERSION || list.books.is_empty() {
             return;
         }
@@ -322,7 +379,7 @@ mod tests {
 
     #[test]
     fn the_built_in_list_is_valid() {
-        let list = parse(BUILT_IN, "books.toml");
+        let list = parse(BUILT_IN, "library.toml");
         assert!(list.warnings.is_empty(), "{:?}", list.warnings);
         assert_eq!(list.version, VERSION);
         assert!(list.books.len() >= 39);
@@ -346,6 +403,8 @@ mod tests {
     fn a_bad_entry_is_left_out_with_a_warning() {
         let list = parse(
             r#"
+version = 2
+
 [[book]]
 title = "Good"
 authors = ["A"]
@@ -370,8 +429,67 @@ format = "pdf"
     }
 
     #[test]
+    fn parses_feed_entries() {
+        let list = parse(
+            r#"
+version = 2
+
+[[book]]
+title = "R for Data Science"
+authors = ["Hadley Wickham"]
+url = "https://r4ds.hadley.nz/"
+format = "quarto"
+topics = ["r"]
+
+[[feed]]
+title = "Julia Evans"
+url = "https://jvns.ca/atom.xml"
+
+[[feed]]
+title = "The Guardian: Science"
+url = "https://www.theguardian.com/science/rss"
+tags = ["news", "science"]
+full_text = true
+description = "Science news."
+"#,
+            "test",
+        );
+        assert!(list.warnings.is_empty(), "{:?}", list.warnings);
+        // The books, then the feeds
+        assert_eq!(list.books.len(), 3);
+        let (book, feeds) = (&list.books[0], &list.books[1..]);
+        assert_eq!(book.format, Some(Kind::Quarto));
+        assert!(feeds.iter().all(|f| f.format == Some(Kind::Feed)));
+        assert_eq!(feeds[0].title, "Julia Evans");
+        assert_eq!(feeds[0].location(), "feed:https://jvns.ca/atom.xml");
+        assert!(feeds[0].topics.is_empty());
+        // Tags are the topics
+        assert_eq!(feeds[1].topics, vec!["news", "science"]);
+        assert_eq!(feeds[1].full_text, Some(true));
+        assert_eq!(feeds[1].description.as_deref(), Some("Science news."));
+    }
+
+    #[test]
+    fn a_feed_as_a_book_is_left_out_with_a_warning() {
+        let list = parse(
+            r#"
+version = 2
+
+[[book]]
+title = "A Feed"
+url = "https://example.com/rss"
+format = "feed"
+"#,
+            "mine",
+        );
+        assert_eq!(list.warnings.len(), 1);
+        assert!(list.warnings[0].contains("[[feed]]"), "{}", list.warnings[0]);
+        assert!(list.books.is_empty());
+    }
+
+    #[test]
     fn titles_authors_and_kinds() {
-        let list = parse(BUILT_IN, "books.toml");
+        let list = parse(BUILT_IN, "library.toml");
         let r4ds = list.books.iter().find(|b| b.url == "https://r4ds.hadley.nz/").unwrap();
         assert_eq!(r4ds.full_title(), "R for Data Science (2e)");
         assert_eq!(r4ds.authors_text(), "Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund");

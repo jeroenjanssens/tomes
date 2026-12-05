@@ -20,7 +20,7 @@ cargo fmt && cargo clippy --all-targets
 | `theme.rs`, `schemes.rs` | Colors: the terminal's, the book's, and the color schemes |
 | `app.rs`, `keys.rs` | State, keys, navigation, actions |
 | `ui.rs` | Drawing |
-| `libpage.rs`, `library.rs`, `books.toml` | The library page and the list of books |
+| `libpage.rs`, `library.rs`, `library.toml` | The library page and the list of books |
 | `search.rs`, `libsearch.rs` | Searching a book, and all your books |
 | `images.rs`, `mathjax.rs`, `unimath.rs` | Images and covers; math as images (MathJax in QuickJS) and as Unicode |
 | `termpane.rs` | The terminal inside the reader, and tmux |
@@ -65,7 +65,7 @@ GitHub release with the binaries.
 ## Adding a book
 
 The library in tomes (`Space o`) lists good books that are free to read
-online. The list is [`books.toml`](books.toml); tomes fetches the latest
+online. The list is [`library.toml`](library.toml); tomes fetches the latest
 version from the website once a week, so a new book shows up without a new
 release.
 
@@ -90,7 +90,7 @@ publisher = "O'Reilly"            # of the printed edition, if there is one
 year = 2023                       # of that edition
 url = "https://r4ds.hadley.nz/"   # required: the start page
 format = "quarto"                 # quarto, bookdown, jupyter-book, mdbook, sphinx, mkdocs, epub, texinfo
-topics = ["r", "data-science"]    # from the list at the top of books.toml
+topics = ["r", "data-science"]    # from the list at the top of library.toml
 language = "en"                   # ISO 639-1 (default "en")
 license = "CC BY-NC-ND 3.0"
 cover = "https://r4ds.hadley.nz/cover.jpg"
@@ -99,7 +99,7 @@ description = "Import, tidy, transform, visualize, and model data with R."
 
 - Leave out what you don't know; only `title`, `authors`, and `url` are
   required.
-- `topics` must come from the list at the top of `books.toml`. If none fits,
+- `topics` must come from the list at the top of `library.toml`. If none fits,
   say so in the pull request.
 - The description is one sentence about what the book covers.
 
@@ -109,7 +109,7 @@ description = "Import, tidy, transform, visualize, and model data with R."
 tomes -b https://r4ds.hadley.nz/ toc      # the outline: complete?
 tomes -b https://r4ds.hadley.nz/ cat 3    # a chapter: does it read well?
 tomes https://r4ds.hadley.nz/             # and look at it in the reader
-cargo test library                        # books.toml is valid
+cargo test library                        # library.toml is valid
 ```
 
 A weekly check opens every book in the list, and opens an issue when one
@@ -118,6 +118,7 @@ moved or broke.
 ## Your own list
 
 Books that aren't for everyone (private ones, books on your computer, EPUBs
-you bought) go in your own `books.toml`, next to `config.toml` (see `tomes
+you bought) go in your own `library.toml`, next to `config.toml` (see `tomes
 config`). It has the same format; `url` can also be a path, and `topics` can
-be your own. `tomes config --check` says what's wrong with it.
+be your own. Feeds go in `[[feed]]` sections. `tomes config --check` says
+what's wrong with it.

@@ -654,41 +654,63 @@ impl Source for FeedSource {
     }
 }
 
-/// The feeds in an OPML file (what feed readers export): (title, URL)
-pub fn opml_feeds(text: &str) -> Vec<(String, String)> {
+/// The feeds in an OPML file (what feed readers export): (title, URL, tags).
+/// Tags come from containing folder outlines (`<outline text="Blogs">`).
+pub fn opml_feeds(text: &str) -> Vec<(String, String, Vec<String>)> {
     let Ok(doc) = roxmltree::Document::parse(text) else { return Vec::new() };
     doc.descendants()
         .filter(|n| n.has_tag_name("outline"))
         .filter_map(|n| {
             let url = n.attribute("xmlUrl")?.trim().to_string();
+            if url.is_empty() {
+                return None;
+            }
             let title = n.attribute("title").or(n.attribute("text")).unwrap_or(&url).trim().to_string();
-            (!url.is_empty()).then_some((title, url))
+            // Collect tags from parent folder outlines (those without xmlUrl)
+            let mut tags: Vec<String> = Vec::new();
+            let mut p = n.parent_element();
+            while let Some(parent) = p {
+                if parent.has_tag_name("outline") && parent.attribute("xmlUrl").is_none() {
+                    if let Some(t) = parent.attribute("text").or(parent.attribute("title")) {
+                        tags.push(t.trim().to_string());
+                    }
+                }
+                p = parent.parent_element();
+            }
+            tags.reverse(); // top-level folder first
+            Some((title, url, tags))
         })
         .collect()
 }
 
-/// Add an OPML file's feeds to a `books.toml` (those that aren't in it yet);
-/// how many were added
+/// Add an OPML file's feeds to a `library.toml` (those that aren't in it
+/// yet) as `[[feed]]` entries; OPML folders become `tags`. Returns how many
+/// were added.
 pub fn import_opml(opml: &Path, list: &Path) -> anyhow::Result<usize> {
     let feeds = opml_feeds(&std::fs::read_to_string(opml)?);
     if feeds.is_empty() {
         anyhow::bail!("{}: no feeds in it (an OPML file has <outline xmlUrl=…>)", opml.display());
     }
     let mut text = std::fs::read_to_string(list).unwrap_or_default();
-    let known = crate::library::parse(&text, "books.toml").books;
+    let parsed = crate::library::parse(&text, "library.toml");
     let mut added = 0;
-    for (title, url) in feeds {
-        if known.iter().any(|b| b.url == url) || text.contains(&format!("url = {}", toml::Value::String(url.clone()))) {
+    for (title, url, tags) in feeds {
+        // Already in books or feeds by URL, or by raw text (hand-written files)
+        if parsed.books.iter().any(|b| b.url == url)
+            || text.contains(&format!("url = {}", toml::Value::String(url.clone())))
+        {
             continue;
         }
         if !text.is_empty() && !text.ends_with("\n\n") {
             text.push_str(if text.ends_with('\n') { "\n" } else { "\n\n" });
         }
-        text.push_str(&format!(
-            "[[book]]\ntitle = {}\nurl = {}\nformat = \"feed\"\n",
-            toml::Value::String(title),
-            toml::Value::String(url)
-        ));
+        let mut entry =
+            format!("[[feed]]\ntitle = {}\nurl = {}\n", toml::Value::String(title), toml::Value::String(url));
+        if !tags.is_empty() {
+            let tags_val = toml::Value::Array(tags.into_iter().map(toml::Value::String).collect());
+            entry.push_str(&format!("tags = {tags_val}\n"));
+        }
+        text.push_str(&entry);
         added += 1;
     }
     if let Some(d) = list.parent() {
@@ -727,15 +749,18 @@ mod tests {
             r#"<opml version="2.0"><body><outline text="Blogs"><outline text="A &quot;blog&quot;" xmlUrl="https://a.org/feed"/><outline title="B" xmlUrl="https://b.org/rss"/></outline></body></opml>"#,
         )
         .unwrap();
-        let list = dir.join("books.toml");
-        std::fs::write(&list, "[[book]]\ntitle = \"B\"\nurl = \"https://b.org/rss\"\nformat = \"feed\"\n").unwrap();
+        let list = dir.join("library.toml");
+        // B is already in the list as a [[feed]] entry
+        std::fs::write(&list, "[[feed]]\ntitle = \"B\"\nurl = \"https://b.org/rss\"\n").unwrap();
         assert_eq!(import_opml(&opml, &list).unwrap(), 1);
         assert_eq!(import_opml(&opml, &list).unwrap(), 0);
-        let books = crate::library::parse(&std::fs::read_to_string(&list).unwrap(), "books.toml").books;
+        let parsed = crate::library::parse(&std::fs::read_to_string(&list).unwrap(), "library.toml");
         std::fs::remove_dir_all(&dir).ok();
-        assert_eq!(books.len(), 2);
-        assert_eq!(books[1].title, "A \"blog\"");
-        assert_eq!(books[1].location(), "feed:https://a.org/feed");
+        // B is already there, only A was added
+        assert_eq!(parsed.books.len(), 2);
+        assert_eq!(parsed.books[1].title, "A \"blog\"");
+        assert_eq!(parsed.books[1].location(), "feed:https://a.org/feed");
+        assert_eq!(parsed.books[1].topics, vec!["Blogs"]);
     }
 
     #[test]
