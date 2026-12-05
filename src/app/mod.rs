@@ -1,0 +1,560 @@
+//! The application: state, navigation, and actions. Drawing is in `ui.rs`.
+
+use std::collections::{HashMap, HashSet};
+use std::sync::mpsc::Sender;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use ratatui::layout::Rect;
+use unicode_width::UnicodeWidthStr;
+
+use crate::book::Book;
+use crate::clipboard;
+use crate::config::{Bookmark, Config, Location, RunIn, SendTo, State};
+use crate::images::{ImageMsg, Images};
+use crate::keys::{key_token, Action, Keymap, Lookup};
+use crate::layout::{self, ButtonAction, Layout, Options, TargetKind};
+use crate::model::{Link, Page, Target};
+use crate::search::Index;
+use crate::termpane::{tmux, PtyMsg, TermPane};
+use crate::theme::{ColorMode, Theme};
+
+pub enum Msg {
+    Key(KeyEvent),
+    Mouse(MouseEvent),
+    Paste(String),
+    Resize,
+    /// (book generation, page)
+    Page(u64, Arc<Page>),
+    Image(ImageMsg),
+    /// Another book, opened on a background thread: (which opening, the
+    /// location, the book)
+    BookOpened(u64, String, Result<Box<Book>, String>),
+    Pty(PtyMsg),
+    /// A cover for the library: (key, image)
+    Cover(String, Option<image::DynamicImage>),
+    /// A book indexed for searching all your books (`None`: it can't be read
+    /// without downloading)
+    LibIndexed(Option<Box<crate::libsearch::Indexed>>),
+    /// What the ebook catalogs found: (the words, the books)
+    Catalog(String, Vec<crate::library::Entry>),
+    /// DevDocs' list of docs was downloaded (for the library's Docs tab)
+    DocsCatalog,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Focus {
+    Text,
+    Sidebar,
+    Terminal,
+}
+
+#[derive(Clone, Debug)]
+pub enum PickAction {
+    Goto {
+        page: String,
+        unit: u32,
+        query: Option<String>,
+    },
+    /// An outline entry: a page, and where on it
+    Entry(String, Option<String>),
+    Location(Location),
+    SendTo(SendTo),
+    Pane(String),
+    RunIn(RunIn),
+    Scheme(String),
+    Style(String),
+    /// Switch a setting (the toggles popup stays open)
+    Toggle(Action),
+    /// From the command palette: an action, a `:` command, or a `:` command
+    /// to finish typing
+    Run(Action),
+    Exec(String),
+    Prompt(String),
+    /// A man page: `grep.1`
+    Man(String),
+    /// A result in one of your books: (location, key, page, unit, query)
+    BookGoto {
+        location: String,
+        key: String,
+        page: String,
+        unit: u32,
+        query: String,
+    },
+}
+
+#[derive(Clone, Debug)]
+pub struct PickItem {
+    pub icon: String,
+    pub text: String,
+    pub detail: String,
+    pub action: PickAction,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PickerKind {
+    Find,
+    Chapters,
+    Bookmarks,
+    Targets,
+    Schemes,
+    Styles,
+    /// Search all your books
+    FindAll,
+    /// Settings to switch on and off
+    Toggles,
+    Highlights,
+}
+
+pub struct Picker {
+    pub kind: PickerKind,
+    pub title: String,
+    pub input: String,
+    pub items: Vec<PickItem>,
+    pub selected: usize,
+    pub scroll: usize,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HintPurpose {
+    OpenLink,
+    CopyUrl,
+    Copy,
+    Send { run: bool },
+}
+
+#[derive(Clone, Debug)]
+pub enum HintPayload {
+    Link(usize),
+    Target(usize),
+}
+
+#[derive(Clone, Debug)]
+pub struct HintLabel {
+    pub label: String,
+    pub x: u16,
+    pub y: u16,
+    pub payload: HintPayload,
+}
+
+pub struct Hints {
+    pub purpose: HintPurpose,
+    pub labels: Vec<HintLabel>,
+    pub typed: String,
+}
+
+pub struct Popup {
+    pub title: String,
+    pub layout: Layout,
+    pub page: Arc<Page>,
+    pub scroll: usize,
+    pub hscroll: usize,
+    /// Where "Enter" goes
+    pub goto: Option<(String, Option<String>)>,
+    pub wide: bool,
+}
+
+pub struct Dialog {
+    pub title: String,
+    pub lines: Vec<String>,
+    pub options: Vec<(String, PickAction)>,
+    pub selected: usize,
+}
+
+pub enum Mode {
+    Normal,
+    Search { input: String, saved: (usize, usize) },
+    Command { input: String },
+    Picker(Picker),
+    Hints(Hints),
+    Popup(Popup),
+    Help { scroll: usize },
+    Visual { anchor: usize },
+    Dialog(Dialog),
+    Image { src: String },
+    Mark { set: bool },
+    Library(Box<crate::libpage::Library>),
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Geo {
+    pub frame: Rect,
+    pub main: Rect,
+    pub text: Rect,
+    pub sidebar: Option<Rect>,
+    pub sidebar_overlay: bool,
+    pub term: Option<Rect>,
+    pub status: Rect,
+    pub scrollbar: Option<Rect>,
+}
+
+/// A link on screen (for the mouse, hints, and OSC 8)
+#[derive(Clone, Debug)]
+pub struct ScreenLink {
+    pub y: u16,
+    pub x0: u16,
+    pub x1: u16,
+    pub link: usize,
+    pub line: usize,
+}
+
+#[derive(Clone, Debug)]
+pub struct SidebarItem {
+    pub depth: u8,
+    pub label: String,
+    pub href: Option<String>,
+    /// Where on its page an outline entry starts
+    pub anchor: Option<String>,
+    pub heading_line: Option<usize>,
+    pub is_part: bool,
+    pub current: bool,
+}
+
+pub struct SearchState {
+    pub pattern: String,
+    pub hits: Vec<(usize, usize, usize)>,
+}
+
+pub struct App {
+    /// The configuration as it was read (for `:save`: what changed since)
+    pub loaded: Box<Config>,
+    pub book: Book,
+    pub config: Config,
+    pub state: State,
+    pub theme: Theme,
+    pub keymap: Keymap,
+    pub images: Images,
+    pub covers: crate::images::Covers,
+    /// The colors before the scheme picker previewed others
+    pub before_preview: Option<Theme>,
+    /// The schemes in the picker
+    pub schemes: Vec<crate::schemes::Scheme>,
+    /// Your books, indexed for `Space /`, and how many there are to index
+    pub lib_index: Vec<crate::libsearch::Indexed>,
+    pub lib_total: Option<usize>,
+    pub lib_done: usize,
+    /// Where to go once the book that's opening is open
+    pub pending_goto: Option<PickAction>,
+    /// A picker to show once the book that's opening is open
+    pub pending_picker: Option<Picker>,
+    /// The lines a note (`v`, then `n`) is for, while it's typed
+    pub pending_note: Option<(usize, usize)>,
+    /// The books we came from (a man page from a book): `Ctrl-o` goes back
+    pub book_back: Vec<String>,
+    /// A formula couldn't be drawn (said once)
+    pub math_failed: bool,
+    pub index: Index,
+    pub tx: Sender<Msg>,
+
+    pub page: Arc<Page>,
+    pub layout: Layout,
+    pub layout_dirty: bool,
+    pub folded: HashMap<String, HashSet<u32>>,
+    pub toggled: HashMap<String, HashSet<u32>>,
+    pub top: usize,
+    pub cursor: usize,
+    /// How far each wide block (code, output, a table) is scrolled sideways,
+    /// by its unit; only that block moves
+    pub hscroll: HashMap<u32, usize>,
+    pub width: usize,
+    pub geo: Geo,
+
+    pub mode: Mode,
+    pub focus: Focus,
+    pub pending: Vec<String>,
+    pub count: Option<usize>,
+    pub search: Option<SearchState>,
+    pub jumps: Vec<Location>,
+    pub jump_idx: usize,
+    pub toast: Option<(String, Instant)>,
+    pub selected_link: Option<(usize, usize)>,
+    pub screen_links: Vec<ScreenLink>,
+
+    pub sidebar_visible: bool,
+    pub sidebar_width: u16,
+    pub sidebar_sel: usize,
+    pub sidebar_scroll: usize,
+    /// What the outline last kept in view: (item, lines, rows, focus). Only
+    /// when that changes does it scroll to the item again, so scrolling it
+    /// with the mouse stays.
+    pub sidebar_kept: Option<(usize, usize, usize, bool)>,
+    /// You scrolled the outline (wheel, scrollbar): it stays there until the
+    /// item you're on changes, also when the window does
+    pub sidebar_scrolled: bool,
+    pub sidebar_items: Vec<SidebarItem>,
+    /// Which item each row of the outline shows (long titles can wrap)
+    pub sidebar_rows: Vec<usize>,
+    pub sidebar_wrap: bool,
+    pub sidebar_marks: bool,
+    pub reading_time: bool,
+    /// Reading aloud (`Space a`): the speech program, while it speaks
+    pub speech: Option<std::process::Child>,
+    /// The words of the pages that loaded (for the reading time)
+    pub page_words: HashMap<String, usize>,
+    /// The width the text had when tomes started (`Space 0` goes back to it)
+    pub default_width: usize,
+
+    pub term: Option<TermPane>,
+    pub term_visible: bool,
+    pub term_ratio: f32,
+    pub send_to: Option<SendTo>,
+    pub tmux_pane: Option<String>,
+    pub pending_send: Option<(String, bool)>,
+
+    pub mouse: bool,
+    pub mouse_changed: bool,
+    pub images_on: bool,
+    pub quit: bool,
+    pub last_scroll: Instant,
+    pub drag: Option<Drag>,
+    pub anim: Option<(usize, usize, Instant)>,
+    pub needs_clear: bool,
+    pub total_pages_loaded: usize,
+    /// Where images were drawn last time (to clear leftovers of Sixel and iTerm2 images)
+    pub image_spots: Vec<(String, i16)>,
+    /// Goes up when another book is opened, so late messages are ignored
+    pub book_gen: u64,
+    /// The book being opened (on a thread), shown in a popup with a spinner
+    pub opening: Option<Opening>,
+    /// Counts the books opened, so one that's no longer wanted is ignored
+    pub opening_id: u64,
+    /// What the command line asked for, once its book is open
+    pub startup: Option<Startup>,
+    /// Why the reader stopped (the book on the command line can't be read)
+    pub fatal: Option<String>,
+}
+
+/// A book being opened
+pub struct Opening {
+    pub id: u64,
+    /// What the popup calls it ("Loading Hacker News …")
+    pub name: String,
+    pub since: Instant,
+}
+
+/// What the command line asked for, done once the book is open
+#[derive(Default)]
+pub struct Startup {
+    /// `tomes tool NAME`
+    pub tool: Option<String>,
+    /// `tomes -c CHAPTER`
+    pub chapter: Option<String>,
+    /// `tomes library`: the library, over the book
+    pub library: bool,
+    /// The book you read last: when it can't be opened, the library (not an
+    /// error)
+    pub last: bool,
+    /// A message that wins over the book's (an error in the configuration)
+    pub toast: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum Drag {
+    Select {
+        anchor: usize,
+    },
+    SidebarBorder,
+    TermBorder,
+    Scrollbar,
+    /// The outline's scrollbar, held this many rows below the thumb's top
+    SidebarThumb {
+        grab: u16,
+    },
+}
+
+const HINT_CHARS: &str = "asdfghjklqwertyuiopzxcvbnm";
+
+pub fn hint_labels(n: usize) -> Vec<String> {
+    let chars: Vec<char> = HINT_CHARS.chars().collect();
+    if n <= chars.len() {
+        return chars[..n].iter().map(|c| c.to_string()).collect();
+    }
+    let mut out = Vec::new();
+    'outer: for a in &chars {
+        for b in &chars {
+            out.push(format!("{a}{b}"));
+            if out.len() == n {
+                break 'outer;
+            }
+        }
+    }
+    out
+}
+
+/// Inside the Docker image of the built-in book (its tools are right here)
+pub fn in_toolbox() -> bool {
+    crate::cli::companion().and_then(|c| c.toolbox_env).is_some_and(|var| std::env::var(var).is_ok_and(|v| v == "1"))
+}
+
+impl App {
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        book: Book,
+        config: Config,
+        state: State,
+        theme: Theme,
+        keymap: Keymap,
+        images: Images,
+        tx: Sender<Msg>,
+        start: Option<(String, Option<String>)>,
+    ) -> App {
+        let key = book.source.key();
+        let resume = state.books.get(&key).and_then(|b| b.at.clone());
+        let first = book.start();
+        let page = book.parsed.get(&first).cloned().unwrap_or_default();
+        let mouse = config.mouse.or(state.mouse).unwrap_or(true);
+        let sidebar_visible = config.sidebar.or(state.sidebar).unwrap_or(true);
+        let sidebar_width = state.sidebar_width.or(theme.props(crate::style::Element::Sidebar).width).unwrap_or(34);
+        let sidebar_wrap = config.sidebar_wrap.or(state.sidebar_wrap).unwrap_or(false);
+        let sidebar_marks = config.sidebar_marks.or(state.sidebar_marks).unwrap_or(true);
+        let reading_time = config.reading_time.or(state.reading_time).unwrap_or(true);
+        let default_width = config.width;
+        let images_on = images.enabled();
+        let mut app = App {
+            loaded: Box::new(config.clone()),
+            book,
+            config,
+            state,
+            theme,
+            keymap,
+            images,
+            covers: Default::default(),
+            before_preview: None,
+            schemes: Vec::new(),
+            lib_index: Vec::new(),
+            lib_total: None,
+            lib_done: 0,
+            pending_goto: None,
+            pending_note: None,
+            pending_picker: None,
+            book_back: Vec::new(),
+            math_failed: false,
+            index: Index::default(),
+            tx,
+            page,
+            layout: Layout::default(),
+            layout_dirty: true,
+            folded: HashMap::new(),
+            toggled: HashMap::new(),
+            top: 0,
+            cursor: 0,
+            hscroll: HashMap::new(),
+            width: 80,
+            geo: Geo::default(),
+            mode: Mode::Normal,
+            focus: Focus::Text,
+            pending: Vec::new(),
+            count: None,
+            search: None,
+            jumps: Vec::new(),
+            jump_idx: 0,
+            toast: None,
+            selected_link: None,
+            screen_links: Vec::new(),
+            sidebar_visible,
+            sidebar_width,
+            sidebar_sel: 0,
+            sidebar_scroll: 0,
+            sidebar_kept: None,
+            sidebar_scrolled: false,
+            sidebar_items: Vec::new(),
+            sidebar_rows: Vec::new(),
+            sidebar_wrap,
+            sidebar_marks,
+            reading_time,
+            page_words: HashMap::new(),
+            speech: None,
+            default_width,
+            term: None,
+            term_visible: false,
+            term_ratio: 0.4,
+            send_to: None,
+            tmux_pane: None,
+            pending_send: None,
+            mouse,
+            mouse_changed: false,
+            images_on,
+            quit: false,
+            last_scroll: Instant::now() - Duration::from_secs(1),
+            drag: None,
+            anim: None,
+            needs_clear: false,
+            total_pages_loaded: 0,
+            image_spots: Vec::new(),
+            book_gen: 0,
+            opening: None,
+            opening_id: 0,
+            startup: None,
+            fatal: None,
+        };
+        let chapter = app.book.label(&app.page.href);
+        let p = app.page.clone();
+        app.index.add(&p, &chapter);
+        match start {
+            Some((href, anchor)) => app.goto(&href, anchor.as_deref(), false),
+            None => {
+                if let Some(loc) = resume {
+                    app.goto_location(&loc, false);
+                }
+            }
+        }
+        app.mark_visited();
+        app
+    }
+}
+
+mod books;
+mod colors;
+mod commands;
+mod copy;
+mod folding;
+mod geometry;
+mod hints;
+mod keys;
+mod messages;
+mod mouse;
+mod navigation;
+mod pickers;
+mod popups;
+mod search;
+mod sidebar;
+
+pub fn picker_rect(geo: &Geo, p: &Picker) -> Rect {
+    let f = geo.frame;
+    if matches!(p.kind, PickerKind::Schemes | PickerKind::Styles | PickerKind::Toggles) {
+        // Small and at the bottom right, so the page it previews shows
+        let w = (f.width.saturating_sub(4)).clamp(20, 72);
+        let h = (p.items.len() as u16 + 4).min(f.height.saturating_sub(4) / 2).max(6);
+        return Rect { x: f.x + f.width - w - 2, y: f.y + f.height.saturating_sub(h + 1), width: w, height: h };
+    }
+    let w = (f.width.saturating_sub(4)).clamp(20, 110);
+    let h = (f.height.saturating_sub(4)).clamp(6, 30);
+    Rect { x: f.x + (f.width - w) / 2, y: f.y + (f.height.saturating_sub(h)) / 3, width: w, height: h }
+}
+
+pub fn dialog_rect(geo: &Geo, d: &Dialog) -> Rect {
+    let f = geo.frame;
+    let w = (f.width.saturating_sub(4)).min(84);
+    let h = (d.lines.len() + d.options.len() + 5) as u16;
+    Rect {
+        x: f.x + (f.width.saturating_sub(w)) / 2,
+        y: f.y + (f.height.saturating_sub(h)) / 3,
+        width: w,
+        height: h.min(f.height),
+    }
+}
+
+/// How many words a page has (for the reading time)
+pub fn words_of(page: &Page) -> usize {
+    crate::search::flat_layout(page).lines.iter().map(|l| l.text().split_whitespace().count()).sum()
+}
+
+impl Drop for App {
+    /// Quitting stops reading aloud
+    fn drop(&mut self) {
+        if let Some(mut c) = self.speech.take() {
+            let _ = c.kill();
+        }
+    }
+}

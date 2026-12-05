@@ -1,0 +1,122 @@
+use super::*;
+
+impl App {
+    // ---------------------------------------------------------------- messages
+
+    pub fn on_msg(&mut self, msg: Msg) {
+        match msg {
+            Msg::Key(k) => {
+                self.on_key(k);
+                self.end_preview();
+            }
+            Msg::Mouse(m) => {
+                self.on_mouse(m);
+                self.end_preview();
+            }
+            Msg::Paste(s) => {
+                if let Some(rest) = s.strip_prefix("\u{0}send:") {
+                    let run = rest.starts_with('1');
+                    let text = &rest[2..];
+                    if let Some(t) = self.term.as_mut() {
+                        t.send_text(text, run);
+                    }
+                    return;
+                }
+                match &mut self.mode {
+                    Mode::Search { input, .. } | Mode::Command { input } => input.push_str(&s.replace('\n', " ")),
+                    Mode::Picker(p) => {
+                        p.input.push_str(&s.replace('\n', " "));
+                        self.update_find();
+                        self.update_find_all();
+                    }
+                    Mode::Library(lib) => {
+                        lib.typing = true;
+                        lib.query.push_str(s.trim());
+                    }
+                    _ => {
+                        if self.focus == Focus::Terminal {
+                            if let Some(t) = self.term.as_mut() {
+                                t.paste(&s);
+                            }
+                        }
+                    }
+                }
+            }
+            Msg::Resize => {}
+            Msg::Page(gen, p) => {
+                if gen != self.book_gen {
+                    return;
+                }
+                self.total_pages_loaded += 1;
+                if self.book.add_palettes(&p) {
+                    self.theme.set_palettes(&self.book.info.palettes);
+                }
+                let label = self.book.label(&p.href);
+                self.index.add(&p, &label);
+                self.page_words.insert(p.href.clone(), words_of(&p));
+                self.book.parsed.entry(p.href.clone()).or_insert(p);
+                if matches!(&self.mode, Mode::Picker(pk) if pk.kind == PickerKind::Find) {
+                    self.update_find();
+                }
+            }
+            Msg::Cover(key, img) => self.covers.on_fetched(key, img),
+            Msg::Catalog(query, found) => {
+                if let Mode::Library(lib) = &mut self.mode {
+                    let n = found.len();
+                    lib.add_catalog(&query, found);
+                    self.toast(match n {
+                        0 => format!("Nothing for {query:?} in Project Gutenberg or Standard Ebooks"),
+                        n => format!("{n} books for {query:?} from Project Gutenberg and Standard Ebooks"),
+                    });
+                }
+            }
+            Msg::LibIndexed(indexed) => {
+                self.lib_done += 1;
+                if let Some(b) = indexed {
+                    self.lib_index.push(*b);
+                }
+                if matches!(&self.mode, Mode::Picker(pk) if pk.kind == PickerKind::FindAll) {
+                    let keep = if let Mode::Picker(p) = &self.mode { p.selected } else { 0 };
+                    self.update_find_all();
+                    if let Mode::Picker(p) = &mut self.mode {
+                        p.selected = keep.min(p.items.len().saturating_sub(1));
+                    }
+                }
+            }
+            Msg::Image(ImageMsg::Decoded(gen, src, img)) => {
+                if src.starts_with("math:") {
+                    if img.is_none() && !self.math_failed {
+                        self.math_failed = true;
+                        self.toast("Some math can't be drawn here: it's shown as TeX");
+                    }
+                    // Its size is known now
+                    self.layout_dirty = true;
+                }
+                self.images.on_decoded(gen, src, img);
+            }
+            Msg::BookOpened(id, location, result) => self.book_opened(id, location, result),
+            Msg::DocsCatalog => {
+                let key = self.book.source.key();
+                if let Mode::Library(lib) = &mut self.mode {
+                    lib.reload_docs(&self.state, &key);
+                }
+            }
+            Msg::Pty(PtyMsg::Output(b)) => {
+                if let Some(t) = self.term.as_mut() {
+                    t.feed(&b);
+                }
+            }
+            Msg::Pty(PtyMsg::Exited) => {
+                if let Some(t) = self.term.as_mut() {
+                    t.exited = true;
+                    t.check_exit();
+                }
+                if self.focus == Focus::Terminal {
+                    self.focus = Focus::Text;
+                }
+                self.term_visible = false;
+                self.toast("The terminal exited");
+            }
+        }
+    }
+}

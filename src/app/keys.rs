@@ -1,0 +1,972 @@
+use super::commands::complete_command;
+use super::*;
+
+impl App {
+    pub(crate) fn on_key(&mut self, k: KeyEvent) {
+        if k.kind == crossterm::event::KeyEventKind::Release {
+            return;
+        }
+        // Esc stops loading a book (before it closes anything else)
+        if self.opening.is_some() && k.code == KeyCode::Esc && matches!(self.mode, Mode::Normal | Mode::Library(_)) {
+            self.cancel_opening();
+            return;
+        }
+        // Ctrl-c quits from anywhere but the terminal
+        if self.focus == Focus::Terminal && matches!(self.mode, Mode::Normal) {
+            self.terminal_key(k);
+            return;
+        }
+        match std::mem::replace(&mut self.mode, Mode::Normal) {
+            Mode::Normal => self.normal_key(k),
+            Mode::Search { mut input, saved } => match k.code {
+                KeyCode::Esc => {
+                    self.cursor = saved.0;
+                    self.top = saved.1;
+                    self.clamp();
+                }
+                KeyCode::Enter => {
+                    self.push_jump_from(saved.0);
+                    if input.is_empty() {
+                        return;
+                    }
+                    self.search = Some(SearchState { pattern: input, hits: Vec::new() });
+                    self.refresh_search();
+                    self.search_jump(true, true);
+                }
+                KeyCode::Backspace => {
+                    if input.pop().is_none() {
+                        self.cursor = saved.0;
+                        self.top = saved.1;
+                        self.clamp();
+                        return;
+                    }
+                    self.incremental(&input, saved);
+                    self.mode = Mode::Search { input, saved };
+                }
+                KeyCode::Char(c) => {
+                    if k.modifiers.contains(KeyModifiers::CONTROL) {
+                        if c == 'u' {
+                            input.clear();
+                        } else if c == 'c' {
+                            self.cursor = saved.0;
+                            return;
+                        }
+                    } else {
+                        input.push(c);
+                    }
+                    self.incremental(&input, saved);
+                    self.mode = Mode::Search { input, saved };
+                }
+                _ => self.mode = Mode::Search { input, saved },
+            },
+            Mode::Command { mut input } => match k.code {
+                KeyCode::Esc => self.pending_note = None,
+                KeyCode::Enter => self.run_command(&input),
+                KeyCode::Backspace => {
+                    if input.pop().is_some() {
+                        self.mode = Mode::Command { input };
+                    }
+                }
+                KeyCode::Char(c) if !k.modifiers.contains(KeyModifiers::CONTROL) => {
+                    input.push(c);
+                    self.mode = Mode::Command { input };
+                }
+                KeyCode::Tab => {
+                    if let Some(c) = complete_command(&input) {
+                        input = c;
+                    }
+                    self.mode = Mode::Command { input };
+                }
+                _ => self.mode = Mode::Command { input },
+            },
+            Mode::Picker(mut p) => self.picker_key(k, &mut p),
+            Mode::Library(mut lib) => {
+                let out = lib.key(k);
+                self.library_outcome(lib, out);
+            }
+            Mode::Hints(mut h) => match k.code {
+                KeyCode::Esc => {}
+                KeyCode::Backspace => {
+                    h.typed.pop();
+                    self.mode = Mode::Hints(h);
+                }
+                KeyCode::Char(c) => {
+                    h.typed.push(c);
+                    let matches: Vec<&HintLabel> = h.labels.iter().filter(|l| l.label.starts_with(&h.typed)).collect();
+                    match matches.len() {
+                        0 => {}
+                        1 if matches[0].label == h.typed => {
+                            let p = matches[0].payload.clone();
+                            self.do_hint(h.purpose, p);
+                        }
+                        _ => self.mode = Mode::Hints(h),
+                    }
+                }
+                _ => self.mode = Mode::Hints(h),
+            },
+            Mode::Popup(mut p) => self.popup_key(k, &mut p),
+            Mode::Help { mut scroll } => match k.code {
+                KeyCode::Char('j') | KeyCode::Down => {
+                    scroll += 1;
+                    self.mode = Mode::Help { scroll };
+                }
+                KeyCode::Char('k') | KeyCode::Up => {
+                    scroll = scroll.saturating_sub(1);
+                    self.mode = Mode::Help { scroll };
+                }
+                KeyCode::Char('d') | KeyCode::PageDown | KeyCode::Char(' ') => {
+                    scroll += 10;
+                    self.mode = Mode::Help { scroll };
+                }
+                KeyCode::Char('u') | KeyCode::PageUp => {
+                    scroll = scroll.saturating_sub(10);
+                    self.mode = Mode::Help { scroll };
+                }
+                KeyCode::Char('g') => self.mode = Mode::Help { scroll: 0 },
+                KeyCode::Char('G') => self.mode = Mode::Help { scroll: usize::MAX / 2 },
+                _ => {}
+            },
+            Mode::Visual { anchor } => match k.code {
+                KeyCode::Esc | KeyCode::Char('v') | KeyCode::Char('V') => {}
+                KeyCode::Char('y') | KeyCode::Enter => {
+                    let t = self.lines_text(anchor, self.cursor);
+                    self.copy(&t, "selection");
+                }
+                KeyCode::Char('h') => self.highlight(anchor, self.cursor, None),
+                KeyCode::Char('n') => {
+                    // The note goes with these lines: type it on the command line
+                    self.pending_note = Some((anchor, self.cursor));
+                    self.mode = Mode::Command { input: "note ".into() };
+                }
+                _ => {
+                    self.mode = Mode::Visual { anchor };
+                    self.normal_key(k);
+                    if !matches!(self.mode, Mode::Normal) && !matches!(self.mode, Mode::Visual { .. }) {
+                        return;
+                    }
+                    self.mode = Mode::Visual { anchor };
+                }
+            },
+            Mode::Dialog(mut d) => match k.code {
+                KeyCode::Esc | KeyCode::Char('q') => {
+                    self.pending_send = None;
+                }
+                KeyCode::Char('j') | KeyCode::Down | KeyCode::Tab => {
+                    d.selected = (d.selected + 1) % d.options.len();
+                    self.mode = Mode::Dialog(d);
+                }
+                KeyCode::Char('k') | KeyCode::Up | KeyCode::BackTab => {
+                    d.selected = (d.selected + d.options.len() - 1) % d.options.len();
+                    self.mode = Mode::Dialog(d);
+                }
+                KeyCode::Char(c @ '1'..='9') => {
+                    let i = c as usize - '1' as usize;
+                    if let Some((_, a)) = d.options.get(i).cloned() {
+                        self.pick(a);
+                    } else {
+                        self.mode = Mode::Dialog(d);
+                    }
+                }
+                KeyCode::Enter => {
+                    let a = d.options[d.selected].1.clone();
+                    self.pick(a);
+                }
+                _ => self.mode = Mode::Dialog(d),
+            },
+            Mode::Image { src } => match k.code {
+                KeyCode::Char('o') => {
+                    self.open_file(&src);
+                    self.needs_clear = true;
+                }
+                KeyCode::Char('y') => {
+                    self.copy(&src, "image path");
+                    self.mode = Mode::Image { src };
+                }
+                _ => self.needs_clear = true,
+            },
+            Mode::Mark { set } => {
+                if let KeyCode::Char(c) = k.code {
+                    let key = self.book.source.key();
+                    if set {
+                        let here = self.here();
+                        self.state.books.entry(key).or_default().marks.insert(c, here);
+                        self.toast(format!("Mark {c} set"));
+                    } else if c == '\'' || c == '`' {
+                        self.back();
+                    } else {
+                        let loc = self.state.books.get(&key).and_then(|b| b.marks.get(&c)).cloned();
+                        match loc {
+                            Some(l) => self.goto_location(&l, true),
+                            None => self.toast(format!("No mark {c}")),
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    pub(crate) fn push_jump_from(&mut self, line: usize) {
+        let loc = self.location_of(line);
+        self.jumps.truncate(self.jump_idx);
+        if self.jumps.last() != Some(&loc) {
+            self.jumps.push(loc);
+        }
+        self.jump_idx = self.jumps.len();
+    }
+
+    pub(crate) fn incremental(&mut self, input: &str, saved: (usize, usize)) {
+        self.cursor = saved.0;
+        self.top = saved.1;
+        if input.is_empty() {
+            self.search = None;
+            return;
+        }
+        self.search = Some(SearchState { pattern: input.to_string(), hits: Vec::new() });
+        self.refresh_search();
+        if let Some(s) = &self.search {
+            if let Some(h) = s.hits.iter().find(|h| h.0 >= saved.0).or(s.hits.first()) {
+                self.cursor = h.0;
+                self.clamp();
+            }
+        }
+    }
+
+    pub(crate) fn terminal_key(&mut self, k: KeyEvent) {
+        let tok = key_token(&k);
+        if self.pending.first().is_some_and(|p| p == "ctrl-w") {
+            self.pending.clear();
+            match tok.as_str() {
+                "." => {
+                    if let Some(t) = self.term.as_mut() {
+                        t.write(&[23]);
+                    }
+                }
+                "c" | "q" => {
+                    if let Some(t) = self.term.as_mut() {
+                        t.kill();
+                    }
+                    self.term_visible = false;
+                    self.focus = Focus::Text;
+                }
+                "h" | "left" => {
+                    self.focus = if self.sidebar_visible { Focus::Sidebar } else { Focus::Text };
+                }
+                _ => self.focus = Focus::Text,
+            }
+            return;
+        }
+        if tok == "ctrl-w" {
+            self.pending = vec![tok];
+            return;
+        }
+        if let Some(t) = self.term.as_mut() {
+            if t.scroll > 0
+                && k.modifiers.contains(KeyModifiers::SHIFT)
+                && matches!(k.code, KeyCode::PageUp | KeyCode::PageDown)
+            {
+                if k.code == KeyCode::PageUp {
+                    t.scroll += t.rows as usize / 2;
+                } else {
+                    t.scroll = t.scroll.saturating_sub(t.rows as usize / 2);
+                }
+                return;
+            }
+            if k.modifiers.contains(KeyModifiers::SHIFT) && k.code == KeyCode::PageUp {
+                t.scroll += t.rows as usize / 2;
+                return;
+            }
+            t.key(k);
+        }
+    }
+
+    pub(crate) fn sidebar_key(&mut self, tok: &str) -> bool {
+        let n = self.sidebar_items.len();
+        match tok {
+            "j" | "down" => self.sidebar_sel = (self.sidebar_sel + 1).min(n.saturating_sub(1)),
+            "k" | "up" => self.sidebar_sel = self.sidebar_sel.saturating_sub(1),
+            "g" | "home" => self.sidebar_sel = 0,
+            "G" | "end" => self.sidebar_sel = n.saturating_sub(1),
+            "ctrl-d" => self.sidebar_sel = (self.sidebar_sel + 10).min(n.saturating_sub(1)),
+            "ctrl-u" => self.sidebar_sel = self.sidebar_sel.saturating_sub(10),
+            "enter" | "l" | "right" | "o" => {
+                self.sidebar_open(self.sidebar_sel);
+                if tok == "enter" || tok == "o" {
+                    self.focus = Focus::Text;
+                    if self.geo.sidebar_overlay {
+                        self.sidebar_visible = true;
+                    }
+                }
+            }
+            "h" | "left" => {
+                // Go to the chapter of this item
+                let i = self.sidebar_sel;
+                if let Some(it) = self.sidebar_items.get(i) {
+                    if it.depth > 0 {
+                        if let Some(p) = self.sidebar_items[..i].iter().rposition(|x| x.depth == 0) {
+                            self.sidebar_sel = p;
+                        }
+                    }
+                }
+            }
+            "za" | "space" => {
+                if let Some(it) = self.sidebar_items.get(self.sidebar_sel).cloned() {
+                    if let Some(l) = it.heading_line {
+                        if let Some(h) = self.layout.headings.iter().position(|h| h.line == l) {
+                            self.fold_heading(h, None);
+                        }
+                    }
+                }
+            }
+            "esc" | "tab" | "q" => self.focus = Focus::Text,
+            _ => return false,
+        }
+        true
+    }
+
+    pub(crate) fn normal_key(&mut self, k: KeyEvent) {
+        let tok = key_token(&k);
+        if self.focus == Focus::Sidebar && self.pending.is_empty() && self.sidebar_key(&tok) {
+            return;
+        }
+        if self.focus == Focus::Sidebar && tok == "ctrl-w" {
+            self.pending = vec![tok];
+            return;
+        }
+        if self.focus == Focus::Sidebar && self.pending.first().is_some_and(|p| p == "ctrl-w") {
+            self.pending.clear();
+            match tok.as_str() {
+                "j" | "l" | "w" | "ctrl-w" | "right" | "down" => {
+                    self.focus =
+                        if self.term_visible && tok != "l" && tok != "right" { Focus::Terminal } else { Focus::Text }
+                }
+                _ => self.focus = Focus::Text,
+            }
+            return;
+        }
+        if tok == "esc" {
+            self.pending.clear();
+            self.count = None;
+            self.selected_link = None;
+            if self.search.is_some() {
+                self.search = None;
+            }
+            return;
+        }
+        if self.pending.is_empty() {
+            if let KeyCode::Char(c @ '0'..='9') = k.code {
+                if !k.modifiers.contains(KeyModifiers::CONTROL) && (c != '0' || self.count.is_some()) {
+                    let d = c as usize - '0' as usize;
+                    self.count = Some(self.count.unwrap_or(0).saturating_mul(10).saturating_add(d).min(100_000));
+                    return;
+                }
+            }
+        }
+        self.pending.push(tok);
+        match self.keymap.lookup(&self.pending) {
+            Lookup::Action(a) => {
+                self.pending.clear();
+                let count = self.count.take();
+                self.action(a, count);
+            }
+            Lookup::Pending => {}
+            Lookup::None => {
+                let last = self.pending.pop();
+                let had = !self.pending.is_empty();
+                self.pending.clear();
+                // Try the last key on its own ("gq" → "q")
+                if had {
+                    if let Some(l) = last {
+                        if let Lookup::Action(a) = self.keymap.lookup(&[l]) {
+                            let count = self.count.take();
+                            self.action(a, count);
+                            return;
+                        }
+                    }
+                }
+                self.count = None;
+            }
+        }
+    }
+
+    pub fn action(&mut self, a: Action, count: Option<usize>) {
+        let n = count.unwrap_or(1) as isize;
+        let h = self.view_h() as isize;
+        if !matches!(a, Action::NextLink | Action::PrevLink | Action::Open | Action::Peek)
+            && !matches!(a, Action::LinkHints | Action::CopyUrlHints)
+        {
+            self.selected_link = None;
+        }
+        match a {
+            Action::Down => self.move_cursor(n),
+            Action::Up => self.move_cursor(-n),
+            Action::HalfDown => self.page_move(h / 2 * n),
+            Action::HalfUp => self.page_move(-(h / 2) * n),
+            Action::PageDown => self.page_move((h - 2).max(1) * n),
+            Action::PageUp => self.page_move(-(h - 2).max(1) * n),
+            Action::ScrollDown => self.scroll_by(n),
+            Action::ScrollUp => self.scroll_by(-n),
+            Action::Top => {
+                self.push_jump();
+                self.cursor = count.map(|c| c.saturating_sub(1)).unwrap_or(0);
+                if count.is_none() {
+                    self.top = 0;
+                }
+                self.clamp();
+            }
+            Action::Bottom => {
+                self.push_jump();
+                self.cursor = match count {
+                    Some(c) => c.saturating_sub(1),
+                    None => self.layout.lines.len().saturating_sub(1),
+                };
+                self.clamp();
+            }
+            Action::ScreenTop => {
+                self.cursor = self.top + self.config.scrolloff.min(self.top);
+                self.clamp();
+            }
+            Action::ScreenMiddle => {
+                let n = self.layout.lines.len();
+                self.cursor = (self.top + (h as usize).min(n.saturating_sub(self.top)) / 2).min(n.saturating_sub(1));
+                self.clamp();
+            }
+            Action::ScreenBottom => {
+                self.cursor = (self.top + h as usize).saturating_sub(1 + self.config.scrolloff);
+                self.clamp();
+            }
+            Action::Center => {
+                self.top = self.cursor.saturating_sub(h as usize / 2);
+                self.clamp();
+            }
+            Action::CursorTop => {
+                self.top = self.cursor.saturating_sub(self.config.scrolloff);
+                self.clamp();
+            }
+            Action::CursorBottom => {
+                self.top = (self.cursor + self.config.scrolloff + 1).saturating_sub(h as usize);
+                self.clamp();
+            }
+            Action::Percent => {
+                let p = count.unwrap_or(50).min(100);
+                self.push_jump();
+                self.cursor = self.layout.lines.len().saturating_sub(1) * p / 100;
+                self.clamp();
+            }
+            Action::NextPara | Action::PrevPara => {
+                let fwd = a == Action::NextPara;
+                for _ in 0..n {
+                    self.cursor = self.find_line(fwd, |l, _| l.text().trim().is_empty() && l.fill.is_none());
+                }
+                self.clamp();
+            }
+            Action::NextSection | Action::PrevSection => {
+                let fwd = a == Action::NextSection;
+                for _ in 0..n {
+                    self.cursor = self.find_line(fwd, |l, _| l.heading.is_some());
+                }
+                self.top = self.cursor.saturating_sub(1);
+                self.clamp();
+            }
+            Action::NextBlock | Action::PrevBlock => {
+                let fwd = a == Action::NextBlock;
+                for _ in 0..n {
+                    self.jump_target(fwd, |k| matches!(k, TargetKind::Term { .. } | TargetKind::Code { .. }));
+                }
+            }
+            Action::NextFigure | Action::PrevFigure => {
+                let fwd = a == Action::NextFigure;
+                for _ in 0..n {
+                    self.jump_target(fwd, |k| matches!(k, TargetKind::Figure { .. } | TargetKind::Table { .. }));
+                }
+            }
+            Action::NextChapter => self.chapter_step(n),
+            Action::PrevChapter => self.chapter_step(-n),
+            Action::ScrollLeft | Action::ScrollRight => {
+                let d = if a == Action::ScrollLeft { -8 } else { 8 } * n;
+                if !self.scroll_block(self.cursor, d) {
+                    self.toast("Only code and tables wider than the text scroll sideways");
+                }
+            }
+            Action::Search => self.mode = Mode::Search { input: String::new(), saved: (self.cursor, self.top) },
+            Action::SearchNext => {
+                self.push_jump();
+                for _ in 0..n {
+                    self.search_jump(true, false);
+                }
+            }
+            Action::SearchPrev => {
+                self.push_jump();
+                for _ in 0..n {
+                    self.search_jump(false, false);
+                }
+            }
+            Action::SearchWord => {
+                if let Some(w) = self.word_at_cursor() {
+                    self.search = Some(SearchState { pattern: w.to_lowercase(), hits: Vec::new() });
+                    self.refresh_search();
+                    self.search_jump(true, false);
+                }
+            }
+            Action::Find => self.open_find(),
+            Action::Chapters => self.open_chapters(),
+            Action::LinkHints => self.start_hints(HintPurpose::OpenLink),
+            Action::CopyUrlHints => self.start_hints(HintPurpose::CopyUrl),
+            Action::CopyHints => self.start_hints(HintPurpose::Copy),
+            Action::YankCommands => self.yank_cursor('c'),
+            Action::YankOutput => self.yank_cursor('o'),
+            Action::YankBlock => self.yank_cursor('b'),
+            Action::YankLine => self.yank_cursor('y'),
+            Action::Send | Action::SendRun => {
+                let run = a == Action::SendRun;
+                match self.target_at_cursor().filter(|t| self.command_text(*t).is_some()) {
+                    Some(t) => self.send_target(t, run),
+                    None => self.start_hints(HintPurpose::Send { run }),
+                }
+            }
+            Action::Open => self.open_at_cursor(),
+            Action::Peek => self.peek(),
+            Action::NextLink | Action::PrevLink => self.cycle_link(a == Action::NextLink),
+            Action::FoldToggle => self.fold_at_cursor(None),
+            Action::FoldOpen => self.fold_at_cursor(Some(false)),
+            Action::FoldClose => self.fold_at_cursor(Some(true)),
+            Action::FoldAll => self.fold_all(true),
+            Action::UnfoldAll => self.fold_all(false),
+            Action::Back => self.back(),
+            Action::Forward => self.forward(),
+            Action::SetMark => self.mode = Mode::Mark { set: true },
+            Action::GotoMark => self.mode = Mode::Mark { set: false },
+            Action::Bookmark => self.add_bookmark(),
+            Action::Bookmarks => self.open_bookmarks(),
+            Action::Commands => self.open_commands(),
+            Action::Highlights => self.open_highlights(),
+            Action::Visual => self.mode = Mode::Visual { anchor: self.cursor },
+            Action::Command => self.mode = Mode::Command { input: String::new() },
+            Action::Help => self.mode = Mode::Help { scroll: 0 },
+            Action::Quit => self.quit = true,
+            Action::ToggleSidebar => {
+                if self.geo.frame.width < 100 {
+                    // Narrow: the sidebar is an overlay that has the focus
+                    if self.focus == Focus::Sidebar {
+                        self.focus = Focus::Text;
+                    } else {
+                        self.sidebar_visible = true;
+                        self.focus = Focus::Sidebar;
+                        self.sidebar_sel = self.sidebar_current();
+                    }
+                } else {
+                    self.sidebar_visible = !self.sidebar_visible;
+                    if !self.sidebar_visible && self.focus == Focus::Sidebar {
+                        self.focus = Focus::Text;
+                    }
+                }
+                self.state.sidebar = Some(self.sidebar_visible);
+                self.needs_clear = true;
+            }
+            Action::FocusSidebar => {
+                self.sidebar_visible = true;
+                self.focus = Focus::Sidebar;
+                self.sidebar_sel = self.sidebar_current();
+            }
+            Action::ToggleTerminal => self.toggle_terminal(),
+            Action::FocusTerminal => {
+                if self.term.as_ref().is_some_and(|t| !t.exited) {
+                    self.term_visible = true;
+                    self.focus = Focus::Terminal;
+                } else {
+                    self.start_terminal();
+                    if self.term.is_some() {
+                        self.focus = Focus::Terminal;
+                    }
+                }
+            }
+            Action::ToggleColors => {
+                let next = self.next_colors();
+                self.set_colors(next);
+                self.toast(self.colors_message());
+            }
+            Action::ToggleDark => {
+                let dark = !self.theme.dark;
+                self.set_dark(dark);
+                self.toast(self.colors_message());
+            }
+            Action::PickScheme => self.open_schemes(),
+            Action::PickStyle => self.open_styles(),
+            Action::FindAll => self.open_find_all(),
+            Action::ManPage => self.man_at_cursor(),
+            Action::ManPages => self.open_mans(),
+            Action::Tldr => self.tldr_at_cursor(),
+            Action::DocLookup => self.doc_at_cursor(),
+            Action::FullArticle => self.toggle_full_article(),
+            Action::Refresh => self.refresh_book(),
+            Action::ToggleMouse => {
+                self.mouse = !self.mouse;
+                self.mouse_changed = true;
+                self.state.mouse = Some(self.mouse);
+                self.toast(if self.mouse {
+                    "Mouse on (Shift-drag selects text)"
+                } else {
+                    "Mouse off (the terminal selects text)"
+                });
+            }
+            Action::ToggleImages => {
+                if self.images.picker.is_none() {
+                    self.toast("Images aren't available in this terminal");
+                } else {
+                    self.images_on = !self.images_on;
+                    self.layout_dirty = true;
+                    self.needs_clear = true;
+                    self.toast(if self.images_on { "Images on" } else { "Images off" });
+                }
+            }
+            Action::ToggleCodeStyle => self.set_code_border(!self.theme.code_border),
+            Action::ChooseTarget => self.open_targets(),
+            Action::OpenBook => self.open_library(),
+            Action::OpenWeb => self.open_web(),
+            Action::WiderText => {
+                self.config.width = (self.config.width + 10).min(400);
+                self.layout_dirty = true;
+                self.compute_geo(self.geo.frame);
+                self.toast(format!("Width {}", self.config.width));
+            }
+            Action::Toggles => self.open_toggles(),
+            Action::ToggleSmoothScroll => {
+                self.config.smooth_scroll = !self.config.smooth_scroll;
+                self.toast(if self.config.smooth_scroll { "Smooth scrolling on" } else { "Smooth scrolling off" });
+            }
+            Action::ResetWidth => {
+                self.config.width = self.default_width;
+                self.layout_dirty = true;
+                self.compute_geo(self.geo.frame);
+                self.toast(format!("Width {}", self.config.width));
+            }
+            Action::ToggleOutlineWrap => {
+                self.sidebar_wrap = !self.sidebar_wrap;
+                self.state.sidebar_wrap = Some(self.sidebar_wrap);
+                self.state.save();
+                self.toast(if self.sidebar_wrap {
+                    "Long titles in the outline wrap"
+                } else {
+                    "Long titles in the outline are cut off"
+                });
+            }
+            Action::ReadAloud => self.read_aloud(),
+            Action::ToggleReadingTime => {
+                self.reading_time = !self.reading_time;
+                self.state.reading_time = Some(self.reading_time);
+                self.state.save();
+                self.toast(if self.reading_time { "Reading time in the status line" } else { "No reading time" });
+            }
+            Action::ToggleOutlineMarks => {
+                self.sidebar_marks = !self.sidebar_marks;
+                self.state.sidebar_marks = Some(self.sidebar_marks);
+                self.state.save();
+                self.toast(if self.sidebar_marks {
+                    "✓ after chapters you've read"
+                } else {
+                    "No ✓ after chapters you've read"
+                });
+            }
+            Action::NarrowerText => {
+                self.config.width = self.config.width.saturating_sub(10).max(40);
+                self.layout_dirty = true;
+                self.compute_geo(self.geo.frame);
+                self.toast(format!("Width {}", self.config.width));
+            }
+        }
+    }
+
+    pub fn set_code_border(&mut self, border: bool) {
+        self.theme.code_border = border;
+        self.state.code_blocks = Some(if border { "border" } else { "fill" }.into());
+        self.needs_clear = true;
+        self.toast(if border { "Code blocks with a border" } else { "Code blocks with a background" });
+    }
+
+    pub(crate) fn add_bookmark(&mut self) {
+        let here = self.here();
+        let section = self
+            .layout
+            .heading_at(self.cursor)
+            .map(|h| {
+                let h = &self.layout.headings[h];
+                match &h.number {
+                    Some(n) => format!("{n} {}", h.title),
+                    None => h.title.clone(),
+                }
+            })
+            .unwrap_or_else(|| self.page.title.clone());
+        let line = self.lines_text(self.cursor, self.cursor);
+        let line = line.trim();
+        let label = if line.is_empty() || section.ends_with(line) || line.ends_with(&section) {
+            section.clone()
+        } else {
+            format!("{section}: {line}")
+        };
+        let label: String = label.chars().take(90).collect();
+        let key = self.book.source.key();
+        self.state.books.entry(key).or_default().bookmarks.push(Bookmark { at: here, label });
+        self.state.save();
+        self.toast(format!("Bookmarked: {section}"));
+    }
+
+    pub(crate) fn open_web(&mut self) {
+        let anchor =
+            self.layout.heading_at(self.cursor).and_then(|h| self.layout.headings[h].id.clone()).or_else(|| {
+                // The nearest anchor above the cursor
+                self.layout
+                    .anchors
+                    .iter()
+                    .filter(|(_, l)| **l <= self.cursor)
+                    .max_by_key(|(_, l)| **l)
+                    .map(|(a, _)| a.clone())
+            });
+        let path = match &anchor {
+            Some(a) => format!("{}#{a}", self.page.href),
+            None => self.page.href.clone(),
+        };
+        let url = self
+            .book
+            .source
+            .web_url(&path)
+            .or_else(|| self.book.info.site_url.as_ref().map(|s| format!("{s}{path}")))
+            .or_else(|| self.book.source.local_path(&self.page.href).map(|p| format!("file://{}", p.display())));
+        match url {
+            Some(u) => {
+                let _ = open::that_detached(&u);
+                self.toast(format!("Opened {u}"));
+            }
+            None => self.toast("This book has no web address"),
+        }
+    }
+
+    pub(crate) fn find_line(&self, fwd: bool, pred: impl Fn(&crate::layout::Line, usize) -> bool) -> usize {
+        let n = self.layout.lines.len();
+        if fwd {
+            let mut i = self.cursor + 1;
+            while i < n {
+                if pred(&self.layout.lines[i], i) && !pred(&self.layout.lines[i - 1], i - 1) {
+                    return i;
+                }
+                i += 1;
+            }
+            n.saturating_sub(1)
+        } else {
+            let mut i = self.cursor;
+            while i > 0 {
+                i -= 1;
+                if pred(&self.layout.lines[i], i) && (i == 0 || !pred(&self.layout.lines[i - 1], i - 1)) {
+                    return i;
+                }
+            }
+            0
+        }
+    }
+
+    pub(crate) fn jump_target(&mut self, fwd: bool, pred: impl Fn(&TargetKind) -> bool) {
+        let cur = self.target_at_cursor();
+        let t = if fwd {
+            self.layout
+                .targets
+                .iter()
+                .enumerate()
+                .find(|(i, t)| pred(&t.kind) && t.start > self.cursor && Some(*i) != cur)
+        } else {
+            self.layout
+                .targets
+                .iter()
+                .enumerate()
+                .rev()
+                .find(|(i, t)| pred(&t.kind) && t.start < self.cursor && Some(*i) != cur)
+        };
+        match t {
+            Some((_, t)) => {
+                let (s, e) = (t.start, t.end);
+                self.cursor = (s + 1).min(e.saturating_sub(1)).max(s);
+                // Show the whole block if it fits
+                let h = self.view_h();
+                if e > self.top + h || s < self.top {
+                    self.top = s.saturating_sub(2);
+                }
+                self.clamp();
+            }
+            None => self.toast(if fwd { "No more blocks below" } else { "No more blocks above" }),
+        }
+    }
+
+    pub(crate) fn cycle_link(&mut self, fwd: bool) {
+        let links = &self.screen_links;
+        if links.is_empty() {
+            self.toast("No links on screen");
+            return;
+        }
+        let cur = self.selected_link.and_then(|(line, l)| links.iter().position(|s| s.line == line && s.link == l));
+        let next = match cur {
+            Some(i) => {
+                if fwd {
+                    (i + 1) % links.len()
+                } else {
+                    (i + links.len() - 1) % links.len()
+                }
+            }
+            None => {
+                if fwd {
+                    links.iter().position(|s| s.line >= self.cursor).unwrap_or(0)
+                } else {
+                    links.iter().rposition(|s| s.line <= self.cursor).unwrap_or(links.len() - 1)
+                }
+            }
+        };
+        let s = links[next].clone();
+        self.selected_link = Some((s.line, s.link));
+        self.cursor = s.line;
+        self.clamp();
+        let href = self.page.links[s.link].href.clone();
+        self.toast(href);
+    }
+
+    pub(crate) fn picker_key(&mut self, k: KeyEvent, p: &mut Picker) {
+        let ctrl = k.modifiers.contains(KeyModifiers::CONTROL);
+        let visible = Self::filtered_items(p);
+        let n = visible.len();
+        let mv = |p: &mut Picker, d: isize| {
+            if n > 0 {
+                p.selected = (p.selected as isize + d).clamp(0, n as isize - 1) as usize;
+            }
+        };
+        match k.code {
+            KeyCode::Esc => return,
+            KeyCode::Enter => {
+                if let Some(i) = visible.get(p.selected) {
+                    let a = p.items[*i].action.clone();
+                    self.pick(a);
+                }
+                return;
+            }
+            KeyCode::Down | KeyCode::Tab => mv(p, 1),
+            KeyCode::Up | KeyCode::BackTab => mv(p, -1),
+            KeyCode::PageDown => mv(p, 10),
+            KeyCode::PageUp => mv(p, -10),
+            KeyCode::Char('n') | KeyCode::Char('j') if ctrl => mv(p, 1),
+            KeyCode::Char('p') | KeyCode::Char('k') if ctrl => mv(p, -1),
+            KeyCode::Char('d') if ctrl => mv(p, 10),
+            KeyCode::Char('u') if ctrl => {
+                p.input.clear();
+                p.selected = 0;
+            }
+            KeyCode::Char('c') if ctrl => return,
+            KeyCode::Char('d') if p.kind == PickerKind::Highlights && p.input.is_empty() => {
+                if let Some(i) = visible.get(p.selected).copied() {
+                    if let PickAction::Location(loc) = &p.items[i].action {
+                        let key = self.book.source.key();
+                        if let Some(b) = self.state.books.get_mut(&key) {
+                            b.highlights.retain(|h| !(h.page == loc.page && h.units.contains(&loc.unit)));
+                        }
+                        self.state.save();
+                        p.items.remove(i);
+                        p.selected = p.selected.min(p.items.len().saturating_sub(1));
+                        if p.items.is_empty() {
+                            return;
+                        }
+                    }
+                }
+            }
+            KeyCode::Char('d') if p.kind == PickerKind::Bookmarks && p.input.is_empty() => {
+                if let Some(i) = visible.get(p.selected).copied() {
+                    if let PickAction::Location(loc) = &p.items[i].action {
+                        let key = self.book.source.key();
+                        if let Some(b) = self.state.books.get_mut(&key) {
+                            b.bookmarks.retain(|x| &x.at != loc);
+                        }
+                        self.state.save();
+                        p.items.remove(i);
+                        p.selected = p.selected.min(p.items.len().saturating_sub(1));
+                        if p.items.is_empty() {
+                            return;
+                        }
+                    }
+                }
+            }
+            KeyCode::Char(c) if !ctrl => {
+                p.input.push(c);
+                p.selected = 0;
+            }
+            KeyCode::Backspace => {
+                p.input.pop();
+                p.selected = 0;
+            }
+            _ => {}
+        }
+        let kind = p.kind;
+        self.mode = Mode::Picker(std::mem::replace(
+            p,
+            Picker { kind, title: String::new(), input: String::new(), items: Vec::new(), selected: 0, scroll: 0 },
+        ));
+        if kind == PickerKind::Find && matches!(k.code, KeyCode::Char(_) | KeyCode::Backspace) && !ctrl
+            || kind == PickerKind::Find && ctrl && k.code == KeyCode::Char('u')
+        {
+            self.update_find();
+        }
+        if kind == PickerKind::FindAll
+            && (matches!(k.code, KeyCode::Char(_) | KeyCode::Backspace) && !ctrl
+                || ctrl && k.code == KeyCode::Char('u'))
+        {
+            self.update_find_all();
+        }
+        if kind == PickerKind::Schemes {
+            self.preview_scheme();
+        }
+        if kind == PickerKind::Styles {
+            self.preview_style();
+        }
+    }
+
+    pub(crate) fn popup_key(&mut self, k: KeyEvent, p: &mut Popup) {
+        let n = p.layout.lines.len();
+        let tok = key_token(&k);
+        match tok.as_str() {
+            "esc" | "q" | "K" => return,
+            "j" | "down" | "ctrl-e" => p.scroll = (p.scroll + 1).min(n.saturating_sub(1)),
+            "k" | "up" | "ctrl-y" => p.scroll = p.scroll.saturating_sub(1),
+            "ctrl-d" | "space" | "pagedown" => p.scroll = (p.scroll + 10).min(n.saturating_sub(1)),
+            "ctrl-u" | "pageup" => p.scroll = p.scroll.saturating_sub(10),
+            "h" | "left" => p.hscroll = p.hscroll.saturating_sub(8),
+            "l" | "right" => p.hscroll += 8,
+            "g" => p.scroll = 0,
+            "G" => p.scroll = n.saturating_sub(1),
+            "y" => {
+                let t: Vec<String> = p.layout.lines.iter().map(|l| l.text().trim_end().to_string()).collect();
+                let t = t.join("\n");
+                self.copy(t.trim_matches('\n'), "text");
+            }
+            "enter" => {
+                if let Some((href, anchor)) = p.goto.clone() {
+                    self.goto(&href, anchor.as_deref(), true);
+                    return;
+                }
+            }
+            "f" => {
+                // Open the first external link in the popup
+                let link = p.layout.lines.iter().flat_map(|l| l.segs.iter()).find_map(|s| s.link);
+                if let Some(l) = link {
+                    let link = p.page.links[l].clone();
+                    self.follow(&link);
+                    return;
+                }
+            }
+            _ => {}
+        }
+        let taken = std::mem::replace(
+            p,
+            Popup {
+                title: String::new(),
+                layout: Layout::default(),
+                page: Arc::new(Page::default()),
+                scroll: 0,
+                hscroll: 0,
+                goto: None,
+                wide: false,
+            },
+        );
+        self.mode = Mode::Popup(taken);
+    }
+}

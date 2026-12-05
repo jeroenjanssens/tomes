@@ -1,0 +1,381 @@
+use super::*;
+
+impl App {
+    // ---------------------------------------------------------------- mouse
+
+    pub(crate) fn on_mouse(&mut self, m: MouseEvent) {
+        let (x, y) = (m.column, m.row);
+        let inside =
+            |r: Option<Rect>| r.is_some_and(|r| x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height);
+        // Popups and pickers first
+        if matches!(self.mode, Mode::Library(_)) {
+            if let Mode::Library(mut lib) = std::mem::replace(&mut self.mode, Mode::Normal) {
+                let out = lib.mouse(m);
+                self.library_outcome(lib, out);
+            }
+            return;
+        }
+        match &mut self.mode {
+            Mode::Popup(p) => {
+                match m.kind {
+                    MouseEventKind::ScrollDown => p.scroll = (p.scroll + 3).min(p.layout.lines.len().saturating_sub(1)),
+                    MouseEventKind::ScrollUp => p.scroll = p.scroll.saturating_sub(3),
+                    MouseEventKind::Down(MouseButton::Left) => self.mode = Mode::Normal,
+                    _ => {}
+                }
+                return;
+            }
+            Mode::Help { scroll } => {
+                match m.kind {
+                    MouseEventKind::ScrollDown => *scroll += 3,
+                    MouseEventKind::ScrollUp => *scroll = scroll.saturating_sub(3),
+                    MouseEventKind::Down(_) => self.mode = Mode::Normal,
+                    _ => {}
+                }
+                return;
+            }
+            Mode::Picker(p) => {
+                match m.kind {
+                    MouseEventKind::ScrollDown => p.selected = (p.selected + 1).min(p.items.len().saturating_sub(1)),
+                    MouseEventKind::ScrollUp => p.selected = p.selected.saturating_sub(1),
+                    MouseEventKind::Down(MouseButton::Left) => {
+                        if let Some(row) = picker_row_at(&self.geo, p, y) {
+                            let vis = Self::filtered_items(p);
+                            if let Some(i) = vis.get(row) {
+                                let a = p.items[*i].action.clone();
+                                self.pick(a);
+                            }
+                        } else {
+                            self.mode = Mode::Normal;
+                        }
+                    }
+                    _ => {}
+                }
+                return;
+            }
+            Mode::Dialog(d) => {
+                if let MouseEventKind::Down(MouseButton::Left) = m.kind {
+                    if let Some(i) = dialog_option_at(&self.geo, d, y) {
+                        let a = d.options[i].1.clone();
+                        self.pick(a);
+                    }
+                }
+                return;
+            }
+            Mode::Image { .. } | Mode::Hints(_) => {
+                if let MouseEventKind::Down(_) = m.kind {
+                    self.mode = Mode::Normal;
+                    self.needs_clear = true;
+                }
+                return;
+            }
+            _ => {}
+        }
+        // Dragging borders
+        if let Some(d) = self.drag {
+            match m.kind {
+                MouseEventKind::Drag(MouseButton::Left) => {
+                    match d {
+                        Drag::SidebarBorder => {
+                            self.sidebar_width = x.saturating_sub(self.geo.frame.x).clamp(16, self.geo.frame.width / 2);
+                            self.state.sidebar_width = Some(self.sidebar_width);
+                        }
+                        Drag::TermBorder => {
+                            if let Some(t) = self.geo.term {
+                                let right = t.height == self.geo.main.height;
+                                let frame = self.geo.frame;
+                                self.term_ratio = if right {
+                                    1.0 - (x.saturating_sub(self.geo.main.x) as f32
+                                        / (self.geo.main.width + t.width) as f32)
+                                } else {
+                                    1.0 - (y.saturating_sub(frame.y) as f32 / (frame.height.saturating_sub(1)) as f32)
+                                }
+                                .clamp(0.15, 0.85);
+                            }
+                        }
+                        Drag::Scrollbar => self.scrollbar_jump(y),
+                        Drag::SidebarThumb { grab } => self.sidebar_thumb_to(y.saturating_sub(grab)),
+                        Drag::Select { anchor } => {
+                            if y < self.geo.text.y {
+                                self.scroll_by(-1);
+                            } else if y >= self.geo.text.y + self.geo.text.height {
+                                self.scroll_by(1);
+                            }
+                            let line = self.line_at_y(y);
+                            self.cursor = line;
+                            self.clamp();
+                            if line != anchor {
+                                self.mode = Mode::Visual { anchor };
+                            }
+                        }
+                    }
+                    self.layout_dirty |= matches!(d, Drag::SidebarBorder | Drag::TermBorder);
+                    return;
+                }
+                MouseEventKind::Up(_) => {
+                    self.drag = None;
+                    if let (Drag::Select { anchor }, Mode::Visual { .. }) = (d, &self.mode) {
+                        let t = self.lines_text(anchor, self.cursor);
+                        self.copy(&t, "selection");
+                        self.mode = Mode::Normal;
+                    }
+                    return;
+                }
+                _ => {}
+            }
+        }
+        if let Some(t) = self.geo.term {
+            let border =
+                if t.height == self.geo.main.height { x + 1 == t.x || x == t.x } else { y + 1 == t.y || y == t.y };
+            if border
+                && matches!(m.kind, MouseEventKind::Down(MouseButton::Left))
+                && !inside(Some(Rect {
+                    x: t.x + 1,
+                    y: t.y + 1,
+                    width: t.width.saturating_sub(2),
+                    height: t.height.saturating_sub(2),
+                }))
+            {
+                self.drag = Some(Drag::TermBorder);
+                return;
+            }
+            if inside(Some(t)) {
+                match m.kind {
+                    MouseEventKind::Down(_) => self.focus = Focus::Terminal,
+                    k @ (MouseEventKind::ScrollUp | MouseEventKind::ScrollDown) => {
+                        if let Some(tp) = self.term.as_mut() {
+                            tp.mouse(k);
+                        }
+                    }
+                    _ => {}
+                }
+                return;
+            }
+        }
+        if let Some(s) = self.geo.sidebar {
+            // The border: its scrollbar's thumb scrolls the outline, the
+            // rest of it changes the outline's width
+            if x == s.x + s.width - 1 && matches!(m.kind, MouseEventKind::Down(MouseButton::Left)) {
+                if let Some((top, _)) = self.sidebar_thumb().filter(|&(top, len)| y >= top && y < top + len) {
+                    self.drag = Some(Drag::SidebarThumb { grab: y - top });
+                    return;
+                }
+                if !self.geo.sidebar_overlay {
+                    self.drag = Some(Drag::SidebarBorder);
+                    return;
+                }
+            }
+            if inside(Some(s)) {
+                match m.kind {
+                    MouseEventKind::ScrollDown => {
+                        self.sidebar_scroll += 3;
+                        self.sidebar_scrolled = true;
+                    }
+                    MouseEventKind::ScrollUp => {
+                        self.sidebar_scroll = self.sidebar_scroll.saturating_sub(3);
+                        self.sidebar_scrolled = true;
+                    }
+                    MouseEventKind::Down(MouseButton::Left) => {
+                        let row = (y - s.y) as usize;
+                        if row >= 1 {
+                            let row = row - 1 + self.sidebar_scroll;
+                            if let Some(&i) = self.sidebar_rows.get(row) {
+                                self.sidebar_sel = i;
+                                self.sidebar_open(i);
+                                if self.geo.sidebar_overlay {
+                                    self.focus = Focus::Text;
+                                }
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+                return;
+            }
+        }
+        if let Some(sb) = self.geo.scrollbar {
+            if x == sb.x && y >= sb.y && y < sb.y + sb.height {
+                if let MouseEventKind::Down(MouseButton::Left) = m.kind {
+                    self.drag = Some(Drag::Scrollbar);
+                    self.scrollbar_jump(y);
+                    return;
+                }
+            }
+        }
+        // Shift and the wheel: sideways, like the wheel's own sideways
+        let shift = m.modifiers.contains(KeyModifiers::SHIFT);
+        if shift && matches!(m.kind, MouseEventKind::ScrollDown | MouseEventKind::ScrollUp) {
+            if y >= self.geo.text.y && y < self.geo.text.y + self.geo.text.height {
+                let line = self.line_at_y(y);
+                self.scroll_block(line, if m.kind == MouseEventKind::ScrollDown { 4 } else { -4 });
+            }
+            return;
+        }
+        match m.kind {
+            MouseEventKind::ScrollDown => {
+                self.scroll_by(3);
+                if self.focus == Focus::Terminal {
+                    self.focus = Focus::Text;
+                }
+            }
+            MouseEventKind::ScrollUp => self.scroll_by(-3),
+            // Sideways: only the block under the mouse, if it's wider
+            MouseEventKind::ScrollRight | MouseEventKind::ScrollLeft => {
+                if y >= self.geo.text.y && y < self.geo.text.y + self.geo.text.height {
+                    let line = self.line_at_y(y);
+                    let d = if m.kind == MouseEventKind::ScrollRight { 4 } else { -4 };
+                    self.scroll_block(line, d);
+                }
+            }
+            MouseEventKind::Down(MouseButton::Left) => {
+                self.focus = Focus::Text;
+                if matches!(self.mode, Mode::Visual { .. }) {
+                    self.mode = Mode::Normal;
+                }
+                if y < self.geo.text.y || y >= self.geo.text.y + self.geo.text.height {
+                    return;
+                }
+                let line = self.line_at_y(y);
+                // A link?
+                if let Some(sl) = self.screen_links.iter().find(|s| s.y == y && x >= s.x0 && x < s.x1).cloned() {
+                    self.cursor = line;
+                    self.clamp();
+                    let link = self.page.links[sl.link].clone();
+                    self.follow(&link);
+                    return;
+                }
+                // A button?
+                let col = self.col_at(line, x);
+                if let Some(b) = self
+                    .layout
+                    .buttons
+                    .iter()
+                    .find(|b| b.line == line && col >= b.col && col < b.col + b.width)
+                    .cloned()
+                {
+                    self.cursor = line;
+                    match b.action {
+                        ButtonAction::Copy => {
+                            let (text, what) = self.target_text(b.target, 'c');
+                            self.copy(&text, what);
+                        }
+                        ButtonAction::Send => self.send_target(b.target, false),
+                        ButtonAction::Toggle => {
+                            let unit = self.layout.targets[b.target].unit;
+                            self.toggle_unit(unit);
+                        }
+                    }
+                    return;
+                }
+                self.cursor = line;
+                self.clamp();
+                if let Some(t) = self.layout.target_at(line) {
+                    match self.layout.targets[t].kind {
+                        TargetKind::Heading | TargetKind::Callout => {
+                            if self.layout.targets[t].start == line {
+                                self.fold_at_cursor(None);
+                                return;
+                            }
+                        }
+                        TargetKind::Figure { .. } if self.layout.lines[line].image.is_some() => {
+                            self.open_at_cursor();
+                            return;
+                        }
+                        _ => {}
+                    }
+                }
+                self.drag = Some(Drag::Select { anchor: line });
+            }
+            MouseEventKind::Down(MouseButton::Right) => {
+                // Right click: copy the block under the mouse
+                let line = self.line_at_y(y);
+                if let Some(t) = self.layout.target_at(line) {
+                    let (text, what) = self.target_text(t, 'c');
+                    self.copy(&text, what);
+                }
+            }
+            MouseEventKind::Down(MouseButton::Middle) => {
+                let line = self.line_at_y(y);
+                self.cursor = line;
+                self.peek();
+            }
+            _ => {}
+        }
+    }
+
+    /// The outline's scrollbar thumb (on its border), when the outline is
+    /// longer than it has room for: (first row on the screen, rows)
+    pub fn sidebar_thumb(&self) -> Option<(u16, u16)> {
+        let s = self.geo.sidebar?;
+        let (n, h) = (self.sidebar_rows.len(), s.height.saturating_sub(1) as usize);
+        if n <= h || h == 0 {
+            return None;
+        }
+        let thumb = ((h * h) / n).max(1);
+        let scroll = self.sidebar_scroll.min(n - h);
+        let pos = ((scroll as f32 / (n - h) as f32) * (h - thumb) as f32).round() as usize;
+        Some((s.y + 1 + pos as u16, thumb as u16))
+    }
+
+    /// Drag the outline's thumb so its top is at `top` (a screen row)
+    pub(crate) fn sidebar_thumb_to(&mut self, top: u16) {
+        let (Some(s), Some((_, thumb))) = (self.geo.sidebar, self.sidebar_thumb()) else { return };
+        let (n, h) = (self.sidebar_rows.len(), s.height.saturating_sub(1) as usize);
+        let room = h.saturating_sub(thumb as usize).max(1);
+        let pos = (top.saturating_sub(s.y + 1) as usize).min(room);
+        self.sidebar_scroll = ((pos as f32 / room as f32) * (n - h) as f32).round() as usize;
+        self.sidebar_scrolled = true;
+    }
+
+    pub(crate) fn scrollbar_jump(&mut self, y: u16) {
+        let Some(sb) = self.geo.scrollbar else { return };
+        let frac = (y.saturating_sub(sb.y)) as f32 / (sb.height.max(1) as f32);
+        let n = self.layout.lines.len();
+        let h = self.view_h();
+        self.top = ((n.saturating_sub(h)) as f32 * frac).round() as usize;
+        self.cursor = self.cursor.clamp(self.top, (self.top + h).saturating_sub(1));
+        self.clamp();
+    }
+
+    pub(crate) fn line_at_y(&self, y: u16) -> usize {
+        let y = y.clamp(self.geo.text.y, self.geo.text.y + self.geo.text.height.saturating_sub(1));
+        (self.top + (y - self.geo.text.y) as usize).min(self.layout.lines.len().saturating_sub(1))
+    }
+
+    /// The column within a line's logical text for a screen x
+    pub(crate) fn col_at(&self, line: usize, x: u16) -> usize {
+        let rel = x.saturating_sub(self.geo.text.x) as usize;
+        match self.layout.lines.get(line) {
+            Some(l) if l.nowrap && rel >= l.prefix_w => rel + self.hscroll_of(line),
+            _ => rel,
+        }
+    }
+
+    pub fn save_state(&mut self) {
+        let here = self.location_of(self.cursor);
+        let key = self.book.source.key();
+        self.state.books.entry(key).or_default().at = Some(here);
+        self.state.save();
+    }
+}
+
+fn picker_row_at(geo: &Geo, p: &Picker, y: u16) -> Option<usize> {
+    let r = picker_rect(geo, p);
+    // Border, input line, separator
+    let first = r.y + 3;
+    let rows = r.height.saturating_sub(4) as usize;
+    if y >= first && ((y - first) as usize) < rows {
+        let per = if matches!(p.kind, PickerKind::Find | PickerKind::FindAll) { 2 } else { 1 };
+        return Some(p.scroll + (y - first) as usize / per);
+    }
+    None
+}
+
+fn dialog_option_at(geo: &Geo, d: &Dialog, y: u16) -> Option<usize> {
+    let r = dialog_rect(geo, d);
+    let first = r.y + 1 + d.lines.len() as u16 + 1;
+    if y >= first && ((y - first) as usize) < d.options.len() {
+        return Some((y - first) as usize);
+    }
+    None
+}

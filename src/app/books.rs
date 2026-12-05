@@ -1,0 +1,310 @@
+use super::*;
+
+impl App {
+    // ---------------------------------------------------------------- other books
+
+    pub(crate) fn theme_needs_palettes(&self) -> bool {
+        !self.book.info.palettes.is_empty()
+    }
+
+    /// Open another book (on a background thread; a website can be slow)
+    pub fn open_book(&mut self, location: &str) {
+        let location = location.trim().to_string();
+        if location.is_empty() {
+            self.open_library();
+            return;
+        }
+        let l = location.clone();
+        self.load_book(location, move || crate::source::open_location(&l));
+    }
+
+    /// Open a book on a thread (finding it too: that can mean downloading
+    /// it); `Msg::BookOpened` switches to it. A popup says what's loading.
+    pub fn load_book(
+        &mut self,
+        location: String,
+        source: impl FnOnce() -> anyhow::Result<Arc<dyn crate::source::Source>> + Send + 'static,
+    ) {
+        self.opening_id += 1;
+        let id = self.opening_id;
+        let name = self.name_of(&location);
+        self.opening = Some(Opening { id, name, since: Instant::now() });
+        let tx = self.tx.clone();
+        std::thread::spawn(move || {
+            let result = source().and_then(Book::open).map(Box::new).map_err(|e| format!("{e:#}"));
+            let _ = tx.send(Msg::BookOpened(id, location, result));
+        });
+    }
+
+    /// What a book is called, before it's open: its title if it was read
+    /// before or is in the list of books, otherwise from its address
+    pub fn name_of(&self, location: &str) -> String {
+        let built_in = crate::source::built_in().filter(|b| location == b.key || location == b.url);
+        let key = match &built_in {
+            Some(b) => Some(b.key.to_string()),
+            None => crate::source::key_of_address(location),
+        };
+        if let Some(t) = key.as_ref().and_then(|k| self.state.books.get(k)).and_then(|b| b.title.clone()) {
+            if !t.trim().is_empty() {
+                return t;
+            }
+        }
+        let url = built_in.as_ref().map(|b| b.url).unwrap_or(location);
+        if let Some(e) = crate::library::books().0.iter().find(|e| e.url == url || e.location() == location) {
+            return e.title.clone();
+        }
+        crate::source::describe(location)
+    }
+
+    /// Stop opening a book (Esc while the popup is up)
+    pub(crate) fn cancel_opening(&mut self) {
+        let Some(o) = self.opening.take() else { return };
+        self.pending_goto = None;
+        self.pending_picker = None;
+        // Nothing to read yet: the library
+        if self.startup.take().is_some() && self.book.source.key() == crate::source::NO_BOOK {
+            self.open_library();
+        }
+        self.toast(format!("Stopped loading {}", o.name));
+    }
+
+    /// Download the book from the web again (`:refresh`)
+    pub(crate) fn refresh_book(&mut self) {
+        let key = self.book.source.key();
+        if !key.starts_with("http://") && !key.starts_with("https://") && !key.starts_with(crate::feed::PREFIX) {
+            self.toast("This book isn't from the web, so it's always up to date");
+            return;
+        }
+        self.save_state();
+        let location = self.state.books.get(&key).and_then(|b| b.location.clone()).unwrap_or(key);
+        let l = location.clone();
+        self.load_book(location, move || {
+            crate::source::refresh_next();
+            crate::source::open_location(&l)
+        });
+    }
+
+    /// The book that opened on a thread
+    pub(crate) fn book_opened(&mut self, id: u64, location: String, result: Result<Box<Book>, String>) {
+        // Cancelled, or another book was asked for since
+        if self.opening.as_ref().is_none_or(|o| o.id != id) {
+            return;
+        }
+        let name = self.opening.take().map(|o| o.name).unwrap_or_default();
+        let mut book = match result {
+            Ok(b) => b,
+            Err(e) => {
+                match self.startup.take() {
+                    // The book you read last is gone: the library
+                    Some(st) if st.last => {
+                        self.open_library();
+                        self.toast(format!("Can't open the book you read last: {e}"));
+                    }
+                    // The book on the command line: an error, as before the
+                    // reader started
+                    Some(_) => {
+                        self.fatal = Some(e);
+                        self.quit = true;
+                    }
+                    None => self.toast(format!("Can't open {name}: {e}")),
+                }
+                return;
+            }
+        };
+        // The book you're reading: the page asked for
+        if self.startup.is_none() && book.source.key() == self.book.source.key() {
+            match book.source.wanted() {
+                Some(w) if w != self.page.href => self.goto(&w, None, true),
+                _ => self.toast("That's the book you're reading"),
+            }
+            return;
+        }
+        let startup = self.startup.take();
+        // The chapter or tool asked for (before switching, so an error
+        // leaves nothing half done)
+        let mut start = None;
+        if let Some(st) = &startup {
+            if let Some(name) = &st.tool {
+                match book.tool(name) {
+                    Some((href, anchor)) => start = Some((href, Some(anchor))),
+                    None => {
+                        self.fatal = Some(format!("no tool {name:?} in the book"));
+                        self.quit = true;
+                        return;
+                    }
+                }
+            } else if let Some(c) = &st.chapter {
+                match book.find(c) {
+                    Some(href) => start = Some((href, None)),
+                    None => {
+                        self.fatal = Some(format!("no chapter {c:?} (try `{} toc`)", crate::config::app_name()));
+                        self.quit = true;
+                        return;
+                    }
+                }
+            }
+        }
+        let first_time = self.state.books.get(&book.source.key()).is_none_or(|b| b.visited.len() <= 1);
+        self.switch_book(*book, &location);
+        let Some(st) = startup else { return };
+        if let Some((href, anchor)) = start {
+            self.goto(&href, anchor.as_deref(), false);
+            self.mark_visited();
+        }
+        if st.library {
+            self.open_library();
+        }
+        if let Some(t) = st.toast {
+            self.toast(t);
+        } else if self.book.info.note.is_none() && first_time {
+            self.toast("Welcome! Press ? for every command, Space e for the outline, Ctrl-p to search");
+        }
+    }
+
+    pub(crate) fn switch_book(&mut self, book: Book, location: &str) {
+        if matches!(self.mode, Mode::Library(_)) {
+            self.mode = Mode::Normal;
+        }
+        // Remember where we were in this book
+        if self.book.source.key() != crate::source::NO_BOOK {
+            self.save_state();
+        }
+        self.book_gen += 1;
+        let gen = self.book_gen;
+        let key = book.source.key();
+        {
+            let st = self.state.books.entry(key.clone()).or_default();
+            st.title = Some(book.info.title.clone());
+            // A page of a collection (`tldr:tar`): the collection
+            st.location = Some(if book.source.wanted().is_some() { key.clone() } else { location.to_string() });
+        }
+        self.images.reset(book.source.clone(), gen);
+        self.theme.set_palettes(&book.info.palettes);
+        let resume = self.state.books.get(&key).and_then(|b| b.at.clone());
+        let start = book.start();
+        self.page = book.parsed.get(&start).cloned().unwrap_or_default();
+        self.book = book;
+        self.index = Index::default();
+        let chapter = self.book.label(&self.page.href);
+        let p = self.page.clone();
+        self.index.add(&p, &chapter);
+        self.layout = Layout::default();
+        self.layout_dirty = true;
+        self.folded.clear();
+        self.toggled.clear();
+        self.jumps.clear();
+        self.jump_idx = 0;
+        self.search = None;
+        self.selected_link = None;
+        self.top = 0;
+        self.cursor = 0;
+        self.hscroll.clear();
+        self.sidebar_kept = None;
+        self.total_pages_loaded = 0;
+        self.needs_clear = true;
+        self.book.load_all(self.tx.clone(), move |p| Msg::Page(gen, p));
+        if let Some(w) = self.book.source.wanted() {
+            self.goto(&w, None, false);
+        } else if let Some(loc) = resume {
+            self.goto_location(&loc, false);
+        }
+        self.mark_visited();
+        self.build_sidebar();
+        self.state.save();
+        self.toast(match &self.book.info.note {
+            Some(note) => note.clone(),
+            None => format!("{} · Space o opens the library", self.book.info.title),
+        });
+        if let Some(goto) = self.pending_goto.take() {
+            self.ensure_layout();
+            self.pick(goto);
+        }
+        if let Some(p) = self.pending_picker.take() {
+            self.mode = Mode::Picker(p);
+        }
+    }
+
+    /// The library page: your books and the list of free books
+    pub fn open_library(&mut self) {
+        let key = self.book.source.key();
+        // Where you are, so the page shows it
+        if key != crate::source::NO_BOOK {
+            self.save_state();
+        }
+        let lib = crate::libpage::Library::new(&self.state, &key, key == crate::source::NO_BOOK);
+        self.mode = Mode::Library(Box::new(lib));
+        self.needs_clear = true;
+        // The Docs tab shows the list of DevDocs in the cache; a newer one
+        // comes in later (once a run)
+        static ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+        if !crate::devdocs::catalog_is_fresh() && !ASKED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            let tx = self.tx.clone();
+            std::thread::spawn(move || {
+                if !crate::devdocs::catalog().is_empty() {
+                    let _ = tx.send(Msg::DocsCatalog);
+                }
+            });
+        }
+    }
+
+    pub(crate) fn library_outcome(&mut self, lib: Box<crate::libpage::Library>, out: crate::libpage::Outcome) {
+        use crate::libpage::Outcome;
+        match out {
+            Outcome::Stay => {
+                let view = if lib.view == crate::libpage::View::Grid { "grid" } else { "list" };
+                if self.state.library_view.as_deref().unwrap_or("list") != view {
+                    self.state.library_view = Some(view.into());
+                    self.state.save();
+                }
+                self.mode = Mode::Library(lib);
+            }
+            Outcome::Close => self.needs_clear = true,
+            Outcome::FindAll => {
+                self.needs_clear = true;
+                self.open_find_all();
+            }
+            Outcome::SearchCatalogs(query) => {
+                let mut lib = lib;
+                lib.searching = Some(query.clone());
+                self.mode = Mode::Library(lib);
+                let tx = self.tx.clone();
+                std::thread::spawn(move || {
+                    let found = crate::catalog::search(&query);
+                    let _ = tx.send(Msg::Catalog(query, found));
+                });
+            }
+            Outcome::Quit => self.quit = true,
+            Outcome::Open(location) => {
+                if crate::source::key_of(&location).is_some_and(|k| k == self.book.source.key()) {
+                    self.needs_clear = true;
+                    return;
+                }
+                // The page stays until the book is open (or can't be)
+                self.mode = Mode::Library(lib);
+                self.open_book(&location);
+            }
+            Outcome::Browser(url) => {
+                match open::that_detached(&url) {
+                    Ok(()) => self.toast(format!("Opened {url} in the browser")),
+                    Err(e) => self.toast(format!("Can't open the browser: {e}")),
+                }
+                self.mode = Mode::Library(lib);
+            }
+            Outcome::Remove { key, location, cache } => {
+                if let Some(k) = &key {
+                    self.state.books.remove(k);
+                    self.state.save();
+                }
+                let mut msg = "Removed from your books".to_string();
+                if cache {
+                    if let Some(dir) = crate::source::cache_dir_of(&location) {
+                        let _ = std::fs::remove_dir_all(dir);
+                        msg.push_str(", with its cache");
+                    }
+                }
+                self.toast(msg);
+                self.mode = Mode::Library(lib);
+            }
+        }
+    }
+}

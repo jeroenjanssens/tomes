@@ -1,0 +1,229 @@
+use super::*;
+
+impl App {
+    // ---------------------------------------------------------------- geometry
+
+    pub fn compute_geo(&mut self, frame: Rect) {
+        let mut g = Geo { frame, ..Default::default() };
+        let status = Rect { x: frame.x, y: frame.y + frame.height.saturating_sub(1), width: frame.width, height: 1 };
+        g.status = status;
+        let mut body = Rect { height: frame.height.saturating_sub(1), ..frame };
+        // Sidebar: beside the text if there's room, otherwise on top of it
+        if self.sidebar_visible {
+            let w = self.sidebar_width.min(frame.width.saturating_sub(20)).max(16);
+            if frame.width >= 100 {
+                g.sidebar = Some(Rect { x: body.x, y: body.y, width: w, height: body.height });
+                body.x += w;
+                body.width -= w;
+            } else if self.focus == Focus::Sidebar {
+                g.sidebar = Some(Rect { x: body.x, y: body.y, width: w.min(body.width), height: body.height });
+                g.sidebar_overlay = true;
+            }
+        }
+        if self.term_visible && self.term.is_some() {
+            let right = match self.config.terminal_position.as_str() {
+                "right" => true,
+                "bottom" => false,
+                _ => body.width >= 170,
+            };
+            if right {
+                let w = ((body.width as f32) * self.term_ratio).round() as u16;
+                let w = w.clamp(20, body.width.saturating_sub(40).max(20));
+                g.term = Some(Rect { x: body.x + body.width - w, y: body.y, width: w, height: body.height });
+                body.width -= w;
+            } else {
+                let h = ((body.height as f32) * self.term_ratio).round() as u16;
+                let h = h.clamp(5, body.height.saturating_sub(6).max(5));
+                g.term = Some(Rect { x: body.x, y: body.y + body.height - h, width: body.width, height: h });
+                body.height -= h;
+            }
+        }
+        g.main = body;
+        let avail = body.width.saturating_sub(4) as usize;
+        let text_w = self.config.width.min(avail).max(20.min(avail)) as u16;
+        let x = body.x + (body.width.saturating_sub(text_w + 1)) / 2;
+        g.text = Rect { x, y: body.y, width: text_w, height: body.height };
+        if body.width > 2 {
+            g.scrollbar = Some(Rect { x: body.x + body.width - 1, y: body.y, width: 1, height: body.height });
+        }
+        if text_w as usize != self.width {
+            self.width = text_w as usize;
+            self.layout_dirty = true;
+        }
+        self.geo = g;
+    }
+
+    pub fn view_h(&self) -> usize {
+        (self.geo.text.height as usize).max(1)
+    }
+
+    // ---------------------------------------------------------------- layout
+
+    pub fn ensure_layout(&mut self) {
+        if !self.layout_dirty {
+            return;
+        }
+        let keep_top = self.location_of(self.top);
+        let keep_cursor = self.location_of(self.cursor);
+        let empty = HashSet::new();
+        let folded = self.folded.get(&self.page.href).unwrap_or(&empty);
+        let toggled = self.toggled.get(&self.page.href).unwrap_or(&empty);
+        let images = &self.images;
+        let size = |s: &str| images.dims(s);
+        // Display math as images, with a protocol that shows real pixels
+        let math_on = cfg!(feature = "math")
+            && self.images_on
+            && self
+                .images
+                .picker
+                .as_ref()
+                .is_some_and(|p| !matches!(p.protocol_type(), ratatui_image::picker::ProtocolType::Halfblocks));
+        let sixel = self
+            .images
+            .picker
+            .as_ref()
+            .is_some_and(|p| matches!(p.protocol_type(), ratatui_image::picker::ProtocolType::Sixel));
+        let cell = self.images.picker.as_ref().map(|p| (p.font_size().width, p.font_size().height)).unwrap_or((10, 20));
+        let (fg, bg) = (self.theme.text_rgb(), self.theme.bg_rgb());
+        // Sixel has no transparency: the formula gets the background
+        let math_src = move |tex: &str| crate::images::math_src(tex, fg, sixel.then_some(bg), cell);
+        let opts = Options {
+            width: self.width.max(20),
+            folded,
+            toggled,
+            fold_output_after: self.config.fold_output_after,
+            images: self.images_on,
+            image_size: &size,
+            cell_aspect: images.cell_aspect(),
+            max_image_rows: self.config.max_image_rows.min(self.view_h().saturating_sub(2)).max(4),
+            buttons: true,
+            theme: &self.theme,
+            math: if math_on { Some(&math_src) } else { None },
+            cell_px: cell,
+            unicode_math: true,
+        };
+        let had = !self.layout.lines.is_empty() && self.layout.width > 0;
+        self.layout = layout::layout(&self.page, &opts);
+        self.layout_dirty = false;
+        // The formulas that aren't drawn yet: they show as TeX until they are
+        for src in self.layout.math.clone() {
+            self.images.request(&src, &self.tx, Msg::Image);
+        }
+        if had {
+            self.top = self.line_of(&keep_top);
+            self.cursor = self.line_of(&keep_cursor);
+        }
+        self.refresh_search();
+        self.clamp();
+        self.build_sidebar();
+    }
+
+    pub fn location_of(&self, line: usize) -> Location {
+        let l = self.layout.lines.get(line.min(self.layout.lines.len().saturating_sub(1)));
+        match l {
+            Some(l) => {
+                let first = self.layout.units.get(&l.unit).copied().unwrap_or(line);
+                Location { page: self.page.href.clone(), unit: l.unit, offset: line.saturating_sub(first) }
+            }
+            None => Location { page: self.page.href.clone(), unit: 0, offset: 0 },
+        }
+    }
+
+    pub fn line_of(&self, loc: &Location) -> usize {
+        if let Some(first) = self.layout.units.get(&loc.unit) {
+            let mut l = *first;
+            let mut n = 0;
+            while n < loc.offset && l + 1 < self.layout.lines.len() && self.layout.lines[l + 1].unit == loc.unit {
+                l += 1;
+                n += 1;
+            }
+            return l;
+        }
+        // The unit is folded away: find the nearest earlier one
+        let mut best = 0;
+        for (u, line) in &self.layout.units {
+            if *u <= loc.unit && *line >= best {
+                best = *line;
+            }
+        }
+        best
+    }
+
+    pub fn clamp(&mut self) {
+        let n = self.layout.lines.len();
+        if n == 0 {
+            self.cursor = 0;
+            self.top = 0;
+            return;
+        }
+        self.cursor = self.cursor.min(n - 1);
+        let h = self.view_h();
+        let so = self.config.scrolloff.min(h.saturating_sub(1) / 2);
+        if self.cursor < self.top + so {
+            self.top = self.cursor.saturating_sub(so);
+        }
+        if self.cursor + so >= self.top + h {
+            self.top = (self.cursor + so + 1).saturating_sub(h);
+        }
+        self.top = self.top.min(n.saturating_sub(h));
+    }
+
+    /// Scroll the view; the cursor stays on screen
+    pub(crate) fn scroll_by(&mut self, delta: isize) {
+        let n = self.layout.lines.len();
+        let h = self.view_h();
+        let max_top = n.saturating_sub(h);
+        let new_top = (self.top as isize + delta).clamp(0, max_top as isize) as usize;
+        self.top = new_top;
+        let so = self.config.scrolloff.min(h.saturating_sub(1) / 2);
+        if self.cursor < self.top + so {
+            self.cursor = (self.top + so).min(n.saturating_sub(1));
+        }
+        if self.cursor + so >= self.top + h {
+            self.cursor = (self.top + h).saturating_sub(so + 1);
+        }
+        if self.top == 0 && delta < 0 {
+            self.cursor = self.cursor.min(self.top + h.saturating_sub(1));
+        }
+        self.last_scroll = Instant::now();
+    }
+
+    pub(crate) fn move_cursor(&mut self, delta: isize) {
+        let n = self.layout.lines.len() as isize;
+        self.cursor = (self.cursor as isize + delta).clamp(0, (n - 1).max(0)) as usize;
+        self.clamp();
+        self.last_scroll = Instant::now();
+    }
+
+    pub(crate) fn page_move(&mut self, delta: isize) {
+        let before = self.top;
+        if self.config.smooth_scroll {
+            self.scroll_by(delta);
+            self.move_cursor(delta);
+            let after = self.top;
+            self.top = before;
+            self.anim = Some((before, after, Instant::now()));
+        } else {
+            self.scroll_by(delta);
+            let h = self.view_h() as isize;
+            if delta.abs() < h {
+                self.move_cursor(delta);
+            }
+        }
+    }
+
+    pub fn tick_anim(&mut self) -> bool {
+        if let Some((from, to, start)) = self.anim {
+            let t = start.elapsed().as_secs_f32() / 0.12;
+            if t >= 1.0 {
+                self.top = to;
+                self.anim = None;
+            } else {
+                let e = 1.0 - (1.0 - t).powi(3);
+                self.top = (from as f32 + (to as f32 - from as f32) * e).round() as usize;
+            }
+            return true;
+        }
+        false
+    }
+}
