@@ -41,9 +41,40 @@ configuration, state, and cache in one directory.
 The reader starts at once: it opens the book on a thread, with a popup
 that says what's loading. Keep it that way: nothing slow (downloading,
 running a program, reading a whole book) before the first frame.
-`tests/startup.rs` checks this, in a terminal of its own: the first frame
-comes while the book's web server hasn't answered yet, and in less than
-500 ms (in a debug build).
+
+## End-to-end tests
+
+`tests/e2e/` starts the binary in a pty, sends key presses, and checks
+what appears on the screen. Each module covers one flow:
+
+| Module | What it covers |
+|---|---|
+| `opening` | First frame, ESC while loading, error messages, start-up modes |
+| `navigation` | Back and Forward between books and through the library |
+| `outline` | Sidebar: open, `j`/`k`, Enter, `/` filter |
+| `search` | `Ctrl-p`, typing, `Ctrl-r` scope cycling, library scope |
+| `feeds` | Feeds tab, "All unread", `gU`/`gu`, `:subscribe` |
+| `discussions` | HN comment threads: fold, `[p`/`]n`, outline |
+| `sources` | Sources disabled: tab gone, command message |
+| `which_key` | Leader key → panel after the delay |
+| `sentinel` | `#[should_panic]` tests that verify the harness catches failures |
+
+The harness:
+
+- Each test gets its own `TOMES_HOME` via `TestHome::new`.  It is deleted
+  when the test drops.
+- `TOMES_NO_QUERY=1` suppresses terminal capability queries.
+- `TOMES_TIMING=1` lets `quit_in_time()` check the first-frame time.
+- `FixtureServer` serves `tests/fixtures/` over HTTP.  Its "slow" mode
+  holds the response until the test calls `release()`.  Pass
+  `TOMES_NO_QUERY=1` for tests that must not hit the network.
+- Fixed network addresses (HN, Wikipedia) are answered from a pre-written
+  cache in the test's `TOMES_HOME`, not from the real network.
+
+**Timing notes.**  ESC (`\x1b`) followed by another key within crossterm's
+~50 ms escape-sequence timeout is parsed as Alt-key, not as a standalone
+ESC.  After pressing ESC, wait at least 200 ms before the next keypress.
+The pattern used in the tests is `r.press(ESC); std::thread::sleep(Duration::from_millis(200));`.
 
 ## The website
 
