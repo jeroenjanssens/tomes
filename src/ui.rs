@@ -367,6 +367,7 @@ impl App {
             self.draw_terminal(buf, t);
         }
         self.draw_status(buf);
+        self.draw_which_key(buf);
         // Overlays
         match &self.mode {
             Mode::Hints(_) => self.draw_hints(buf),
@@ -910,6 +911,104 @@ impl App {
             &right,
             st.patch(self.theme.dim()).bg(self.theme.tint(0.14)),
         );
+    }
+
+    /// Whether the which-key panel should be shown right now
+    pub fn which_key_showing(&self) -> bool {
+        if !self.config.which_key || self.pending.is_empty() {
+            return false;
+        }
+        self.which_key_start.is_some_and(|t| t.elapsed() >= Duration::from_millis(self.config.which_key_delay as u64))
+    }
+
+    fn draw_which_key(&self, buf: &mut Buffer) {
+        if !self.which_key_showing() {
+            return;
+        }
+        let entries = self.keymap.continuations(&self.pending);
+        if entries.is_empty() {
+            return;
+        }
+        let frame = self.geo.frame;
+        if frame.height < 5 || frame.width < 10 {
+            return;
+        }
+
+        // Column layout
+        let max_key_w = entries.iter().map(|(k, _)| k.width()).max().unwrap_or(1).max(1);
+        let desc_w: usize = 24;
+        // col_w: padding(1) + key + padding(1) + desc + padding(1)
+        let col_w = 1 + max_key_w + 1 + desc_w + 1;
+        let n_cols = ((frame.width as usize).saturating_sub(2) / col_w).max(1);
+        let n_rows_needed = entries.len().div_ceil(n_cols);
+        let max_rows = (frame.height as usize / 2).max(1);
+        let n_rows = n_rows_needed.min(max_rows);
+        let panel_h = (n_rows + 2) as u16; // +2 for border
+
+        // Position: above the status line
+        let y = frame.y + frame.height.saturating_sub(panel_h + 1); // +1 for status line
+        let area = Rect { x: frame.x, y, width: frame.width, height: panel_h };
+
+        // Title: the pending prefix pretty-printed
+        let title = {
+            let keys: Vec<String> = self.pending.iter().map(|k| crate::keys::pretty_token(k)).collect();
+            format!(" {} ", keys.join(" "))
+        };
+
+        // Panel background and border
+        Clear.render(area, buf);
+        let base = self.theme.base().bg(match self.theme.mode {
+            ColorMode::Terminal => ratatui::style::Color::Reset,
+            ColorMode::Book | ColorMode::Scheme => self.theme.tint(0.04),
+        });
+        let wk_props = self.theme.props(Element::WhichKey);
+        let border_st = base.patch(self.theme.line_style(wk_props.border_color));
+        let block = Block::default()
+            .borders(Borders::ALL)
+            .border_set(border_set(wk_props.border))
+            .border_style(border_st)
+            .title(Span::styled(title, border_st.add_modifier(Modifier::BOLD)))
+            .style(base);
+        let inner = block.inner(area);
+        block.render(area, buf);
+
+        let key_st = base.patch(self.theme.el(Element::WhichKeyKey));
+        let group_st = base.patch(self.theme.el(Element::WhichKeyGroup));
+        let desc_st = base.patch(self.theme.dim());
+
+        let col_w_u16 = col_w as u16;
+        let available_rows = inner.height as usize;
+
+        for (i, (key, cont)) in entries.iter().enumerate() {
+            let col = i / n_rows.max(1);
+            let row = i % n_rows.max(1);
+            if row >= available_rows {
+                break;
+            }
+            let x = inner.x + 1 + (col as u16) * col_w_u16;
+            if x + col_w_u16 > inner.x + inner.width {
+                break;
+            }
+            let y = inner.y + row as u16;
+
+            match cont {
+                crate::keys::Continuation::Action(a) => {
+                    let kw = key.width().min(max_key_w);
+                    put(buf, x, y, kw as u16, key, key_st);
+                    let dx = x + max_key_w as u16 + 1;
+                    let dw = (inner.x + inner.width).saturating_sub(dx).min(desc_w as u16);
+                    put(buf, dx, y, dw, &truncate(a.label(), desc_w), desc_st);
+                }
+                crate::keys::Continuation::Group(name) => {
+                    let kw = key.width().min(max_key_w);
+                    put(buf, x, y, kw as u16, key, group_st);
+                    let dx = x + max_key_w as u16 + 1;
+                    let dw = (inner.x + inner.width).saturating_sub(dx).min(desc_w as u16);
+                    let label = format!("+{name}");
+                    put(buf, dx, y, dw, &truncate(&label, desc_w), group_st.add_modifier(Modifier::DIM));
+                }
+            }
+        }
     }
 
     fn draw_hints(&self, buf: &mut Buffer) {

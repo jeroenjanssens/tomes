@@ -328,6 +328,10 @@ pub struct Config {
     /// Where `Ctrl-p` starts searching: `"book"` (default), `"section"`,
     /// `"page"`, `"library"`, or `"last"` (keep the last scope across runs)
     pub search_scope: String,
+    /// Show the which-key panel after a prefix key (e.g. Space, g, z)
+    pub which_key: bool,
+    /// Milliseconds to wait before the which-key panel opens (default 300)
+    pub which_key_delay: u32,
     /// Global feed filters: items matching any pattern are hidden everywhere
     pub feeds: FeedsConfig,
 }
@@ -376,6 +380,8 @@ impl Default for Config {
             style: toml::Table::new(),
             sources: Sources::default(),
             search_scope: "book".into(),
+            which_key: true,
+            which_key_delay: 300,
             feeds: FeedsConfig::default(),
         }
     }
@@ -660,6 +666,8 @@ pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are
 # reading_time = true        # how long the chapter and the book take to read
 # fold_output_after = 30     # fold long output (0: never)
 # search_scope = "book"      # where Ctrl-p starts: "book", "section", "page", "library", or "last" (keep across runs)
+# which_key = true           # show available keys after a prefix (Space, g, z, …)
+# which_key_delay = 300      # milliseconds to wait before the panel opens
 # cache_days = 7             # read books from the web from the cache for 7 days (0: always check the web)
 # library_url = "https://tomes.jeroenjanssens.com/library.toml"  # the list of books ("": don't fetch it)
 # cover_width = 20           # covers in the library's grid (v), in columns

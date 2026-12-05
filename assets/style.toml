@@ -408,6 +408,18 @@ bold = true
 border = "rounded"
 border_color = "blue"
 
+[style.which_key]
+border = "rounded"
+border_color = "blue"
+
+[style.which_key.key]
+color = "blue"
+bold = true
+
+[style.which_key.group]
+color = "magenta"
+bold = true
+
 # ── With the book's colors or a scheme ──────────────────────────────────
 
 [style.light.link]

@@ -16,6 +16,14 @@ Breaking changes:
 
 The reader:
 
+- **Which-key hints**: after pressing a prefix key (`Space`, `g`, `z`,
+  `[`, `]`, `Ctrl-w`, or the first key of any multi-key binding), wait a
+  moment and a panel opens listing the keys that can follow, with what each
+  does. Groups — keys that are themselves prefixes — are shown in a
+  different color with `+name`. Press the next key to run the action,
+  `Backspace` to close and go back up a level, or `Esc` to cancel. Typing
+  fast runs the action without showing the panel. `which_key = false`
+  turns it off; `which_key_delay = 300` sets how long to wait (ms).
 - **It starts at once**, however long the book takes: a popup with a
   spinner says what's loading ("Loading Hacker News …"), and `Esc` stops
   it. Opening a book from the library or with `:open` works the same way,

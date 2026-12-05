@@ -205,6 +205,10 @@ elements! {
     CommentMeta => "comment.meta", Some(E::CommentBlock), Comments, "The timestamp, score, and reply count";
     CommentGuide => "comment.guide", Some(E::CommentBlock), Comments, "The vertical guide line beside a reply";
     CommentFold => "comment.fold", Some(E::CommentBlock), Comments, "The fold marker ([–] or [+N])";
+
+    WhichKey => "which_key", None, Around, "The which-key panel (prefix key hints)";
+    WhichKeyKey => "which_key.key", Some(E::WhichKey), Around, "A key in the which-key panel";
+    WhichKeyGroup => "which_key.group", Some(E::WhichKey), Around, "A group key (itself a prefix) in the which-key panel";
 }
 
 impl Element {

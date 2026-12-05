@@ -187,7 +187,7 @@ pub(crate) fn event_loop(app: &mut App, rx: mpsc::Receiver<Msg>) -> Result<()> {
             continue;
         }
         // Wait for something to happen
-        let timeout = if app.anim.is_some() {
+        let mut timeout = if app.anim.is_some() {
             Duration::from_millis(16)
         } else if app.opening.is_some() {
             // The spinner
@@ -197,6 +197,18 @@ pub(crate) fn event_loop(app: &mut App, rx: mpsc::Receiver<Msg>) -> Result<()> {
         } else {
             Duration::from_millis(1000)
         };
+        // Wake up to show the which-key panel after the delay if a prefix is pending
+        if app.config.which_key && !app.pending.is_empty() && !app.which_key_showing() {
+            if let Some(start) = app.which_key_start {
+                let delay = Duration::from_millis(app.config.which_key_delay as u64);
+                if let Some(remaining) = delay.checked_sub(start.elapsed()) {
+                    timeout = timeout.min(remaining + Duration::from_millis(1));
+                } else {
+                    // Delay already elapsed; redraw immediately
+                    timeout = Duration::ZERO;
+                }
+            }
+        }
         match rx.recv_timeout(timeout) {
             Ok(msg) => {
                 app.on_msg(msg);

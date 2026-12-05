@@ -226,6 +226,7 @@ impl App {
         let tok = key_token(&k);
         if self.pending.first().is_some_and(|p| p == "ctrl-w") {
             self.pending.clear();
+            self.which_key_start = None;
             match tok.as_str() {
                 "." => {
                     if let Some(t) = self.term.as_mut() {
@@ -248,6 +249,7 @@ impl App {
         }
         if tok == "ctrl-w" {
             self.pending = vec![tok];
+            self.which_key_start = Some(std::time::Instant::now());
             return;
         }
         if let Some(t) = self.term.as_mut() {
@@ -461,10 +463,12 @@ impl App {
         }
         if self.focus == Focus::Sidebar && tok == "ctrl-w" {
             self.pending = vec![tok];
+            self.which_key_start = Some(std::time::Instant::now());
             return;
         }
         if self.focus == Focus::Sidebar && self.pending.first().is_some_and(|p| p == "ctrl-w") {
             self.pending.clear();
+            self.which_key_start = None;
             match tok.as_str() {
                 "j" | "l" | "w" | "ctrl-w" | "right" | "down" => {
                     self.focus =
@@ -476,10 +480,23 @@ impl App {
         }
         if tok == "esc" {
             self.pending.clear();
+            self.which_key_start = None;
             self.count = None;
             self.selected_link = None;
             if self.search.is_some() {
                 self.search = None;
+            }
+            return;
+        }
+        // While a which-key panel is showing, Backspace pops the last prefix level
+        if !self.pending.is_empty() && self.which_key_showing() && tok == "backspace" {
+            if self.pending.len() <= 1 {
+                self.pending.clear();
+                self.which_key_start = None;
+            } else {
+                self.pending.pop();
+                // Show the panel immediately at the new (shorter) prefix
+                self.which_key_start = Some(std::time::Instant::now() - std::time::Duration::from_secs(10));
             }
             return;
         }
@@ -493,9 +510,12 @@ impl App {
             }
         }
         self.pending.push(tok);
+        // Track when the pending prefix last changed, for the which-key delay
+        self.which_key_start = Some(std::time::Instant::now());
         match self.keymap.lookup(&self.pending) {
             Lookup::Action(a) => {
                 self.pending.clear();
+                self.which_key_start = None;
                 let count = self.count.take();
                 self.action(a, count);
             }
@@ -504,6 +524,7 @@ impl App {
                 let last = self.pending.pop();
                 let had = !self.pending.is_empty();
                 self.pending.clear();
+                self.which_key_start = None;
                 // Try the last key on its own ("gq" → "q")
                 if had {
                     if let Some(l) = last {

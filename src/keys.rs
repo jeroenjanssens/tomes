@@ -633,6 +633,117 @@ impl Keymap {
     }
 }
 
+/// A key that follows a prefix: either a direct action or another prefix group
+#[derive(Debug, Clone)]
+pub enum Continuation {
+    Action(Action),
+    Group(&'static str),
+}
+
+/// Names shown in the which-key panel for known prefix sequences
+pub fn prefix_name(seq: &[String]) -> Option<&'static str> {
+    let s = seq.join(" ");
+    match s.as_str() {
+        "g" => Some("go"),
+        "z" => Some("fold/view"),
+        "[" => Some("previous"),
+        "]" => Some("next"),
+        "ctrl-w" => Some("panes"),
+        "space" => Some("leader"),
+        "y" => Some("copy"),
+        _ => None,
+    }
+}
+
+fn sort_key_rank(k: &str) -> (u8, &str) {
+    let first = k.chars().next();
+    match first {
+        Some(c) if c.is_ascii_lowercase() && k.len() == 1 => (0, k),
+        Some(c) if c.is_ascii_uppercase() && k.len() == 1 => (1, k),
+        Some(c) if (c.is_ascii_digit() || c.is_ascii_punctuation()) && k.len() == 1 => (2, k),
+        _ => (3, k),
+    }
+}
+
+impl Action {
+    /// Short label for the which-key panel (may equal `help()`)
+    pub fn label(self) -> &'static str {
+        match self {
+            Action::YankCommands => "copy commands",
+            Action::YankOutput => "copy output",
+            Action::YankBlock => "copy block",
+            Action::ManPage => "man page",
+            Action::Tldr => "tldr page",
+            Action::DocLookup => "doc lookup",
+            Action::DocVersion => "doc version",
+            Action::FullArticle => "full article",
+            Action::Peek => "show footnote/ref",
+            Action::FindAll => "search all books",
+            Action::FindWikipedia => "search Wikipedia",
+            Action::ToggleOutlineWrap => "toggle outline wrap",
+            Action::ToggleOutlineMarks => "toggle chapter marks",
+            Action::ToggleReadingTime => "toggle reading time",
+            Action::MarkFeedRead => "mark feed read",
+            Action::MarkAllFeedsRead => "mark all feeds read",
+            Action::RefreshAllFeeds => "refresh all feeds",
+            Action::HideReadItems => "hide read items",
+            Action::ChooseTarget => "choose send target",
+            Action::ToggleCodeStyle => "toggle code style",
+            Action::ToggleSmoothScroll => "smooth scroll on/off",
+            Action::CommentParent => "parent comment",
+            Action::CommentNext => "next comment",
+            Action::CommentPrev => "prev comment",
+            Action::CommentRoot => "comment root",
+            _ => self.help(),
+        }
+    }
+}
+
+impl Keymap {
+    /// What keys can follow `pending` given the current keymap, with disabled
+    /// services filtered out. Groups are prefixes with a name.
+    /// Results are sorted: lowercase letters, then uppercase, then others.
+    pub fn continuations(&self, pending: &[String]) -> Vec<(String, Continuation)> {
+        let prefix = if pending.is_empty() { String::new() } else { format!("{} ", pending.join(" ")) };
+        // next-token → Continuation; prefer Action if a key is both a direct
+        // action and a prefix (conflict the user created; we show the action).
+        let mut by_key: std::collections::HashMap<String, Continuation> = Default::default();
+        for (key, &action) in &self.map {
+            let rest = if pending.is_empty() { Some(key.as_str()) } else { key.strip_prefix(&prefix) };
+            let Some(rest) = rest else { continue };
+            let first = match rest.split(' ').next() {
+                Some(f) if !f.is_empty() => f.to_string(),
+                _ => continue,
+            };
+            let is_direct = !rest.contains(' ');
+            if is_direct {
+                // Direct action: skip if its service is disabled
+                if crate::keys::action_service(action).is_some_and(|s| !crate::config::enabled(s)) {
+                    continue;
+                }
+                // A direct action wins over a group for the same first token
+                by_key.insert(first, Continuation::Action(action));
+            } else {
+                // A group prefix — only insert if there's no direct action already
+                by_key.entry(first.clone()).or_insert_with(|| {
+                    let mut sub = pending.to_vec();
+                    sub.push(first);
+                    let name = prefix_name(&sub).unwrap_or("more");
+                    Continuation::Group(name)
+                });
+            }
+        }
+        let mut result: Vec<(String, Continuation)> = by_key.into_iter().collect();
+        result.sort_by(|(a, _), (b, _)| sort_key_rank(a).cmp(&sort_key_rank(b)).then(a.cmp(b)));
+        result
+    }
+}
+
+/// Format a single key token for display (e.g. "space" → "Space", "ctrl-w" → "Ctrl-w")
+pub fn pretty_token(k: &str) -> String {
+    pretty(k)
+}
+
 fn pretty(k: &str) -> String {
     let toks: Vec<String> = k
         .split(' ')

@@ -3233,3 +3233,210 @@ mod search_cli {
         }
     }
 }
+
+// ---------------------------------------------------------------- H: which-key
+
+mod which_key {
+    use std::collections::HashMap;
+    use std::time::{Duration, Instant};
+
+    use crate::app::{App, Msg};
+    use crate::config::{Config, State};
+    use crate::images::Images;
+    use crate::keys::{Action, Continuation, KeyValue, Keymap};
+    use crate::theme::{ColorMode, Theme};
+
+    fn keymap_vim() -> Keymap {
+        let (km, _) = Keymap::new("vim", &Default::default());
+        km
+    }
+
+    fn action_names(conts: &[(String, Continuation)]) -> Vec<&str> {
+        conts.iter().filter_map(|(_, c)| if let Continuation::Action(a) = c { Some(a.name()) } else { None }).collect()
+    }
+
+    #[test]
+    fn space_has_e_capital_e_o() {
+        let km = keymap_vim();
+        let conts = km.continuations(&["space".into()]);
+        let keys: Vec<&str> = conts.iter().map(|(k, _)| k.as_str()).collect();
+        assert!(keys.contains(&"e"), "Space e (toggle-sidebar) missing: {keys:?}");
+        assert!(keys.contains(&"E"), "Space E (focus-sidebar) missing: {keys:?}");
+        assert!(keys.contains(&"o"), "Space o (open-book) missing: {keys:?}");
+        // Verify the actions are correct
+        let e_cont = conts.iter().find(|(k, _)| k == "e").unwrap();
+        assert!(matches!(&e_cont.1, Continuation::Action(Action::ToggleSidebar)));
+    }
+
+    #[test]
+    fn g_has_actions() {
+        let km = keymap_vim();
+        let conts = km.continuations(&["g".into()]);
+        let actions = action_names(&conts);
+        assert!(!actions.is_empty(), "g should have continuations");
+        // g g → Top should appear as token "g"
+        let gg = conts.iter().find(|(k, _)| k == "g");
+        assert!(gg.is_some(), "g g (Top) should appear as 'g': {conts:?}");
+        if let Some((_, Continuation::Action(a))) = gg {
+            assert_eq!(*a, Action::Top);
+        } else {
+            panic!("g g should be an Action, not a Group");
+        }
+        assert!(actions.contains(&"next-chapter"), "g t (next-chapter) missing");
+        assert!(actions.contains(&"open-web"), "g x (open-web) missing");
+    }
+
+    #[test]
+    fn z_has_fold_actions() {
+        let km = keymap_vim();
+        let conts = km.continuations(&["z".into()]);
+        let actions = action_names(&conts);
+        assert!(actions.contains(&"fold-toggle"), "z a (fold-toggle) missing: {actions:?}");
+        assert!(actions.contains(&"fold-open"), "z o (fold-open) missing: {actions:?}");
+        assert!(actions.contains(&"fold-close"), "z c (fold-close) missing: {actions:?}");
+        assert!(actions.contains(&"center"), "z z (center) missing: {actions:?}");
+    }
+
+    #[test]
+    fn user_prefix_binding_shows() {
+        // A user binding 'space n' should appear under Space continuations
+        let extra: HashMap<String, KeyValue> =
+            [("next-chapter".to_string(), KeyValue::One("space n".into()))].into_iter().collect();
+        let (km, _) = Keymap::new("vim", &extra);
+        let conts = km.continuations(&["space".into()]);
+        let keys: Vec<&str> = conts.iter().map(|(k, _)| k.as_str()).collect();
+        assert!(keys.contains(&"n"), "user binding 'space n' should appear: {keys:?}");
+        // Verify it shows as the action
+        let n_cont = conts.iter().find(|(k, _)| k == "n").unwrap();
+        assert!(matches!(&n_cont.1, Continuation::Action(Action::NextChapter)));
+    }
+
+    #[test]
+    fn off_service_keys_hidden() {
+        // Temporarily disable all services
+        crate::config::set_enabled(&crate::config::Sources { include: Some(vec![]), exclude: vec![] });
+        let km = keymap_vim();
+        // g m → ManPage, g e → Tldr, g K → DocLookup
+        let conts = km.continuations(&["g".into()]);
+        let actions = action_names(&conts);
+        assert!(!actions.contains(&"man-page"), "man-page should be hidden when man is off");
+        assert!(!actions.contains(&"tldr"), "tldr should be hidden when tldr is off");
+        assert!(!actions.contains(&"doc-lookup"), "doc-lookup should be hidden when devdocs is off");
+        // Restore all on
+        crate::config::set_enabled(&crate::config::Sources::default());
+    }
+
+    fn make_app(config: Config) -> (App, std::sync::mpsc::Receiver<Msg>) {
+        use std::path::Path;
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf();
+        let path = root.join("tests/fixtures/dsatcl");
+        let source = std::sync::Arc::new(crate::source::DirSource::new(&path).unwrap());
+        let b = crate::book::Book::open(source.clone()).unwrap();
+        let images = Images::new(None, source);
+        let (keymap, _) = Keymap::new("vim", &Default::default());
+        let (tx, rx) = std::sync::mpsc::channel();
+        let theme = Theme::new(ColorMode::Terminal, true, true, &[]);
+        let mut app = App::new(
+            b,
+            config,
+            State::default(),
+            theme,
+            keymap,
+            images,
+            tx,
+            Some(("chapter-2-getting-started.html".to_string(), None)),
+        );
+        app.compute_geo(ratatui::layout::Rect::new(0, 0, 120, 40));
+        app.ensure_layout();
+        (app, rx)
+    }
+
+    #[test]
+    fn panel_draws_after_delay_not_before() {
+        crate::config::with_test_home(|_| {
+            let config = Config { which_key: true, which_key_delay: 300, ..Default::default() };
+            let (mut app, _) = make_app(config);
+            // Press 'g' (a prefix key)
+            let key_g = crossterm::event::KeyEvent::new(
+                crossterm::event::KeyCode::Char('g'),
+                crossterm::event::KeyModifiers::NONE,
+            );
+            app.on_msg(Msg::Key(key_g));
+            assert!(!app.pending.is_empty(), "pending should have 'g'");
+            assert!(app.which_key_start.is_some(), "which_key_start should be set");
+
+            // Before delay: panel should not show
+            assert!(!app.which_key_showing(), "panel should not show before delay");
+
+            // Simulate delay elapsed
+            app.which_key_start = Some(Instant::now() - Duration::from_millis(500));
+            assert!(app.which_key_showing(), "panel should show after delay");
+
+            // Drawing should work
+            let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(120, 40)).unwrap();
+            term.draw(|f| app.draw(f)).unwrap();
+
+            // The title of the which-key panel should appear somewhere in the bottom
+            // half of the buffer (above the status line). Scan for 'g' in the title row.
+            let buf = term.backend().buffer().clone();
+            let status_y = buf.area.height - 1;
+            let half = buf.area.height / 2;
+            let has_g_title = (half..status_y)
+                .any(|row| (0..buf.area.width).any(|x| buf.cell((x, row)).map(|c| c.symbol() == "g").unwrap_or(false)));
+            assert!(has_g_title, "which-key panel should appear in the buffer (checked rows {half}..{status_y})");
+        });
+    }
+
+    #[test]
+    fn backspace_pops_level() {
+        crate::config::with_test_home(|_| {
+            let config = Config { which_key: true, which_key_delay: 300, ..Default::default() };
+            let (mut app, _) = make_app(config);
+            // Press 'g'
+            let key_g = crossterm::event::KeyEvent::new(
+                crossterm::event::KeyCode::Char('g'),
+                crossterm::event::KeyModifiers::NONE,
+            );
+            app.on_msg(Msg::Key(key_g));
+            assert_eq!(app.pending, vec!["g"]);
+
+            // Simulate delay elapsed so panel is showing
+            app.which_key_start = Some(Instant::now() - Duration::from_millis(500));
+            assert!(app.which_key_showing());
+
+            // Press Backspace: should pop and close
+            let key_bs = crossterm::event::KeyEvent::new(
+                crossterm::event::KeyCode::Backspace,
+                crossterm::event::KeyModifiers::NONE,
+            );
+            app.on_msg(Msg::Key(key_bs));
+            assert!(app.pending.is_empty(), "pending should be cleared after Backspace at top");
+            assert!(!app.which_key_showing(), "panel should be closed after Backspace");
+        });
+    }
+
+    #[test]
+    fn esc_closes_panel() {
+        crate::config::with_test_home(|_| {
+            let config = Config { which_key: true, which_key_delay: 300, ..Default::default() };
+            let (mut app, _) = make_app(config);
+            // Press 'g'
+            let key_g = crossterm::event::KeyEvent::new(
+                crossterm::event::KeyCode::Char('g'),
+                crossterm::event::KeyModifiers::NONE,
+            );
+            app.on_msg(Msg::Key(key_g));
+            // Simulate delay elapsed
+            app.which_key_start = Some(Instant::now() - Duration::from_millis(500));
+            assert!(app.which_key_showing());
+
+            // Press Esc
+            let key_esc =
+                crossterm::event::KeyEvent::new(crossterm::event::KeyCode::Esc, crossterm::event::KeyModifiers::NONE);
+            app.on_msg(Msg::Key(key_esc));
+            assert!(app.pending.is_empty(), "pending cleared after Esc");
+            assert!(app.which_key_start.is_none(), "which_key_start None after Esc");
+            assert!(!app.which_key_showing(), "panel closed after Esc");
+        });
+    }
+}

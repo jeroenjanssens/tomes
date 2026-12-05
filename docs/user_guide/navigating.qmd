@@ -49,6 +49,21 @@ tomes uses Vim's keys, and counts work too (`5j`, `50%`).
 | `[f` `]f` | Previous, next figure or table |
 | `<` `>` | Previous, next chapter |
 
+## Which-key hints
+
+Many keys start a sequence: `Space`, `g`, `z`, `[`, `]`, `Ctrl-w`, and
+any first key of a two-key binding you set yourself. After pressing one of
+them, wait a moment — a panel opens at the bottom of the screen listing
+the keys that can follow. Each entry shows the key and what it does;
+entries that are themselves prefixes are shown in a different color with a
+`+name`. Press the next key to run the action, `Backspace` to close the
+panel and go back up a level, or `Esc` to cancel. The panel only opens if
+you pause; typing the full sequence without pausing runs the action with
+no panel.
+
+`which_key = false` turns the hints off; `which_key_delay = 300` sets how
+long to wait (in milliseconds) before the panel opens.
+
 ## The outline
 
 The outline lists the chapters, and the sections of the chapter you're

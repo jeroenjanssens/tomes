@@ -17,6 +17,8 @@ fold_output_after = 30        # fold terminal output longer than this (0: never)
 mouse = true
 hyperlinks = true             # clickable links (OSC 8)
 keys_preset = "vim"           # or "less"
+which_key = true              # show available keys after a prefix (Space, g, z, …)
+which_key_delay = 300         # milliseconds to wait before the panel opens
 
 # ── Colors ──────────────────────────────────────────────────────────────
 colors = "terminal"           # "terminal", "book", or "scheme"

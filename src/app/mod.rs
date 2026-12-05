@@ -320,6 +320,8 @@ pub struct App {
     pub mode: Mode,
     pub focus: Focus,
     pub pending: Vec<String>,
+    /// When the current pending prefix started (for the which-key panel delay)
+    pub which_key_start: Option<Instant>,
     pub count: Option<usize>,
     pub search: Option<SearchState>,
     pub toast: Option<(String, Instant)>,
@@ -532,6 +534,7 @@ impl App {
             mode: Mode::Normal,
             focus: Focus::Text,
             pending: Vec::new(),
+            which_key_start: None,
             count: None,
             search: None,
             toast: None,

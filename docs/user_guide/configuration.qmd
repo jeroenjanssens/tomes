@@ -71,6 +71,17 @@ lost all its keys to other actions.
 "next-chapter"`), still works and adds that key; `tomes config --check`
 shows how to write it the new way.
 
+## Which-key hints
+
+After pressing a prefix key (`Space`, `g`, `z`, …), tomes waits a moment
+and then shows a panel listing the keys that can follow. Two settings
+control this:
+
+```toml
+which_key = true        # set to false to turn off the panel
+which_key_delay = 300   # milliseconds to wait before the panel opens
+```
+
 ## Search scope
 
 `Ctrl-p` opens the search at the Book scope by default. `search_scope` in
