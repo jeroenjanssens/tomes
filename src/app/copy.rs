@@ -25,7 +25,7 @@ impl App {
                 _ => (commands.clone(), "commands"),
             },
             TargetKind::Code { text, .. } => (text.clone(), "code"),
-            TargetKind::Table { tsv } => (tsv.clone(), "table"),
+            TargetKind::Table { tsv, .. } => (tsv.clone(), "table"),
             TargetKind::Math { tex, .. } => (tex.clone(), "TeX"),
             TargetKind::Figure { src, caption } => {
                 if which == 'b' {

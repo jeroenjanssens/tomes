@@ -9,10 +9,40 @@ use crate::theme::Role;
 use super::{Builder, Ctx, LineOpts, Seg, TargetKind};
 
 impl<'a> Builder<'a> {
-    pub(super) fn table(&mut self, table: &Table, ctx: &mut Ctx) {
+    pub(super) fn table(&mut self, table: &Table, ctx: &mut Ctx, unit: u32) {
         let start = self.out.lines.len();
-        let t = self.add_target(TargetKind::Table { tsv: table.to_tsv() }, start);
+        let foldable = self.opts.fold_tables;
+        let folded = foldable && (table.collapsed ^ self.opts.toggled.contains(&unit));
+        let t = self
+            .add_target(TargetKind::Table { tsv: table.to_tsv(), foldable, default_folded: table.collapsed }, start);
         self.cur_target = Some(t);
+        if folded {
+            // Folded: show a one-line summary
+            let n_rows = table.rows.len().saturating_sub(table.header_rows);
+            let n_cols = table.columns();
+            let label = if !table.caption.is_empty() {
+                runs_text(&table.caption)
+            } else if let Some(first_row) = table.rows.first() {
+                // Use header cell text, or first row cells if no headers
+                first_row
+                    .iter()
+                    .take(4)
+                    .map(|c| runs_text(&c.runs))
+                    .filter(|s| !s.trim().is_empty())
+                    .collect::<Vec<_>>()
+                    .join(" · ")
+            } else {
+                String::new()
+            };
+            let summary = if label.is_empty() {
+                format!("▸ Table  · {} rows × {} cols", n_rows, n_cols)
+            } else {
+                format!("▸ Table: {}  · {} rows × {} cols", label, n_rows, n_cols)
+            };
+            self.emit(ctx, vec![Seg::new(summary, Role::Placeholder)], LineOpts::default());
+            self.close_target(t);
+            return;
+        }
         if !table.caption.is_empty() {
             self.para(&table.caption, ctx, Role::TableCaption, Element::TableCaption);
         }

@@ -87,6 +87,10 @@ pub enum TargetKind {
     },
     Table {
         tsv: String,
+        /// Whether the layout was built with fold_tables = true
+        foldable: bool,
+        /// The table's `collapsed` flag from the model
+        default_folded: bool,
     },
     Callout,
     Heading,
@@ -192,6 +196,8 @@ pub struct Options<'a> {
     pub toggled: &'a HashSet<u32>,
     /// Fold output of terminal blocks longer than this (0: never)
     pub fold_output_after: usize,
+    /// Allow tables to fold (true in the reader; false for cat and search)
+    pub fold_tables: bool,
     pub images: bool,
     pub image_size: &'a dyn Fn(&str) -> Option<(u32, u32)>,
     /// Height of a cell divided by its width (in pixels)
@@ -876,7 +882,7 @@ impl<'a> Builder<'a> {
                 }
                 self.close_target(t);
             }
-            Block::Table(table) => self.table(table, ctx),
+            Block::Table(table) => self.table(table, ctx, unit),
             Block::Math(tex) => {
                 // MathJax gets the page's macros before the formula
                 let src = self.opts.math.map(|m| m(&format!("{}{}", self.macros, tex.trim())));

@@ -17,6 +17,7 @@ impl App {
             folded_comments: &none_str,
             toggled: &none,
             fold_output_after: 0,
+            fold_tables: false,
             images: false,
             image_size: &size,
             cell_aspect: 2.0,
@@ -144,6 +145,17 @@ impl App {
                     } else {
                         self.open_file(&src);
                     }
+                    return;
+                }
+                TargetKind::Table { foldable: true, default_folded, .. } => {
+                    // If the table is currently folded, Enter opens it
+                    let unit = self.layout.targets[t].unit;
+                    let is_toggled = self.toggled.get(&self.page.href).is_some_and(|s| s.contains(&unit));
+                    if default_folded ^ is_toggled {
+                        self.fold_at_cursor(None);
+                        return;
+                    }
+                    self.show_table(t);
                     return;
                 }
                 TargetKind::Table { .. } => {

@@ -42,6 +42,7 @@ fn lay(page: &Page, width: usize) -> layout::Layout {
         folded_comments: &HashSet::new(),
         toggled: &none,
         fold_output_after: 30,
+        fold_tables: false,
         images: true,
         image_size: &size,
         cell_aspect: 2.0,
@@ -231,6 +232,100 @@ fn fixture_tables() {
     assert!(l.anchors.contains_key("tbl-tools"));
 }
 
+/// Build a layout with fold_tables=true and an optional toggled set
+fn lay_with_tables(page: &Page, width: usize, toggled: &HashSet<u32>) -> layout::Layout {
+    let none = HashSet::new();
+    let size = |_: &str| None;
+    let opts = Options {
+        width,
+        folded: &none,
+        folded_comments: &HashSet::new(),
+        toggled,
+        fold_output_after: 0,
+        fold_tables: true,
+        images: false,
+        image_size: &size,
+        cell_aspect: 2.0,
+        max_image_rows: 20,
+        buttons: true,
+        theme: crate::theme::Theme::default_ref(),
+        math: None,
+        cell_px: (10, 20),
+        unicode_math: false,
+    };
+    layout::layout(page, &opts)
+}
+
+#[test]
+fn table_fold_layout() {
+    // A table that is open by default: fold_tables=true but not in toggled → open
+    let book = fixture();
+    let p = &book.parsed["tables.html"];
+    let open = lay_with_tables(p, 80, &HashSet::new());
+    // Find the first table target
+    let table_t = open.targets.iter().find(|t| matches!(&t.kind, TargetKind::Table { .. })).unwrap();
+    assert!(matches!(&table_t.kind, TargetKind::Table { foldable: true, default_folded: false, .. }));
+    let unit = table_t.unit;
+    // Table is open: more than 1 line
+    let open_lines = table_t.end - table_t.start;
+    assert!(open_lines > 2, "open table should have multiple lines, got {open_lines}");
+
+    // Now toggle the table: it folds to one line
+    let mut toggled = HashSet::new();
+    toggled.insert(unit);
+    let folded = lay_with_tables(p, 80, &toggled);
+    let table_t2 = folded.targets.iter().find(|t| t.unit == unit).unwrap();
+    let folded_lines = table_t2.end - table_t2.start;
+    assert_eq!(folded_lines, 1, "folded table should be exactly 1 line");
+
+    // The folded line starts with ▸ Table
+    let fold_line = &folded.lines[table_t2.start];
+    let text = fold_line.text();
+    assert!(text.starts_with("▸ Table"), "folded summary starts with '▸ Table': {text:?}");
+    // Shows row and column count
+    assert!(text.contains("rows"), "folded summary shows rows: {text:?}");
+    assert!(text.contains("cols"), "folded summary shows cols: {text:?}");
+}
+
+#[test]
+fn table_fold_collapsed_default() {
+    // A table with collapsed=true folds by default without being in toggled
+    let page = crate::model::Page {
+        href: "test.html".into(),
+        title: "Test".into(),
+        blocks: vec![Block::Table(crate::model::Table {
+            caption: vec![],
+            header_rows: 1,
+            rows: vec![
+                vec![crate::model::Cell {
+                    runs: vec![crate::model::Run::plain("Name")],
+                    align: crate::model::Align::Left,
+                    colspan: 1,
+                    header: true,
+                }],
+                vec![crate::model::Cell {
+                    runs: vec![crate::model::Run::plain("Alice")],
+                    align: crate::model::Align::Left,
+                    colspan: 1,
+                    header: false,
+                }],
+            ],
+            collapsed: true,
+        })],
+        ..Default::default()
+    };
+    let l = lay_with_tables(&page, 80, &HashSet::new());
+    let table_t = l.targets.iter().find(|t| matches!(&t.kind, TargetKind::Table { .. })).unwrap();
+    assert!(matches!(&table_t.kind, TargetKind::Table { foldable: true, default_folded: true, .. }));
+    // Collapsed by default → 1 line even without toggled
+    assert_eq!(table_t.end - table_t.start, 1, "collapsed table should fold by default");
+    let fold_line = &l.lines[table_t.start];
+    let text = fold_line.text();
+    assert!(text.starts_with("▸ Table"), "collapsed table summary: {text:?}");
+    // Caption absent, so uses header cell text
+    assert!(text.contains("Name"), "uses header cell as label: {text:?}");
+}
+
 #[test]
 fn fixture_blocks() {
     let book = fixture();
@@ -272,6 +367,7 @@ fn folding_keeps_units_stable() {
         folded_comments: &HashSet::new(),
         toggled: &none,
         fold_output_after: 30,
+        fold_tables: false,
         images: false,
         image_size: &size,
         cell_aspect: 2.0,
@@ -535,6 +631,7 @@ fn lay_styled(page: &Page, width: usize, theme: &crate::theme::Theme) -> layout:
         folded_comments: &HashSet::new(),
         toggled: &none,
         fold_output_after: 30,
+        fold_tables: false,
         images: false,
         image_size: &size,
         cell_aspect: 2.0,
@@ -1119,6 +1216,7 @@ fn math_is_tex_until_its_image_is_there() {
             folded_comments: &HashSet::new(),
             toggled: &none,
             fold_output_after: 0,
+            fold_tables: false,
             images: true,
             image_size: &size,
             cell_aspect: 2.0,
@@ -1236,6 +1334,7 @@ fn a_page_defines_macros_for_its_math() {
         folded_comments: &HashSet::new(),
         toggled: &none,
         fold_output_after: 0,
+        fold_tables: false,
         images: false,
         image_size: &size,
         cell_aspect: 2.0,
@@ -2012,6 +2111,7 @@ fn lay_folded(page: &Page, width: usize, folded_comments: &HashSet<String>) -> l
         folded_comments,
         toggled: &none,
         fold_output_after: 30,
+        fold_tables: false,
         images: false,
         image_size: &size,
         cell_aspect: 2.0,

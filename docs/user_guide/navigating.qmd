@@ -128,8 +128,8 @@ j #! enter: false, hold: 1
 
 ## Folding
 
-`za` folds the section the cursor is in (or a callout, or long output),
-`zM` folds every section, and `zR` unfolds everything:
+`za` folds the section the cursor is in (or a callout, a table, or long
+output), `zM` folds every section, and `zR` unfolds everything:
 
 ```{term}
 #| fullscreen: true
@@ -140,6 +140,9 @@ M #! enter: false, hold: 1
 
 Long output of terminal sessions is folded from the start, with a line that
 says how much is hidden; `za` on it (or a click) shows it.
+
+`za` on a table folds it to one line showing the caption or first header
+cells and the row and column count; click it or press `za` again to open it.
 
 On a discussion page (Hacker News, Lobsters, Slashdot), `za` folds a
 comment and all its replies. `]n` goes to the next top-level comment, `[n`

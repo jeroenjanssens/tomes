@@ -1229,6 +1229,7 @@ fn run(profile: &Profile) -> Result<()> {
                     folded_comments: &none_str,
                     toggled: &none,
                     fold_output_after: 0,
+                    fold_tables: false,
                     images: false,
                     image_size: &size,
                     cell_aspect: 2.0,

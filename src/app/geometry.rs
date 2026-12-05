@@ -95,6 +95,7 @@ impl App {
             folded_comments,
             toggled,
             fold_output_after: self.config.fold_output_after,
+            fold_tables: true,
             images: self.images_on,
             image_size: &size,
             cell_aspect: images.cell_aspect(),

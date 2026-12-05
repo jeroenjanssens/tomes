@@ -284,7 +284,7 @@ impl App {
                 }
                 if let Some(t) = self.layout.target_at(line) {
                     match self.layout.targets[t].kind {
-                        TargetKind::Heading | TargetKind::Callout => {
+                        TargetKind::Heading | TargetKind::Callout | TargetKind::Table { foldable: true, .. } => {
                             if self.layout.targets[t].start == line {
                                 self.fold_at_cursor(None);
                                 return;

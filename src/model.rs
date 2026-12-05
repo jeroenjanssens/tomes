@@ -168,6 +168,8 @@ pub struct Table {
     /// Number of header rows at the top of `rows`
     pub header_rows: usize,
     pub rows: Vec<Vec<Cell>>,
+    /// Start folded by default (Wikipedia infoboxes, navboxes, large tables)
+    pub collapsed: bool,
 }
 
 impl Table {

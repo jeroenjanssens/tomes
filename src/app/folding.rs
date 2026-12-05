@@ -1,4 +1,4 @@
-use crate::layout::HeadingKind;
+use crate::layout::{HeadingKind, TargetKind};
 
 use super::*;
 
@@ -97,7 +97,8 @@ impl App {
             match &tg.kind {
                 TargetKind::Term { foldable: true, .. }
                 | TargetKind::Code { foldable: true, .. }
-                | TargetKind::Callout => {
+                | TargetKind::Callout
+                | TargetKind::Table { foldable: true, .. } => {
                     self.toggle_unit(unit);
                     self.ensure_layout();
                     if let Some(l) = self.layout.units.get(&unit) {
@@ -157,6 +158,28 @@ impl App {
             for h in &self.layout.headings {
                 if h.level == 2 {
                     set.insert(h.unit);
+                }
+            }
+            // Also fold all foldable tables that are open by default
+            let table_units: Vec<(u32, bool)> = self
+                .layout
+                .targets
+                .iter()
+                .filter_map(|t| {
+                    if let TargetKind::Table { foldable: true, default_folded, .. } = &t.kind {
+                        Some((t.unit, *default_folded))
+                    } else {
+                        None
+                    }
+                })
+                .collect();
+            if !table_units.is_empty() {
+                let ts = self.toggled.entry(self.page.href.clone()).or_default();
+                for (u, def_folded) in table_units {
+                    if !def_folded {
+                        ts.insert(u);
+                    }
+                    // If def_folded=true, it's already folded by default; don't toggle
                 }
             }
         } else {
