@@ -52,6 +52,7 @@ mod model;
 mod news;
 mod notes;
 mod reader;
+mod save;
 mod schemes;
 mod scopes;
 mod search;

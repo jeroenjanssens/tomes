@@ -54,7 +54,8 @@ impl App {
             "man" => {
                 self.open_book(crate::man::PREFIX);
             }
-            "save" | "w" | "write" => self.save_settings(),
+            "save" | "w" | "write" => self.save_page(arg),
+            "settings" => self.save_settings(),
             "note" => {
                 let (a, b) = self.pending_note.take().unwrap_or((self.cursor, self.cursor));
                 let note = arg.trim();
@@ -269,6 +270,41 @@ impl App {
             }
         }
     }
+
+    /// Save the current page as Markdown. `arg` is an optional file path;
+    /// default is the page title slugified, in the current directory.
+    pub(crate) fn save_page(&mut self, arg: &str) {
+        let page = Arc::clone(&self.page);
+        let md = crate::save::page_to_markdown(&page);
+        let path = if arg.is_empty() {
+            // Sanitize the page title into a filename
+            let slug: String = page
+                .title
+                .chars()
+                .map(|c| if c.is_alphanumeric() || c == '-' { c } else { '-' })
+                .collect::<String>()
+                .split('-')
+                .filter(|s| !s.is_empty())
+                .collect::<Vec<_>>()
+                .join("-")
+                .to_lowercase();
+            let name = if slug.is_empty() { "page".to_string() } else { slug };
+            std::path::PathBuf::from(format!("{name}.md"))
+        } else {
+            if let Some(rest) = arg.strip_prefix("~/") {
+                dirs::home_dir().map(|h| h.join(rest)).unwrap_or_else(|| std::path::PathBuf::from(arg))
+            } else {
+                std::path::PathBuf::from(arg)
+            }
+        };
+        match std::fs::write(&path, md.as_bytes()) {
+            Ok(()) => {
+                let abs = path.canonicalize().unwrap_or(path);
+                self.toast(format!("Saved to {}", abs.display()));
+            }
+            Err(e) => self.toast(format!("Can't save: {e}")),
+        }
+    }
 }
 
 const ALL_COMMANDS: &[&str] = &[
@@ -312,6 +348,8 @@ const ALL_COMMANDS: &[&str] = &[
     "next",
     "prev",
     "copy",
+    "save",
+    "settings",
 ];
 
 /// Commands that require a service; filtered out when it's off

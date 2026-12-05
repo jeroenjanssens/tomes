@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Save page as Markdown**: `:save` (or `:save FILE`, `:w`) writes the
+  current page as Markdown to a file. The default file name is the page
+  title slugified, in the current directory; tomes reports where it wrote
+  the file. Uses the document model, so the result is clean prose with
+  headings, links, code blocks, and tables. `:settings` saves style
+  settings to `config.toml` (previously `:save`).
+
 - **Scripts as feeds**: `url = "exec:~/bin/myfeed"` in a `[[feed]]` entry
   runs the script and treats its stdout as the feed (RSS, Atom, or JSON
   Feed). The output is cached like a fetched feed (refreshed after an

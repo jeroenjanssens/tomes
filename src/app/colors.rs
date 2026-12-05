@@ -322,7 +322,8 @@ impl App {
             ("target auto", "Send commands where it makes sense", false),
             ("run docker", "Run commands in the book's Docker image", false),
             ("run local", "Run commands on this computer", false),
-            ("save", "Save the settings you changed in config.toml", false),
+            ("save", "Save the current page as Markdown (save FILE to name it)", false),
+            ("settings", "Save the style settings you changed in config.toml", false),
             ("reload", "Read the configuration again", false),
             ("quit", "Quit", false),
         ];

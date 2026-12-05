@@ -107,7 +107,7 @@ are now: `:set hyperlinks=off`, `:set terminal=right` (or `bottom`,
 
 What you switch in the reader (the mouse, the outline, light or dark, code
 blocks) is kept for next time, unless `config.toml` says otherwise: the
-file wins when tomes starts. `:save` (also in the palette) writes the
+file wins when tomes starts. `:settings` (also in the palette) writes the
 settings you changed into `config.toml`, so the file agrees: it changes
 only those lines and leaves the rest of the file as it is.
 
@@ -127,6 +127,8 @@ only those lines and leaves the rest of the file as it is.
 | `:target tmux` | Where commands go |
 | `:images` | Which image protocol tomes found |
 | `:info` | The book: its title, format, address, and how many pages are loaded |
+| `:save`, `:save FILE`, `:w` | Save the current page as Markdown |
+| `:settings` | Write the style settings you changed to `config.toml` |
 | `:fold`, `:unfold`, `:bookmarks`, `:web`, `:q` | And more |
 
 ## What tomes remembers
