@@ -7,6 +7,8 @@ use std::io::Read;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
+use crate::model::build::PageBuilder;
+use crate::model::{Block, Run, Style};
 use crate::source::Source;
 
 /// Locations like `help:rg`
@@ -167,10 +169,95 @@ pub fn to_html(text: &str, cmd: &str) -> String {
     )
 }
 
+/// Help text as a model Page (the model equivalent of `to_html`)
+pub fn to_page(text: &str, cmd: &str) -> crate::model::Page {
+    let heading = regex::Regex::new(r"^([A-Z][A-Za-z0-9 /_-]{0,40}):\s*$").expect("a regex");
+    let caps = regex::Regex::new(r"^[A-Z][A-Z0-9 _-]{2,40}$").expect("a regex");
+    let option = regex::Regex::new(r"^\s{0,8}(-{1,2}[^\s].*?)(\s{2,}|\t)(\S.*)$").expect("a regex");
+    let alone = regex::Regex::new(r"^\s{0,8}(-{1,2}[^\s].*)$").expect("a regex");
+    let command = regex::Regex::new(r"^\s{1,8}([a-z][\w.:-]*(?:, [a-z][\w.:-]*)*)\s{2,}(\S.*)$").expect("a regex");
+    let mut pb = PageBuilder::new("index.html").title(format!("{cmd} --help"));
+    let mut para: Vec<String> = Vec::new();
+    let mut deflist: Vec<(Vec<Run>, Vec<Block>)> = Vec::new();
+    let lines: Vec<&str> = text.lines().collect();
+    let flush_para = |pb: &mut PageBuilder, para: &mut Vec<String>| {
+        if para.is_empty() {
+            return;
+        }
+        let code = para.iter().all(|l| l.starts_with("  "))
+            || para.iter().any(|l| l.trim_start().starts_with("$ "))
+            || para[0].to_lowercase().starts_with("usage:");
+        if code {
+            let indent = para.iter().map(|l| l.len() - l.trim_start().len()).min().unwrap_or(0);
+            let lines: Vec<Vec<Run>> = para.iter().map(|l| vec![Run::plain(l.get(indent..).unwrap_or(l))]).collect();
+            *pb = std::mem::replace(pb, PageBuilder::new("")).code_block(None, lines);
+        } else {
+            let text = para.iter().map(|l| l.trim()).collect::<Vec<_>>().join(" ");
+            *pb = std::mem::replace(pb, PageBuilder::new("")).p(text);
+        }
+        para.clear();
+    };
+    let flush_deflist = |pb: &mut PageBuilder, deflist: &mut Vec<(Vec<Run>, Vec<Block>)>| {
+        if !deflist.is_empty() {
+            *pb = std::mem::replace(pb, PageBuilder::new("")).push(Block::DefList(std::mem::take(deflist)));
+        }
+    };
+    let mut i = 0;
+    while i < lines.len() {
+        let l = lines[i].trim_end();
+        if l.trim().is_empty() {
+            flush_para(&mut pb, &mut para);
+            i += 1;
+            continue;
+        }
+        let head = heading.captures(l).map(|c| c[1].to_string()).or_else(|| caps.is_match(l).then(|| l.to_string()));
+        if let Some(h) = head {
+            flush_para(&mut pb, &mut para);
+            flush_deflist(&mut pb, &mut deflist);
+            pb = pb.h(2, h.trim());
+            i += 1;
+            continue;
+        }
+        let opt = option
+            .captures(l)
+            .map(|c| (c[1].trim().to_string(), Some(c[3].to_string())))
+            .or_else(|| alone.captures(l).filter(|_| para.is_empty()).map(|c| (c[1].trim().to_string(), None)))
+            .or_else(|| {
+                command.captures(l).filter(|_| para.is_empty()).map(|c| (c[1].to_string(), Some(c[2].to_string())))
+            });
+        if let Some((names, what)) = opt {
+            flush_para(&mut pb, &mut para);
+            let indent = l.len() - l.trim_start().len();
+            let mut desc: Vec<String> = what.into_iter().collect();
+            while let Some(next) = lines.get(i + 1) {
+                let n_indent = next.len() - next.trim_start().len();
+                if next.trim().is_empty() || n_indent <= indent || next.trim_start().starts_with('-') {
+                    break;
+                }
+                desc.push(next.trim().to_string());
+                i += 1;
+            }
+            let key = vec![Run { text: names, style: Style { code: true, ..Default::default() }, link: None }];
+            let val_text = desc.join(" ");
+            let val_block = if val_text.is_empty() { None } else { Some(Block::Para(vec![Run::plain(val_text)])) };
+            deflist.push((key, val_block.into_iter().collect()));
+            i += 1;
+            continue;
+        }
+        flush_deflist(&mut pb, &mut deflist);
+        para.push(l.to_string());
+        i += 1;
+    }
+    flush_para(&mut pb, &mut para);
+    flush_deflist(&mut pb, &mut deflist);
+    pb.build()
+}
+
 /// A command's help, as a book of one page
 pub struct HelpSource {
     cmd: String,
     html: String,
+    text: String,
 }
 
 impl HelpSource {
@@ -178,13 +265,17 @@ impl HelpSource {
         let cmd = cmd.trim();
         let text = help_of(cmd)
             .ok_or_else(|| anyhow::anyhow!("{cmd}: no help (it isn't a command here, or it says nothing to --help)"))?;
-        Ok(HelpSource { cmd: cmd.to_string(), html: to_html(&text, cmd) })
+        let html = to_html(&text, cmd);
+        Ok(HelpSource { cmd: cmd.to_string(), html, text })
     }
 }
 
 impl Source for HelpSource {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
         (path == "index.html").then(|| self.html.clone().into_bytes())
+    }
+    fn page(&self, path: &str) -> Option<crate::model::Page> {
+        (path == "index.html").then(|| to_page(&self.text, &self.cmd))
     }
     fn key(&self) -> String {
         format!("{PREFIX}{}", self.cmd)

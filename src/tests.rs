@@ -2579,6 +2579,24 @@ fn g3_devdocs_index_pages() {
 }
 
 #[test]
+fn g3_cmdhelp_page() {
+    let fixture = "Usage: hello [OPTIONS] NAME\n\nSay hello to NAME.\n\nOptions:\n  -n, --count <N>   How often\n                    (at least once)\n  -q, --quiet       Say nothing\n\nEXAMPLES\n  $ hello -n 2 you\n";
+    let model = crate::cmdhelp::to_page(fixture, "hello");
+    let html = crate::cmdhelp::to_html(fixture, "hello");
+    let doc = scraper::Html::parse_document(&html);
+    let old = crate::formats::parse_page("index.html", &html, crate::formats::detect(&doc));
+    let text_lines = |page: &Page| {
+        lay(page, 100)
+            .lines
+            .iter()
+            .map(|l| l.text().trim().to_string())
+            .filter(|l| !l.is_empty() && !l.chars().all(|c| c == '━'))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(text_lines(&model), text_lines(&old), "model vs HTML round-trip differ");
+}
+
+#[test]
 fn the_outline_stays_where_the_mouse_scrolled_it() {
     use crossterm::event::{KeyModifiers, MouseEvent, MouseEventKind};
     let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
