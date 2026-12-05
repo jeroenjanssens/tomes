@@ -161,6 +161,8 @@ The colors are the style elements `highlight` and `highlight.note` (see
 Everything works with the keyboard, but the mouse works too: scroll with the
 wheel, click links, sections in the outline, headings (to fold), figures,
 and the `⧉ copy` and `▶ send` buttons. Drag to select lines and copy them.
+The text and the outline have scrollbars: drag them, or click the text's
+to jump. Drag the outline's edge to make it wider or narrower.
 `Space m` turns the mouse off, so your terminal selects text as usual (with
 the mouse on, hold Shift).
 

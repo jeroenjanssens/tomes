@@ -666,11 +666,12 @@ impl App {
         // Keep the item (all its lines) in view
         let first_row = lines.iter().position(|r| r.item == anchor).unwrap_or(0);
         let last_row = lines.iter().rposition(|r| r.item == anchor).unwrap_or(0);
-        // (only when it changed: what you scrolled to with the mouse stays
-        // until you read or pick something else)
+        // (only when something changed, and what you scrolled to yourself
+        // stays until you read or pick something else)
         let kept = (anchor, lines.len(), rows, focus);
-        if self.sidebar_kept != Some(kept) {
-            self.sidebar_kept = Some(kept);
+        let moved = self.sidebar_kept.map(|k| (k.0, k.3)) != Some((anchor, focus));
+        if self.sidebar_kept != Some(kept) && (moved || !self.sidebar_scrolled) {
+            self.sidebar_scrolled = false;
             let out_of_view = first_row < self.sidebar_scroll || last_row >= self.sidebar_scroll + rows;
             if out_of_view && !focus {
                 // Reading moved to a page out of view (a jump): it goes in the
@@ -684,7 +685,19 @@ impl App {
                 self.sidebar_scroll = last_row + 1 - rows;
             }
         }
+        self.sidebar_kept = Some(kept);
         self.sidebar_scroll = self.sidebar_scroll.min(lines.len().saturating_sub(rows.min(lines.len())));
+        // A scrollbar on the border, when the outline doesn't fit (as the
+        // text's)
+        if let Some((top, len)) = self.sidebar_thumb() {
+            let st = bg.patch(TStyle::default().fg(self.theme.accent()));
+            for y in top..top + len {
+                if let Some(c) = buf.cell_mut((s.x + s.width - 1, y)) {
+                    c.set_symbol("┃");
+                    c.set_style(st);
+                }
+            }
+        }
         for (row, line) in lines.iter().skip(self.sidebar_scroll).take(rows).enumerate() {
             let i = line.item;
             let it = &self.sidebar_items[i];

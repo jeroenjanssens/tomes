@@ -1956,3 +1956,48 @@ fn the_outline_stays_where_the_mouse_scrolled_it() {
     let row = rows.iter().position(|&i| i == current).unwrap();
     assert!(row >= app.sidebar_scroll && row < app.sidebar_scroll + 11, "chapter 10 is in view");
 }
+
+#[test]
+fn the_outline_has_a_scrollbar() {
+    use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+    app.build_sidebar();
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(120, 12)).unwrap();
+    term.draw(|f| app.draw(f)).unwrap();
+    let s = app.geo.sidebar.unwrap();
+    let border = s.x + s.width - 1;
+    let (top, len) = app.sidebar_thumb().expect("the outline is longer than it has room for");
+    // The thumb is on the border
+    assert_eq!(term.backend().buffer()[(border, top)].symbol(), "┃");
+    assert_eq!(term.backend().buffer()[(border, top + len)].symbol(), "│");
+    let mouse =
+        |kind, row| crate::app::Msg::Mouse(MouseEvent { kind, column: border, row, modifiers: KeyModifiers::NONE });
+    // Drag it to the bottom: the end of the outline
+    app.on_msg(mouse(MouseEventKind::Down(MouseButton::Left), top));
+    app.on_msg(mouse(MouseEventKind::Drag(MouseButton::Left), 11));
+    app.on_msg(mouse(MouseEventKind::Up(MouseButton::Left), 11));
+    term.draw(|f| app.draw(f)).unwrap();
+    let rows = s.height as usize - 1;
+    assert_eq!(app.sidebar_scroll, app.sidebar_rows.len() - rows);
+    let (top, len) = app.sidebar_thumb().unwrap();
+    assert_eq!(top + len, s.y + s.height, "the thumb is at the bottom");
+    // A taller window: it stays (until you read somewhere else)
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(120, 14)).unwrap();
+    term.draw(|f| app.draw(f)).unwrap();
+    let rows = app.geo.sidebar.unwrap().height as usize - 1;
+    assert_eq!(app.sidebar_scroll, app.sidebar_rows.len() - rows, "at the end still");
+    // The border away from the thumb still changes the outline's width
+    let width = app.sidebar_width;
+    let (top, _) = app.sidebar_thumb().unwrap();
+    let row = if top > 2 { 1 } else { 12 };
+    app.on_msg(mouse(MouseEventKind::Down(MouseButton::Left), row));
+    app.on_msg(crate::app::Msg::Mouse(MouseEvent {
+        kind: MouseEventKind::Drag(MouseButton::Left),
+        column: border + 6,
+        row,
+        modifiers: KeyModifiers::NONE,
+    }));
+    // (as wide as up to where the mouse is)
+    assert_ne!(app.sidebar_width, width);
+    assert_eq!(app.sidebar_width, border + 6);
+}

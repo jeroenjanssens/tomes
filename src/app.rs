@@ -279,6 +279,9 @@ pub struct App {
     /// when that changes does it scroll to the item again, so scrolling it
     /// with the mouse stays.
     pub sidebar_kept: Option<(usize, usize, usize, bool)>,
+    /// You scrolled the outline (wheel, scrollbar): it stays there until the
+    /// item you're on changes, also when the window does
+    pub sidebar_scrolled: bool,
     pub sidebar_items: Vec<SidebarItem>,
     /// Which item each row of the outline shows (long titles can wrap)
     pub sidebar_rows: Vec<usize>,
@@ -348,10 +351,16 @@ pub struct Startup {
 
 #[derive(Clone, Copy, Debug)]
 pub enum Drag {
-    Select { anchor: usize },
+    Select {
+        anchor: usize,
+    },
     SidebarBorder,
     TermBorder,
     Scrollbar,
+    /// The outline's scrollbar, held this many rows below the thumb's top
+    SidebarThumb {
+        grab: u16,
+    },
 }
 
 const HINT_CHARS: &str = "asdfghjklqwertyuiopzxcvbnm";
@@ -448,6 +457,7 @@ impl App {
             sidebar_sel: 0,
             sidebar_scroll: 0,
             sidebar_kept: None,
+            sidebar_scrolled: false,
             sidebar_items: Vec::new(),
             sidebar_rows: Vec::new(),
             sidebar_wrap,
@@ -3223,6 +3233,7 @@ impl App {
         self.top = 0;
         self.cursor = 0;
         self.hscroll.clear();
+        self.sidebar_kept = None;
         self.total_pages_loaded = 0;
         self.needs_clear = true;
         self.book.load_all(self.tx.clone(), move |p| Msg::Page(gen, p));
@@ -3424,7 +3435,6 @@ impl App {
             });
         }
         self.sidebar_items = items;
-        self.sidebar_kept = None;
         if self.focus != Focus::Sidebar {
             self.sidebar_sel = self.sidebar_current();
         }
@@ -4915,6 +4925,7 @@ impl App {
                             }
                         }
                         Drag::Scrollbar => self.scrollbar_jump(y),
+                        Drag::SidebarThumb { grab } => self.sidebar_thumb_to(y.saturating_sub(grab)),
                         Drag::Select { anchor } => {
                             if y < self.geo.text.y {
                                 self.scroll_by(-1);
@@ -4973,17 +4984,28 @@ impl App {
             }
         }
         if let Some(s) = self.geo.sidebar {
-            if x == s.x + s.width - 1
-                && matches!(m.kind, MouseEventKind::Down(MouseButton::Left))
-                && !self.geo.sidebar_overlay
-            {
-                self.drag = Some(Drag::SidebarBorder);
-                return;
+            // The border: its scrollbar's thumb scrolls the outline, the
+            // rest of it changes the outline's width
+            if x == s.x + s.width - 1 && matches!(m.kind, MouseEventKind::Down(MouseButton::Left)) {
+                if let Some((top, _)) = self.sidebar_thumb().filter(|&(top, len)| y >= top && y < top + len) {
+                    self.drag = Some(Drag::SidebarThumb { grab: y - top });
+                    return;
+                }
+                if !self.geo.sidebar_overlay {
+                    self.drag = Some(Drag::SidebarBorder);
+                    return;
+                }
             }
             if inside(Some(s)) {
                 match m.kind {
-                    MouseEventKind::ScrollDown => self.sidebar_scroll += 3,
-                    MouseEventKind::ScrollUp => self.sidebar_scroll = self.sidebar_scroll.saturating_sub(3),
+                    MouseEventKind::ScrollDown => {
+                        self.sidebar_scroll += 3;
+                        self.sidebar_scrolled = true;
+                    }
+                    MouseEventKind::ScrollUp => {
+                        self.sidebar_scroll = self.sidebar_scroll.saturating_sub(3);
+                        self.sidebar_scrolled = true;
+                    }
                     MouseEventKind::Down(MouseButton::Left) => {
                         let row = (y - s.y) as usize;
                         if row >= 1 {
@@ -5110,6 +5132,30 @@ impl App {
             }
             _ => {}
         }
+    }
+
+    /// The outline's scrollbar thumb (on its border), when the outline is
+    /// longer than it has room for: (first row on the screen, rows)
+    pub fn sidebar_thumb(&self) -> Option<(u16, u16)> {
+        let s = self.geo.sidebar?;
+        let (n, h) = (self.sidebar_rows.len(), s.height.saturating_sub(1) as usize);
+        if n <= h || h == 0 {
+            return None;
+        }
+        let thumb = ((h * h) / n).max(1);
+        let scroll = self.sidebar_scroll.min(n - h);
+        let pos = ((scroll as f32 / (n - h) as f32) * (h - thumb) as f32).round() as usize;
+        Some((s.y + 1 + pos as u16, thumb as u16))
+    }
+
+    /// Drag the outline's thumb so its top is at `top` (a screen row)
+    fn sidebar_thumb_to(&mut self, top: u16) {
+        let (Some(s), Some((_, thumb))) = (self.geo.sidebar, self.sidebar_thumb()) else { return };
+        let (n, h) = (self.sidebar_rows.len(), s.height.saturating_sub(1) as usize);
+        let room = h.saturating_sub(thumb as usize).max(1);
+        let pos = (top.saturating_sub(s.y + 1) as usize).min(room);
+        self.sidebar_scroll = ((pos as f32 / room as f32) * (n - h) as f32).round() as usize;
+        self.sidebar_scrolled = true;
     }
 
     fn scrollbar_jump(&mut self, y: u16) {

@@ -8,6 +8,9 @@
   way, and the reader keeps responding meanwhile.
 - `start = "library"` in the configuration: `tomes` without a book shows
   the library, instead of the book you read last.
+- The outline has a scrollbar, on its edge, when it's longer than the
+  screen: drag it to scroll the outline (drag the edge elsewhere to change
+  its width, as before).
 - Scrolling the outline with the mouse no longer jumps back to the
   chapter you're reading (on a Hacker News story, you couldn't get to the
   comments below it).
