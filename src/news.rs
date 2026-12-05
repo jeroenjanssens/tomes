@@ -171,6 +171,7 @@ fn hn_story(h: &serde_json::Value) -> Option<Item> {
         date: s("created_at").and_then(|d| crate::feed::date(&d)),
         author: s("author"),
         html,
+        enclosures: Vec::new(),
     })
 }
 
@@ -207,6 +208,7 @@ pub fn lobsters_story(s: &serde_json::Value) -> Option<Item> {
         date: st("created_at").and_then(|d| crate::feed::date(&d)),
         author,
         html,
+        enclosures: Vec::new(),
     })
 }
 

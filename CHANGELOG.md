@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Enclosures**: an item's attached files (podcast episodes, videos, PDFs)
+  are shown at the bottom of its page as links with their type and size.
+  Enter opens them the same way any link opens — in the browser, or with
+  `mpv` for audio and video.
+
 - **Web search scopes**: `Ctrl-p` opens search at Wikipedia, arXiv,
   DevDocs, Hacker News, or Ebooks in addition to the local scopes.
   Prefixes `w:` `a:` `d:` `h:` `e:` jump straight there. `Space w` opens

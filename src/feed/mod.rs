@@ -22,6 +22,15 @@ const FRESH: Duration = Duration::from_secs(3600);
 /// The most items kept
 const KEEP: usize = 1000;
 
+/// A file attached to a feed item (podcast episode, video, PDF)
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+pub struct Enclosure {
+    pub url: String,
+    pub mime_type: Option<String>,
+    /// Bytes
+    pub size: Option<u64>,
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct Item {
     pub id: String,
@@ -32,6 +41,9 @@ pub struct Item {
     pub author: Option<String>,
     /// The feed's text of it (HTML)
     pub html: String,
+    /// Attached files (podcasts, videos, PDFs)
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub enclosures: Vec<Enclosure>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -105,7 +117,23 @@ fn rss(channel: roxmltree::Node) -> Option<Feed> {
             child_text(it, "guid").filter(|g| !g.is_empty()).or_else(|| link.clone()).unwrap_or_else(|| title.clone());
         let date = child_text(it, "pubDate").or_else(|| child_text(it, "date")).and_then(|d| date(&d));
         let author = child_text(it, "creator").or_else(|| child_text(it, "author")).filter(|a| !a.is_empty());
-        items.push(Item { id, title: plain(&title), link, date, author, html });
+        // RSS `<enclosure url="…" type="…" length="…"/>`
+        let enclosures: Vec<Enclosure> = it
+            .children()
+            .filter(|c| c.tag_name().name() == "enclosure")
+            .filter_map(|c| {
+                let url = c.attribute("url")?.to_string();
+                if url.is_empty() {
+                    return None;
+                }
+                Some(Enclosure {
+                    url,
+                    mime_type: c.attribute("type").map(String::from),
+                    size: c.attribute("length").and_then(|l| l.parse().ok()),
+                })
+            })
+            .collect();
+        items.push(Item { id, title: plain(&title), link, date, author, html, enclosures });
     }
     Some(Feed {
         title: child_text(chan, "title").map(|t| plain(&t)).unwrap_or_default(),
@@ -153,6 +181,22 @@ fn atom(feed: roxmltree::Node) -> Option<Feed> {
         let id =
             child_text(e, "id").filter(|i| !i.is_empty()).or_else(|| link.clone()).unwrap_or_else(|| title.clone());
         let date = child_text(e, "published").or_else(|| child_text(e, "updated")).and_then(|d| date(&d));
+        // Atom `<link rel="enclosure" href="…" type="…" length="…"/>`
+        let enclosures: Vec<Enclosure> = e
+            .children()
+            .filter(|c| c.tag_name().name() == "link" && c.attribute("rel") == Some("enclosure"))
+            .filter_map(|c| {
+                let url = c.attribute("href")?.to_string();
+                if url.is_empty() {
+                    return None;
+                }
+                Some(Enclosure {
+                    url,
+                    mime_type: c.attribute("type").map(String::from),
+                    size: c.attribute("length").and_then(|l| l.parse().ok()),
+                })
+            })
+            .collect();
         items.push(Item {
             id,
             title: plain(&title),
@@ -160,6 +204,7 @@ fn atom(feed: roxmltree::Node) -> Option<Feed> {
             date,
             author: name_of(e).or_else(|| feed_author.clone()),
             html,
+            enclosures,
         });
     }
     Some(Feed {
@@ -190,6 +235,26 @@ fn json(text: &str) -> Option<Feed> {
                 .or_else(|| s(it, "content_text").map(|t| as_html(&escape(&t))))
                 .or_else(|| s(it, "summary").map(|t| as_html(&escape(&t))))
                 .unwrap_or_default();
+            // JSON Feed `attachments`: [{"url":"…","mime_type":"…","size_in_bytes":N}]
+            let enclosures: Vec<Enclosure> = it
+                .get("attachments")
+                .and_then(|a| a.as_array())
+                .map(|arr| {
+                    arr.iter()
+                        .filter_map(|a| {
+                            let url = s(a, "url")?;
+                            if url.is_empty() {
+                                return None;
+                            }
+                            Some(Enclosure {
+                                url,
+                                mime_type: s(a, "mime_type"),
+                                size: a.get("size_in_bytes").and_then(|x| x.as_u64()),
+                            })
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
             Item {
                 id: s(it, "id").or_else(|| link.clone()).unwrap_or_default(),
                 title: s(it, "title").unwrap_or_default(),
@@ -197,6 +262,7 @@ fn json(text: &str) -> Option<Feed> {
                 date: s(it, "date_published").or_else(|| s(it, "date_modified")).and_then(|d| date(&d)),
                 author: author_of(it).or_else(|| author_of(&v)),
                 html,
+                enclosures,
             }
         })
         .collect();
@@ -695,6 +761,40 @@ impl Source for FeedSource {
             }
             return Some(Self::page(&it.title, &head, "", &body));
         }
+        if !it.enclosures.is_empty() {
+            body.push_str("<hr><ul>");
+            for enc in &it.enclosures {
+                let name = enc.url.split('/').next_back().unwrap_or(&enc.url);
+                let icon = match enc.mime_type.as_deref().unwrap_or("") {
+                    t if t.starts_with("audio/") => "▶",
+                    t if t.starts_with("video/") => "▶",
+                    _ => "⬇",
+                };
+                let kind = enc
+                    .mime_type
+                    .as_deref()
+                    .map(|t| format!(" · {}", t.split('/').next_back().unwrap_or(t)))
+                    .unwrap_or_default();
+                let size = enc
+                    .size
+                    .map(|n| {
+                        if n >= 1_000_000 {
+                            format!(" · {} MB", n / 1_000_000)
+                        } else if n >= 1_000 {
+                            format!(" · {} KB", n / 1_000)
+                        } else {
+                            format!(" · {n} B")
+                        }
+                    })
+                    .unwrap_or_default();
+                body.push_str(&format!(
+                    "<li>{icon} <a href=\"{}\">{}</a>{kind}{size}</li>",
+                    escape(&enc.url),
+                    escape(name)
+                ));
+            }
+            body.push_str("</ul>");
+        }
         if let Some(l) = &it.link {
             body.push_str(&format!(
                 "<hr><p><a href=\"../full/{}.html\">The full article</a> (<code>gf</code>) · <a href=\"{}\">on the web</a></p>",
@@ -926,6 +1026,63 @@ mod tests {
         assert!(!is_read(&id_a, ra, ra));
         // B visited → read
         assert!(is_read(&id_b, rb, &[]));
+    }
+
+    #[test]
+    fn enclosures_parsed_from_rss() {
+        let rss = br#"<?xml version="1.0"?>
+<rss version="2.0"><channel>
+  <title>Podcast</title>
+  <item>
+    <title>Episode 1</title>
+    <guid>ep1</guid>
+    <enclosure url="https://example.com/ep1.mp3" type="audio/mpeg" length="4200000"/>
+  </item>
+</channel></rss>"#;
+        let feed = parse(rss).unwrap();
+        assert_eq!(feed.items[0].enclosures.len(), 1);
+        let enc = &feed.items[0].enclosures[0];
+        assert_eq!(enc.url, "https://example.com/ep1.mp3");
+        assert_eq!(enc.mime_type.as_deref(), Some("audio/mpeg"));
+        assert_eq!(enc.size, Some(4_200_000));
+    }
+
+    #[test]
+    fn enclosures_parsed_from_atom() {
+        let atom = br#"<?xml version="1.0"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Show</title>
+  <entry>
+    <id>ep2</id>
+    <title>Episode 2</title>
+    <link rel="enclosure" href="https://example.com/ep2.ogg" type="audio/ogg" length="3100000"/>
+  </entry>
+</feed>"#;
+        let feed = parse(atom).unwrap();
+        assert_eq!(feed.items[0].enclosures.len(), 1);
+        let enc = &feed.items[0].enclosures[0];
+        assert_eq!(enc.url, "https://example.com/ep2.ogg");
+        assert_eq!(enc.mime_type.as_deref(), Some("audio/ogg"));
+        assert_eq!(enc.size, Some(3_100_000));
+    }
+
+    #[test]
+    fn enclosures_parsed_from_json_feed() {
+        let json = br#"{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Show",
+  "items": [{
+    "id": "ep3",
+    "title": "Episode 3",
+    "attachments": [{"url": "https://example.com/ep3.mp3", "mime_type": "audio/mpeg", "size_in_bytes": 5000000}]
+  }]
+}"#;
+        let feed = parse(json).unwrap();
+        assert_eq!(feed.items[0].enclosures.len(), 1);
+        let enc = &feed.items[0].enclosures[0];
+        assert_eq!(enc.url, "https://example.com/ep3.mp3");
+        assert_eq!(enc.mime_type.as_deref(), Some("audio/mpeg"));
+        assert_eq!(enc.size, Some(5_000_000));
     }
 
     #[test]

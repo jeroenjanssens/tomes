@@ -164,6 +164,7 @@ mod tests {
             date: Some("2024-01-01T00:00:00Z".to_string()),
             author: None,
             link: None,
+            enclosures: Vec::new(),
         };
         let src = UnreadSource {
             key: UNREAD_PREFIX.to_string(),

@@ -219,6 +219,11 @@ each item's feed name. Reading an item there marks it read in its own feed.
 `feeds:unread` opens it directly; `feeds:unread:TAG` shows only items from
 feeds tagged TAG.
 
+**Enclosures**: if an item has attached files (a podcast episode, a video,
+a PDF), they appear at the bottom of the item's page as links with their
+type and size. Enter on a link opens it, the same way any other link works
+in the reader (browser, `mpv` for audio and video).
+
 ## API docs
 
 The documentation of a language or a library, from
