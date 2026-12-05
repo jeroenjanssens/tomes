@@ -199,8 +199,16 @@ tags = ["news"]         # optional tags for filtering
 ```
 
 tomes fetches a feed again when it's more than an hour old; `gr` (or
-`:refresh`, or `tomes --refresh`) does it now. It keeps the items it has
-seen, also after they drop out of the feed.
+`:refresh`, or `tomes --refresh`) does it now. `gR` refreshes all your
+feeds at once (and the Feeds tab does so in the background when it opens).
+It keeps the items it has seen, also after they drop out of the feed.
+
+**Marking items**: `gu` marks the current item unread (useful after
+re-reading something you want to come back to); `gU` marks the whole feed
+read, or unread again if everything is already read; `ga` marks all feeds
+read. In the Feeds tab, `gU` on a selected feed does the same. `gh`
+toggles hiding read items in the feed (`H` in the Feeds tab); when on,
+the index only lists what you haven't read yet.
 
 ## API docs
 

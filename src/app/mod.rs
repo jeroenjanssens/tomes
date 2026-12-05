@@ -44,6 +44,8 @@ pub enum Msg {
     /// A far search scope returned results: (scope, query, hits).
     /// Dropped if the query no longer matches the picker's current input.
     Found(search_picker::Scope, String, Vec<PickItem>),
+    /// A feed was refreshed in the background (url); update the library tab
+    FeedRefreshed(String),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -589,6 +591,7 @@ mod books;
 mod colors;
 mod commands;
 mod copy;
+mod feeds;
 mod folding;
 mod geometry;
 mod hints;

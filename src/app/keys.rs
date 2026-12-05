@@ -755,6 +755,11 @@ impl App {
             Action::DocVersion => self.open_doc_version_picker(),
             Action::FullArticle => self.toggle_full_article(),
             Action::Refresh => self.refresh_book(),
+            Action::RefreshAllFeeds => self.refresh_all_feeds(),
+            Action::MarkUnread => self.mark_item_unread(),
+            Action::MarkFeedRead => self.mark_feed_read(),
+            Action::MarkAllFeedsRead => self.mark_all_feeds_read(),
+            Action::HideReadItems => self.toggle_hide_read(),
             Action::ToggleMouse => {
                 self.mouse = !self.mouse;
                 self.mouse_changed = true;

@@ -66,6 +66,11 @@ actions! {
     ManPage => "man-page", "The man page of a command on this line";
     ManPages => "man-pages", "Pick a man page";
     Refresh => "refresh", "Fetch the book (a feed, Hacker News, a book on the web) again now";
+    RefreshAllFeeds => "refresh-all-feeds", "Fetch all feeds again now (gR)";
+    MarkUnread => "mark-unread", "Mark this feed item unread (gu)";
+    MarkFeedRead => "mark-feed-read", "Mark the whole feed read, or unread if all are already read (gU)";
+    MarkAllFeedsRead => "mark-all-feeds-read", "Mark all feeds read (ga)";
+    HideReadItems => "hide-read-items", "Hide or show read items in this feed (gh)";
     FullArticle => "full-article", "A feed item's full article, from its page on the web (and back)";
     DocLookup => "doc-lookup", "Look up a word on this line in the API docs (DevDocs) that fit";
     DocVersion => "doc-version", "Pick a version of this API doc (g v)";
@@ -258,6 +263,11 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::DocVersion,
                 Action::FullArticle,
                 Action::Refresh,
+                Action::RefreshAllFeeds,
+                Action::MarkUnread,
+                Action::MarkFeedRead,
+                Action::MarkAllFeedsRead,
+                Action::HideReadItems,
             ],
         ),
         (
@@ -441,6 +451,11 @@ const VIM: &[(&str, Action)] = &[
     ("g v", Action::DocVersion),
     ("g f", Action::FullArticle),
     ("g r", Action::Refresh),
+    ("g R", Action::RefreshAllFeeds),
+    ("g u", Action::MarkUnread),
+    ("g U", Action::MarkFeedRead),
+    ("g a", Action::MarkAllFeedsRead),
+    ("g h", Action::HideReadItems),
     ("<leader> M", Action::ManPages),
     ("<leader> m", Action::ToggleMouse),
     ("<leader> i", Action::ToggleImages),

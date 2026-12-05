@@ -504,6 +504,8 @@ pub struct BookState {
     pub bookmarks: Vec<Bookmark>,
     /// Pages you've opened
     pub visited: Vec<String>,
+    /// Feed items explicitly marked unread (a page href: `items/{id}.html`)
+    pub unread_marked: Vec<String>,
     /// The book's title and where it came from (for the list of books)
     pub title: Option<String>,
     pub location: Option<String>,
@@ -568,6 +570,8 @@ pub struct State {
     pub light_scheme: Option<String>,
     /// The search scope from the last run, when `search_scope = "last"`
     pub last_scope: Option<String>,
+    /// Whether to hide read items in feeds (toggled with `g h` / `H`)
+    pub hide_read_feeds: bool,
 }
 
 impl State {

@@ -226,6 +226,14 @@ pub enum Outcome {
     FindAll,
     /// Search the ebook catalogs for these words
     SearchCatalogs(String),
+    /// Mark the selected feed read/unread; bool: also save-and-reload
+    MarkFeedRead(String),
+    /// Mark all feeds read
+    MarkAllFeedsRead,
+    /// Toggle hide-read-items for all feeds
+    ToggleHideRead,
+    /// Refresh all feeds
+    RefreshFeeds,
     Close,
     Quit,
 }
@@ -423,9 +431,13 @@ impl Library {
             feeds.push(it);
         }
         for f in &mut feeds {
-            let visited =
-                f.key.as_ref().and_then(|k| state.books.get(k)).map(|b| b.visited.clone()).unwrap_or_default();
-            f.progress = crate::feed::unread(&f.entry.url, &visited).map(|(n, all)| match n {
+            let (visited, unread_marked) = f
+                .key
+                .as_ref()
+                .and_then(|k| state.books.get(k))
+                .map(|b| (b.visited.clone(), b.unread_marked.clone()))
+                .unwrap_or_default();
+            f.progress = crate::feed::unread(&f.entry.url, &visited, &unread_marked).map(|(n, all)| match n {
                 0 if all > 0 => "all read".to_string(),
                 n => format!("{n} unread"),
             });
@@ -541,6 +553,20 @@ impl Library {
             cell: (1, 1),
             spots: Vec::new(),
             moved: false,
+        }
+    }
+
+    /// A feed was refreshed: update its progress in the Feeds tab
+    pub fn update_feed_progress(&mut self, url: &str, state: &State, current: &str) {
+        let key = format!("{}{url}", crate::feed::PREFIX);
+        if let Some(f) = self.feeds.iter_mut().find(|f| f.key.as_deref() == Some(&key)) {
+            let (visited, unread_marked) =
+                state.books.get(&key).map(|b| (b.visited.clone(), b.unread_marked.clone())).unwrap_or_default();
+            f.progress = crate::feed::unread(url, &visited, &unread_marked).map(|(n, all)| match n {
+                0 if all > 0 => "all read".to_string(),
+                n => format!("{n} unread"),
+            });
+            f.current = key == current;
         }
     }
 
@@ -893,6 +919,15 @@ impl Library {
                 self.moved = true;
             }
             KeyCode::Char('g') if g => self.selected = 0,
+            KeyCode::Char('U') if g && self.section == Section::Feeds => {
+                if let Some(it) = self.selected_item() {
+                    let key = it.key.clone().unwrap_or_default();
+                    return Outcome::MarkFeedRead(key);
+                }
+            }
+            KeyCode::Char('a') if g => return Outcome::MarkAllFeedsRead,
+            KeyCode::Char('R') if g => return Outcome::RefreshFeeds,
+            KeyCode::Char('H') if self.section == Section::Feeds => return Outcome::ToggleHideRead,
             KeyCode::Char('g') => self.pending_g = true,
             KeyCode::Home => self.selected = 0,
             KeyCode::Char('G') | KeyCode::End => self.move_by(isize::MAX / 2),

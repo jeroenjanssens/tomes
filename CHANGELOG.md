@@ -11,6 +11,13 @@
   typing; results are cached for one day. `Ctrl-s` toggles HN Newest /
   Best. `tomes search --in SCOPE QUERY` prints results on the terminal
   (title, location, and excerpt, tab-separated when piped).
+- **Read and unread for feeds**: `gu` marks the current item unread;
+  `gU` marks the whole feed read (or unread if everything is already
+  read); `ga` marks all feeds read. In the Feeds tab, `gU` on a feed
+  does the same. `gh` toggles hiding read items in the current feed
+  (also `H` in the Feeds tab). Read state is saved with the book's
+  state.
+
 - **Search with scopes**: `Ctrl-p` opens one search with a row of scopes
   at the top — Section, Page, Book, Library. `Ctrl-r` goes to the next
   scope; `Ctrl-e` to the previous. Tab and Shift-Tab switch scope when

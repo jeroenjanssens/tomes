@@ -942,8 +942,9 @@ fn run(profile: &Profile) -> Result<()> {
             }
             for (title, url) in feeds {
                 let key = format!("{}{url}", crate::feed::PREFIX);
-                let visited = state.books.get(&key).map(|b| b.visited.clone()).unwrap_or_default();
-                let unread = crate::feed::unread(&url, &visited)
+                let (visited, unread_marked) =
+                    state.books.get(&key).map(|b| (b.visited.clone(), b.unread_marked.clone())).unwrap_or_default();
+                let unread = crate::feed::unread(&url, &visited, &unread_marked)
                     .map(|(n, _)| format!("{n} unread"))
                     .unwrap_or_else(|| "not read yet".into());
                 say!("{title}\t{unread}\t{url}");
