@@ -183,8 +183,10 @@ tomes feeds --import subscriptions.opml
 
 Keep your feeds in your own `library.toml` (next to `config.toml`), and the
 library shows them under "Feeds", with how many items you haven't read.
-`tomes feeds --import` adds the feeds of an OPML file, which other feed
-readers export.
+`tomes feeds --import FILE.opml` adds the feeds of an OPML file, which
+other feed readers export. `tomes feeds --export FILE.opml` (or
+`--export -` for stdout) writes your feeds as OPML, with their tags as
+folders, so you can move them to another reader.
 
 ```toml
 [[feed]]

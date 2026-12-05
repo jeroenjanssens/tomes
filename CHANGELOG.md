@@ -11,6 +11,10 @@
   typing; results are cached for one day. `Ctrl-s` toggles HN Newest /
   Best. `tomes search --in SCOPE QUERY` prints results on the terminal
   (title, location, and excerpt, tab-separated when piped).
+- **OPML export**: `tomes feeds --export FILE.opml` (or `--export -` for
+  stdout) writes your feeds as an OPML file with their tags as folders,
+  for importing into another feed reader.
+
 - **Feed items in library search**: the Library scope (`Space /`) searches
   your feeds' archived items along with your books — no network access.
 

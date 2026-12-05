@@ -915,4 +915,29 @@ mod tests {
         // B visited → read
         assert!(is_read(&id_b, rb, &[]));
     }
+
+    #[test]
+    fn opml_export_round_trip() {
+        let feeds = vec![
+            OpmlEntry { title: "No tag".into(), url: "https://a.org/feed".into(), tags: vec![] },
+            OpmlEntry { title: "Tech <feed>".into(), url: "https://b.org/rss".into(), tags: vec!["Tech".into()] },
+            OpmlEntry { title: "Also Tech".into(), url: "https://c.org/atom".into(), tags: vec!["Tech".into()] },
+        ];
+        let opml = export_opml(&feeds);
+        assert!(opml.contains("<?xml"), "should start with XML declaration");
+        assert!(opml.contains("<opml version=\"2.0\">"), "should be OPML 2.0");
+        // No-tag feed is at top level
+        assert!(opml.contains("xmlUrl=\"https://a.org/feed\""), "no-tag feed at top level");
+        // Tagged feeds are inside a folder
+        assert!(opml.contains("<outline text=\"Tech\">"), "tagged feeds grouped in folder");
+        assert!(opml.contains("xmlUrl=\"https://b.org/rss\""), "first tagged feed present");
+        assert!(opml.contains("xmlUrl=\"https://c.org/atom\""), "second tagged feed present");
+        // XML special chars escaped
+        assert!(opml.contains("Tech &lt;feed&gt;"), "< and > escaped in title");
+        // Round-trip through the OPML parser
+        let parsed = opml_feeds(&opml);
+        assert_eq!(parsed.len(), 3, "all three feeds round-trip");
+        let tech_feeds: Vec<_> = parsed.iter().filter(|(_, _, tags)| tags.contains(&"Tech".to_string())).collect();
+        assert_eq!(tech_feeds.len(), 2, "two feeds tagged Tech");
+    }
 }
