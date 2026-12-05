@@ -254,6 +254,11 @@ pub enum Outcome {
     ToggleHideRead,
     /// Refresh all feeds
     RefreshFeeds,
+    /// Remove a feed from library.toml
+    DropFeed {
+        url: String,
+        title: String,
+    },
     Close,
     Quit,
 }
@@ -1039,6 +1044,15 @@ impl Library {
             KeyCode::Char('a') if g => return Outcome::MarkAllFeedsRead,
             KeyCode::Char('R') if g => return Outcome::RefreshFeeds,
             KeyCode::Char('H') if self.section == Section::Feeds => return Outcome::ToggleHideRead,
+            KeyCode::Char('d') if self.section == Section::Feeds => {
+                if let Some(it) = self.selected_item() {
+                    if it.entry.mine {
+                        let url = it.entry.url.clone();
+                        let title = it.entry.title.clone();
+                        return Outcome::DropFeed { url, title };
+                    }
+                }
+            }
             KeyCode::Char('g') => self.pending_g = true,
             KeyCode::Home => self.selected = 0,
             KeyCode::Char('G') | KeyCode::End => self.move_by(isize::MAX / 2),

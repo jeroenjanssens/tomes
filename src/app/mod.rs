@@ -282,6 +282,8 @@ pub struct App {
     pub pending_picker: Option<Picker>,
     /// The lines a note (`v`, then `n`) is for, while it's typed
     pub pending_note: Option<(usize, usize)>,
+    /// A feed found on the current page (`:subscribe` adds it)
+    pub pending_feed: Option<(String, String)>, // (url, title)
     /// Unified navigation history (books + library positions), capped at 100
     pub history: Vec<HistoryEntry>,
     /// Points at the current position in `history`; `history.len()` means
@@ -502,6 +504,7 @@ impl App {
             last_search_scope,
             pending_goto: None,
             pending_note: None,
+            pending_feed: None,
             pending_picker: None,
             history: Vec::new(),
             history_idx: 0,

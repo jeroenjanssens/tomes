@@ -188,6 +188,11 @@ other feed readers export. `tomes feeds --export FILE.opml` (or
 `--export -` for stdout) writes your feeds as OPML, with their tags as
 folders, so you can move them to another reader.
 
+When you open a web page that has a feed linked in its `<head>`, tomes shows
+a toast "This site has a feed · :subscribe adds it". `:subscribe` adds that
+feed to your `library.toml`; `:subscribe URL` subscribes to any feed by URL.
+`d` in the Feeds tab removes a feed you added (Hacker News and similar stay).
+
 ```toml
 [[feed]]
 title = "Julia Evans"

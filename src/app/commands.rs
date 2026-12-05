@@ -56,6 +56,7 @@ impl App {
             }
             "save" | "w" | "write" => self.save_page(arg),
             "settings" => self.save_settings(),
+            "subscribe" => self.subscribe_feed(arg),
             "note" => {
                 let (a, b) = self.pending_note.take().unwrap_or((self.cursor, self.cursor));
                 let note = arg.trim();
@@ -271,6 +272,37 @@ impl App {
         }
     }
 
+    /// Subscribe to a feed: add it to `library.toml`. With no arg, uses the
+    /// feed found on the current web page (if any).
+    pub(crate) fn subscribe_feed(&mut self, arg: &str) {
+        let (url, title) = if arg.is_empty() {
+            match self.pending_feed.clone() {
+                Some(pair) => pair,
+                None => {
+                    self.toast("No feed found on this page (open a web page with a feed first)");
+                    return;
+                }
+            }
+        } else {
+            // arg is a URL; fetch the title from the feed
+            (arg.to_string(), String::new())
+        };
+        let Some(list) = crate::library::user_path() else {
+            self.toast("Can't find your library.toml (is TOMES_HOME set?)");
+            return;
+        };
+        match crate::feed::subscribe_feed(&url, &title, &list) {
+            Ok(()) => {
+                self.pending_feed = None;
+                self.toast(format!("Subscribed · added to {}", list.display()));
+            }
+            Err(e) if e.to_string().contains("already") => {
+                self.toast(format!("Already subscribed to {url}"));
+            }
+            Err(e) => self.toast(format!("Can't subscribe: {e}")),
+        }
+    }
+
     /// Save the current page as Markdown. `arg` is an optional file path;
     /// default is the page title slugified, in the current directory.
     pub(crate) fn save_page(&mut self, arg: &str) {
@@ -350,6 +382,7 @@ const ALL_COMMANDS: &[&str] = &[
     "copy",
     "save",
     "settings",
+    "subscribe",
 ];
 
 /// Commands that require a service; filtered out when it's off

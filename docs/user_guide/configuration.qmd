@@ -128,6 +128,7 @@ only those lines and leaves the rest of the file as it is.
 | `:images` | Which image protocol tomes found |
 | `:info` | The book: its title, format, address, and how many pages are loaded |
 | `:save`, `:save FILE`, `:w` | Save the current page as Markdown |
+| `:subscribe`, `:subscribe URL` | Add the feed on this page (or any URL) to your feeds |
 | `:settings` | Write the style settings you changed to `config.toml` |
 | `:fold`, `:unfold`, `:bookmarks`, `:web`, `:q` | And more |
 

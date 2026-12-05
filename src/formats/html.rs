@@ -94,6 +94,25 @@ pub fn og_site_url(doc: &Html) -> Option<String> {
     })
 }
 
+/// The URL of an RSS, Atom, or JSON Feed linked from a page's `<head>`.
+/// Returns the absolute URL when `base_url` is given, or the raw href.
+pub fn site_feed_url(doc: &Html, base_url: Option<&str>) -> Option<String> {
+    // `<link rel="alternate" type="application/rss+xml" href="…">`
+    // `<link rel="alternate" type="application/atom+xml" href="…">`
+    // `<link rel="alternate" type="application/feed+json" href="…">`
+    // `<link rel="alternate" type="application/json" href="…">` (JSON Feed variant)
+    for link in doc.select(&sel("link[rel=\"alternate\"]")) {
+        let t = link.value().attr("type").unwrap_or("").to_lowercase();
+        if t.contains("rss") || t.contains("atom") || t.contains("feed+json") || t.contains("application/json") {
+            if let Some(href) = link.value().attr("href").filter(|h| !h.is_empty()) {
+                let url = if let Some(base) = base_url { crate::book::url_join(base, href) } else { href.to_string() };
+                return Some(url);
+            }
+        }
+    }
+    None
+}
+
 /// Where a page sends you with `<meta http-equiv="refresh" content="0; url=…">`
 pub fn redirect(doc: &Html) -> Option<String> {
     let m = doc

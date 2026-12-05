@@ -235,10 +235,18 @@ impl App {
         self.mark_visited();
         self.build_sidebar();
         self.state.save();
-        self.toast(match &self.book.info.note {
-            Some(note) => note.clone(),
-            None => format!("{} · Space o opens the library", self.book.info.title),
-        });
+        // Remember a feed found on this page so :subscribe can add it
+        if let Some(feed_url) = self.book.info.site_feed.clone() {
+            let feed_title = self.book.info.title.clone();
+            self.pending_feed = Some((feed_url.clone(), feed_title));
+            self.toast(format!("This site has a feed · :subscribe adds it · {} ", feed_url));
+        } else {
+            self.pending_feed = None;
+            self.toast(match &self.book.info.note {
+                Some(note) => note.clone(),
+                None => format!("{} · Space o opens the library", self.book.info.title),
+            });
+        }
         // Once per family per session: when reading an older version, show a toast
         {
             let key_ref = self.book.source.key();
@@ -436,6 +444,21 @@ impl App {
             Outcome::RefreshFeeds => {
                 self.mode = Mode::Library(lib);
                 self.refresh_all_feeds();
+            }
+            Outcome::DropFeed { url, title } => {
+                let list = crate::library::user_path();
+                match list.and_then(|p| crate::feed::remove_feed(&url, &p).ok().map(|_| p)) {
+                    Some(path) => {
+                        self.toast(format!("Removed {title} from {}", path.display()));
+                        // Rebuild the library page with the feed removed
+                        *lib = crate::libpage::Library::new(&self.state, self.book.source.key().as_str(), false);
+                        self.mode = Mode::Library(lib);
+                    }
+                    None => {
+                        self.toast(format!("Can't remove {title}: not in your library.toml"));
+                        self.mode = Mode::Library(lib);
+                    }
+                }
             }
             Outcome::RemoveDocFamily { family, versions } => {
                 // Show a confirm dialog with the sizes

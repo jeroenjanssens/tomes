@@ -455,11 +455,7 @@ fn exec_feed(cmd: &str) -> Option<Feed> {
     let mut parts = expanded.splitn(2, ' ');
     let prog = parts.next()?;
     let args: Vec<&str> = parts.next().map(|a| a.split_whitespace().collect()).unwrap_or_default();
-    let output = Command::new(prog)
-        .args(&args)
-        .output()
-        .ok()
-        .filter(|o| o.status.success())?;
+    let output = Command::new(prog).args(&args).output().ok().filter(|o| o.status.success())?;
     parse(&output.stdout)
 }
 
@@ -973,6 +969,85 @@ pub fn opml_feeds(text: &str) -> Vec<(String, String, Vec<String>)> {
             Some((title, url, tags))
         })
         .collect()
+}
+
+/// Add a single feed to `library.toml` by URL. Fetches the feed to read its
+/// title when `title` is empty. Returns an error if the feed is already there.
+pub fn subscribe_feed(url: &str, title: &str, list: &std::path::Path) -> anyhow::Result<()> {
+    let mut text = std::fs::read_to_string(list).unwrap_or_default();
+    let parsed = crate::library::parse(&text, "library.toml");
+    if parsed.books.iter().any(|b| b.url == url)
+        || text.contains(&format!("url = {}", toml::Value::String(url.to_string())))
+    {
+        anyhow::bail!("already subscribed");
+    }
+    // Fetch the feed title if not provided
+    let resolved_title: String = if !title.is_empty() {
+        title.to_string()
+    } else {
+        // Try to load a cached or fresh copy of the feed
+        match FeedSource::new(url, false, false) {
+            Ok(src) => src.feed.title.clone(),
+            Err(_) => url.to_string(),
+        }
+    };
+    if !text.is_empty() && !text.ends_with("\n\n") {
+        text.push_str(if text.ends_with('\n') { "\n" } else { "\n\n" });
+    }
+    text.push_str(&format!(
+        "[[feed]]\ntitle = {}\nurl = {}\n",
+        toml::Value::String(resolved_title),
+        toml::Value::String(url.to_string())
+    ));
+    if let Some(d) = list.parent() {
+        std::fs::create_dir_all(d)?;
+    }
+    std::fs::write(list, text)?;
+    Ok(())
+}
+
+/// Remove a feed from `library.toml` by URL. Removes the entire `[[feed]]`
+/// block for that URL, preserving the rest of the file.
+pub fn remove_feed(url: &str, list: &std::path::Path) -> anyhow::Result<()> {
+    let text = std::fs::read_to_string(list)?;
+    let url_toml = toml::Value::String(url.to_string()).to_string();
+    // Split into [[...]] sections; remove the [[feed]] section with this URL
+    let mut result = String::new();
+    let mut current_section = String::new();
+    let mut in_target = false;
+    let mut found = false;
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("[[") {
+            // Flush previous section
+            if !in_target {
+                result.push_str(&current_section);
+            } else {
+                found = true;
+            }
+            current_section = format!("{line}\n");
+            in_target = false;
+        } else {
+            current_section.push_str(line);
+            current_section.push('\n');
+            if trimmed.starts_with("url") && trimmed.contains(&url_toml) {
+                in_target = true;
+            }
+        }
+    }
+    // Flush the last section
+    if !in_target {
+        result.push_str(&current_section);
+    } else {
+        found = true;
+    }
+    if !found {
+        anyhow::bail!("feed {url} not found in {}", list.display());
+    }
+    // Trim trailing blank lines but keep one trailing newline
+    let result = result.trim_end().to_string() + "\n";
+    std::fs::write(list, result)?;
+    Ok(())
 }
 
 /// Add an OPML file's feeds to a `library.toml` (those that aren't in it

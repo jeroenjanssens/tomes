@@ -65,6 +65,9 @@ pub struct BookInfo {
     pub pages: Vec<String>,
     /// Something to tell the reader when the book opens
     pub note: Option<String>,
+    /// A feed on this site, found in `<link rel="alternate" type="...">`.
+    /// Filled in by `book.rs` after the format's `book_info`, not by formats.
+    pub site_feed: Option<String>,
 }
 
 /// A way books are made (Quarto, bookdown, …)

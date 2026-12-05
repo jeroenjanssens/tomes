@@ -78,6 +78,11 @@ impl Book {
             formats::detect(&doc)
         };
         let mut info = format.book_info(&doc, &start, source.as_ref());
+        // Detect a feed linked from this page (only for web pages, not EPUBs)
+        if !source.is_epub() && info.site_feed.is_none() {
+            let base = source.web_url(&start);
+            info.site_feed = formats::html::site_feed_url(&doc, base.as_deref());
+        }
         drop(doc);
         if let Some(to) = info.start.take().filter(|to| *to != start) {
             if let Some(h) = source.read(&to) {

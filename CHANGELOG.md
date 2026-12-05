@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Find and subscribe to feeds**: when you open a web page that has an RSS,
+  Atom, or JSON Feed link in its `<head>`, tomes shows a toast "This site has
+  a feed · :subscribe adds it". `:subscribe` adds that feed to your
+  `library.toml` with the feed's title; `:subscribe URL` subscribes to any
+  feed URL. `d` in the Feeds tab removes a feed from your `library.toml`
+  (only feeds you added yourself, not system ones like Hacker News).
+
 - **Save page as Markdown**: `:save` (or `:save FILE`, `:w`) writes the
   current page as Markdown to a file. The default file name is the page
   title slugified, in the current directory; tomes reports where it wrote
