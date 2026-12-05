@@ -181,15 +181,21 @@ impl App {
                             let row = row - 1 + self.outline.scroll_offset();
                             if let Some(i) = self.outline.item_at_row(row) {
                                 self.outline.select(i);
-                                if self.geo.sidebar_overlay {
-                                    // Overlay: click opens and closes
+                                self.focus = Focus::Sidebar;
+                                // Clicking on the fold indicator column (▸/▾):
+                                // guide is 2*depth chars starting at s.x; fold char follows.
+                                let d = self.outline.items[i].depth as u16;
+                                let fold_col = s.x + 2 * d;
+                                let has_children = !self.outline.items[i].children.is_empty();
+                                if has_children && x == fold_col {
+                                    // Click on ▸/▾: toggle the group
+                                    self.outline.toggle_node_open(i);
+                                } else if self.geo.sidebar_overlay {
+                                    // Overlay: click on title opens and returns focus
                                     self.sidebar_open(i);
                                     self.focus = Focus::Text;
-                                } else {
-                                    // Non-overlay: click gives the outline focus
-                                    // so the user can navigate with the keyboard
-                                    self.focus = Focus::Sidebar;
                                 }
+                                // Non-overlay: click gives focus (keyboard then navigates)
                             }
                         }
                     }

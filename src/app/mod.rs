@@ -245,6 +245,7 @@ pub enum CommentNav {
 
 #[derive(Clone, Debug)]
 pub struct SidebarItem {
+    /// Visual depth in the tree (number of ancestors)
     pub depth: u8,
     pub label: String,
     pub href: Option<String>,
@@ -255,6 +256,32 @@ pub struct SidebarItem {
     pub current: bool,
     /// True when this item is a discussion comment (not a chapter/section)
     pub is_comment: bool,
+    // ── tree structure ────────────────────────────────────────────────────
+    /// Index of the parent node in `Outline::items`, or `None` for a root node
+    pub parent: Option<usize>,
+    /// Indices of child nodes in `Outline::items`
+    pub children: Vec<usize>,
+    /// Whether this group is currently expanded (only meaningful when
+    /// `children` is non-empty)
+    pub open: bool,
+}
+
+impl SidebarItem {
+    /// A stable string key used to persist the user's open/close choice
+    /// for this node across sidebar rebuilds.
+    pub fn node_key(&self) -> String {
+        if self.is_comment {
+            format!("cmt:{}", self.anchor.as_deref().unwrap_or(&self.label))
+        } else if self.is_part {
+            format!("part:{}", self.label)
+        } else if let Some(anchor) = &self.anchor {
+            format!("sec:{}:{anchor}", self.href.as_deref().unwrap_or(""))
+        } else if let Some(href) = &self.href {
+            format!("ch:{href}")
+        } else {
+            format!("orphan:{}", self.label)
+        }
+    }
 }
 
 pub struct SearchState {

@@ -174,6 +174,7 @@ elements! {
     SidebarCurrentMarker => "sidebar.current_marker", Some(E::Sidebar), Outline, "The mark before the chapter you're in";
     SidebarSelected => "sidebar.selected", Some(E::Sidebar), Outline, "The selected line, with the outline focused";
     SidebarNumber => "sidebar.number", Some(E::HeadingNumber), Outline, "Chapter numbers in the outline";
+    SidebarGuide => "sidebar.guide", Some(E::Sidebar), Outline, "The tree guide lines (├─ └─ │) in the outline";
 
     CursorLine => "cursor_line", None, Around, "The line with the cursor";
     CursorLineCode => "cursor_line.code", Some(E::CursorLine), Around, "The cursor line in a code block";

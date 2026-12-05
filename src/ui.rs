@@ -625,8 +625,9 @@ impl App {
                 c.set_style(border);
             }
         }
+        // w: usable width inside the border (1 col left margin + content + right border)
         let w = s.width.saturating_sub(2);
-        // Title row: when filter is active, show the filter query instead
+        // Title row
         let title_text = if self.outline.filter.is_empty() {
             truncate(&self.book.info.title, w as usize - 1)
         } else {
@@ -639,14 +640,86 @@ impl App {
         let anchor = if focus { self.outline.selected() } else { current };
         let key = self.book.source.key();
         let visited = self.state.books.get(&key).map(|b| b.visited.clone()).unwrap_or_default();
-        let filter_lower = self.outline.filter.to_lowercase();
-        // Every item's lines: one (cut off), or as many as its title needs
+        let guide_st = bg.patch(theme.el(Element::SidebarGuide));
+
+        // Get the visible set for the current fold/filter state
+        let visible = self.outline.visible_items();
+
+        // Precompute: is each visible item the last visible sibling at its depth?
+        // Two items are siblings when they share the same parent (or both have no parent).
+        use std::collections::HashMap as HM;
+        let is_last_sibling: HM<usize, bool> = visible
+            .iter()
+            .enumerate()
+            .map(|(pos, &i)| {
+                let parent_i = self.outline.items[i].parent;
+                let depth_i = self.outline.items[i].depth;
+                let last = !visible[pos + 1..].iter().any(|&j| {
+                    let jt = &self.outline.items[j];
+                    jt.depth == depth_i && jt.parent == parent_i
+                });
+                (i, last)
+            })
+            .collect();
+
+        /// Walk the item's parent chain to find an ancestor at `target_depth`.
+        fn ancestor_at_depth(items: &[crate::app::SidebarItem], mut cur: usize, target_depth: u8) -> Option<usize> {
+            loop {
+                if items[cur].depth == target_depth {
+                    return Some(cur);
+                }
+                cur = items[cur].parent?;
+            }
+        }
+
+        /// Guide string for item `i` (depth D): 2*D chars.
+        /// For the first (main) line, also returns the fold char (1 char) + space.
+        /// For continuation lines, returns the same guide with spaces at the item level.
+        fn make_guide(
+            items: &[crate::app::SidebarItem],
+            is_last: &HM<usize, bool>,
+            i: usize,
+            first_line: bool,
+        ) -> (String, String) {
+            let d = items[i].depth as usize;
+            let mut guide = String::new();
+            for l in 0..d {
+                let target = (l + 1) as u8;
+                let anc = ancestor_at_depth(items, i, target).unwrap_or(i);
+                let last = is_last.get(&anc).copied().unwrap_or(true);
+                if l + 1 < d {
+                    // Vertical connector for ancestor
+                    guide.push_str(if last { "  " } else { "│ " });
+                } else {
+                    // Item's own connector
+                    if first_line {
+                        guide.push_str(if last { "└─" } else { "├─" });
+                    } else {
+                        // Continuation: blank at the item's column
+                        guide.push_str(if last { "  " } else { "│ " });
+                    }
+                }
+            }
+            // Fold char: ▸ (closed group), ▾ (open group), or space (leaf)
+            let fold = if items[i].children.is_empty() {
+                " ".to_string()
+            } else if items[i].open {
+                "▾".to_string()
+            } else {
+                // Show child count in label suffix for closed groups
+                "▸".to_string()
+            };
+            (guide, fold)
+        }
+
+        // Build the row list, respecting wrap
         struct Row {
             item: usize,
-            text: String,
+            guide: String, // guide chars (drawn with guide style)
+            fold: String,  // fold indicator (drawn with item style)
+            text: String,  // label portion
             first: bool,
         }
-        let mut lines: Vec<Row> = Vec::new();
         let marks = self.outline.marks;
         let read_of = |it: &crate::app::SidebarItem| {
             marks
@@ -654,33 +727,57 @@ impl App {
                 && !it.current
                 && it.href.as_ref().is_some_and(|h| visited.contains(h) && *h != self.page.href)
         };
-        for (i, it) in self.outline.items.iter().enumerate() {
-            // Skip items that don't match the active filter
-            if !filter_lower.is_empty() && (it.is_part || !it.label.to_lowercase().contains(&filter_lower)) {
-                continue;
-            }
-            let indent = it.depth as usize * 2;
-            let room = (w as usize).saturating_sub(indent + if read_of(it) { 4 } else { 2 }).max(4);
-            if self.outline.wrap && it.label.width() > room {
-                // The number stays as it is; the title wraps beside it
-                let n = leading_number_width(&it.label);
-                let (number, title) = it.label.split_at(n.min(it.label.len()));
-                let width = room.saturating_sub(n).max(4);
-                for (k, l) in wrap_words(title, width).into_iter().enumerate() {
-                    let text = if k == 0 { format!("{number}{l}") } else { l };
-                    lines.push(Row { item: i, text, first: k == 0 });
+        let mut lines: Vec<Row> = Vec::new();
+        for &i in &visible {
+            let it = &self.outline.items[i];
+            let d = it.depth as usize;
+            // guide prefix width = 2*d, fold+space = 2 → prefix before label = 2*d + 2
+            let prefix_w = 2 * d + 2;
+            let room = (w as usize).saturating_sub(prefix_w + if read_of(it) { 2 } else { 0 }).max(4);
+            // Build label (may include child count for closed groups)
+            let label = if !it.children.is_empty() && !it.open {
+                let n = it.children.len();
+                format!("{} {n}", it.label)
+            } else {
+                it.label.clone()
+            };
+            let (guide, fold) = make_guide(&self.outline.items, &is_last_sibling, i, true);
+            if self.outline.wrap && label.width() > room {
+                let n = leading_number_width(&label);
+                let (number, title) = label.split_at(n.min(label.len()));
+                let wrap_w = room.saturating_sub(n).max(4);
+                for (k, l) in wrap_words(title, wrap_w).into_iter().enumerate() {
+                    if k == 0 {
+                        lines.push(Row {
+                            item: i,
+                            guide: guide.clone(),
+                            fold: fold.clone(),
+                            text: format!("{number}{l}"),
+                            first: true,
+                        });
+                    } else {
+                        // Continuation: guide with blanks at item level, fold=space, number indent
+                        let (cont_guide, _) = make_guide(&self.outline.items, &is_last_sibling, i, false);
+                        let num_indent = " ".repeat(n);
+                        lines.push(Row {
+                            item: i,
+                            guide: cont_guide,
+                            fold: " ".to_string(),
+                            text: format!("{num_indent}{l}"),
+                            first: false,
+                        });
+                    }
                 }
             } else {
-                lines.push(Row { item: i, text: truncate(&it.label, room), first: true });
+                lines.push(Row { item: i, guide, fold, text: truncate(&label, room), first: true });
             }
         }
         self.outline.set_rows(lines.iter().map(|r| r.item).collect());
-        // Keep the item (all its lines) in view
+        // Keep the anchor item in view
         let first_row = lines.iter().position(|r| r.item == anchor).unwrap_or(0);
         let last_row = lines.iter().rposition(|r| r.item == anchor).unwrap_or(0);
         let scroll = self.outline.update_scroll(anchor, first_row, last_row, lines.len(), rows, focus);
-        // A scrollbar on the border, when the outline doesn't fit (as the
-        // text's)
+        // Scrollbar thumb
         if let Some((top, len)) = self.sidebar_thumb() {
             let st = bg.patch(TStyle::default().fg(self.theme.accent()));
             for y in top..top + len {
@@ -694,45 +791,58 @@ impl App {
             let i = line.item;
             let it = &self.outline.items[i];
             let y = s.y + 1 + row as u16;
-            let indent = it.depth as usize * 2;
+            // Determine item style
             let mut st = bg;
-            let mut marker = " ";
             if it.is_part {
                 st = st.patch(theme.el(Element::SidebarPart));
-            } else if it.depth == 0 && it.current {
-                st = st.patch(theme.el(Element::SidebarChapterCurrent));
-            } else if it.depth > 0 {
-                st = st.patch(theme.el(Element::SidebarSection));
-            } else {
-                st = st.patch(theme.el(Element::SidebarChapter));
-            }
-            // A page you've opened (not the one you're on)
-            let read = line.first && read_of(it);
-            if i == current {
-                if line.first {
-                    marker = theme.props(Element::SidebarCurrentMarker).mark.as_deref().unwrap_or("▸");
+            } else if it.current {
+                if it.depth == 0 {
+                    st = st.patch(theme.el(Element::SidebarChapterCurrent));
+                } else {
+                    st = bg.patch(theme.el(Element::SidebarSectionCurrent));
                 }
-                if it.depth > 0 {
+            } else if it.depth == 0 {
+                st = st.patch(theme.el(Element::SidebarChapter));
+            } else {
+                st = st.patch(theme.el(Element::SidebarSection));
+            }
+            // Scrollspy: the current item (tracked by the reader position) also gets current style
+            if i == current && !it.current {
+                if it.depth == 0 {
+                    st = st.patch(theme.el(Element::SidebarChapterCurrent));
+                } else {
                     st = bg.patch(theme.el(Element::SidebarSectionCurrent));
                 }
             }
             if focus && i == self.outline.selected() {
                 st = st.patch(theme.el(Element::SidebarSelected));
             }
-            // Wrapped lines line up with the title's first letter
-            let more = if line.first { 0 } else { leading_number_width(&it.label) };
-            let text = format!("{marker}{}{}{}", " ".repeat(indent), " ".repeat(more), line.text);
-            let text_w = text.width();
-            put(buf, s.x, y, w + 1, &text, st);
+            let read = line.first && read_of(it);
+            // Draw guide chars (in guide style), then fold+label (in item style).
+            // x0 = s.x: guide starts at the sidebar's left edge (like the old marker).
+            let guide_w = line.guide.width() as u16;
+            let fold_label = format!("{} {}", line.fold, line.text);
+            let fold_label_w = fold_label.width();
+            let x0 = s.x;
+            if guide_w > 0 {
+                put(buf, x0, y, guide_w, &line.guide, guide_st);
+            }
+            let label_x = x0 + guide_w;
+            let label_max = (w + 1).saturating_sub(guide_w); // +1 matches old w+1
+            put(buf, label_x, y, label_max, &fold_label, st);
+            let text_w = guide_w as usize + fold_label_w;
             if read {
-                // Chapters you've opened
                 let p = theme.props(Element::SidebarChapterRead);
                 let mark = p.mark.as_deref().unwrap_or("✓");
-                put(buf, s.x + text_w as u16 + 1, y, mark.width() as u16, mark, st.patch(theme.text_style(p)));
+                put(buf, x0 + text_w as u16 + 1, y, mark.width() as u16, mark, st.patch(theme.text_style(p)));
             }
+            // Fill the remainder of the selected row with the selection style
             if focus && i == self.outline.selected() {
-                let pad = (w as usize + 1).saturating_sub(text_w);
-                put(buf, s.x + text_w as u16, y, pad as u16, &" ".repeat(pad), st);
+                let total_w = w as usize + 1;
+                if total_w > text_w {
+                    let pad = total_w - text_w;
+                    put(buf, x0 + text_w as u16, y, pad as u16, &" ".repeat(pad), st);
+                }
             }
         }
     }

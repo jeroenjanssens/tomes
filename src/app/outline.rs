@@ -1,10 +1,12 @@
 //! The outline (sidebar): items, selection, filter, scroll, and comment cache.
 //!
 //! `Outline` owns all the sidebar state and provides methods for the scroll
-//! management, thumb calculation, and comment cache that would otherwise
-//! require three separate fields to coordinate. Fields that are only
-//! interesting to `sidebar.rs` or the outline itself are private; the ones
-//! that drawing and key handling read directly stay `pub`.
+//! management, thumb calculation, comment cache, and tree fold/unfold that
+//! would otherwise require many separate fields to coordinate.  Fields that
+//! are only interesting to `sidebar.rs` or the outline itself are private;
+//! the ones that drawing and key handling read directly stay `pub`.
+
+use std::collections::HashMap;
 
 use ratatui::layout::Rect;
 
@@ -16,8 +18,9 @@ pub struct Outline {
     // ----- public: read directly by drawing and key handling -----
     /// Width in columns (read by geometry.rs, written by mouse resize)
     pub width: u16,
-    /// All outline items for the current book and page (complex tree
-    /// navigation in keys.rs reads and filters this directly)
+    /// All outline items for the current book and page (the full tree, with
+    /// parent/children/open fields).  Drawing and key handling walk this
+    /// together with `visible_items()` to find the displayed set.
     pub items: Vec<SidebarItem>,
     /// Long titles wrap to multiple rows (toggled in keys.rs)
     pub wrap: bool,
@@ -50,6 +53,10 @@ pub struct Outline {
     /// You scrolled the outline manually (wheel, scrollbar): it stays there
     /// until the item you're on changes.
     scrolled: bool,
+    /// User-set open/close states keyed by `SidebarItem::node_key()`.  These
+    /// override the automatic "open the current branch" logic and persist
+    /// across sidebar rebuilds while the book is open.
+    user_open: HashMap<String, bool>,
 }
 
 impl Outline {
@@ -219,21 +226,127 @@ impl Outline {
         self.comment_cache.clear();
     }
 
+    // ------------------------------------------------- tree fold / open state
+
+    /// Toggle the open state of item `i`.  Records the new state in
+    /// `user_open` so it survives the next `build_sidebar` call.
+    pub fn toggle_node_open(&mut self, i: usize) {
+        if let Some(item) = self.items.get_mut(i) {
+            if item.children.is_empty() {
+                return;
+            }
+            item.open = !item.open;
+            let key = item.node_key();
+            let open = item.open;
+            self.user_open.insert(key, open);
+        }
+    }
+
+    /// Set item `i` to `open` and record in `user_open`.
+    pub fn set_node_open(&mut self, i: usize, open: bool) {
+        if let Some(item) = self.items.get_mut(i) {
+            if item.children.is_empty() {
+                return;
+            }
+            item.open = open;
+            let key = item.node_key();
+            self.user_open.insert(key, open);
+        }
+    }
+
+    /// Open or close every group.  Clears `user_open` (zM/zR start fresh).
+    pub fn set_all_open(&mut self, open: bool) {
+        self.user_open.clear();
+        for item in &mut self.items {
+            if !item.children.is_empty() {
+                item.open = open;
+            }
+        }
+    }
+
+    /// Apply `user_open` overrides after `items` has been rebuilt.  Called by
+    /// `sidebar.rs` at the end of `build_sidebar`.
+    pub fn apply_user_open(&mut self) {
+        let overrides: Vec<(String, bool)> = self.user_open.iter().map(|(k, v)| (k.clone(), *v)).collect();
+        for (key, open) in overrides {
+            for item in &mut self.items {
+                if item.node_key() == key && !item.children.is_empty() {
+                    item.open = open;
+                }
+            }
+        }
+    }
+
     // ------------------------------------------------- pure logic
 
-    /// Indices of outline items visible under the current filter (all if no
-    /// filter); part headers are excluded from filter results.
+    /// Indices of outline items visible in the tree with the current filter
+    /// applied.  Without a filter, only expanded branches are shown.  With a
+    /// filter, matching items are shown together with all their ancestors
+    /// (ancestors are shown open regardless of their fold state).
     pub fn visible_items(&self) -> Vec<usize> {
         if self.filter.is_empty() {
-            (0..self.items.len()).collect()
+            self.visible_in_tree()
         } else {
-            let filter = self.filter.to_lowercase();
-            self.items
-                .iter()
-                .enumerate()
-                .filter(|(_, it)| !it.is_part && it.label.to_lowercase().contains(&filter))
-                .map(|(i, _)| i)
-                .collect()
+            self.visible_filtered()
+        }
+    }
+
+    /// DFS walk of the tree, including only open branches.
+    fn visible_in_tree(&self) -> Vec<usize> {
+        let roots: Vec<usize> =
+            self.items.iter().enumerate().filter(|(_, it)| it.parent.is_none()).map(|(i, _)| i).collect();
+        let mut result = Vec::new();
+        self.collect_visible(&roots, &mut result);
+        result
+    }
+
+    fn collect_visible(&self, nodes: &[usize], result: &mut Vec<usize>) {
+        for &i in nodes {
+            result.push(i);
+            if self.items[i].open {
+                let children = self.items[i].children.clone();
+                self.collect_visible(&children, result);
+            }
+        }
+    }
+
+    /// DFS walk including only items that match the filter or are ancestors of
+    /// a matching item.
+    fn visible_filtered(&self) -> Vec<usize> {
+        use std::collections::HashSet;
+        let filter = self.filter.to_lowercase();
+        // Items that match (excluding parts, which aren't searched)
+        let matching: HashSet<usize> = self
+            .items
+            .iter()
+            .enumerate()
+            .filter(|(_, it)| !it.is_part && it.label.to_lowercase().contains(&filter))
+            .map(|(i, _)| i)
+            .collect();
+        // Include every ancestor of a matching item
+        let mut to_show: HashSet<usize> = matching.clone();
+        for &i in &matching {
+            let mut cur = i;
+            while let Some(p) = self.items[cur].parent {
+                to_show.insert(p);
+                cur = p;
+            }
+        }
+        let roots: Vec<usize> =
+            self.items.iter().enumerate().filter(|(_, it)| it.parent.is_none()).map(|(i, _)| i).collect();
+        let mut result = Vec::new();
+        self.collect_filtered(&roots, &to_show, &mut result);
+        result
+    }
+
+    fn collect_filtered(&self, nodes: &[usize], to_show: &std::collections::HashSet<usize>, result: &mut Vec<usize>) {
+        for &i in nodes {
+            if to_show.contains(&i) {
+                result.push(i);
+                // Always recurse into children when filtering (ancestors open automatically)
+                let children = self.items[i].children.clone();
+                self.collect_filtered(&children, to_show, result);
+            }
         }
     }
 
@@ -259,7 +372,8 @@ impl Outline {
 mod tests {
     use super::*;
 
-    fn item(label: &str, current: bool, heading_line: Option<usize>, href: Option<&str>) -> SidebarItem {
+    /// Minimal leaf node (no children, no parent)
+    fn leaf(label: &str, current: bool, heading_line: Option<usize>, href: Option<&str>) -> SidebarItem {
         SidebarItem {
             depth: 0,
             label: label.to_string(),
@@ -269,48 +383,256 @@ mod tests {
             is_part: false,
             current,
             is_comment: false,
+            parent: None,
+            children: vec![],
+            open: false,
         }
     }
 
+    // ------------------------------------------------- visible_items (no filter)
+
     #[test]
-    fn visible_items_no_filter() {
+    fn visible_items_no_filter_flat() {
+        // Two root items, both open=false (no children so open doesn't matter)
         let o =
-            Outline { items: vec![item("A", false, None, None), item("B", false, None, None)], ..Default::default() };
+            Outline { items: vec![leaf("A", false, None, None), leaf("B", false, None, None)], ..Default::default() };
         assert_eq!(o.visible_items(), vec![0, 1]);
     }
 
     #[test]
-    fn visible_items_with_filter() {
-        let o = Outline {
-            items: vec![item("scrubbing data", false, None, None), item("other", false, None, None)],
-            filter: "scrub".to_string(),
-            ..Default::default()
-        };
-        let v = o.visible_items();
-        assert_eq!(v, vec![0]);
+    fn visible_items_closed_group_hides_children() {
+        // Parent (index 0) is closed; child (index 1) should be hidden.
+        let items = vec![
+            SidebarItem {
+                depth: 0,
+                label: "parent".into(),
+                href: None,
+                anchor: None,
+                heading_line: None,
+                is_part: false,
+                current: false,
+                is_comment: false,
+                parent: None,
+                children: vec![1],
+                open: false,
+            },
+            SidebarItem {
+                depth: 1,
+                label: "child".into(),
+                href: None,
+                anchor: None,
+                heading_line: None,
+                is_part: false,
+                current: false,
+                is_comment: false,
+                parent: Some(0),
+                children: vec![],
+                open: false,
+            },
+        ];
+        let o = Outline { items, ..Default::default() };
+        assert_eq!(o.visible_items(), vec![0]); // child hidden
     }
+
+    #[test]
+    fn visible_items_open_group_shows_children() {
+        let items = vec![
+            SidebarItem {
+                depth: 0,
+                label: "parent".into(),
+                href: None,
+                anchor: None,
+                heading_line: None,
+                is_part: false,
+                current: false,
+                is_comment: false,
+                parent: None,
+                children: vec![1],
+                open: true, // open!
+            },
+            SidebarItem {
+                depth: 1,
+                label: "child".into(),
+                href: None,
+                anchor: None,
+                heading_line: None,
+                is_part: false,
+                current: false,
+                is_comment: false,
+                parent: Some(0),
+                children: vec![],
+                open: false,
+            },
+        ];
+        let o = Outline { items, ..Default::default() };
+        assert_eq!(o.visible_items(), vec![0, 1]);
+    }
+
+    // ------------------------------------------------- visible_items (filter)
+
+    #[test]
+    fn filter_shows_match_and_ancestor() {
+        // items: Part (0) → Chapter (1) → Section (2 "scrubbing")
+        let items = vec![
+            SidebarItem {
+                depth: 0,
+                label: "Part 1".into(),
+                href: None,
+                anchor: None,
+                heading_line: None,
+                is_part: true,
+                current: false,
+                is_comment: false,
+                parent: None,
+                children: vec![1],
+                open: false,
+            },
+            SidebarItem {
+                depth: 1,
+                label: "Chapter".into(),
+                href: Some("ch.html".into()),
+                anchor: None,
+                heading_line: None,
+                is_part: false,
+                current: false,
+                is_comment: false,
+                parent: Some(0),
+                children: vec![2],
+                open: false,
+            },
+            SidebarItem {
+                depth: 2,
+                label: "scrubbing data".into(),
+                href: Some("ch.html".into()),
+                anchor: None,
+                heading_line: Some(10),
+                is_part: false,
+                current: false,
+                is_comment: false,
+                parent: Some(1),
+                children: vec![],
+                open: false,
+            },
+        ];
+        let o = Outline { items, filter: "scrub".into(), ..Default::default() };
+        // Part (index 0) is an ancestor of the match, so it's shown too.
+        // Chapter (index 1) is an ancestor of the match, so it's shown.
+        assert_eq!(o.visible_items(), vec![0, 1, 2]);
+    }
+
+    #[test]
+    fn filter_excludes_non_matching_branch() {
+        let items = vec![
+            SidebarItem {
+                depth: 0,
+                label: "Chapter A".into(),
+                href: Some("a.html".into()),
+                anchor: None,
+                heading_line: None,
+                is_part: false,
+                current: false,
+                is_comment: false,
+                parent: None,
+                children: vec![],
+                open: false,
+            },
+            SidebarItem {
+                depth: 0,
+                label: "other".into(),
+                href: Some("b.html".into()),
+                anchor: None,
+                heading_line: None,
+                is_part: false,
+                current: false,
+                is_comment: false,
+                parent: None,
+                children: vec![],
+                open: false,
+            },
+        ];
+        let o = Outline { items, filter: "chapter".into(), ..Default::default() };
+        assert_eq!(o.visible_items(), vec![0]);
+    }
+
+    // ------------------------------------------------- tree fold
+
+    #[test]
+    fn toggle_node_open_flips_and_records() {
+        let items = vec![SidebarItem {
+            depth: 0,
+            label: "group".into(),
+            href: Some("g.html".into()),
+            anchor: None,
+            heading_line: None,
+            is_part: false,
+            current: false,
+            is_comment: false,
+            parent: None,
+            children: vec![1],
+            open: false,
+        }];
+        // Push a placeholder child so we can clone
+        let mut o = Outline { items, ..Default::default() };
+        o.items.push(leaf("child", false, None, Some("g.html")));
+        o.items[0].children = vec![1];
+        o.items[1].parent = Some(0);
+
+        o.toggle_node_open(0);
+        assert!(o.items[0].open);
+        assert_eq!(o.user_open.get("ch:g.html"), Some(&true));
+
+        o.toggle_node_open(0);
+        assert!(!o.items[0].open);
+        assert_eq!(o.user_open.get("ch:g.html"), Some(&false));
+    }
+
+    #[test]
+    fn set_all_open_clears_user_open() {
+        let mut items = vec![SidebarItem {
+            depth: 0,
+            label: "group".into(),
+            href: Some("g.html".into()),
+            anchor: None,
+            heading_line: None,
+            is_part: false,
+            current: false,
+            is_comment: false,
+            parent: None,
+            children: vec![1],
+            open: false,
+        }];
+        items.push(leaf("child", false, None, Some("g.html")));
+        let mut o = Outline { items, ..Default::default() };
+        o.user_open.insert("ch:g.html".into(), false);
+
+        o.set_all_open(true);
+        assert!(o.items[0].open);
+        assert!(o.user_open.is_empty(), "user_open should be cleared by set_all_open");
+    }
+
+    // ------------------------------------------------- current_item
 
     #[test]
     fn current_item_uses_heading_line() {
         let o = Outline {
             items: vec![
-                item("ch1", true, None, Some("p1")),
-                item("sec1", false, Some(5), Some("p1")),
-                item("sec2", false, Some(15), Some("p1")),
+                leaf("ch1", true, None, Some("p1")),
+                leaf("sec1", false, Some(5), Some("p1")),
+                leaf("sec2", false, Some(15), Some("p1")),
             ],
             ..Default::default()
         };
-        // cursor at line 10: sec1 heading (5) is in view, sec2 (15) is not
         assert_eq!(o.current_item("p1", 10, 10), 1);
-        // cursor at line 20: sec2 heading (15) is in view
         assert_eq!(o.current_item("p1", 20, 20), 2);
     }
 
     #[test]
     fn current_item_falls_back_to_current_flag() {
-        let o = Outline { items: vec![item("ch1", true, None, Some("p1"))], ..Default::default() };
+        let o = Outline { items: vec![leaf("ch1", true, None, Some("p1"))], ..Default::default() };
         assert_eq!(o.current_item("p1", 0, 0), 0);
     }
+
+    // ------------------------------------------------- scroll
 
     #[test]
     fn scroll_by_positive_increases() {
@@ -328,6 +650,8 @@ mod tests {
         assert_eq!(o.scroll_offset(), 0, "can't scroll past the top");
     }
 
+    // ------------------------------------------------- visibility
+
     #[test]
     fn toggle_visible_flips() {
         let mut o = Outline::new(true, 34, false, true);
@@ -341,14 +665,16 @@ mod tests {
     #[test]
     fn selected_and_select() {
         let mut o =
-            Outline { items: vec![item("a", false, None, None), item("b", false, None, None)], ..Default::default() };
+            Outline { items: vec![leaf("a", false, None, None), leaf("b", false, None, None)], ..Default::default() };
         o.select(1);
         assert_eq!(o.selected(), 1);
     }
 
+    // ------------------------------------------------- thumb
+
     #[test]
     fn thumb_none_when_fits() {
-        let o = Outline::default(); // no rows
+        let o = Outline::default();
         let r = Rect::new(0, 0, 36, 10);
         assert!(o.thumb(r).is_none());
     }
@@ -356,21 +682,85 @@ mod tests {
     #[test]
     fn thumb_some_when_longer() {
         let mut o = Outline::default();
-        o.set_rows(vec![0; 50]); // 50 items, only 9 visible rows
-        let r = Rect::new(0, 0, 36, 10); // height=10 → rows=9
-        let result = o.thumb(r);
-        assert!(result.is_some(), "thumb should be present");
+        o.set_rows(vec![0; 50]);
+        let r = Rect::new(0, 0, 36, 10);
+        assert!(o.thumb(r).is_some(), "thumb should be present");
     }
+
+    // ------------------------------------------------- comment cache
 
     #[test]
     fn comment_cache_round_trip() {
         let mut o = Outline::default();
         let id = Some("hn:1".to_string());
-        let items = vec![item("reply", false, None, None)];
+        let items = vec![leaf("reply", false, None, None)];
         o.set_comment_cache(id.clone(), items.clone());
         assert!(o.has_comment_cache(&id));
         assert_eq!(o.comment_cache().len(), 1);
         o.clear_comment();
         assert!(!o.has_comment_cache(&id));
+    }
+
+    // ------------------------------------------------- node_key
+
+    #[test]
+    fn node_key_chapter_vs_comment() {
+        let ch = SidebarItem {
+            depth: 0,
+            label: "chapter".into(),
+            href: Some("ch.html".into()),
+            anchor: None,
+            heading_line: None,
+            is_part: false,
+            current: false,
+            is_comment: false,
+            parent: None,
+            children: vec![],
+            open: false,
+        };
+        assert_eq!(ch.node_key(), "ch:ch.html");
+
+        let cmt = SidebarItem {
+            depth: 1,
+            label: "alice".into(),
+            href: Some("discussion.html".into()),
+            anchor: Some("cmt-42".into()),
+            heading_line: Some(5),
+            is_part: false,
+            current: false,
+            is_comment: true,
+            parent: None,
+            children: vec![],
+            open: false,
+        };
+        assert_eq!(cmt.node_key(), "cmt:cmt-42");
+    }
+
+    // ------------------------------------------------- apply_user_open
+
+    #[test]
+    fn apply_user_open_overrides_auto_state() {
+        // Build a group, auto-open = true; user_open says false.
+        let items = vec![SidebarItem {
+            depth: 0,
+            label: "group".into(),
+            href: Some("g.html".into()),
+            anchor: None,
+            heading_line: None,
+            is_part: false,
+            current: false,
+            is_comment: false,
+            parent: None,
+            children: vec![1],
+            open: true, // auto-open from branch
+        }];
+        let mut o = Outline { items, ..Default::default() };
+        o.items.push(leaf("child", false, None, Some("g.html")));
+        o.items[0].children = vec![1];
+        o.items[1].parent = Some(0);
+        o.user_open.insert("ch:g.html".into(), false); // user closed it
+
+        o.apply_user_open();
+        assert!(!o.items[0].open, "user_open=false should override auto-open=true");
     }
 }

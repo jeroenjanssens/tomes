@@ -266,7 +266,6 @@ impl App {
                 }
                 "enter" => {
                     self.outline.typing = false;
-                    // move selection to the first visible match if needed
                     let vis = self.sidebar_visible_items();
                     if !vis.contains(&self.outline.selected()) {
                         self.outline.select(vis.first().copied().unwrap_or(self.outline.selected()));
@@ -277,13 +276,13 @@ impl App {
                 }
                 _ => {}
             }
-            return true; // consume the key; char input already handled
+            return true;
         }
         let visible = self.sidebar_visible_items();
         let n = self.outline.items.len();
         match tok {
+            // ── movement ────────────────────────────────────────────────────
             "j" | "down" => {
-                // Move to next visible item
                 if let Some(pos) = visible.iter().position(|&i| i == self.outline.selected()) {
                     self.outline.select(visible.get(pos + 1).copied().unwrap_or(self.outline.selected()));
                 } else {
@@ -291,7 +290,6 @@ impl App {
                 }
             }
             "k" | "up" => {
-                // Move to previous visible item
                 if let Some(pos) = visible.iter().position(|&i| i == self.outline.selected()) {
                     self.outline.select(if pos > 0 { visible[pos - 1] } else { self.outline.selected() });
                 } else {
@@ -316,94 +314,66 @@ impl App {
                         .select(visible.get(pos.saturating_sub(10)).copied().unwrap_or(self.outline.selected()));
                 }
             }
-            "enter" | "l" | "right" | "o" => {
+
+            // ── open (l / →): expand closed group, or enter open group ──────
+            "l" | "right" => {
                 let i = self.outline.selected();
-                let is_comment = self.outline.items.get(i).is_some_and(|it| it.is_comment);
-                if is_comment && (tok == "l" || tok == "right") {
-                    // For comment items: l moves the selection to the first visible
-                    // child without navigating the text cursor.
-                    let visible = self.sidebar_visible_items();
-                    if let Some(pos) = visible.iter().position(|&vi| vi == i) {
-                        let next_deeper = visible[pos + 1..]
-                            .iter()
-                            .find(|&&vi| {
-                                self.outline
-                                    .items
-                                    .get(vi)
-                                    .is_some_and(|x| x.is_comment && x.depth > self.outline.items[i].depth)
-                            })
-                            .copied();
-                        if let Some(child) = next_deeper {
+                let has_children = self.outline.items.get(i).is_some_and(|it| !it.children.is_empty());
+                let is_open = self.outline.items.get(i).is_some_and(|it| it.open);
+                if has_children && !is_open {
+                    // Closed group: open it
+                    self.outline.set_node_open(i, true);
+                } else if has_children && is_open {
+                    // Open group: move into first child
+                    let vis2 = self.sidebar_visible_items();
+                    if let Some(pos) = vis2.iter().position(|&v| v == i) {
+                        if let Some(&child) = vis2.get(pos + 1) {
                             self.outline.select(child);
                         }
-                        // If no children visible, the branch is collapsed: unfold it
-                        // by navigating (which makes the outline show its children)
-                        else if let Some(it) = self.outline.items.get(i).cloned() {
-                            if let Some(l) = it.heading_line {
-                                if let Some(anchor) = &it.anchor {
-                                    self.fold_comment_id(anchor, Some(false));
-                                    self.cursor = l;
-                                    self.clamp();
-                                }
-                            }
-                        }
                     }
                 } else {
+                    // Leaf: navigate to the item (like Enter)
                     self.sidebar_open(i);
-                    if tok == "enter" || tok == "o" {
-                        self.outline.filter.clear();
-                        self.outline.typing = false;
-                        self.focus = Focus::Text;
-                        if self.geo.sidebar_overlay {
-                            self.outline.show();
-                        }
-                    }
                 }
             }
+
+            // ── close (h / ←): collapse open group, or move to parent ───────
             "h" | "left" => {
                 let i = self.outline.selected();
-                let is_comment = self.outline.items.get(i).is_some_and(|it| it.is_comment);
-                if is_comment {
-                    // h: fold the current comment and move to its parent in the outline
-                    if let Some(it) = self.outline.items.get(i).cloned() {
-                        if let Some(anchor) = &it.anchor {
-                            if it.depth > 0 {
-                                // fold this comment and move up to parent
-                                self.fold_comment_id(anchor, Some(true));
-                                let visible = self.sidebar_visible_items();
-                                if let Some(pos) = visible.iter().position(|&vi| vi == i) {
-                                    if pos > 0 {
-                                        self.outline.select(visible[pos - 1]);
-                                        // Find the parent by depth
-                                        let parent_depth = it.depth.saturating_sub(1);
-                                        for &vi in visible[..pos].iter().rev() {
-                                            if self.outline.items.get(vi).is_some_and(|x| x.depth == parent_depth) {
-                                                self.outline.select(vi);
-                                                break;
-                                            }
-                                        }
-                                    }
-                                }
-                            } else {
-                                // Top-level: fold without moving
-                                self.fold_comment_id(anchor, Some(true));
-                            }
-                        }
-                    }
+                let has_children = self.outline.items.get(i).is_some_and(|it| !it.children.is_empty());
+                let is_open = self.outline.items.get(i).is_some_and(|it| it.open);
+                if has_children && is_open {
+                    // Open group: close it
+                    self.outline.set_node_open(i, false);
                 } else {
-                    // Go to the chapter of this item
-                    if let Some(it) = self.outline.items.get(i) {
-                        if it.depth > 0 {
-                            if let Some(p) = self.outline.items[..i].iter().rposition(|x| x.depth == 0) {
-                                self.outline.select(p);
-                            }
-                        }
+                    // Already closed or leaf: move to parent
+                    if let Some(parent) = self.outline.items.get(i).and_then(|it| it.parent) {
+                        self.outline.select(parent);
                     }
                 }
             }
+
+            // ── Enter / o: navigate to item ──────────────────────────────────
+            "enter" | "o" => {
+                let i = self.outline.selected();
+                self.sidebar_open(i);
+                self.outline.filter.clear();
+                self.outline.typing = false;
+                self.focus = Focus::Text;
+                if self.geo.sidebar_overlay {
+                    self.outline.show();
+                }
+            }
+
+            // ── za / space: toggle fold of the current item ──────────────────
+            // (also folds the section heading in the text when it's a section)
             "za" | "space" => {
-                if let Some(it) = self.outline.items.get(self.outline.selected()).cloned() {
-                    if it.is_comment {
+                let i = self.outline.selected();
+                if let Some(it) = self.outline.items.get(i).cloned() {
+                    if !it.children.is_empty() {
+                        // Toggle the outline tree group
+                        self.outline.toggle_node_open(i);
+                    } else if it.is_comment {
                         if let Some(anchor) = &it.anchor {
                             self.fold_comment_id(anchor, None);
                         }
@@ -414,11 +384,15 @@ impl App {
                     }
                 }
             }
+
+            // ── filter ───────────────────────────────────────────────────────
             "/" => {
                 self.outline.typing = true;
                 self.outline.filter.clear();
                 self.outline.select(visible.first().copied().unwrap_or(0));
             }
+
+            // ── exit ─────────────────────────────────────────────────────────
             "esc" | "tab" | "q" => {
                 self.outline.filter.clear();
                 self.outline.typing = false;

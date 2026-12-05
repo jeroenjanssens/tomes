@@ -335,6 +335,9 @@ reverse = true
 show = true
 format = "{n}  "
 
+[style.sidebar.guide]
+dim = true
+
 # ── Around the text ─────────────────────────────────────────────────────
 
 [style.cursor_line]

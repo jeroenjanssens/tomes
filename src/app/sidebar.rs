@@ -3,35 +3,77 @@ use super::*;
 impl App {
     // ---------------------------------------------------------------- sidebar
 
+    /// (Re)build `self.outline.items` as a tree.
+    ///
+    /// Structure:
+    /// - Parts (is_part=true) are root nodes that own the chapters beneath them.
+    /// - Chapters with c.depth=0 are children of the most recent part, or root
+    ///   nodes when there is no part above them.
+    /// - Chapters with c.depth>0 are children of the nearest preceding chapter
+    ///   with c.depth−1 (mdBook nested chapters).
+    /// - For the current page (and pages with a single entry), section headings
+    ///   become children of their chapter node.
+    /// - Comments become children of the chapter node of the current page.
+    /// - A page that is not in the book's chapter list is added as an orphan
+    ///   root node with its section headings as children.
+    ///
+    /// Open state: groups on the path from root to the current page are opened
+    /// by default; `Outline::apply_user_open` then applies any user overrides.
     pub fn build_sidebar(&mut self) {
-        let mut items = Vec::new();
-        // How many entries each page has, and the pages with an item so far
-        // (counted once: man pages have 29,000 entries)
+        let mut items: Vec<SidebarItem> = Vec::new();
+
+        // ── 1. Count entries per page and track which pages we've seen ──────
         let mut per_page: HashMap<&str, usize> = HashMap::new();
         for e in self.book.entries() {
             *per_page.entry(e.href.as_str()).or_default() += 1;
         }
         let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
         let np = self.theme.props(crate::style::Element::SidebarNumber);
-        // A discussion's comments go right after its story's entry: where,
-        // and the page (added after the loop, which borrows the book)
+
+        // ── 2. Build flat list with parent indices ───────────────────────────
+        // last_part_idx: the index of the most recently pushed part header.
+        let mut last_part_idx: Option<usize> = None;
+        // depth_stack[d] = last item pushed at visual tree-depth d.
+        // depth 0 = directly under a part (or root when no parts).
+        let mut depth_stack: Vec<Option<usize>> = vec![None; 16];
+
+        // Where to splice comment items (index, href)
         let mut comments_at: Option<(usize, String)> = None;
+
         for c in &self.book.info.chapters {
             if c.is_part {
+                let i = items.len();
                 items.push(SidebarItem {
-                    anchor: None,
                     depth: 0,
                     label: c.title.clone(),
                     href: None,
+                    anchor: None,
                     heading_line: None,
                     is_part: true,
                     is_comment: false,
                     current: false,
+                    parent: None,
+                    children: vec![],
+                    open: false,
                 });
+                last_part_idx = Some(i);
+                // Reset the depth stack; children of this part start at depth 1
+                depth_stack.iter_mut().for_each(|x| *x = None);
+                depth_stack[0] = Some(i); // depth-0 TOC items → child of part at visual depth 1
                 continue;
             }
-            // Several entries on this page: the first is the current one, the
-            // others are marked by where the cursor is (like sections)
+
+            // Visual tree depth: shift by 1 when under a part
+            let tree_depth: u8 = if last_part_idx.is_some() { c.depth + 1 } else { c.depth };
+
+            // Parent: the depth_stack entry for tree_depth−1
+            let parent: Option<usize> = if tree_depth == 0 {
+                None
+            } else {
+                // For depth 1 items directly under a part we stored the part at depth_stack[0]
+                depth_stack.get(tree_depth as usize - 1).copied().flatten()
+            };
+
             let on_page = per_page.get(c.href.as_str()).copied().unwrap_or(0);
             let first_on_page = seen.insert(c.href.clone());
             let current = c.href == self.page.href && first_on_page;
@@ -39,112 +81,246 @@ impl App {
                 Some(a) if c.href == self.page.href => self.layout.anchors.get(a).copied(),
                 _ => None,
             };
-            let indent = "  ".repeat(c.depth as usize);
-            let show = match np.show.unwrap_or(crate::style::Show::Yes) {
+
+            let show_number = match np.show.unwrap_or(crate::style::Show::Yes) {
                 crate::style::Show::Yes => true,
                 crate::style::Show::No => false,
                 crate::style::Show::Chapters => c.depth == 0,
             };
             let label = match &c.number {
-                Some(n) if show => {
+                Some(n) if show_number => {
                     let f = np.format.as_deref().unwrap_or("{n}  ");
                     let num = f
                         .replace("{n}", n)
                         .replace("{last}", n.rsplit('.').next().unwrap_or(n))
                         .replace("{chapter}", n.split('.').next().unwrap_or(n));
-                    format!("{indent}{num}{}", c.title)
+                    format!("{num}{}", c.title)
                 }
-                _ => format!("{indent}{}", c.title),
+                _ => c.title.clone(),
             };
+
+            let i = items.len();
             items.push(SidebarItem {
-                anchor: c.anchor.clone(),
-                depth: 0,
+                depth: tree_depth,
                 label,
                 href: Some(c.href.clone()),
+                anchor: c.anchor.clone(),
                 heading_line,
                 is_part: false,
                 is_comment: false,
                 current,
+                parent,
+                children: vec![],
+                open: false,
             });
+
+            // Update the depth stack
+            if (tree_depth as usize) < depth_stack.len() {
+                depth_stack[tree_depth as usize] = Some(i);
+            }
+            // Clear deeper levels (we went up or sideways)
+            for slot in depth_stack[(tree_depth as usize + 1)..].iter_mut() {
+                *slot = None;
+            }
+
+            // Section headings for the current page (single-entry pages)
             if current && on_page == 1 {
-                for (i, h) in self.layout.headings.iter().enumerate() {
-                    // Skip comment headings here; they're added separately below
+                for (hi, h) in self.layout.headings.iter().enumerate() {
                     if matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }) {
                         continue;
                     }
-                    if h.level < 2 || h.level > 3 || (i <= 1 && h.title == c.title) {
+                    if h.level < 2 || h.level > 3 || (hi <= 1 && h.title == c.title) {
                         continue;
                     }
-                    let label = match &h.number {
+                    let sec_depth = tree_depth + h.level - 1;
+                    let hlabel = match &h.number {
                         Some(n) => format!("{n} {}", h.title),
                         None => h.title.clone(),
                     };
                     items.push(SidebarItem {
-                        anchor: None,
-                        depth: h.level - 1 + c.depth,
-                        label: if h.folded { format!("{label} ▸") } else { label },
+                        depth: sec_depth,
+                        label: if h.folded { format!("{hlabel} ▸") } else { hlabel },
                         href: Some(c.href.clone()),
+                        anchor: None,
                         heading_line: Some(h.line),
                         is_part: false,
                         is_comment: false,
                         current: false,
+                        parent: Some(i),
+                        children: vec![],
+                        open: false,
                     });
                 }
                 comments_at = Some((items.len(), c.href.clone()));
             }
         }
-        // Add comment entries now (loop is done, no more immutable self.book borrow)
+
+        // ── 3. Wire up children arrays (second pass, no borrow issues) ───────
+        {
+            let n = items.len();
+            let mut children_map: Vec<Vec<usize>> = vec![Vec::new(); n];
+            for (i, it) in items.iter().enumerate() {
+                if let Some(p) = it.parent {
+                    children_map[p].push(i);
+                }
+            }
+            for (i, ch) in children_map.into_iter().enumerate() {
+                items[i].children = ch;
+            }
+        }
+
+        // ── 4. Add comment entries ───────────────────────────────────────────
         if let Some((at, href)) = comments_at {
             let mut comments = Vec::new();
             self.build_comment_sidebar(&mut comments, &href);
-            // Under the entry before them ("Comments (365)")
-            let under = at.checked_sub(1).map_or(0, |i| items[i].depth + 1);
-            for c in &mut comments {
-                c.depth += under;
+            if !comments.is_empty() {
+                // The chapter node is at `at − 1` (adjusted for sections that may
+                // have been pushed).  Find the chapter node: the last non-comment
+                // item at or before `at`.
+                let chapter_idx = (0..at)
+                    .rev()
+                    .find(|&i| !items[i].is_comment && items[i].href.as_deref() == Some(href.as_str()))
+                    .unwrap_or(0);
+                let ch_depth = items[chapter_idx].depth;
+                // Rebase comment depths so they're under the chapter
+                let base = ch_depth + 1;
+                for c in &mut comments {
+                    c.depth += base;
+                }
+                // Splice into items at `at`
+                let splice_start = items.len(); // before splice
+                items.splice(at..at, comments);
+                // The parent of each comment is the chapter node (or its parent
+                // comment), but setting that correctly requires a re-pass.
+                // For now: top-level comments become children of chapter_idx,
+                // deeper comments keep their depth-based parent (the nearest
+                // preceding item with depth−1).
+                let n = items.len();
+                let mut children_map: Vec<Vec<usize>> = vec![Vec::new(); n];
+                for (i, it) in items.iter().enumerate() {
+                    if let Some(p) = it.parent {
+                        if p < n {
+                            children_map[p].push(i);
+                        }
+                    }
+                }
+                // Wire new comment items
+                let _ = splice_start; // used only for the splice above
+                                      // Re-derive parents/children for items from at onwards
+                                      // (the new indices have shifted by the size of the splice)
+                                      // Reset children for all items; re-derive from parent links
+                for it in &mut items {
+                    it.children.clear();
+                }
+                // Re-parent comments: use depth-stack approach
+                let mut cmt_stack: Vec<Option<usize>> = vec![None; 32];
+                for i in at..items.len() {
+                    if !items[i].is_comment {
+                        break;
+                    }
+                    let d = items[i].depth as usize;
+                    let parent = if d == 0 { None } else { cmt_stack.get(d - 1).copied().flatten() };
+                    // If no depth parent, attach to chapter_idx
+                    let parent = parent.or(if d <= base as usize { Some(chapter_idx) } else { None });
+                    items[i].parent = parent;
+                    if let Some(p) = parent {
+                        if p < items.len() {
+                            children_map[p].push(i);
+                        }
+                    }
+                    if d < cmt_stack.len() {
+                        cmt_stack[d] = Some(i);
+                    }
+                    for slot in cmt_stack[(d + 1)..].iter_mut() {
+                        *slot = None;
+                    }
+                }
+                // Apply all children
+                for (i, ch) in children_map.into_iter().enumerate() {
+                    if i < items.len() && !ch.is_empty() {
+                        items[i].children = ch;
+                    }
+                }
             }
-            items.splice(at..at, comments);
         }
+
+        // ── 5. Orphan page (not in chapters list) ───────────────────────────
         if !items.iter().any(|i| i.current) {
+            let orphan_idx = items.len();
             items.push(SidebarItem {
-                anchor: None,
                 depth: 0,
                 label: self.page.title.clone(),
                 href: Some(self.page.href.clone()),
+                anchor: None,
                 heading_line: None,
                 is_part: false,
                 is_comment: false,
                 current: true,
+                parent: None,
+                children: vec![],
+                open: true, // orphan is open by default: its sections are shown
             });
-            // Also add section headings for this page, same as the
-            // `current && on_page == 1` branch above.  Wikipedia articles
-            // that are reached by following a link are not in info.chapters,
-            // so they always fall into this fallback.
             let page_href = self.page.href.clone();
             let page_title = self.page.title.clone();
-            for (i, h) in self.layout.headings.iter().enumerate() {
+            for (hi, h) in self.layout.headings.iter().enumerate() {
                 if matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }) {
                     continue;
                 }
-                if h.level < 2 || h.level > 3 || (i <= 1 && h.title == page_title) {
+                if h.level < 2 || h.level > 3 || (hi <= 1 && h.title == page_title) {
                     continue;
                 }
-                let label = match &h.number {
+                let hlabel = match &h.number {
                     Some(n) => format!("{n} {}", h.title),
                     None => h.title.clone(),
                 };
                 items.push(SidebarItem {
-                    anchor: None,
-                    depth: h.level - 1,
-                    label: if h.folded { format!("{label} ▸") } else { label },
+                    depth: 1,
+                    label: if h.folded { format!("{hlabel} ▸") } else { hlabel },
                     href: Some(page_href.clone()),
+                    anchor: None,
                     heading_line: Some(h.line),
                     is_part: false,
                     is_comment: false,
                     current: false,
+                    parent: Some(orphan_idx),
+                    children: vec![],
+                    open: false,
                 });
             }
+            // Wire children for orphan
+            let children: Vec<usize> = ((orphan_idx + 1)..items.len()).collect();
+            items[orphan_idx].children = children;
         }
+
+        // ── 6. Set open state for the current branch ────────────────────────
+        // Find the current item and open every ancestor.
+        for i in 0..items.len() {
+            if items[i].current || items[i].href.as_deref() == Some(self.page.href.as_str()) {
+                // Open all ancestors
+                let mut cur = i;
+                loop {
+                    let parent = items[cur].parent;
+                    items[cur].open = items[cur].open || !items[cur].children.is_empty();
+                    match parent {
+                        Some(p) => {
+                            items[p].open = true;
+                            cur = p;
+                        }
+                        None => break,
+                    }
+                }
+            }
+        }
+        // Open the chapter node itself so sections are shown
+        for it in items.iter_mut() {
+            if it.current && !it.children.is_empty() {
+                it.open = true;
+            }
+        }
+
         self.outline.items = items;
+        self.outline.apply_user_open();
+
         if self.focus != Focus::Sidebar {
             self.outline.select(self.sidebar_current());
         }
@@ -179,14 +355,12 @@ impl App {
     /// current comment, and the current comment's direct replies. Caches the
     /// result and rebuilds only when the cursor moves to a different comment.
     fn build_comment_sidebar(&mut self, items: &mut Vec<SidebarItem>, href: &str) {
-        // Collect all comment headings for the current page
         let has_comments =
             self.layout.headings.iter().any(|h| matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }));
         if !has_comments {
             self.outline.clear_comment();
             return;
         }
-        // Find the comment the cursor is currently in
         let cur_comment_id = self.layout.headings[..]
             .iter()
             .rposition(|h| matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }) && h.line <= self.cursor)
@@ -197,7 +371,6 @@ impl App {
                     None
                 }
             });
-        // Cache hit: same comment under cursor — reuse cached items
         if self.outline.has_comment_cache(&cur_comment_id) {
             items.extend(self.outline.comment_cache().iter().cloned());
             return;
@@ -210,14 +383,11 @@ impl App {
             .filter(|h| matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }))
             .collect();
 
-        // Collect the ids on the path from root to cursor
         let mut path_ids: std::collections::HashSet<String> = std::collections::HashSet::new();
         if let Some(ref cur_id) = cur_comment_id {
             path_ids.insert(cur_id.clone());
-            // Walk up the ancestor chain
             let mut check_id = cur_id.clone();
             loop {
-                // Find this comment's level and find the nearest shallower one above it
                 let pos = comment_headings.iter().rposition(|h| {
                     if let crate::layout::HeadingKind::Comment { id } = &h.kind {
                         id == &check_id
@@ -244,11 +414,8 @@ impl App {
         for h in &comment_headings {
             let crate::layout::HeadingKind::Comment { id } = &h.kind else { continue };
             let level = h.level;
-            // Always show top-level (level == 1)
-            // For deeper levels, only show if the parent is in the path or current
             let show = level == 1
                 || path_ids.contains(
-                    // Find parent's id
                     comment_headings[..comment_headings
                         .iter()
                         .position(|x| {
@@ -274,22 +441,13 @@ impl App {
                 continue;
             }
 
-            let is_folded = h.folded;
-            // Build label: author name, then reply count if any
             let base = h.title.as_str();
-            let label = if is_folded {
-                if h.comment_children > 0 {
-                    format!("▸ {} (+{})", base, h.comment_children)
-                } else {
-                    format!("▸ {}", base)
-                }
-            } else if h.comment_children > 0 {
-                format!("{} ({})", base, h.comment_children)
-            } else {
-                base.to_string()
-            };
+            // The label is just the author / title; fold state and child count are
+            // rendered by draw_sidebar from item.open and item.children.len().
+            let label = base.to_string();
             items.push(SidebarItem {
                 anchor: Some(id.clone()),
+                // depth here is 0-based relative (the caller adds the chapter offset)
                 depth: level.saturating_sub(1),
                 label,
                 href: Some(href.to_string()),
@@ -297,25 +455,19 @@ impl App {
                 is_part: false,
                 is_comment: true,
                 current: cur_comment_id.as_deref() == Some(id.as_str()),
+                parent: None, // wired by build_sidebar after the splice
+                children: vec![],
+                // Open when the comment is on the path to the current cursor
+                open: !h.folded && path_ids.contains(id.as_str()),
             });
         }
-        // Cache the comment items we just built
         self.outline.set_comment_cache(cur_comment_id, items[items_start..].to_vec());
     }
 
+    /// Close (zM) or open (zR) all groups in the outline tree.
     pub(crate) fn fold_all_in_sidebar(&mut self, close: bool) {
-        let page = self.page.href.clone();
-        let lines: Vec<usize> = self.layout.headings.iter().filter(|h| h.level >= 2).map(|h| h.line).collect();
-        for line in lines {
-            if let Some(h) = self.layout.headings.iter().position(|h| h.line == line) {
-                if close && !self.layout.headings[h].folded {
-                    self.fold_heading(h, Some(true));
-                } else if !close && self.layout.headings[h].folded {
-                    self.fold_heading(h, Some(false));
-                }
-            }
-        }
-        self.build_sidebar();
-        let _ = page;
+        self.outline.set_all_open(!close);
+        // Invalidate so the view re-centres on the selection
+        self.outline.invalidate_kept();
     }
 }
