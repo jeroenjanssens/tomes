@@ -2,149 +2,108 @@
 
 ## Unreleased
 
-- **Find and subscribe to feeds**: when you open a web page that has an RSS,
-  Atom, or JSON Feed link in its `<head>`, tomes shows a toast "This site has
-  a feed · :subscribe adds it". `:subscribe` adds that feed to your
-  `library.toml` with the feed's title; `:subscribe URL` subscribes to any
-  feed URL. `d` in the Feeds tab removes a feed from your `library.toml`
-  (only feeds you added yourself, not system ones like Hacker News).
+Breaking changes:
 
-- **Save page as Markdown**: `:save` (or `:save FILE`, `:w`) writes the
-  current page as Markdown to a file. The default file name is the page
-  title slugified, in the current directory; tomes reports where it wrote
-  the file. Uses the document model, so the result is clean prose with
-  headings, links, code blocks, and tables. `:settings` saves style
-  settings to `config.toml` (previously `:save`).
+- **`library.toml` instead of `books.toml`**: your list next to
+  `config.toml`, the one built in, and the website's are `library.toml`
+  (version 2), with `[[book]]` for books and `[[feed]]` for feeds
+  (`title`, `url`, `tags`, `full_text`, `max_items`, `ignore`). To keep
+  your list, rename it, and make its feeds `[[feed]]` without `format =
+  "feed"`.
+- `:save` and `:w` save the page as Markdown now; `:settings` saves your
+  settings to `config.toml` (that was `:save`).
+- `Ctrl-p` and `Space /` are one search (with scopes, below).
 
-- **Scripts as feeds**: `url = "exec:~/bin/myfeed"` in a `[[feed]]` entry
-  runs the script and treats its stdout as the feed (RSS, Atom, or JSON
-  Feed). The output is cached like a fetched feed (refreshed after an
-  hour or with `g r`); if the script fails, the cached copy is used.
+The reader:
 
-- **Feed filters**: `ignore = ["title:Sponsored", "author:bot"]` in a
-  `[[feed]]` entry hides matching items from that feed; `[feeds] ignore =
-  [...]` in `config.toml` applies to all feeds. Patterns: `title:word`,
-  `author:name`, `link:domain`, or plain text (matches the title).
-  Ignored items don't appear and don't count as unread.
-
-- **Stars**: `g s` on a feed item stars or unstars it (`m` is taken for
-  Vim-style marks). A "Starred" book appears at the top of the Feeds tab,
-  showing all starred items from every feed. Stars are saved in state.
-
-- **Enclosures**: an item's attached files (podcast episodes, videos, PDFs)
-  are shown at the bottom of its page as links with their type and size.
-  Enter opens them the same way any link opens — in the browser, or with
-  `mpv` for audio and video.
-
-- **Web search scopes**: `Ctrl-p` opens search at Wikipedia, arXiv,
-  DevDocs, Hacker News, or Ebooks in addition to the local scopes.
-  Prefixes `w:` `a:` `d:` `h:` `e:` jump straight there. `Space w` opens
-  search at Wikipedia. When you're in a Wikipedia, DevDocs, or HN book,
-  `Ctrl-p` starts at that book's scope. Far scopes fire after a 300 ms
-  pause on a background thread and their results land without interrupting
-  typing; results are cached for one day. `Ctrl-s` toggles HN Newest /
-  Best. `tomes search --in SCOPE QUERY` prints results on the terminal
-  (title, location, and excerpt, tab-separated when piped).
-- **Feed item limit**: `max_items = 200` in a `[[feed]]` entry caps how
-  many items tomes keeps for that feed (default 1 000). Useful for
-  high-volume feeds where old items pile up.
-
-- **OPML export**: `tomes feeds --export FILE.opml` (or `--export -` for
-  stdout) writes your feeds as an OPML file with their tags as folders,
-  for importing into another feed reader.
-
-- **Feed items in library search**: the Library scope (`Space /`) searches
-  your feeds' archived items along with your books — no network access.
-
-- **"All unread" river**: `feeds:unread` is a virtual book of every unread
-  item from your feeds, newest first, each labeled with its feed's name.
-  Reading an item marks it read in its own feed. The Feeds tab shows it
-  at the top. `feeds:unread:TAG` filters to one tag.
-
-- **Refresh all feeds**: `tomes feeds --refresh` fetches all your feeds
-  now, then lists them. `gR` does the same in the reader. When you open
-  the Feeds tab, stale feeds are refreshed in the background (at most 4
-  at a time); the unread counts update as each one comes in.
-
-- **Read and unread for feeds**: `gu` marks the current item unread;
-  `gU` marks the whole feed read (or unread if everything is already
-  read); `ga` marks all feeds read. In the Feeds tab, `gU` on a feed
-  does the same. `gh` toggles hiding read items in the current feed
-  (also `H` in the Feeds tab). Read state is saved with the book's
-  state.
-
-- **Search with scopes**: `Ctrl-p` opens one search with a row of scopes
-  at the top — Section, Page, Book, Library. `Ctrl-r` goes to the next
-  scope; `Ctrl-e` to the previous. Tab and Shift-Tab switch scope when
-  there is nothing to move in the list. A prefix picks a scope directly:
-  `s:` section, `p:` page, `b:` book, `l:` library. Switching scope
-  keeps the words and searches again. `Space /` opens at Library.
-  `search_scope` in `config.toml` sets where `Ctrl-p` starts (`"book"`
-  by default; `"last"` keeps the scope across runs). The design reserves
-  `w:` `a:` `d:` `h:` `e:` for the web scopes in D.4.
-- **`[sources]` in the configuration**: choose which sources to use.
-  `include = ["books", "wikipedia", "man", ...]` turns on only those;
-  `exclude = ["hacker-news", "slashdot"]` turns everything off but those.
-  A source that's off isn't offered anywhere and tomes doesn't contact it:
-  its library tabs and entries go, its commands and keys are hidden, and
-  its addresses open as plain web pages. `tomes sources` lists them all
-  with whether each is on. The names: `books`, `gutenberg`,
-  `standard-ebooks`, `feeds`, `hacker-news`, `lobsters`, `slashdot`,
-  `wikipedia`, `arxiv`, `github`, `devdocs`, `man`, `info`, `tldr`, `help`.
-- **DevDocs' versions as one book**: the Docs tab has a row per doc
-  (Python, not 27 Pythons), with what you have and the newest version;
-  `l` shows its versions under it (GCC's `16 CPP` is one too). Enter opens
-  your version (the one you read last). In the reader, `g v` (or `:doc
-  version`) switches versions at the same page, and Backspace goes back.
-  `tomes docs python@3.12` opens a version; `D` removes a download, or all
-  of a doc's. Your books has a doc once, at your version.
-- **Discussions as threaded comments**: Hacker News, Lobsters, and
-  Slashdot discussions now show as a nested comment tree with per-level
-  guide lines (│ at each depth). Each comment has an author line showing
-  name, timestamp, score, and reply count, right-aligned fold marker
-  `[–]`. Folding: `za` on a comment folds or unfolds it; `zM`/`zR` fold
-  or unfold all; `zo`/`zc` open or close. Navigate between comments:
-  `[p` jumps to the parent comment, `]n`/`[n` to the next/previous
-  comment at the same level, `]r` to the root comment of the current
-  thread. Style keys: `comment.author`, `comment.op` (the original
-  poster, in yellow by default), `comment.meta`, `comment.guide`,
-  `comment.fold`.
-- **Unified navigation history**: `Backspace` goes back (books, chapters,
-  the library), `Shift-Backspace` goes forward. Every page you open is
-  remembered automatically; `g Backspace` (or `:history`) shows the full
-  history as a list. History is per session and capped at 100 entries.
-- **`Space E` focuses the outline** (or returns to the text if you're
-  already in it). `Space e` still only shows and hides it. `Ctrl-w h`
-  still moves to it. A click in the outline gives it the focus so you
-  can navigate with the keyboard. In the outline: `/` filters items as
-  you type (Esc clears and exits), `zM`/`zR` fold or unfold all sections.
-  The status line shows "Outline · j k move · Enter open · / filter · Esc
-  back to the text" when the outline has the focus. `?` lists the outline
-  keys in their own section.
-- **The reader starts at once**, however long the book takes: a popup
-  with a spinner says what's loading ("Loading Hacker News …"), and `Esc`
-  stops it. Opening a book from the library or with `:open` works the same
-  way, and the reader keeps responding meanwhile.
+- **It starts at once**, however long the book takes: a popup with a
+  spinner says what's loading ("Loading Hacker News …"), and `Esc` stops
+  it. Opening a book from the library or with `:open` works the same way,
+  and the reader keeps responding meanwhile. The library opens at once
+  too.
 - `start = "library"` in the configuration: `tomes` without a book shows
   the library, instead of the book you read last.
-- The outline has a scrollbar, on its edge, when it's longer than the
-  screen: drag it to scroll the outline (drag the edge elsewhere to change
-  its width, as before).
-- Scrolling the outline with the mouse no longer jumps back to the
-  chapter you're reading (on a Hacker News story, you couldn't get to the
-  comments below it).
-- The library opens at once too: it no longer waits for DevDocs' list of
-  docs (that comes in on a thread) or for `manpath`.
-- Code blocks are labeled with their language, or not at all: Jekyll's
-  `highlighter-rouge`, GitHub's `highlight-source-python`, and other
-  classes that aren't a language no longer show as the label.
-- **`library.toml` instead of `books.toml`** (a breaking change): your
-  list next to `config.toml`, the one built in, and the website's are
-  `library.toml` (version 2), with `[[book]]` for books and `[[feed]]` for
-  feeds (`title`, `url`, `tags`, `full_text`). To keep your list, rename
-  it, and make its feeds `[[feed]]` without `format = "feed"`.
-  `tomes feeds --import` writes `[[feed]]`s, with an OPML file's folders as
-  their tags.
+- **Going back**: `Backspace` goes back to whatever you looked at before,
+  in this book, another one, or the library; `Shift-Backspace` (or
+  `Ctrl-i`) goes forward. `g Backspace` (or `:history`) lists where you've
+  been.
+- **The outline**: `Space E` goes to it and back (`Space e` still shows
+  and hides it), and so does a click in it; `/` there filters it, and
+  `zM`/`zR` fold and open everything. It has a scrollbar on its edge when
+  it's longer than the screen (drag it; drag the edge elsewhere to make
+  it wider), and stays where you scrolled it.
+- Code blocks are labeled with their language, or not at all (not
+  Jekyll's `highlighter-rouge`).
+- `:save` (or `:save FILE`) writes the page as Markdown.
+
+Discussions:
+
+- **Threads**: Hacker News, Lobsters, and Slashdot discussions look like
+  they do on the site: every comment the same (not replies in quotes),
+  with an author line (the story's submitter stands out, the time, the
+  score, how many replies) and its replies indented under it, a guide
+  line per level in a color per level. `za` (or a click on the author
+  line or on `[–]`) folds a comment with its replies (`[+N]`). `[p` goes
+  to the parent comment, `]n` and `[n` to the next and previous one at
+  its level, `]r` to the start of the thread. The outline has the
+  comments, and opens along the branch you're on (`l` and `h` there).
+  Styles: `comment.author`, `comment.op`, `comment.meta`,
+  `comment.guide`, `comment.fold`.
+
+Search:
+
+- **One search, with scopes**: `Ctrl-p` searches the section you're in,
+  the page, the book (where it starts), your library, Wikipedia, arXiv,
+  DevDocs, Hacker News, or the ebook catalogs. `Ctrl-r` goes to the next
+  scope and `Ctrl-e` back (as atuin does), keeping the words; `w:`, `a:`,
+  `d:`, `h:`, `e:`, `s:`, `p:`, `b:`, `l:` pick one. `Space /` starts at
+  your library, `Space w` at Wikipedia, and in a Wikipedia, DevDocs, or
+  Hacker News book `Ctrl-p` asks that site too. What the web's scopes find
+  is kept a day. `search_scope` in the configuration says where `Ctrl-p`
+  starts (`"last"`: where you were last).
+- `tomes search --in SCOPE WORDS`: the same on the command line
+  (`--in wikipedia`, `--in arxiv`, …).
+
+Feeds:
+
+- **Read and unread**: `gu` marks an item unread, `gU` a whole feed read
+  (or unread again), `ga` all your feeds; `gh` hides what you've read (`H`
+  in the Feeds tab).
+- **All unread**: one book with the unread items of all your feeds,
+  newest first, at the top of the Feeds tab (and one per tag:
+  `feeds:unread:TAG`). **Starred**: `g s` stars an item; they're together
+  in "Starred".
+- **Fetched in the background**: the Feeds tab fetches your feeds again
+  when it opens (four at a time), and its counts follow; `gR` or `tomes
+  feeds --refresh` does it now.
+- **Subscribing**: a web page with a feed says so, and `:subscribe` adds
+  it to your `library.toml` (`:subscribe URL` any feed); `d` in the Feeds
+  tab removes one.
+- **Filters**: `ignore = ["title:Sponsored", "author:bot"]` in a
+  `[[feed]]` (or `[feeds] ignore` in the configuration for all) leaves
+  items out. `max_items` keeps a feed's archive to that many (1,000 by
+  default).
+- **Scripts as feeds**: `url = "exec:~/bin/myfeed"`: what the script
+  prints is the feed (only from your own `library.toml`).
+- Attachments (podcast episodes, videos) are links on an item's page,
+  with their type and size.
+- `tomes feeds --export` writes your feeds as OPML, with their tags as
+  folders; `--import` makes an OPML file's folders tags.
+- Your feeds' items are in the library search.
+
+The library:
+
+- **Which sources you want**: `[sources]` in the configuration, with
+  `include = [...]` (only these; new ones stay off) or `exclude = [...]`
+  (all but these; new ones come on). One that's off isn't offered
+  anywhere and isn't contacted: its tabs, entries, commands, and keys go,
+  and its addresses open as plain web pages. `tomes sources` lists them.
+- **DevDocs' versions as one book**: the Docs tab has a row per doc
+  (Python, not 27 Pythons), with its versions under it (`l`). Enter opens
+  your version (the one you read last); `g v` (or `:doc version`)
+  switches versions at the same page. `tomes docs python@3.12` opens a
+  version; `D` removes a download, or all of a doc's.
+
 - **API docs** from DevDocs (853 of them: Python, Rust, Git, pandas, …):
   `tomes docs python` downloads a doc once and reads it like a book;
   `tomes docs python open`, `:doc open`, and `gK` on a word look things
