@@ -2522,12 +2522,8 @@ fn back_and_forward_across_books_and_the_library() {
 
 mod sources {
     use crate::config::State;
-    use crate::config::{enabled, set_enabled, Service, Sources};
+    use crate::config::{enabled, Service, Sources};
     use crate::libpage::{Library, Section};
-    use std::sync::Mutex;
-
-    // Serialize tests that mutate the global ENABLED flags
-    static LOCK: Mutex<()> = Mutex::new(());
 
     fn all_on() -> Sources {
         Sources::default()
@@ -2541,8 +2537,10 @@ mod sources {
         Sources { include: None, exclude: names.iter().map(|n| Service::from_name(n).unwrap()).collect() }
     }
 
-    fn apply(s: &Sources) {
-        set_enabled(s);
+    /// These sources on this test's thread, until it ends
+    #[must_use]
+    fn apply(s: &Sources) -> crate::env::TestEnv {
+        crate::env::set_test_env(crate::env::Env::new(7, s))
     }
 
     #[test]
@@ -2598,38 +2596,33 @@ mod sources {
 
     #[test]
     fn enabled_flag_set_at_startup() {
-        let _guard = LOCK.lock().unwrap();
         // All on (default)
-        apply(&all_on());
         for &svc in Service::ALL {
             assert!(enabled(svc), "{} should be on", svc.name());
         }
 
         // Include only wikipedia
-        apply(&include_only(&["wikipedia"]));
+        let env = apply(&include_only(&["wikipedia"]));
         assert!(enabled(Service::Wikipedia));
         assert!(!enabled(Service::HackerNews));
         assert!(!enabled(Service::Man));
 
-        // Restore
-        apply(&all_on());
+        // Back to how it was, when the test's settings go
+        drop(env);
         assert!(enabled(Service::Man));
     }
 
     #[test]
     fn library_without_devdocs_has_no_docs_tab() {
-        let _guard = LOCK.lock().unwrap();
-        apply(&exclude_these(&["devdocs"]));
+        let _env = apply(&exclude_these(&["devdocs"]));
         assert!(!Section::Docs.is_visible(), "Docs tab should be hidden when devdocs is off");
         assert!(!Section::visible().contains(&Section::Docs));
         // Restore
-        apply(&all_on());
     }
 
     #[test]
     fn library_without_hacker_news_has_no_hn_feed() {
-        let _guard = LOCK.lock().unwrap();
-        apply(&exclude_these(&["hacker-news"]));
+        let _env = apply(&exclude_these(&["hacker-news"]));
         let state = State::default();
         let lib = Library::new(&state, "", false);
         let hn_key = format!("{}https://news.ycombinator.com/", crate::feed::PREFIX);
@@ -2639,22 +2632,18 @@ mod sources {
         let lobsters_key = format!("{}https://lobste.rs/", crate::feed::PREFIX);
         let has_lobsters = lib.feeds.iter().any(|f| f.key.as_deref() == Some(&lobsters_key));
         assert!(has_lobsters, "Lobsters should still appear");
-        apply(&all_on());
     }
 
     #[test]
     fn library_without_computer_sources_has_no_computer_tab() {
-        let _guard = LOCK.lock().unwrap();
-        apply(&exclude_these(&["man", "info", "tldr"]));
+        let _env = apply(&exclude_these(&["man", "info", "tldr"]));
         assert!(!Section::Computer.is_visible(), "Computer tab hidden when man/info/tldr are all off");
         assert!(!Section::visible().contains(&Section::Computer));
-        apply(&all_on());
     }
 
     #[test]
     fn hn_address_with_hacker_news_off_opens_as_url_source() {
-        let _guard = LOCK.lock().unwrap();
-        apply(&exclude_these(&["hacker-news"]));
+        let _env = apply(&exclude_these(&["hacker-news"]));
         let result = crate::source::open_location("https://news.ycombinator.com/");
         // With hacker-news off, it should open as a plain UrlSource
         if let Ok(src) = result {
@@ -2662,7 +2651,6 @@ mod sources {
             // A UrlSource key is the URL itself; a FeedSource key starts with "feed:"
             assert!(!key.starts_with("feed:"), "HN address should open as UrlSource when off, got key: {key}");
         }
-        apply(&all_on());
     }
 
     #[test]
@@ -3314,7 +3302,10 @@ mod which_key {
     #[test]
     fn off_service_keys_hidden() {
         // Temporarily disable all services
-        crate::config::set_enabled(&crate::config::Sources { include: Some(vec![]), exclude: vec![] });
+        let _env = crate::env::set_test_env(crate::env::Env::new(
+            7,
+            &crate::config::Sources { include: Some(vec![]), exclude: vec![] },
+        ));
         let km = keymap_vim();
         // g m → ManPage, g e → Tldr, g K → DocLookup
         let conts = km.continuations(&["g".into()]);
@@ -3323,7 +3314,6 @@ mod which_key {
         assert!(!actions.contains(&"tldr"), "tldr should be hidden when tldr is off");
         assert!(!actions.contains(&"doc-lookup"), "doc-lookup should be hidden when devdocs is off");
         // Restore all on
-        crate::config::set_enabled(&crate::config::Sources::default());
     }
 
     fn make_app(config: Config) -> (App, std::sync::mpsc::Receiver<Msg>) {

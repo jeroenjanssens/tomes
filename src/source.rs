@@ -6,12 +6,8 @@ use std::time::{Duration, SystemTime};
 
 /// How many days to serve a web book from the cache (0: always check).
 /// Delegates to `Env`; kept for call sites that set it via this module.
-pub fn set_cache_days(days: u64) {
-    crate::env::Env::global().set_cache_days(days);
-}
-
 pub fn cache_days() -> u64 {
-    crate::env::Env::global().cache_days()
+    crate::env::get().cache_days
 }
 
 /// Options for opening a book location.
@@ -379,7 +375,7 @@ impl UrlSource {
     fn new_with(url: &str, refresh: bool) -> Self {
         let (base, start) = split_url(url);
         let cache = online_cache_dir().map(|d| d.join(cache_name(&base)));
-        let days = crate::env::Env::global().cache_days();
+        let days = cache_days();
         let fresh = !refresh
             && days > 0
             && cache.as_ref().is_some_and(|c| {
@@ -632,12 +628,12 @@ impl Source for UrlSource {
 
 /// Set the book embedded in this binary (called once at start-up).
 pub fn set_built_in(source: StaticSource) {
-    crate::env::Env::global().init_built_in(source);
+    crate::env::set_built_in(source);
 }
 
 /// The book built into this binary, if any.
 pub fn built_in() -> Option<std::sync::Arc<StaticSource>> {
-    crate::env::Env::global().built_in()
+    crate::env::built_in()
 }
 
 /// Which `Service` a book's key or location belongs to, if it belongs to one

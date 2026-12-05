@@ -312,7 +312,7 @@ impl Cmd {
 
 /// The book built into this program, with its extras
 pub fn companion() -> Option<&'static Companion> {
-    crate::env::Env::global().companion()
+    crate::env::companion()
 }
 
 /// Where the book to read is. Knowing that is quick; opening it can be slow
@@ -498,8 +498,7 @@ pub fn main(profile: Profile) {
     let profile: &'static Profile = Box::leak(Box::new(profile));
     config::set_app(profile.name);
     if let Some(c) = &profile.companion {
-        let env = crate::env::Env::global();
-        env.init_companion(c);
+        crate::env::set_companion(c);
         source::set_built_in(source::StaticSource { key: c.key, url: c.url, files: c.files });
     }
     if let Err(e) = run(profile) {
@@ -534,13 +533,16 @@ fn run(profile: &Profile) -> Result<()> {
     }
     // The configuration first: the sources that are off hide their commands
     let (mut config, config_error) = Config::load();
-    config::set_enabled(&config.sources);
-    for svc in config::Service::ALL.iter().filter(|s| !config::enabled(**s)) {
+    for svc in config::Service::ALL.iter().filter(|s| !config.sources.is_enabled(**s)) {
         if let Some(sub) = svc.command() {
             command = command.mut_subcommand(sub, |c| c.hide(true));
         }
     }
     let cli = Cli::from_arg_matches(&command.get_matches())?;
+    // What the whole program reads, from now on as it is (`check-books`
+    // looks at the web, not the cache)
+    let cache_days = if matches!(cli.command, Some(Cmd::CheckBooks { .. })) { 0 } else { config.cache_days };
+    crate::env::init(crate::env::Env::new(cache_days, &config.sources));
     if let Some(svc) = cli.command.as_ref().and_then(Cmd::service) {
         svc.require()?;
     }
@@ -569,7 +571,6 @@ fn run(profile: &Profile) -> Result<()> {
         config.width = w.max(30);
     }
     let state = State::load();
-    source::set_cache_days(config.cache_days);
     let open_opts = source::OpenOptions { refresh: cli.refresh };
 
     match &cli.command {
@@ -733,7 +734,6 @@ fn run(profile: &Profile) -> Result<()> {
                 None => library::BUILT_IN.to_string(),
             };
             let list = library::parse(&text, "library.toml");
-            source::set_cache_days(0);
             let results: Vec<_> = std::thread::scope(|s| {
                 let handles: Vec<_> = list
                     .books

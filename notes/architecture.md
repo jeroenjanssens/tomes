@@ -23,15 +23,15 @@ plus `NoBook`, the empty book behind the library. `book.rs` takes a source,
 detects the format, reads the outline, and parses pages on demand (all of them
 on a thread); a `Book` owns its source and a map of `Arc<Page>`.
 
-**Process-wide environment.** `env.rs` holds `Env`, a single struct (in a
-`OnceLock<Env>`) set once at start-up from the configuration and command line.
-It owns: `cache_days` (how long web books are served from cache), the
-per-service `enabled` flags (which sources are on), the `built_in` book (for
-companion programs like dsatcl), and the `companion` descriptor. Using atomics
-for `cache_days` and `enabled` lets tests mutate them under their existing
-`Mutex` guards. `config::enabled` / `config::set_enabled` and
-`source::set_cache_days` / `source::built_in` are thin wrappers that delegate
-to `Env::global()`.
+**Settings that don't change.** `env.rs` holds `Env`: how long books
+from the web come from the cache, and the sources that are on. It's made
+once, after the command line is read (`env::init`), and doesn't change
+after that; everything reads it with `env::get()` (`config::enabled` and
+`source::cache_days` are short ways to). A test gets its own, for its own
+thread (`env::set_test_env`), so tests can't change what other tests see.
+The built-in book (dsatcl) is set once by `main`, before the configuration
+is read (`env::set_built_in`). Opening a book again from the web is an
+option of opening (`source::OpenOptions { refresh }`), not a flag.
 
 **Formats.** `formats/mod.rs` defines the `Format` trait (detect, book_info,
 content). Every format is a struct that implements it: `quarto`, `bookdown`,

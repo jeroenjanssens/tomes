@@ -182,13 +182,9 @@ impl Sources {
 }
 
 /// Set all service-enabled flags from the configuration, once at start-up
-pub fn set_enabled(sources: &Sources) {
-    crate::env::Env::global().set_enabled(sources);
-}
-
-/// Whether a service is enabled (set at start-up with `set_enabled`)
+/// Whether a source is on (`[sources]`, read at start-up)
 pub fn enabled(s: Service) -> bool {
-    crate::env::Env::global().enabled(s)
+    crate::env::get().enabled(s)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
