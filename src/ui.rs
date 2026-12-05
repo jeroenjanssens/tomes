@@ -666,17 +666,23 @@ impl App {
         // Keep the item (all its lines) in view
         let first_row = lines.iter().position(|r| r.item == anchor).unwrap_or(0);
         let last_row = lines.iter().rposition(|r| r.item == anchor).unwrap_or(0);
-        let out_of_view = first_row < self.sidebar_scroll || last_row >= self.sidebar_scroll + rows;
-        if out_of_view && !focus {
-            // Reading moved to a page out of view (a jump): it goes in the
-            // middle, with what's around it
-            self.sidebar_scroll = first_row.saturating_sub(rows.saturating_sub(last_row + 1 - first_row) / 2);
-        }
-        if first_row < self.sidebar_scroll {
-            self.sidebar_scroll = first_row;
-        }
-        if last_row >= self.sidebar_scroll + rows {
-            self.sidebar_scroll = last_row + 1 - rows;
+        // (only when it changed: what you scrolled to with the mouse stays
+        // until you read or pick something else)
+        let kept = (anchor, lines.len(), rows, focus);
+        if self.sidebar_kept != Some(kept) {
+            self.sidebar_kept = Some(kept);
+            let out_of_view = first_row < self.sidebar_scroll || last_row >= self.sidebar_scroll + rows;
+            if out_of_view && !focus {
+                // Reading moved to a page out of view (a jump): it goes in the
+                // middle, with what's around it
+                self.sidebar_scroll = first_row.saturating_sub(rows.saturating_sub(last_row + 1 - first_row) / 2);
+            }
+            if first_row < self.sidebar_scroll {
+                self.sidebar_scroll = first_row;
+            }
+            if last_row >= self.sidebar_scroll + rows {
+                self.sidebar_scroll = last_row + 1 - rows;
+            }
         }
         self.sidebar_scroll = self.sidebar_scroll.min(lines.len().saturating_sub(rows.min(lines.len())));
         for (row, line) in lines.iter().skip(self.sidebar_scroll).take(rows).enumerate() {

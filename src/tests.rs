@@ -1927,3 +1927,32 @@ fn a_devdocs_doc() {
     let os = book.page("library/os.html").unwrap();
     assert!(os.links.iter().any(|l| l.href == "library/functions.html#open"));
 }
+
+#[test]
+fn the_outline_stays_where_the_mouse_scrolled_it() {
+    use crossterm::event::{KeyModifiers, MouseEvent, MouseEventKind};
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+    app.build_sidebar();
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(120, 12)).unwrap();
+    let draw = |app: &mut crate::app::App, term: &mut ratatui::Terminal<ratatui::backend::TestBackend>| {
+        term.draw(|f| app.draw(f)).unwrap();
+    };
+    draw(&mut app, &mut term);
+    let start = app.sidebar_scroll;
+    let wheel = MouseEvent { kind: MouseEventKind::ScrollDown, column: 5, row: 5, modifiers: KeyModifiers::NONE };
+    for _ in 0..4 {
+        app.on_msg(crate::app::Msg::Mouse(wheel));
+        draw(&mut app, &mut term);
+    }
+    // The chapter you're reading went out of view, and that's fine
+    assert_eq!(app.sidebar_scroll, start + 12, "the outline went back");
+    draw(&mut app, &mut term);
+    assert_eq!(app.sidebar_scroll, start + 12, "the outline went back on the next frame");
+    // Reading somewhere else: that comes into view again
+    app.goto("chapter-10-polyglot-data-science.html", None, false);
+    draw(&mut app, &mut term);
+    let current = app.sidebar_items.iter().position(|it| it.current).unwrap();
+    let rows: Vec<usize> = app.sidebar_rows.clone();
+    let row = rows.iter().position(|&i| i == current).unwrap();
+    assert!(row >= app.sidebar_scroll && row < app.sidebar_scroll + 11, "chapter 10 is in view");
+}

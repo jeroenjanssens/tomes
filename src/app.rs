@@ -275,6 +275,10 @@ pub struct App {
     pub sidebar_width: u16,
     pub sidebar_sel: usize,
     pub sidebar_scroll: usize,
+    /// What the outline last kept in view: (item, lines, rows, focus). Only
+    /// when that changes does it scroll to the item again, so scrolling it
+    /// with the mouse stays.
+    pub sidebar_kept: Option<(usize, usize, usize, bool)>,
     pub sidebar_items: Vec<SidebarItem>,
     /// Which item each row of the outline shows (long titles can wrap)
     pub sidebar_rows: Vec<usize>,
@@ -443,6 +447,7 @@ impl App {
             sidebar_width,
             sidebar_sel: 0,
             sidebar_scroll: 0,
+            sidebar_kept: None,
             sidebar_items: Vec::new(),
             sidebar_rows: Vec::new(),
             sidebar_wrap,
@@ -3419,6 +3424,7 @@ impl App {
             });
         }
         self.sidebar_items = items;
+        self.sidebar_kept = None;
         if self.focus != Focus::Sidebar {
             self.sidebar_sel = self.sidebar_current();
         }

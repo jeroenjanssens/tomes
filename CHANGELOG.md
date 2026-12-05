@@ -8,6 +8,9 @@
   way, and the reader keeps responding meanwhile.
 - `start = "library"` in the configuration: `tomes` without a book shows
   the library, instead of the book you read last.
+- Scrolling the outline with the mouse no longer jumps back to the
+  chapter you're reading (on a Hacker News story, you couldn't get to the
+  comments below it).
 - The library opens at once too: it no longer waits for DevDocs' list of
   docs (that comes in on a thread) or for `manpath`.
 - **API docs** from DevDocs (853 of them: Python, Rust, Git, pandas, …):
