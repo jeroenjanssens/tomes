@@ -3016,6 +3016,7 @@ mod far_scopes {
             cover: None,
             description: None,
             full_text: None,
+            max_items: None,
             mine: false,
         }];
         let items = crate::scopes::ebooks::entries_to_items(entries);

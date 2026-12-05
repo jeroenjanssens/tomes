@@ -118,6 +118,8 @@ impl App {
                         p.items = hits;
                         p.selected = keep.min(p.items.len().saturating_sub(1));
                     }
+                }
+            }
             Msg::FeedRefreshed(url) => {
                 // Update the unread count for this feed in the library
                 let key = format!("{}{url}", crate::feed::PREFIX);
@@ -125,9 +127,10 @@ impl App {
                     let book_key = self.book.source.key();
                     lib.update_feed_progress(&url, &self.state, &book_key);
                 }
-                // If we're currently reading this feed, reload it
+                // The feed you're reading: say so (fetching it again here
+                // would interrupt you, and download it twice)
                 if self.book.source.key() == key {
-                    self.refresh_book();
+                    self.toast("This feed has new items: gr shows them");
                 }
             }
             Msg::Pty(PtyMsg::Output(b)) => {
