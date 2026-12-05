@@ -2,45 +2,66 @@
 //!
 //! `Ctrl-p` opens the search at the book scope (or the scope from
 //! `search_scope` in the configuration). `Space /` opens it at the library
-//! scope. The scope row at the top shows all scopes; `Ctrl-r` goes to the
-//! next one, `Ctrl-e` to the previous. A prefix (`s:`, `p:`, `b:`, `l:`)
-//! picks a scope directly.
+//! scope. `Space w` opens it at Wikipedia. The scope row at the top shows all
+//! enabled scopes; `Ctrl-r` goes to the next one, `Ctrl-e` to the previous. A
+//! prefix (`s:`, `p:`, `b:`, `l:`, `w:`, `a:`, `d:`, `h:`, `e:`) picks a
+//! scope directly.
 //!
-//! D.4 adds Wikipedia, arXiv, DevDocs, HN, and Ebooks as far scopes. To add
-//! one, add a variant to `Scope`, implement `enabled` for it, and add an
-//! `update_search` branch that sends async results as `Msg::Found`.
+//! Far scopes (Wikipedia, arXiv, DevDocs, HackerNews, Ebooks) fire after 300 ms
+//! without typing, on a background thread, and send results as
+//! `Msg::Found(scope, query, hits)`. A result for a stale query is dropped.
 
-use crate::app::{App, Mode, PickAction, PickItem, Picker, PickerKind};
+use std::sync::atomic::Ordering;
+
+use crate::app::{App, Mode, Msg, PickAction, PickItem, Picker, PickerKind};
 
 // ------------------------------------------------------------------ scope
 
 /// Where the search looks.
-///
-/// D.4 will add: Wikipedia, Arxiv, Devdocs, HackerNews, Ebooks.
-/// Design note for D.4: add each variant here, implement `enabled()` to check
-/// `crate::config::enabled(Service::…)`, and add a branch in `update_search`
-/// that fires a background thread and sends `Msg::Found(scope, query, hits)`.
-/// The `Msg::Found` handler drops results whose query doesn't match the
-/// current query. Near scopes (Section, Page, Book, Library) stay synchronous.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scope {
     Section,
     Page,
     Book,
     Library,
-    // D.4 will add:
-    // Wikipedia,
-    // Arxiv,
-    // Devdocs,
-    // HackerNews,
-    // Ebooks,
+    /// Wikipedia full-text search
+    Wikipedia,
+    /// arXiv paper search
+    Arxiv,
+    /// DevDocs entry search
+    Devdocs,
+    /// Hacker News stories and comments via Algolia
+    HackerNews,
+    /// Project Gutenberg + Standard Ebooks
+    Ebooks,
 }
 
 impl Scope {
-    /// All scopes that are on (sources check included).
-    /// D.4: filter here with `crate::config::enabled(Service::Wikipedia)` etc.
-    pub fn enabled_scopes() -> &'static [Scope] {
-        &[Scope::Section, Scope::Page, Scope::Book, Scope::Library]
+    /// All scopes that are on (services enabled in `[sources]`).
+    pub fn enabled_scopes() -> Vec<Scope> {
+        use crate::config::{enabled, Service};
+        let mut scopes = vec![Scope::Section, Scope::Page, Scope::Book, Scope::Library];
+        if enabled(Service::Wikipedia) {
+            scopes.push(Scope::Wikipedia);
+        }
+        if enabled(Service::Arxiv) {
+            scopes.push(Scope::Arxiv);
+        }
+        if enabled(Service::Devdocs) {
+            scopes.push(Scope::Devdocs);
+        }
+        if enabled(Service::HackerNews) {
+            scopes.push(Scope::HackerNews);
+        }
+        if enabled(Service::Gutenberg) || enabled(Service::StandardEbooks) {
+            scopes.push(Scope::Ebooks);
+        }
+        scopes
+    }
+
+    /// True when this scope is a far (asynchronous, network) scope.
+    pub fn is_far(self) -> bool {
+        matches!(self, Scope::Wikipedia | Scope::Arxiv | Scope::Devdocs | Scope::HackerNews | Scope::Ebooks)
     }
 
     pub fn label(self) -> &'static str {
@@ -49,6 +70,11 @@ impl Scope {
             Scope::Page => "Page",
             Scope::Book => "Book",
             Scope::Library => "Library",
+            Scope::Wikipedia => "Wikipedia",
+            Scope::Arxiv => "arXiv",
+            Scope::Devdocs => "DevDocs",
+            Scope::HackerNews => "HN",
+            Scope::Ebooks => "Ebooks",
         }
     }
 
@@ -59,19 +85,26 @@ impl Scope {
             Scope::Page => "p:",
             Scope::Book => "b:",
             Scope::Library => "l:",
+            Scope::Wikipedia => "w:",
+            Scope::Arxiv => "a:",
+            Scope::Devdocs => "d:",
+            Scope::HackerNews => "h:",
+            Scope::Ebooks => "e:",
         }
     }
 
     /// Parse a scope from its prefix (`"s:"` → `Section`).
-    /// Used by `detect_scope_prefix` and reserved for D.5 (`--in` on the CLI).
-    #[allow(dead_code)]
     pub fn from_prefix(s: &str) -> Option<Scope> {
         match s {
             "s:" => Some(Scope::Section),
             "p:" => Some(Scope::Page),
             "b:" => Some(Scope::Book),
             "l:" => Some(Scope::Library),
-            // D.4: "w:", "a:", "d:", "h:", "e:"
+            "w:" => Some(Scope::Wikipedia),
+            "a:" => Some(Scope::Arxiv),
+            "d:" => Some(Scope::Devdocs),
+            "h:" => Some(Scope::HackerNews),
+            "e:" => Some(Scope::Ebooks),
             _ => None,
         }
     }
@@ -84,22 +117,28 @@ impl Scope {
             "page" | "p" => Some(Scope::Page),
             "book" | "b" => Some(Scope::Book),
             "library" | "lib" | "l" => Some(Scope::Library),
+            "wikipedia" | "wiki" | "w" => Some(Scope::Wikipedia),
+            "arxiv" | "a" => Some(Scope::Arxiv),
+            "devdocs" | "docs" | "d" => Some(Scope::Devdocs),
+            "hackernews" | "hn" | "h" => Some(Scope::HackerNews),
+            "ebooks" | "e" => Some(Scope::Ebooks),
             _ => None,
         }
     }
 
-    /// The next scope in the row (wraps around).
+    /// The next scope in the row (wraps around), skipping disabled ones.
     pub fn next(self) -> Scope {
         let all = Self::enabled_scopes();
         let i = all.iter().position(|s| *s == self).unwrap_or(0);
         all[(i + 1) % all.len()]
     }
 
-    /// The previous scope in the row (wraps around).
+    /// The previous scope in the row (wraps around), skipping disabled ones.
     pub fn prev(self) -> Scope {
         let all = Self::enabled_scopes();
         let i = all.iter().position(|s| *s == self).unwrap_or(0);
-        all[(i + all.len() - 1) % all.len()]
+        let len = all.len();
+        all[(i + len - 1) % len]
     }
 }
 
@@ -115,15 +154,41 @@ impl App {
         }
     }
 
+    /// The scope to start with for `Ctrl-p` in the current book: in a Wikipedia
+    /// book, Wikipedia comes after Book; in a DevDocs book, DevDocs; in a HN book, HN.
+    /// Overridden by `config.search_scope != "last"`.
+    pub fn book_aware_scope(&self) -> Scope {
+        // Only adjust when search_scope is "last" or "book"
+        if self.config.search_scope != "last" && self.config.search_scope != "book" {
+            return self.start_scope();
+        }
+        let key = self.book.source.key();
+        if key.starts_with(crate::wikipedia::PREFIX) {
+            use crate::config::{enabled, Service};
+            if enabled(Service::Wikipedia) {
+                return Scope::Wikipedia;
+            }
+        } else if key.starts_with(crate::devdocs::PREFIX) {
+            use crate::config::{enabled, Service};
+            if enabled(Service::Devdocs) {
+                return Scope::Devdocs;
+            }
+        } else if key.starts_with("feed:https://news.ycombinator.com") {
+            use crate::config::{enabled, Service};
+            if enabled(Service::HackerNews) {
+                return Scope::HackerNews;
+            }
+        }
+        self.start_scope()
+    }
+
     /// Open the unified search picker at `scope`. Called by `open_find` (Book)
-    /// and `open_find_all` (Library), and by the `Ctrl-p` action handler.
+    /// and `open_find_all` (Library), `open_find_wikipedia`, etc.
     pub fn open_search(&mut self, scope: Scope) {
         if scope == Scope::Library || scope == Scope::Book {
-            // Start indexing your books in the background if not already done
             self.start_lib_index();
         }
         if scope == Scope::Book {
-            // Make sure the current book is fully indexed
             let hrefs = self.book.order.clone();
             for h in hrefs {
                 if !self.index.has(&h) {
@@ -141,7 +206,7 @@ impl App {
         }
         self.mode = Mode::Picker(Picker {
             kind: PickerKind::Search { scope },
-            title: search_title(scope),
+            title: search_title(scope, self.hn_sort),
             input: String::new(),
             items: Vec::new(),
             selected: 0,
@@ -153,7 +218,6 @@ impl App {
     pub fn switch_scope(&mut self, scope: Scope) {
         let query = if let Mode::Picker(p) = &self.mode {
             if let PickerKind::Search { .. } = p.kind {
-                // Strip any existing prefix
                 strip_scope_prefix(&p.input).to_string()
             } else {
                 return;
@@ -168,7 +232,7 @@ impl App {
         }
         if let Mode::Picker(p) = &mut self.mode {
             p.kind = PickerKind::Search { scope };
-            p.title = search_title(scope);
+            p.title = search_title(scope, self.hn_sort);
             p.input = query;
             p.selected = 0;
             p.scroll = 0;
@@ -185,6 +249,19 @@ impl App {
                         self.index.add(&p, &label);
                     }
                 }
+            }
+        }
+        self.update_search();
+    }
+
+    /// Toggle HN sort between best and newest; re-runs the search.
+    pub fn toggle_hn_sort(&mut self) {
+        self.hn_sort = self.hn_sort.toggle();
+        // Update the picker title to reflect the new sort
+        if let Mode::Picker(p) = &mut self.mode {
+            if let PickerKind::Search { scope: Scope::HackerNews } = p.kind {
+                p.title = search_title(Scope::HackerNews, self.hn_sort);
+                p.items.clear();
             }
         }
         self.update_search();
@@ -227,18 +304,76 @@ impl App {
             return;
         }
 
-        let items = match scope {
-            Scope::Section => self.search_section(&query),
-            Scope::Page => self.search_page(&query),
-            Scope::Book => self.search_book(&query),
-            Scope::Library => self.search_library(&query),
-        };
-
-        if let Mode::Picker(p) = &mut self.mode {
-            p.items = items;
-            p.selected = 0;
-            p.scroll = 0;
+        // Near scopes: synchronous
+        if !scope.is_far() {
+            let items = match scope {
+                Scope::Section => self.search_section(&query),
+                Scope::Page => self.search_page(&query),
+                Scope::Book => self.search_book(&query),
+                Scope::Library => self.search_library(&query),
+                _ => Vec::new(),
+            };
+            if let Mode::Picker(p) = &mut self.mode {
+                p.items = items;
+                p.selected = 0;
+                p.scroll = 0;
+            }
+            return;
         }
+
+        // Far scopes: fire a background thread after 300 ms
+        if query.trim().is_empty() {
+            if let Mode::Picker(p) = &mut self.mode {
+                p.items = Vec::new();
+                p.selected = 0;
+                p.scroll = 0;
+            }
+            return;
+        }
+
+        // Increment the generation so stale results are dropped
+        let gen = self.far_search_gen.fetch_add(1, Ordering::SeqCst) + 1;
+        let gen_arc = self.far_search_gen.clone();
+        let tx = self.tx.clone();
+        let hn_sort = self.hn_sort;
+
+        // Determine Wikipedia language from the current book, or config
+        let wiki_lang = self.wiki_search_lang();
+
+        std::thread::spawn(move || {
+            // Debounce: wait 300 ms, then check if still wanted
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            if gen_arc.load(Ordering::SeqCst) != gen {
+                return; // a newer query arrived; drop this one
+            }
+            let hits = match scope {
+                Scope::Wikipedia => crate::scopes::wikipedia::search(&wiki_lang, &query),
+                Scope::Arxiv => crate::scopes::arxiv::search(&query),
+                Scope::Devdocs => crate::scopes::devdocs::search(&query),
+                Scope::HackerNews => crate::scopes::hn::search(&query, hn_sort),
+                Scope::Ebooks => crate::scopes::ebooks::search(&query),
+                _ => return,
+            };
+            // Check again in case another query arrived while we fetched
+            if gen_arc.load(Ordering::SeqCst) != gen {
+                return;
+            }
+            let _ = tx.send(Msg::Found(scope, query, hits));
+        });
+    }
+
+    /// The Wikipedia language to search in: the book's language if it's a
+    /// Wikipedia book, otherwise `config.language` (defaults to "en").
+    fn wiki_search_lang(&self) -> String {
+        let key = self.book.source.key();
+        if let Some(rest) = key.strip_prefix(crate::wikipedia::PREFIX) {
+            // rest is like "fr" or "en"
+            if !rest.is_empty() && rest.len() <= 3 {
+                return rest.to_string();
+            }
+        }
+        // Fall back to "en" (a `language` config key could override this in the future)
+        "en".to_string()
     }
 
     // ---------------------------------------------------------------- scope implementations
@@ -322,9 +457,6 @@ impl App {
     where
         F: Fn(&crate::search::Entry) -> bool,
     {
-        // Build a temporary index with only the filtered entries, or search
-        // the full index and filter the results (simpler but wastes some work).
-        // For Section/Page the index is small enough that filtering is fine.
         let hits = self.index.search_with_filter(query, 200, keep);
         hits.iter()
             .map(|h| {
@@ -343,18 +475,33 @@ impl App {
 // ------------------------------------------------------------------ helpers
 
 /// The title shown in the picker border for a scope.
-fn search_title(scope: Scope) -> String {
+pub fn search_title(scope: Scope, hn_sort: crate::scopes::hn::HnSort) -> String {
     match scope {
         Scope::Section => " Search the section (#headings $code @tools !figures ^footnotes) · > commands ".into(),
         Scope::Page => " Search the page (#headings $code @tools !figures ^footnotes) · > commands ".into(),
         Scope::Book => " Search the book (#headings $code @tools !figures ^footnotes) · > commands ".into(),
         Scope::Library => " Search your books (#headings $code @tools !figures ^footnotes) ".into(),
+        Scope::Wikipedia => " Wikipedia full-text search · Enter opens the article ".into(),
+        Scope::Arxiv => " arXiv papers · Enter opens the paper ".into(),
+        Scope::Devdocs => " DevDocs entries · Enter opens the doc ".into(),
+        Scope::HackerNews => format!(" Hacker News · {} · Ctrl-s switches · Enter opens the story ", hn_sort.label()),
+        Scope::Ebooks => " Project Gutenberg & Standard Ebooks · Enter opens the book ".into(),
     }
 }
 
 /// Strip the scope prefix from the query, returning the rest.
 pub fn strip_scope_prefix(input: &str) -> &str {
-    for scope in Scope::enabled_scopes() {
+    for scope in &[
+        Scope::Section,
+        Scope::Page,
+        Scope::Book,
+        Scope::Library,
+        Scope::Wikipedia,
+        Scope::Arxiv,
+        Scope::Devdocs,
+        Scope::HackerNews,
+        Scope::Ebooks,
+    ] {
         if let Some(rest) = input.strip_prefix(scope.prefix()) {
             return rest;
         }
@@ -362,11 +509,15 @@ pub fn strip_scope_prefix(input: &str) -> &str {
     input
 }
 
-/// If the query starts with a scope prefix, return the scope and the rest.
+/// If the query starts with a known scope prefix (`s:`, `w:`, …), return
+/// the scope and the rest of the string.
 fn detect_scope_prefix(input: &str) -> Option<(Scope, &str)> {
-    for scope in Scope::enabled_scopes() {
-        if let Some(rest) = input.strip_prefix(scope.prefix()) {
-            return Some((*scope, rest));
+    // All two-character prefixes are `{letter}:`. Check the first two characters
+    // and delegate to `from_prefix` for the canonical mapping.
+    if input.len() >= 2 {
+        let candidate = &input[..2];
+        if let Some(scope) = Scope::from_prefix(candidate) {
+            return Some((scope, &input[2..]));
         }
     }
     None

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Web search scopes**: `Ctrl-p` opens search at Wikipedia, arXiv,
+  DevDocs, Hacker News, or Ebooks in addition to the local scopes.
+  Prefixes `w:` `a:` `d:` `h:` `e:` jump straight there. `Space w` opens
+  search at Wikipedia. When you're in a Wikipedia, DevDocs, or HN book,
+  `Ctrl-p` starts at that book's scope. Far scopes fire after a 300 ms
+  pause on a background thread and their results land without interrupting
+  typing; results are cached for one day. `Ctrl-s` toggles HN Newest /
+  Best. `tomes search --in SCOPE QUERY` prints results on the terminal
+  (title, location, and excerpt, tab-separated when piped).
 - **Search with scopes**: `Ctrl-p` opens one search with a row of scopes
   at the top — Section, Page, Book, Library. `Ctrl-r` goes to the next
   scope; `Ctrl-e` to the previous. Tab and Shift-Tab switch scope when

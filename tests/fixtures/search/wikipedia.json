@@ -1,0 +1,20 @@
+{
+  "pages": [
+    {
+      "id": 25202,
+      "key": "Rust_(programming_language)",
+      "title": "Rust (programming language)",
+      "matched_title": null,
+      "excerpt": "<span class=\"searchmatch\">Rust</span> is a general-purpose <span class=\"searchmatch\">programming</span> language emphasizing performance, type safety, and concurrency.",
+      "description": "General-purpose programming language"
+    },
+    {
+      "id": 1234,
+      "key": "Rust",
+      "title": "Rust",
+      "matched_title": null,
+      "excerpt": "<span class=\"searchmatch\">Rust</span> is an iron oxide, a reddish-brown flaking coating formed on iron or steel by oxidation.",
+      "description": "Iron oxide"
+    }
+  ]
+}

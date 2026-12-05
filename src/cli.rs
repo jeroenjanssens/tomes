@@ -194,6 +194,10 @@ enum Cmd {
         /// Search all your books (the ones that open without downloading)
         #[arg(long)]
         all: bool,
+        /// Which scope to search: section, page, book (default), library, wikipedia,
+        /// arxiv, devdocs, hn, ebooks (or their one-letter prefix: s, p, b, l, w, a, d, h, e)
+        #[arg(long = "in", value_name = "SCOPE")]
+        scope: Option<String>,
     },
     /// Print every command of a chapter (as a script you can follow)
     Commands { chapter: Option<String> },
@@ -591,7 +595,60 @@ fn run(profile: &Profile) -> Result<()> {
             }
             return Ok(());
         }
-        Some(Cmd::Search { query, limit, all: true }) => {
+        Some(Cmd::Search { query, limit, scope, .. })
+            if scope
+                .as_deref()
+                .map(|s| {
+                    matches!(
+                        s,
+                        "wikipedia"
+                            | "wiki"
+                            | "w"
+                            | "arxiv"
+                            | "a"
+                            | "devdocs"
+                            | "docs"
+                            | "d"
+                            | "hn"
+                            | "hackernews"
+                            | "h"
+                            | "ebooks"
+                            | "e"
+                    )
+                })
+                .unwrap_or(false) =>
+        {
+            let q = query.join(" ");
+            let scope_name = scope.as_deref().unwrap_or("book");
+            let items = match scope_name {
+                "wikipedia" | "wiki" | "w" => crate::scopes::wikipedia::search("en", &q),
+                "arxiv" | "a" => crate::scopes::arxiv::search(&q),
+                "devdocs" | "docs" | "d" => crate::scopes::devdocs::search(&q),
+                "hn" | "hackernews" | "h" => crate::scopes::hn::search(&q, crate::scopes::hn::HnSort::Best),
+                "ebooks" | "e" => crate::scopes::ebooks::search(&q),
+                _ => unreachable!(),
+            };
+            let display_limit = *limit;
+            if items.is_empty() {
+                eprintln!("No matches for {q:?} in {scope_name}");
+                std::process::exit(1);
+            }
+            let tty = std::io::stdout().is_terminal();
+            for item in items.into_iter().take(display_limit) {
+                let location = match &item.action {
+                    crate::app::PickAction::BookGoto { location, page, .. } => format!("{location}#{page}"),
+                    crate::app::PickAction::Exec(cmd) => cmd.trim_start_matches("open ").to_string(),
+                    _ => String::new(),
+                };
+                if tty {
+                    say!("\x1b[2m{}\x1b[0m\n  {}", item.detail, item.text);
+                } else {
+                    say!("{}\t{}\t{}", item.text, location, item.detail);
+                }
+            }
+            return Ok(());
+        }
+        Some(Cmd::Search { query, limit, all: true, .. }) => {
             let books: Vec<_> = crate::libsearch::books(&state)
                 .into_iter()
                 .filter_map(|(location, title)| crate::libsearch::index_book(&location, &title))

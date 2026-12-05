@@ -62,6 +62,7 @@ actions! {
     SearchWord => "search-word", "Search the word under the cursor";
     Find => "find", "Search the whole book";
     FindAll => "find-all", "Search all your books (the ones that open offline)";
+    FindWikipedia => "find-wikipedia", "Search Wikipedia";
     ManPage => "man-page", "The man page of a command on this line";
     ManPages => "man-pages", "Pick a man page";
     Refresh => "refresh", "Fetch the book (a feed, Hacker News, a book on the web) again now";
@@ -247,6 +248,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::SearchWord,
                 Action::Find,
                 Action::FindAll,
+                Action::FindWikipedia,
                 Action::Chapters,
                 Action::OpenBook,
                 Action::ManPage,
@@ -432,6 +434,7 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> C", Action::PickScheme),
     ("<leader> S", Action::PickStyle),
     ("<leader> /", Action::FindAll),
+    ("<leader> w", Action::FindWikipedia),
     ("g m", Action::ManPage),
     ("g e", Action::Tldr),
     ("g K", Action::DocLookup),

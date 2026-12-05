@@ -100,6 +100,26 @@ impl App {
                     lib.reload_docs(&self.state, &key);
                 }
             }
+            Msg::Found(scope, query, hits) => {
+                // A far scope returned results. Accept only if the picker is
+                // still open at the same scope and query.
+                let accept = if let Mode::Picker(p) = &self.mode {
+                    if let PickerKind::Search { scope: cur_scope } = p.kind {
+                        cur_scope == scope && p.input.trim() == query.trim()
+                    } else {
+                        false
+                    }
+                } else {
+                    false
+                };
+                if accept {
+                    if let Mode::Picker(p) = &mut self.mode {
+                        let keep = p.selected;
+                        p.items = hits;
+                        p.selected = keep.min(p.items.len().saturating_sub(1));
+                    }
+                }
+            }
             Msg::Pty(PtyMsg::Output(b)) => {
                 if let Some(t) = self.term.as_mut() {
                     t.feed(&b);

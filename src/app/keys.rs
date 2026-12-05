@@ -747,6 +747,7 @@ impl App {
             Action::PickScheme => self.open_schemes(),
             Action::PickStyle => self.open_styles(),
             Action::FindAll => self.open_find_all(),
+            Action::FindWikipedia => self.open_find_wikipedia(),
             Action::ManPage => self.man_at_cursor(),
             Action::ManPages => self.open_mans(),
             Action::Tldr => self.tldr_at_cursor(),
@@ -996,6 +997,25 @@ impl App {
                 if let Some(i) = visible.get(p.selected) {
                     let a = p.items[*i].action.clone();
                     self.pick(a);
+                }
+                return;
+            }
+            // Ctrl-s: toggle HN sort between best and newest (HN scope only)
+            KeyCode::Char('s') if ctrl && is_search => {
+                if let PickerKind::Search { scope: crate::app::search_picker::Scope::HackerNews } = p.kind {
+                    let kind = p.kind;
+                    self.mode = Mode::Picker(std::mem::replace(
+                        p,
+                        Picker {
+                            kind,
+                            title: String::new(),
+                            input: String::new(),
+                            items: Vec::new(),
+                            selected: 0,
+                            scroll: 0,
+                        },
+                    ));
+                    self.toggle_hn_sort();
                 }
                 return;
             }

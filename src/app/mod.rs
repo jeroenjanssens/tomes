@@ -41,6 +41,9 @@ pub enum Msg {
     Catalog(String, Vec<crate::library::Entry>),
     /// DevDocs' list of docs was downloaded (for the library's Docs tab)
     DocsCatalog,
+    /// A far search scope returned results: (scope, query, hits).
+    /// Dropped if the query no longer matches the picker's current input.
+    Found(search_picker::Scope, String, Vec<PickItem>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -286,6 +289,12 @@ pub struct App {
     pub going_back: bool,
     /// A formula couldn't be drawn (said once)
     pub math_failed: bool,
+    /// Generation counter for far-scope searches: incremented each time a far
+    /// scope fires. The background thread captures its value; results with an
+    /// older generation are dropped by `Msg::Found` handler.
+    pub far_search_gen: std::sync::Arc<std::sync::atomic::AtomicU64>,
+    /// Whether HN search shows best (by relevance) or newest results
+    pub hn_sort: crate::scopes::hn::HnSort,
     pub index: Index,
     pub tx: Sender<Msg>,
 
@@ -496,6 +505,8 @@ impl App {
             history_idx: 0,
             going_back: false,
             math_failed: false,
+            far_search_gen: std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            hn_sort: crate::scopes::hn::HnSort::default(),
             index: Index::default(),
             tx,
             page,

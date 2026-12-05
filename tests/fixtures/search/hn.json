@@ -1,0 +1,36 @@
+{
+  "hits": [
+    {
+      "objectID": "38547543",
+      "title": "Rust in the Linux Kernel: First Driver Merged",
+      "url": "https://example.com/rust-linux",
+      "author": "tvolve",
+      "points": 1247,
+      "story_id": 38547543,
+      "_tags": ["story", "author_tvolve", "story_38547543"]
+    },
+    {
+      "objectID": "38201234",
+      "title": "Ask HN: What's your experience with Rust for systems programming?",
+      "url": null,
+      "author": "rustfan99",
+      "points": 342,
+      "story_id": 38201234,
+      "_tags": ["ask_hn", "author_rustfan99", "story_38201234"]
+    },
+    {
+      "objectID": "38547600",
+      "comment_text": "The <em>ownership</em> system is what makes Rust special for kernel work.",
+      "author": "kernelhacker",
+      "story_id": 38547543,
+      "parent_id": 38547543,
+      "_tags": ["comment", "author_kernelhacker", "story_38547543"]
+    }
+  ],
+  "nbHits": 3,
+  "page": 0,
+  "nbPages": 1,
+  "hitsPerPage": 20,
+  "query": "rust in the kernel",
+  "processingTimeMS": 2
+}

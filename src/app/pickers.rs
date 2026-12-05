@@ -6,7 +6,7 @@ impl App {
     /// `Ctrl-p`: open the search at the scope from `config.search_scope`
     /// (default: Book).
     pub fn open_find(&mut self) {
-        let scope = self.start_scope();
+        let scope = self.book_aware_scope();
         self.open_search(scope);
     }
 
@@ -490,5 +490,11 @@ impl App {
     pub fn open_find_all(&mut self) {
         use search_picker::Scope;
         self.open_search(Scope::Library);
+    }
+
+    /// `Space w`: open the search at Wikipedia scope.
+    pub fn open_find_wikipedia(&mut self) {
+        use search_picker::Scope;
+        self.open_search(Scope::Wikipedia);
     }
 }

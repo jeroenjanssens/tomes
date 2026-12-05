@@ -1114,6 +1114,16 @@ impl App {
                         format!("{} results ", visible.len())
                     }
                 }
+                // Far scopes: show results count, or "searching…" while waiting
+                Scope::Wikipedia | Scope::Arxiv | Scope::Devdocs | Scope::HackerNews | Scope::Ebooks => {
+                    if p.input.trim().is_empty() {
+                        "type to search ".to_string()
+                    } else if p.items.is_empty() {
+                        "searching… ".to_string()
+                    } else {
+                        format!("{} results ", visible.len())
+                    }
+                }
             }
         } else {
             format!("{} ", visible.len())
