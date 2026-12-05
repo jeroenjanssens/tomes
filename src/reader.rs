@@ -228,10 +228,11 @@ pub(crate) fn event_loop(app: &mut App, rx: mpsc::Receiver<Msg>) -> Result<()> {
                 if let Some(t) = app.term.as_mut() {
                     t.check_exit();
                 }
-                // Coalesced state save: at most every few seconds during idle
-                app.state.save_if_needed(false);
             }
             Err(mpsc::RecvTimeoutError::Disconnected) => return Ok(()),
         }
+        // What changed is written at most every few seconds (also while you
+        // keep pressing keys), and on quit
+        app.state.save_if_needed(false);
     }
 }

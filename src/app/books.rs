@@ -31,6 +31,9 @@ impl App {
         location: String,
         source: impl FnOnce() -> anyhow::Result<Arc<dyn crate::source::Source>> + Send + 'static,
     ) {
+        // A book can read the state from the file ("All unread", "Starred"):
+        // what changed goes in first
+        self.state.save_if_needed(true);
         self.opening_id += 1;
         let id = self.opening_id;
         let name = self.name_of(&location);
