@@ -7,6 +7,8 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use crate::model::build::{linked, PageBuilder};
+use crate::model::{Block, Run, Style};
 use crate::source::Source;
 
 /// Locations like `tldr:tar`
@@ -329,6 +331,26 @@ fn escape(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
+/// Convert a description string (with backtick-quoted code) to Runs.
+fn desc_to_runs(desc: &str) -> Vec<Run> {
+    let code = regex::Regex::new(r"`([^`]+)`").expect("a regex");
+    let mut runs = Vec::new();
+    let mut pos = 0;
+    for c in code.captures_iter(desc) {
+        let m = c.get(0).expect("match");
+        let word = c.get(1).expect("word").as_str();
+        if m.start() > pos {
+            runs.push(Run::plain(&desc[pos..m.start()]));
+        }
+        runs.push(Run { text: word.to_string(), style: Style { code: true, ..Default::default() }, link: None });
+        pos = m.end();
+    }
+    if pos < desc.len() {
+        runs.push(Run::plain(&desc[pos..]));
+    }
+    runs
+}
+
 impl Source for TldrSource {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
         if path == "index.md" {
@@ -382,6 +404,51 @@ impl Source for TldrSource {
         let text = std::fs::read_to_string(file).ok()?;
         Some(self.html(&to_markdown(&with_patch(self.custom.as_deref(), name, text)), ""))
     }
+    fn page(&self, path: &str) -> Option<crate::model::Page> {
+        if path == "index.md" {
+            let mut pb = PageBuilder::new(path);
+            let tldr_link = pb.external("https://tldr.sh");
+            pb = pb.h(1, "tldr pages");
+            let intro_runs = vec![
+                Run::plain(format!("The common uses of {} commands, from ", self.pages.len())),
+                linked("tldr-pages", tldr_link),
+                Run::plain("."),
+            ];
+            pb = pb.para(intro_runs);
+            let mut items = Vec::new();
+            for p in self.platforms() {
+                let n = self.pages.iter().filter(|(k, _)| k.split('/').next() == Some(p)).count();
+                let idx = pb.internal(format!("{p}/index.md"));
+                let runs = vec![linked(platform_name(p), idx), Run::plain(format!(": {n} commands"))];
+                items.push(vec![Block::Para(runs)]);
+            }
+            pb = pb.list(false, items);
+            return Some(pb.build());
+        }
+        if let Some(p) = path.strip_suffix("/index.md") {
+            let mut pb = PageBuilder::new(path);
+            pb = pb.h(1, platform_name(p));
+            let mut items = Vec::new();
+            for (k, f) in self.pages.iter().filter(|(k, _)| k.split('/').next() == Some(p)) {
+                let name = k.rsplit('/').next().unwrap_or(k);
+                let idx = pb.internal(format!("{}.md", encode(name)));
+                let name_run =
+                    Run { text: name.to_string(), style: Style { code: true, ..Default::default() }, link: Some(idx) };
+                let desc = description(f);
+                let desc_runs = desc_to_runs(&desc);
+                let mut runs = vec![name_run];
+                if !desc.is_empty() {
+                    runs.push(Run::plain(": "));
+                    runs.extend(desc_runs);
+                }
+                items.push(vec![Block::Para(runs)]);
+            }
+            pb = pb.list(false, items);
+            return Some(pb.build());
+        }
+        None
+    }
+
     fn key(&self) -> String {
         PREFIX.to_string()
     }

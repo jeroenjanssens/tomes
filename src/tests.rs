@@ -1381,6 +1381,42 @@ fn tldr_pages_as_one_book() {
 }
 
 #[test]
+fn g3_tldr_index_pages() {
+    use crate::source::Source;
+    let dirs = [root().join("tests/fixtures/tldr/pages.en")];
+    let source = crate::tldr::TldrSource::from_dirs(&dirs, None, "").unwrap();
+
+    let text_lines = |page: &Page| {
+        lay(page, 100)
+            .lines
+            .iter()
+            .map(|l| l.text().trim().to_string())
+            .filter(|l| !l.is_empty() && !l.chars().all(|c| c == '━'))
+            .collect::<Vec<_>>()
+    };
+
+    // index.md: model page and HTML-round-trip page must show the same text.
+    let model_index = source.page("index.md").expect("model index page");
+    let html_index = source.read("index.md").expect("HTML index");
+    let html_str = String::from_utf8_lossy(&html_index);
+    let doc = scraper::Html::parse_document(&html_str);
+    let old_index = crate::formats::parse_page("index.md", &html_str, crate::formats::detect(&doc));
+    assert_eq!(text_lines(&model_index), text_lines(&old_index), "index.md model vs HTML differ");
+
+    // common/index.md: model page and HTML-round-trip page must show the same text.
+    let model_common = source.page("common/index.md").expect("model common/index.md page");
+    let html_common = source.read("common/index.md").expect("HTML common/index.md");
+    let html_common_str = String::from_utf8_lossy(&html_common);
+    let doc2 = scraper::Html::parse_document(&html_common_str);
+    let old_common = crate::formats::parse_page("common/index.md", &html_common_str, crate::formats::detect(&doc2));
+    assert_eq!(text_lines(&model_common), text_lines(&old_common), "common/index.md model vs HTML differ");
+
+    // Links from index point to platforms; links from common/index.md point to commands
+    assert!(model_index.links.iter().any(|l| l.href == "common/index.md"), "common/index.md link missing");
+    assert!(model_common.links.iter().any(|l| l.href.ends_with("%25.md")), "% link missing in common/index.md");
+}
+
+#[test]
 fn man_pages_as_one_book() {
     let dirs = [root().join("tests/fixtures/man/manpath")];
     let source = crate::man::ManSource::from_dirs(&dirs, "hello").unwrap();
