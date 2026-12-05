@@ -1,6 +1,6 @@
 # Plan: discussions, feeds, search with scopes, going back, and the outline
 
-Status: **in progress** (2026-12-05); steps 1–7 (C through H) done. Decisions from going
+Status: **agreed** (2026-12-05); nothing is built yet. Decisions from going
 over the draft:
 
 - No worrying about breaking changes. `books.toml` goes: your list, the
@@ -59,7 +59,7 @@ Unreleased, the user guide, a commit.
 4. **A.1–A.3**: comments as a block of their own; folding (large).
 5. **A.4**: replies in the outline (medium).
 6. **C**: `library.toml` (medium).
-7. **H**: which sources you want (medium). **Done.**
+7. **H**: which sources you want (medium).
 8. **I**: DevDocs' versions as one book (medium).
 9. **D.1–D.3**: search with scopes: the scopes on disk (section, page,
    book, library), one search instead of `Ctrl-p` and `Space /` (large).

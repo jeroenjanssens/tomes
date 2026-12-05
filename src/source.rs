@@ -736,41 +736,29 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
         return Ok(std::sync::Arc::new(UrlSource::new(location)));
     }
     if let Some(spec) = location.strip_prefix(crate::man::PREFIX) {
-        if !enabled(Service::Man) {
-            anyhow::bail!("man is off (sources in config.toml)");
-        }
+        Service::Man.require()?;
         return Ok(std::sync::Arc::new(crate::man::ManSource::new(spec)?));
     }
     if let Some(url) = location.strip_prefix(crate::feed::PREFIX) {
-        if !enabled(Service::Feeds) {
-            anyhow::bail!("feeds is off (sources in config.toml)");
-        }
+        Service::Feeds.require()?;
         // `full_text = true` in your list: items open as their article
         let full_text = crate::library::books().0.iter().any(|e| e.url == url && e.full_text == Some(true));
         return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(url, full_text, take_refresh())?));
     }
     if let Some(spec) = location.strip_prefix(crate::devdocs::PREFIX) {
-        if !enabled(Service::Devdocs) {
-            anyhow::bail!("devdocs is off (sources in config.toml)");
-        }
+        Service::Devdocs.require()?;
         return Ok(std::sync::Arc::new(crate::devdocs::DocSource::new(spec)?));
     }
     if let Some(cmd) = location.strip_prefix(crate::cmdhelp::PREFIX) {
-        if !enabled(Service::Help) {
-            anyhow::bail!("help is off (sources in config.toml)");
-        }
+        Service::Help.require()?;
         return Ok(std::sync::Arc::new(crate::cmdhelp::HelpSource::new(cmd)?));
     }
     if let Some(name) = location.strip_prefix(crate::tldr::PREFIX) {
-        if !enabled(Service::Tldr) {
-            anyhow::bail!("tldr is off (sources in config.toml)");
-        }
+        Service::Tldr.require()?;
         return Ok(std::sync::Arc::new(crate::tldr::TldrSource::new(name)?));
     }
     if let Some(spec) = location.strip_prefix(crate::info::PREFIX) {
-        if !enabled(Service::Info) {
-            anyhow::bail!("info is off (sources in config.toml)");
-        }
+        Service::Info.require()?;
         // A file is a book of its own; a name, or none, is all manuals
         if Path::new(spec).is_file() {
             return Ok(std::sync::Arc::new(crate::info::InfoSource::new(spec)?));

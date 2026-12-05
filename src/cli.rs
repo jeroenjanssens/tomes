@@ -277,6 +277,27 @@ impl Profile {
     };
 }
 
+impl Cmd {
+    /// The source this command opens (`tomes help` alone lists the keys:
+    /// that's not the source)
+    fn service(&self) -> Option<config::Service> {
+        use config::Service as S;
+        Some(match self {
+            Cmd::Hn { .. } => S::HackerNews,
+            Cmd::Lobsters => S::Lobsters,
+            Cmd::Slashdot => S::Slashdot,
+            Cmd::Wikipedia { .. } => S::Wikipedia,
+            Cmd::Arxiv { .. } => S::Arxiv,
+            Cmd::Docs { .. } => S::Devdocs,
+            Cmd::Man { .. } => S::Man,
+            Cmd::Info { .. } => S::Info,
+            Cmd::Tldr { .. } => S::Tldr,
+            Cmd::Help { command: Some(_) } => S::Help,
+            _ => return None,
+        })
+    }
+}
+
 static COMPANION: std::sync::OnceLock<&'static Companion> = std::sync::OnceLock::new();
 
 /// The book built into this program, with its extras
@@ -321,73 +342,39 @@ fn wanted_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Wanted> {
     let location = match &cli.command {
         Some(Cmd::Open { location }) => Some(location.as_str()),
         Some(Cmd::Hn { list }) => {
-            if !config::enabled(config::Service::HackerNews) {
-                bail!("Hacker News is off (sources in config.toml)");
-            }
             let l = list.as_deref().unwrap_or("");
             man = crate::news::hn_list(l).with_context(|| format!("no list {l:?} (top, new, ask, show)"))?;
             Some(man.as_str())
         }
-        Some(Cmd::Slashdot) => {
-            if !config::enabled(config::Service::Slashdot) {
-                bail!("Slashdot is off (sources in config.toml)");
-            }
-            Some("https://slashdot.org/")
-        }
-        Some(Cmd::Lobsters) => {
-            if !config::enabled(config::Service::Lobsters) {
-                bail!("Lobsters is off (sources in config.toml)");
-            }
-            Some("https://lobste.rs/")
-        }
+        Some(Cmd::Slashdot) => Some("https://slashdot.org/"),
+        Some(Cmd::Lobsters) => Some("https://lobste.rs/"),
         Some(Cmd::Docs { what, .. }) if !what.is_empty() => {
-            if !config::enabled(config::Service::Devdocs) {
-                bail!("DevDocs is off (sources in config.toml)");
-            }
             man = format!("{}{}", crate::devdocs::PREFIX, what.join(" "));
             Some(man.as_str())
         }
         Some(Cmd::Help { command: Some(command) }) => {
-            if !config::enabled(config::Service::Help) {
-                bail!("help is off (sources in config.toml)");
-            }
             man = format!("{}{command}", crate::cmdhelp::PREFIX);
             Some(man.as_str())
         }
         Some(Cmd::Arxiv { paper }) => {
-            if !config::enabled(config::Service::Arxiv) {
-                bail!("arXiv is off (sources in config.toml)");
-            }
             let id = crate::arxiv::paper_of(paper)
                 .with_context(|| format!("{paper:?} isn't an arXiv paper's number (like 2401.04088)"))?;
             man = format!("{}{id}", crate::arxiv::PREFIX);
             Some(man.as_str())
         }
         Some(Cmd::Wikipedia { title }) => {
-            if !config::enabled(config::Service::Wikipedia) {
-                bail!("Wikipedia is off (sources in config.toml)");
-            }
             man = format!("{}{}", crate::wikipedia::PREFIX, title.join(" "));
             Some(man.as_str())
         }
         Some(Cmd::Info { manual }) => {
-            if !config::enabled(config::Service::Info) {
-                bail!("info is off (sources in config.toml)");
-            }
             man = format!("{}{}", crate::info::PREFIX, manual.as_deref().unwrap_or(""));
             Some(man.as_str())
         }
         Some(Cmd::Tldr { name }) => {
-            if !config::enabled(config::Service::Tldr) {
-                bail!("tldr is off (sources in config.toml)");
-            }
             man = format!("{}{}", crate::tldr::PREFIX, crate::tldr::normalize(&name.join(" ")));
             Some(man.as_str())
         }
         Some(Cmd::Man { page }) => {
-            if !config::enabled(config::Service::Man) {
-                bail!("man is off (sources in config.toml)");
-            }
             man = match page.as_slice() {
                 [section, name] if section.chars().next().is_some_and(|c| c.is_ascii_digit()) => {
                     format!("{}{name}.{section}", crate::man::PREFIX)
@@ -534,29 +521,18 @@ fn run(profile: &Profile) -> Result<()> {
         }
         command = command.mut_arg("online", |a| a.hide(true));
     }
-    // Load sources early so we can hide subcommands that are off
-    {
-        let early_sources = config::Config::load().0.sources;
-        config::set_enabled(&early_sources);
-        let disabled: &[(&str, config::Service)] = &[
-            ("hn", config::Service::HackerNews),
-            ("slashdot", config::Service::Slashdot),
-            ("lobsters", config::Service::Lobsters),
-            ("wikipedia", config::Service::Wikipedia),
-            ("arxiv", config::Service::Arxiv),
-            ("docs", config::Service::Devdocs),
-            ("help", config::Service::Help),
-            ("man", config::Service::Man),
-            ("info", config::Service::Info),
-            ("tldr", config::Service::Tldr),
-        ];
-        for (sub, svc) in disabled {
-            if !config::enabled(*svc) {
-                command = command.mut_subcommand(sub, |c| c.hide(true));
-            }
+    // The configuration first: the sources that are off hide their commands
+    let (mut config, config_error) = Config::load();
+    config::set_enabled(&config.sources);
+    for svc in config::Service::ALL.iter().filter(|s| !config::enabled(**s)) {
+        if let Some(sub) = svc.command() {
+            command = command.mut_subcommand(sub, |c| c.hide(true));
         }
     }
     let cli = Cli::from_arg_matches(&command.get_matches())?;
+    if let Some(svc) = cli.command.as_ref().and_then(Cmd::service) {
+        svc.require()?;
+    }
     let data_url = companion.and_then(|c| c.data_url);
     let docker_image = companion.and_then(|c| c.docker_image);
     if matches!(cli.command, Some(Cmd::Data { .. })) && data_url.is_none()
@@ -565,7 +541,6 @@ fn run(profile: &Profile) -> Result<()> {
     {
         bail!("that's for a book built into the program, like Data Science at the Command Line: try `uvx dsatcl`");
     }
-    let (mut config, config_error) = Config::load();
     if let Some(name) = cli.style.as_deref().filter(|s| !s.is_empty()) {
         if !matches!(cli.command, Some(Cmd::Config { .. })) {
             let (_, w) = crate::style::load_with(&Default::default(), "", "--style", Some(name), None);
@@ -584,7 +559,6 @@ fn run(profile: &Profile) -> Result<()> {
     }
     let state = State::load();
     source::set_cache_days(config.cache_days);
-    config::set_enabled(&config.sources);
     if cli.refresh {
         source::refresh_next();
     }

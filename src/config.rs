@@ -100,6 +100,57 @@ impl Service {
         }
     }
 
+    /// What messages call it ("Hacker News is off")
+    pub fn label(self) -> &'static str {
+        match self {
+            Service::Books => "The list of books",
+            Service::Gutenberg => "Project Gutenberg",
+            Service::StandardEbooks => "Standard Ebooks",
+            Service::Feeds => "Feeds",
+            Service::HackerNews => "Hacker News",
+            Service::Lobsters => "Lobsters",
+            Service::Slashdot => "Slashdot",
+            Service::Wikipedia => "Wikipedia",
+            Service::Arxiv => "arXiv",
+            Service::Github => "GitHub",
+            Service::Devdocs => "DevDocs",
+            Service::Man => "man",
+            Service::Info => "info",
+            Service::Tldr => "tldr",
+            Service::Help => "help",
+        }
+    }
+
+    /// The command (`tomes hn`, `:hn`) that opens it, if it has one
+    pub fn command(self) -> Option<&'static str> {
+        Some(match self {
+            Service::HackerNews => "hn",
+            Service::Lobsters => "lobsters",
+            Service::Slashdot => "slashdot",
+            Service::Wikipedia => "wikipedia",
+            Service::Arxiv => "arxiv",
+            Service::Devdocs => "docs",
+            Service::Man => "man",
+            Service::Info => "info",
+            Service::Tldr => "tldr",
+            Service::Help => "help",
+            _ => return None,
+        })
+    }
+
+    /// An error when it's off: "Hacker News is off ([sources] in config.toml)"
+    pub fn require(self) -> anyhow::Result<()> {
+        if enabled(self) {
+            Ok(())
+        } else {
+            Err(anyhow::anyhow!("{}", self.off_message()))
+        }
+    }
+
+    pub fn off_message(self) -> String {
+        format!("{} is off ([sources] in config.toml)", self.label())
+    }
+
     /// Parse a name; returns `None` for unknown names
     pub fn from_name(s: &str) -> Option<Service> {
         Service::ALL.iter().find(|sv| sv.name() == s).copied()
