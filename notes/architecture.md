@@ -37,6 +37,22 @@ The built-in book (dsatcl) is set once by `main`, before the configuration
 is read (`env::set_built_in`). Opening a book again from the web is an
 option of opening (`source::OpenOptions { refresh }`), not a flag.
 
+**Background work.** `tasks.rs`: `tasks::spawn(job)` runs a job on a
+thread with a `Cancel` token, and returns a `TaskHandle`; dropping or
+cancelling the handle sets the token, and a job that finds it set doesn't
+send its result. Opening a book (Esc in the popup), the web's search
+scopes (a newer query cancels the older), feeds' refresh (four at a time),
+the library's search index, DevDocs' catalog, and the list of books use
+it. `net.rs` is the one HTTP client: `net::get` reads in chunks and checks
+the token between them (with a short timeout per read, so a server that
+holds its answer doesn't hold the check), so a cancelled download really
+stops. The token reaches `net` as a thread-local that only `tasks::spawn`
+sets (and clears) and only `net` reads, like a task-local: passing it
+would mean a parameter through `Address::open` and every source's
+requests. Plain threads remain where there's nothing to cancel or they
+live as long as what they serve: the terminal pane's reader, the image
+decoders, `Book::load_all`'s pages, man pages' rendering, `--help` pages.
+
 **Formats.** `formats/mod.rs` defines the `Format` trait (detect, book_info,
 content). Every format is a struct that implements it: `quarto`, `bookdown`,
 `jupyterbook`, `mdbook`, `generic` (generic HTML), `epub`, `man`, `texinfo`,
