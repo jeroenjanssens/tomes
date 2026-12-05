@@ -1339,8 +1339,14 @@ fn run(profile: &Profile) -> Result<()> {
     };
     match wanted.location().filter(|_| !library_first) {
         Some(location) => {
-            app.loader.startup = Some(startup);
-            app.load_book(location, false, move || wanted.open_with(&open_opts));
+            app.load_book(
+                crate::app::OpenRequest {
+                    location,
+                    from: crate::app::OpenedFrom::Startup,
+                    then: crate::app::AfterOpen::Startup(startup),
+                },
+                move || wanted.open_with(&open_opts),
+            );
         }
         // No book yet (or `start = "library"`): the library
         None => {
@@ -1380,7 +1386,7 @@ fn run(profile: &Profile) -> Result<()> {
 
     let result = crate::reader::event_loop(&mut app, rx);
     // The book on the command line can't be read
-    if let Some(e) = app.loader.fatal.take() {
+    if let Some(e) = app.loader.take_fatal() {
         crate::reader::restore_terminal();
         bail!("{e}");
     }

@@ -740,8 +740,16 @@ impl App {
                 if key == self.book.source.key() {
                     self.pick(goto);
                 } else {
-                    self.loader.pending_goto = Some(goto);
-                    self.open_book(&location);
+                    let read = self.read_state(&location);
+                    let l = location.clone();
+                    self.load_book(
+                        OpenRequest { location, from: OpenedFrom::Link, then: AfterOpen::GoTo(goto) },
+                        move || {
+                            let source = crate::source::open_location(&l)?;
+                            source.set_read_state(read);
+                            Ok(source)
+                        },
+                    );
                 }
             }
             PickAction::Run(a) => {
@@ -797,8 +805,21 @@ impl App {
                 }
             }
             PickAction::DocSwitch { slug, page } => {
-                self.loader.pending_goto = Some(PickAction::TryPage(page));
-                self.open_book(&crate::address::Address::Docs(slug).to_string());
+                let doc_location = crate::address::Address::Docs(slug).to_string();
+                let read = self.read_state(&doc_location);
+                let l = doc_location.clone();
+                self.load_book(
+                    OpenRequest {
+                        location: doc_location,
+                        from: OpenedFrom::Command,
+                        then: AfterOpen::GoTo(PickAction::TryPage(page)),
+                    },
+                    move || {
+                        let source = crate::source::open_location(&l)?;
+                        source.set_read_state(read);
+                        Ok(source)
+                    },
+                );
             }
             PickAction::DocRemoveFamily(family) => {
                 let cache = crate::config::cache_dir().map(|d| d.join("devdocs"));

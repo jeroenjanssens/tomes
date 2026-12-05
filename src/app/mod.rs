@@ -21,7 +21,7 @@ use crate::termpane::{tmux, PtyMsg, TermPane};
 use crate::theme::{ColorMode, Theme};
 
 pub use history::History;
-pub use loader::Loader;
+pub use loader::{AfterOpen, Loader, OpenRequest, OpenedFrom};
 pub use outline::Outline;
 
 pub enum Msg {
@@ -360,17 +360,6 @@ pub struct App {
     pub(crate) asked_docs: bool,
     /// Whether the feed background refresh was already requested this session
     pub(crate) asked_feeds: bool,
-}
-
-/// A book being opened
-pub struct Opening {
-    /// Task handle; dropping it cancels the download
-    pub handle: crate::tasks::TaskHandle,
-    /// What the popup calls it ("Loading Hacker News …")
-    pub name: String,
-    pub since: Instant,
-    /// Opened by going back or forward: the history stays as it is
-    pub from_history: bool,
 }
 
 /// What the command line asked for, done once the book is open

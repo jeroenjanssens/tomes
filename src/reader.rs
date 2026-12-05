@@ -167,7 +167,7 @@ pub(crate) fn event_loop(app: &mut App, rx: mpsc::Receiver<Msg>) -> Result<()> {
         if first_frame.is_none() {
             first_frame = START.get().map(|s| s.elapsed());
         }
-        if book_open.is_none() && app.loader.opening.is_none() {
+        if book_open.is_none() && !app.loader.is_loading() {
             book_open = START.get().map(|s| s.elapsed());
         }
         if app.quit {

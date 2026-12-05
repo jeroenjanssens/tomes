@@ -17,7 +17,7 @@ impl App {
         // A feed shows what you've read (its key is its location)
         let read = self.read_state(&location);
         let l = location.clone();
-        self.load_book(location, false, move || {
+        self.load_book(OpenRequest { location, from: OpenedFrom::Link, then: AfterOpen::Nothing }, move || {
             let source = crate::source::open_location(&l)?;
             source.set_read_state(read);
             Ok(source)
@@ -27,18 +27,17 @@ impl App {
     /// Open a book on a thread (finding it too: that can mean downloading
     /// it); `Msg::BookOpened` switches to it. A popup says what's loading.
     /// Dropping the returned handle (or Esc while loading) cancels the task.
-    /// `from_history`: this opening restores a history position; position is
-    /// restored without adding a new history entry.
+    /// The request's `from` and `then` travel with the task to `book_opened`.
     pub fn load_book(
         &mut self,
-        location: String,
-        from_history: bool,
+        req: OpenRequest,
         source: impl FnOnce() -> anyhow::Result<Arc<dyn crate::source::Source>> + Send + 'static,
     ) {
         // A book can read the state from the file ("All unread", "Starred"):
         // what changed goes in first
         self.state.save_if_needed(true);
-        let name = self.name_of(&location);
+        let name = self.name_of(&req.location);
+        let location = req.location;
         let tx = self.tx.clone();
         let handle = crate::tasks::spawn(move |cancel| {
             let result = source().and_then(Book::open).map(Box::new).map_err(|e| format!("{e:#}"));
@@ -48,7 +47,7 @@ impl App {
             let _ = tx.send(Msg::BookOpened(cancel.id, location, result));
         });
         // Replacing opening drops the old handle, which cancels the old task.
-        self.loader.opening = Some(Opening { handle, name, since: Instant::now(), from_history });
+        self.loader.start(name, handle, req.from, req.then);
     }
 
     /// What a book is called, before it's open: its title if it was read
@@ -73,14 +72,12 @@ impl App {
 
     /// Stop opening a book (Esc while the popup is up)
     pub(crate) fn cancel_opening(&mut self) {
-        let Some(o) = self.loader.opening.take() else { return };
-        self.loader.pending_goto = None;
-        self.loader.pending_picker = None;
+        let Some((name, then)) = self.loader.cancel() else { return };
         // Nothing to read yet: the library
-        if self.loader.startup.take().is_some() && self.book.source.key() == crate::source::NO_BOOK {
+        if matches!(then, AfterOpen::Startup(_)) && self.book.source.key() == crate::source::NO_BOOK {
             self.open_library();
         }
-        self.toast(format!("Stopped loading {}", o.name));
+        self.toast(format!("Stopped loading {name}"));
     }
 
     /// Download the book from the web again (`:refresh`)
@@ -96,7 +93,7 @@ impl App {
         self.save_state();
         let location = self.state.books.get(&key).and_then(|b| b.location.clone()).unwrap_or(key);
         let l = location.clone();
-        self.load_book(location, false, move || {
+        self.load_book(OpenRequest { location, from: OpenedFrom::Command, then: AfterOpen::Nothing }, move || {
             crate::source::open_location_with(&l, &crate::source::OpenOptions { refresh: true })
         });
     }
@@ -104,48 +101,44 @@ impl App {
     /// The book that opened on a thread
     pub(crate) fn book_opened(&mut self, id: u64, location: String, result: Result<Box<Book>, String>) {
         // Cancelled (handle dropped), or another book was asked for since
-        if self.loader.opening.as_ref().is_none_or(|o| o.handle.id != id) {
-            return;
-        }
-        let (name, from_history) = self.loader.opening.take().map(|o| (o.name, o.from_history)).unwrap_or_default();
+        let Some((name, from, then)) = self.loader.take_if_matches(id) else { return };
+        let from_history = from == OpenedFrom::History;
         let mut book = match result {
             Ok(b) => b,
             Err(e) => {
-                match self.loader.startup.take() {
+                match then {
                     // The book you read last is gone: the library
-                    Some(st) if st.last => {
+                    AfterOpen::Startup(st) if st.last => {
                         self.open_library();
                         self.toast(format!("Can't open the book you read last: {e}"));
                     }
                     // The book on the command line: an error, as before the
                     // reader started
-                    Some(_) => {
-                        self.loader.fatal = Some(e);
+                    AfterOpen::Startup(_) => {
+                        self.loader.set_fatal(e);
                         self.quit = true;
                     }
-                    None => self.toast(format!("Can't open {name}: {e}")),
+                    _ => self.toast(format!("Can't open {name}: {e}")),
                 }
                 return;
             }
         };
-        // The book you're reading: the page asked for
-        if self.loader.startup.is_none() && book.source.key() == self.book.source.key() {
+        // The book you're reading: the page asked for (not relevant for startup)
+        if !matches!(then, AfterOpen::Startup(_)) && book.source.key() == self.book.source.key() {
             match book.source.wanted() {
                 Some(w) if w != self.page.href => self.goto(&w, None, true),
                 _ => self.toast("That's the book you're reading"),
             }
             return;
         }
-        let startup = self.loader.startup.take();
-        // The chapter or tool asked for (before switching, so an error
-        // leaves nothing half done)
+        // For startup: check for a chapter or tool to jump to
         let mut start = None;
-        if let Some(st) = &startup {
-            if let Some(name) = &st.tool {
-                match book.tool(name) {
+        if let AfterOpen::Startup(ref st) = then {
+            if let Some(tool_name) = &st.tool {
+                match book.tool(tool_name) {
                     Some((href, anchor)) => start = Some((href, Some(anchor))),
                     None => {
-                        self.loader.fatal = Some(format!("no tool {name:?} in the book"));
+                        self.loader.set_fatal(format!("no tool {tool_name:?} in the book"));
                         self.quit = true;
                         return;
                     }
@@ -154,7 +147,7 @@ impl App {
                 match book.find(c) {
                     Some(href) => start = Some((href, None)),
                     None => {
-                        self.loader.fatal = Some(format!("no chapter {c:?} (try `{} toc`)", crate::config::app_name()));
+                        self.loader.set_fatal(format!("no chapter {c:?} (try `{} toc`)", crate::config::app_name()));
                         self.quit = true;
                         return;
                     }
@@ -163,18 +156,35 @@ impl App {
         }
         let first_time = self.state.books.get(&book.source.key()).is_none_or(|b| b.visited.len() <= 1);
         self.switch_book(*book, &location, from_history);
-        let Some(st) = startup else { return };
-        if let Some((href, anchor)) = start {
-            self.goto(&href, anchor.as_deref(), false);
-            self.mark_visited();
-        }
-        if st.library {
-            self.open_library();
-        }
-        if let Some(t) = st.toast {
-            self.toast(t);
-        } else if self.book.info.note.is_none() && first_time {
-            self.toast("Welcome! Press ? for every command, Space E for the outline, Ctrl-p to search");
+        // Act on AfterOpen
+        match then {
+            AfterOpen::Nothing => {}
+            AfterOpen::GoTo(goto) => {
+                self.ensure_layout();
+                // Restoring a history position: use jump=false so the jump list
+                // doesn't grow; for other gotos, record the jump normally
+                match (from_history, goto) {
+                    (true, PickAction::Location(loc)) => self.goto_location(&loc, false),
+                    (_, goto) => self.pick(goto),
+                }
+            }
+            AfterOpen::Picker(p) => {
+                self.mode = Mode::Picker(p);
+            }
+            AfterOpen::Startup(st) => {
+                if let Some((href, anchor)) = start {
+                    self.goto(&href, anchor.as_deref(), false);
+                    self.mark_visited();
+                }
+                if st.library {
+                    self.open_library();
+                }
+                if let Some(t) = st.toast {
+                    self.toast(t);
+                } else if self.book.info.note.is_none() && first_time {
+                    self.toast("Welcome! Press ? for every command, Space E for the outline, Ctrl-p to search");
+                }
+            }
         }
     }
 
@@ -275,18 +285,6 @@ impl App {
                 }
             }
         }
-        if let Some(goto) = self.loader.pending_goto.take() {
-            self.ensure_layout();
-            // When restoring a position from the navigation history, don't add
-            // a new jump entry: use jump=false for the Location case.
-            match (from_history, goto) {
-                (true, PickAction::Location(loc)) => self.goto_location(&loc, false),
-                (_, goto) => self.pick(goto),
-            }
-        }
-        if let Some(p) = self.loader.pending_picker.take() {
-            self.mode = Mode::Picker(p);
-        }
     }
 
     /// The library page: your books and the list of free books
@@ -384,7 +382,18 @@ impl App {
                 });
                 // The page stays until the book is open (or can't be)
                 self.mode = Mode::Library(lib);
-                self.open_book(&location);
+                // OpenedFrom::Library: the library position is already in the
+                // history above, so switch_book won't record it again
+                let read = self.read_state(&location);
+                let l = location.clone();
+                self.load_book(
+                    OpenRequest { location, from: OpenedFrom::Library, then: AfterOpen::Nothing },
+                    move || {
+                        let source = crate::source::open_location(&l)?;
+                        source.set_read_state(read);
+                        Ok(source)
+                    },
+                );
             }
             Outcome::Browser(url) => {
                 match open::that_detached(&url) {

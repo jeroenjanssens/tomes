@@ -229,20 +229,26 @@ impl App {
             let (page, anchor) = crate::devdocs::page_of(&e.path);
             PickAction::Entry(page, anchor)
         };
+        let doc_location = crate::address::Address::Docs(slug.clone()).to_string();
         if entries.len() == 1 {
             let target = goto(&entries[0]);
             if here {
                 self.pick(target);
             } else {
-                self.loader.pending_goto = Some(target);
-                self.open_book(&crate::address::Address::Docs(slug.clone()).to_string());
+                let read = self.read_state(&doc_location);
+                let l = doc_location.clone();
+                self.load_book(
+                    OpenRequest { location: doc_location, from: OpenedFrom::Command, then: AfterOpen::GoTo(target) },
+                    move || {
+                        let source = crate::source::open_location(&l)?;
+                        source.set_read_state(read);
+                        Ok(source)
+                    },
+                );
             }
             return;
         }
         // Several: pick one (in this doc, or after it opens)
-        if !here {
-            self.open_book(&crate::address::Address::Docs(slug.clone()).to_string());
-        }
         let items = entries
             .iter()
             .map(|e| PickItem { icon: "›".into(), text: e.name.clone(), detail: e.kind.clone(), action: goto(e) })
@@ -258,7 +264,16 @@ impl App {
         if here {
             self.mode = Mode::Picker(picker);
         } else {
-            self.loader.pending_picker = Some(picker);
+            let read = self.read_state(&doc_location);
+            let l = doc_location.clone();
+            self.load_book(
+                OpenRequest { location: doc_location, from: OpenedFrom::Command, then: AfterOpen::Picker(picker) },
+                move || {
+                    let source = crate::source::open_location(&l)?;
+                    source.set_read_state(read);
+                    Ok(source)
+                },
+            );
         }
     }
 

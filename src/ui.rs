@@ -383,8 +383,8 @@ impl App {
 
     /// The book that's loading: a popup with a spinner
     fn draw_opening(&self, buf: &mut Buffer, area: Rect) {
-        let Some(o) = &self.loader.opening else { return };
-        let (text, footer) = opening_text(&o.name, o.since.elapsed());
+        let Some((name, elapsed)) = self.loader.opening_display() else { return };
+        let (text, footer) = opening_text(name, elapsed);
         let w = (text.width() as u16 + 6).max(footer.width() as u16 + 4).min(area.width.saturating_sub(4)).max(10);
         let r = Rect {
             x: area.x + area.width.saturating_sub(w) / 2,

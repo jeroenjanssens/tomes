@@ -2827,6 +2827,130 @@ fn back_and_forward_across_books_and_the_library() {
     assert_ne!(app.book.source.key(), dsatcl, "forward to the other book");
 }
 
+// --- OpenRequest / Loader (E.1) ---
+
+mod opening {
+    use super::*;
+    use crate::app::{AfterOpen, OpenRequest, OpenedFrom};
+
+    /// Opening a book from the library records the library position in the
+    /// history (via `Outcome::Open`), and the book opens successfully.
+    #[test]
+    fn open_from_library_records_library_history() {
+        let (mut app, rx) = reader_with_messages("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+        let dsatcl = app.book.source.key();
+        // Simulate selecting an item in the library and opening another book
+        app.open_library();
+        let crate::app::Mode::Library(lib) = std::mem::replace(&mut app.mode, crate::app::Mode::Normal) else {
+            panic!("library should be open")
+        };
+        let mdbook = root().join("tests/fixtures/mdbook/book").display().to_string();
+        app.library_outcome(lib, crate::libpage::Outcome::Open(mdbook));
+        // The library position is in history before the book opens
+        assert!(
+            app.history.entries().iter().any(|e| matches!(e, crate::app::HistoryEntry::Library { .. })),
+            "library entry should be in history after Outcome::Open"
+        );
+        // After the book opens the dsatcl key is replaced
+        pump(&mut app, &rx);
+        assert_ne!(app.book.source.key(), dsatcl, "another book is open");
+    }
+
+    /// Opening a book from the navigation history (back/forward) does NOT
+    /// add extra history entries during the switch — only anchor_tip adds one.
+    #[test]
+    fn open_from_history_no_new_entry() {
+        let (mut app, rx) = reader_with_messages("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+        let dsatcl_key = app.book.source.key();
+        // Open another book so dsatcl lands in history
+        let mdbook = root().join("tests/fixtures/mdbook/book").display().to_string();
+        let l = mdbook.clone();
+        app.load_book(OpenRequest { location: mdbook, from: OpenedFrom::Link, then: AfterOpen::Nothing }, move || {
+            crate::source::open_location(&l)
+        });
+        pump(&mut app, &rx);
+        assert_ne!(app.book.source.key(), dsatcl_key);
+        let len_before_back = app.history.entries().len(); // 1: {dsatcl, ch2}
+                                                           // Go back: anchor_tip saves mdbook position (+1), step_back returns dsatcl
+        app.back();
+        pump(&mut app, &rx); // opens dsatcl from history
+        assert_eq!(app.book.source.key(), dsatcl_key, "back to dsatcl");
+        // anchor_tip added 1; switch_book (OpenedFrom::History) added 0 more
+        assert_eq!(
+            app.history.entries().len(),
+            len_before_back + 1,
+            "back to a different book adds exactly one entry (anchor_tip), not two"
+        );
+    }
+
+    /// AfterOpen::GoTo runs once the book is open (tested via pump).
+    #[test]
+    fn after_open_goto_runs() {
+        let (mut app, rx) = reader_with_messages("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+        let dsatcl = app.book.source.key();
+        let mdbook = root().join("tests/fixtures/mdbook/book").display().to_string();
+        // notes.html exists in the mdbook fixture
+        let l = mdbook.clone();
+        app.load_book(
+            OpenRequest {
+                location: mdbook,
+                from: OpenedFrom::Link,
+                then: AfterOpen::GoTo(crate::app::PickAction::Entry("notes.html".into(), None)),
+            },
+            move || crate::source::open_location(&l),
+        );
+        pump(&mut app, &rx);
+        assert_ne!(app.book.source.key(), dsatcl, "switched to mdbook");
+        assert_eq!(app.page.href, "notes.html", "AfterOpen::GoTo navigated to notes.html");
+    }
+
+    /// Cancelling an opening drops it; a later BookOpened with the old id
+    /// is ignored (not-if-cancelled).
+    #[test]
+    fn cancelled_opening_ignores_late_message() {
+        let (mut app, _rx) = reader_with_messages("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+        let dsatcl = app.book.source.key();
+        let mdbook = root().join("tests/fixtures/mdbook/book").display().to_string();
+        // Start loading mdbook but immediately cancel
+        let l = mdbook.clone();
+        app.load_book(OpenRequest { location: mdbook, from: OpenedFrom::Link, then: AfterOpen::Nothing }, move || {
+            crate::source::open_location(&l)
+        });
+        app.cancel_opening();
+        // Simulate a late BookOpened with an id that no longer matches
+        app.on_msg(crate::app::Msg::BookOpened(0, "ghost".into(), Err("old".into())));
+        // We should still be on dsatcl; no crash, no switch
+        assert_eq!(app.book.source.key(), dsatcl, "late message ignored");
+    }
+
+    /// A second load_book replaces the first; a BookOpened for the first id
+    /// is ignored (the second book wins).
+    #[test]
+    fn newer_opening_supersedes_first() {
+        let (mut app, rx) = reader_with_messages("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+        let dsatcl_key = app.book.source.key();
+        let mdbook = root().join("tests/fixtures/mdbook/book").display().to_string();
+        let qbook = root().join("tests/fixtures/quarto-book/_book").display().to_string();
+        // Start loading mdbook
+        let l1 = mdbook.clone();
+        app.load_book(OpenRequest { location: mdbook, from: OpenedFrom::Link, then: AfterOpen::Nothing }, move || {
+            crate::source::open_location(&l1)
+        });
+        // Immediately supersede with quarto-book (cancels mdbook)
+        let l2 = qbook.clone();
+        app.load_book(
+            OpenRequest { location: qbook.clone(), from: OpenedFrom::Link, then: AfterOpen::Nothing },
+            move || crate::source::open_location(&l2),
+        );
+        // pump until the winning (quarto-book) opening is done
+        pump(&mut app, &rx);
+        // quarto-book should be open (mdbook was cancelled / its message ignored)
+        let key = app.book.source.key();
+        assert_ne!(key, dsatcl_key, "dsatcl was replaced");
+        assert!(!key.contains("mdbook"), "mdbook was superseded; quarto-book won. key={key}");
+    }
+}
+
 // --- Sources (H) ---
 
 mod sources {

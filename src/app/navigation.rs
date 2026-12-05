@@ -153,9 +153,8 @@ impl App {
     }
 
     /// Navigate to a history entry without recording new history.
-    /// "From history" travels with the request so opening a different book
-    /// (`Opening::from_history`) and restoring the position (`jump = false`)
-    /// both know not to add to the history.
+    /// `OpenedFrom::History` travels with the request so opening a different
+    /// book and restoring the position both know not to add to the history.
     pub(crate) fn navigate_to_entry(&mut self, entry: HistoryEntry) {
         match entry {
             HistoryEntry::Book { key, loc } => {
@@ -168,10 +167,9 @@ impl App {
                     // Same book: jump to the location without adding history
                     self.goto_location(&loc, false);
                 } else {
-                    // Different book: open it; `switch_book` restores the
-                    // position with jump=false when from_history is set
-                    self.loader.pending_goto = Some(PickAction::Location(loc));
-                    self.open_book_from_history(&key);
+                    // Different book: `loc` travels as AfterOpen::GoTo so
+                    // book_opened can restore the position with jump=false
+                    self.open_book_from_history(&key, loc);
                 }
             }
             HistoryEntry::Library { section, selected, query } => {
@@ -210,18 +208,21 @@ impl App {
     }
 
     /// Open a book by its key (falls back to location stored in state),
-    /// marking the opening as "from history" so position is restored without
-    /// adding a new entry.
-    pub(crate) fn open_book_from_history(&mut self, key: &str) {
+    /// restoring `loc` once it's open. `OpenedFrom::History` suppresses a new
+    /// history entry; `AfterOpen::GoTo` with jump=false restores the position.
+    pub(crate) fn open_book_from_history(&mut self, key: &str, loc: crate::config::Location) {
         let location = self.state.books.get(key).and_then(|b| b.location.clone()).unwrap_or_else(|| key.to_string());
         let location = location.trim().to_string();
         let read = self.read_state(&location);
         let l = location.clone();
-        self.load_book(location, true, move || {
-            let source = crate::source::open_location(&l)?;
-            source.set_read_state(read);
-            Ok(source)
-        });
+        self.load_book(
+            OpenRequest { location, from: OpenedFrom::History, then: AfterOpen::GoTo(PickAction::Location(loc)) },
+            move || {
+                let source = crate::source::open_location(&l)?;
+                source.set_read_state(read);
+                Ok(source)
+            },
+        );
     }
 
     /// The outline entry the cursor is in: the last one on this page that
