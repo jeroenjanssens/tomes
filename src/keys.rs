@@ -85,8 +85,8 @@ actions! {
     YankOutput => "yank-output", "Copy the output of the block at the cursor";
     YankBlock => "yank-block", "Copy the block at the cursor as it looks";
     YankLine => "yank-line", "Copy the cursor line";
-    Send => "send", "Send commands to the terminal";
-    SendRun => "send-run", "Send commands and run them";
+    Send => "send", "Send commands to the target (tmux, the terminal, or the clipboard)";
+    SendRun => "send-run", "Send commands to the target and run them";
     Open => "open", "Follow the link / open the figure / toggle the fold at the cursor";
     Peek => "peek", "Show the footnote or reference at the cursor";
     NextLink => "next-link", "Select the next link";
@@ -681,6 +681,8 @@ impl Action {
             Action::FocusSidebar => "go to the outline",
             Action::ToggleTerminal => "show or hide the terminal",
             Action::FocusTerminal => "go to the terminal",
+            Action::Send => "send to target",
+            Action::SendRun => "send and run",
             Action::YankCommands => "copy the commands",
             Action::YankOutput => "copy the output",
             Action::YankBlock => "copy the block",
