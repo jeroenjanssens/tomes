@@ -164,11 +164,19 @@ enum Cmd {
         n: usize,
     },
     /// List your feeds, with how many items you haven't read; `--import`
-    /// adds the feeds of an OPML file (from another feed reader) to your list
+    /// adds the feeds of an OPML file (from another feed reader) to your
+    /// list; `--refresh` fetches all of them now; `--export` writes an
+    /// OPML file (use `-` for stdout)
     Feeds {
-        /// An OPML file
+        /// An OPML file to import
         #[arg(long, value_name = "FILE")]
         import: Option<PathBuf>,
+        /// Fetch all feeds now, then list them
+        #[arg(long)]
+        refresh: bool,
+        /// Export feeds to an OPML file (`-` for stdout)
+        #[arg(long, value_name = "FILE")]
+        export: Option<PathBuf>,
     },
     /// List the style presets (for `--style`, `:style`, and `preset` in `[style]`)
     Styles {
@@ -916,13 +924,14 @@ fn run(profile: &Profile) -> Result<()> {
             }
             return Ok(());
         }
-        Some(Cmd::Feeds { import }) => {
+        Some(Cmd::Feeds { import, refresh, export }) => {
             if let Some(opml) = import {
                 let list = library::user_path().context("no configuration directory")?;
                 let n = crate::feed::import_opml(opml, &list)?;
                 say!("Added {n} feeds to {}", list.display());
                 return Ok(());
             }
+            // Build the list of feeds from the library and state
             let state = State::load();
             let mut feeds: Vec<(String, String)> = library::books()
                 .0
@@ -937,14 +946,72 @@ fn run(profile: &Profile) -> Result<()> {
                     }
                 }
             }
+            if let Some(out_path) = export {
+                // Export to OPML
+                let entries: Vec<crate::feed::OpmlEntry> = feeds
+                    .iter()
+                    .map(|(title, url)| {
+                        // Look up tags from library
+                        let tags = library::books()
+                            .0
+                            .iter()
+                            .find(|e| &e.url == url)
+                            .map(|e| e.topics.clone())
+                            .unwrap_or_default();
+                        crate::feed::OpmlEntry { title: title.clone(), url: url.clone(), tags }
+                    })
+                    .collect();
+                let opml = crate::feed::export_opml(&entries);
+                let path_str = out_path.to_string_lossy();
+                if path_str == "-" {
+                    say!("{opml}");
+                } else {
+                    std::fs::write(out_path, opml + "\n")?;
+                    say!(
+                        "Exported {} feed{} to {}",
+                        entries.len(),
+                        if entries.len() == 1 { "" } else { "s" },
+                        path_str
+                    );
+                }
+                return Ok(());
+            }
             if feeds.is_empty() {
                 say!("No feeds yet: `{} URL-OF-A-FEED`, or add a [[feed]] entry to your library.toml", profile.name);
+                return Ok(());
             }
-            for (title, url) in feeds {
+            if *refresh {
+                // Refresh all feeds (up to 4 at once)
+                let urls: Vec<String> =
+                    feeds.iter().filter(|(_, u)| crate::news::site_of(u).is_none()).map(|(_, u)| u.clone()).collect();
+                let n = urls.len();
+                eprintln!("Refreshing {n} feed{}…", if n == 1 { "" } else { "s" });
+                let sem = std::sync::Arc::new(std::sync::Mutex::new(0u8));
+                let mut handles = Vec::new();
+                for url in urls {
+                    loop {
+                        if *sem.lock().unwrap() < 4 {
+                            break;
+                        }
+                        std::thread::sleep(std::time::Duration::from_millis(100));
+                    }
+                    *sem.lock().unwrap() += 1;
+                    let sem2 = sem.clone();
+                    let u = url.clone();
+                    handles.push(std::thread::spawn(move || {
+                        crate::feed::refresh_feed(&u);
+                        *sem2.lock().unwrap() -= 1;
+                    }));
+                }
+                for h in handles {
+                    let _ = h.join();
+                }
+            }
+            for (title, url) in &feeds {
                 let key = format!("{}{url}", crate::feed::PREFIX);
                 let (visited, unread_marked) =
                     state.books.get(&key).map(|b| (b.visited.clone(), b.unread_marked.clone())).unwrap_or_default();
-                let unread = crate::feed::unread(&url, &visited, &unread_marked)
+                let unread = crate::feed::unread(url, &visited, &unread_marked)
                     .map(|(n, _)| format!("{n} unread"))
                     .unwrap_or_else(|| "not read yet".into());
                 say!("{title}\t{unread}\t{url}");

@@ -693,6 +693,57 @@ impl Source for FeedSource {
     }
 }
 
+/// A feed for OPML export
+pub struct OpmlEntry {
+    pub title: String,
+    pub url: String,
+    /// Tags become OPML folders; a feed can be in multiple folders
+    pub tags: Vec<String>,
+}
+
+/// Export feeds to OPML. Tags become `<outline>` folders; feeds with no
+/// tags go at the top level.
+pub fn export_opml(feeds: &[OpmlEntry]) -> String {
+    let mut out =
+        String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<opml version=\"2.0\">\n  <head/>\n  <body>\n");
+    // Group by tags: feeds with no tags first (at top level), then per tag
+    let no_tag: Vec<&OpmlEntry> = feeds.iter().filter(|f| f.tags.is_empty()).collect();
+    for f in &no_tag {
+        out.push_str(&format!(
+            "    <outline text=\"{}\" type=\"rss\" xmlUrl=\"{}\"/>\n",
+            xml_attr(&f.title),
+            xml_attr(&f.url)
+        ));
+    }
+    // Collect all unique tags preserving first-occurrence order
+    let mut seen_tags: Vec<&str> = Vec::new();
+    for f in feeds {
+        for t in &f.tags {
+            if !seen_tags.contains(&t.as_str()) {
+                seen_tags.push(t);
+            }
+        }
+    }
+    for tag in seen_tags {
+        let tagged: Vec<&OpmlEntry> = feeds.iter().filter(|f| f.tags.iter().any(|t| t == tag)).collect();
+        out.push_str(&format!("    <outline text=\"{}\">\n", xml_attr(tag)));
+        for f in tagged {
+            out.push_str(&format!(
+                "      <outline text=\"{}\" type=\"rss\" xmlUrl=\"{}\"/>\n",
+                xml_attr(&f.title),
+                xml_attr(&f.url)
+            ));
+        }
+        out.push_str("    </outline>\n");
+    }
+    out.push_str("  </body>\n</opml>");
+    out
+}
+
+fn xml_attr(s: &str) -> String {
+    s.replace('&', "&amp;").replace('"', "&quot;").replace('<', "&lt;").replace('>', "&gt;")
+}
+
 /// The feeds in an OPML file (what feed readers export): (title, URL, tags).
 /// Tags come from containing folder outlines (`<outline text="Blogs">`).
 pub fn opml_feeds(text: &str) -> Vec<(String, String, Vec<String>)> {
@@ -813,39 +864,34 @@ mod tests {
     fn read_unread_logic() {
         let id = page_id("https://example.com/post/1");
         let href = format!("items/{id}.html");
+        let r = std::slice::from_ref(&href);
         // Not visited: unread
         assert!(!is_read(&id, &[], &[]));
         // Visited: read
-        assert!(is_read(&id, &[href.clone()], &[]));
+        assert!(is_read(&id, r, &[]));
         // Visited but explicitly marked unread: unread again
-        assert!(!is_read(&id, &[href.clone()], &[href.clone()]));
+        assert!(!is_read(&id, r, r));
         // Not visited but marked unread: still unread (noop)
-        assert!(!is_read(&id, &[], &[href.clone()]));
+        assert!(!is_read(&id, &[], r));
     }
 
     #[test]
     fn unread_count_respects_marked_unread() {
-        let it = |id: &str, d: &str| Item { id: id.into(), date: Some(d.into()), ..Default::default() };
-        let feed = Feed { title: "T".into(), items: vec![it("a", "2026-01-01"), it("b", "2026-01-02")], ..Default::default() };
-        // Write to temp to test unread()
-        let dir = std::env::temp_dir().join(format!("tomes-unread-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        // Fake cache dir by writing the feed JSON there; tested via is_read directly
         let id_a = page_id("a");
         let id_b = page_id("b");
         let href_a = format!("items/{id_a}.html");
         let href_b = format!("items/{id_b}.html");
-        std::fs::remove_dir_all(&dir).ok();
+        let ra = std::slice::from_ref(&href_a);
+        let rb = std::slice::from_ref(&href_b);
         // Both unread
         assert!(!is_read(&id_a, &[], &[]));
         assert!(!is_read(&id_b, &[], &[]));
         // A visited → read; B not visited → unread
-        assert!(is_read(&id_a, &[href_a.clone()], &[]));
-        assert!(!is_read(&id_b, &[href_a.clone()], &[]));
+        assert!(is_read(&id_a, ra, &[]));
+        assert!(!is_read(&id_b, ra, &[]));
         // A visited but marked unread → unread again
-        assert!(!is_read(&id_a, &[href_a.clone()], &[href_a.clone()]));
+        assert!(!is_read(&id_a, ra, ra));
         // B visited → read
-        assert!(is_read(&id_b, &[href_b.clone()], &[]));
-        let _ = feed; // suppress unused warning
+        assert!(is_read(&id_b, rb, &[]));
     }
 }
