@@ -39,6 +39,8 @@ impl App {
                     MouseEventKind::ScrollDown => p.selected = (p.selected + 1).min(p.items.len().saturating_sub(1)),
                     MouseEventKind::ScrollUp => p.selected = p.selected.saturating_sub(1),
                     MouseEventKind::Down(MouseButton::Left) => {
+                        let r = picker_rect(&self.geo, p);
+                        let in_box = x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height;
                         if let Some(scope) = scope_at_click(&self.geo, p, x, y) {
                             self.switch_scope(scope);
                         } else if let Some(row) = picker_row_at(&self.geo, p, y) {
@@ -47,7 +49,10 @@ impl App {
                                 let a = p.items[*i].action.clone();
                                 self.pick(a);
                             }
-                        } else {
+                        } else if !in_box {
+                            // Outside the box: it closes (a click anywhere
+                            // else in it, between scopes or on the input,
+                            // does nothing)
                             self.mode = Mode::Normal;
                         }
                     }
@@ -395,7 +400,9 @@ pub(crate) fn scope_at_click(geo: &Geo, p: &Picker, mx: u16, my: u16) -> Option<
             sx += 3; // " · "
         }
         let lw = s.label().width() as u16;
-        if mx >= sx && mx < sx + lw {
+        // The name, and the space before and after it (only the · between
+        // two is neither's)
+        if mx + 1 >= sx && mx <= sx + lw {
             return Some(*s);
         }
         sx = sx.saturating_add(lw);
@@ -476,7 +483,7 @@ mod tests {
         // Click before the scope row (wrong row) → None
         assert_eq!(scope_at_click(&geo, &p, x_section, scope_row + 1), None);
         // Click in the left margin (before area.x + 2) → None
-        assert_eq!(scope_at_click(&geo, &p, area.x + 1, scope_row), None);
+        assert_eq!(scope_at_click(&geo, &p, area.x, scope_row), None);
 
         // A non-Search picker → None
         let chapters = Picker {

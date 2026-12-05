@@ -4858,3 +4858,66 @@ fn space_in_the_outline_is_the_leader() {
     key(&mut app, KeyCode::Char('E'));
     assert_eq!(app.focus, crate::app::Focus::Text);
 }
+
+#[test]
+fn a_click_on_a_scope_switches_to_it() {
+    use crate::app::search_picker::Scope;
+    use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    let mut app = reader("tests/fixtures/dsatcl", "index.html", 82);
+    app.open_search(Scope::Book);
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(120, 40)).unwrap();
+    term.draw(|f| app.draw(f)).unwrap();
+    // Where "Library" is drawn in the scopes' row
+    let buf = term.backend().buffer().clone();
+    let (mut at, w) = (None, buf.area.width);
+    for y in 0..buf.area.height {
+        let line: String = (0..w).map(|x| buf[(x, y)].symbol().to_string()).collect();
+        if line.contains("Section") && line.contains("Library") {
+            let col = line.find("Library").unwrap();
+            // (columns, not bytes: the line may have wide or multi-byte symbols before it)
+            at = Some((line[..col].chars().count() as u16 + 2, y));
+        }
+    }
+    let (x, y) = at.expect("the scopes' row");
+    app.on_msg(crate::app::Msg::Mouse(MouseEvent {
+        kind: MouseEventKind::Down(MouseButton::Left),
+        column: x,
+        row: y,
+        modifiers: KeyModifiers::NONE,
+    }));
+    match &app.mode {
+        crate::app::Mode::Picker(p) => {
+            assert!(matches!(p.kind, crate::app::PickerKind::Search { scope: Scope::Library }), "Library")
+        }
+        _ => panic!("the search closed"),
+    }
+}
+
+#[test]
+fn a_click_in_the_search_box_off_a_scope_or_a_result_keeps_it_open() {
+    use crate::app::search_picker::Scope;
+    use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    let mut app = reader("tests/fixtures/dsatcl", "index.html", 82);
+    app.open_search(Scope::Book);
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(120, 40)).unwrap();
+    term.draw(|f| app.draw(f)).unwrap();
+    let r = match &app.mode {
+        crate::app::Mode::Picker(p) => crate::app::picker_rect(&app.geo, p),
+        _ => panic!("the search"),
+    };
+    let click = |app: &mut crate::app::App, x, y| {
+        app.on_msg(crate::app::Msg::Mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: x,
+            row: y,
+            modifiers: KeyModifiers::NONE,
+        }))
+    };
+    // The scopes' row, at its right end (past the last scope), and the input
+    click(&mut app, r.x + r.width - 3, r.y + 1);
+    click(&mut app, r.x + r.width - 3, r.y + 2);
+    assert!(matches!(app.mode, crate::app::Mode::Picker(_)), "still open");
+    // Outside the box: closed
+    click(&mut app, 0, r.y + r.height + 1);
+    assert!(!matches!(app.mode, crate::app::Mode::Picker(_)), "closed");
+}
