@@ -1011,6 +1011,7 @@ impl App {
     }
 
     fn draw_picker(&mut self, buf: &mut Buffer) {
+        use crate::app::search_picker::Scope;
         let geo = self.geo.clone();
         let theme = self.theme.clone();
         let loaded = self.book.parsed.len();
@@ -1019,12 +1020,15 @@ impl App {
         let schemes = &self.schemes;
         let Mode::Picker(p) = &mut self.mode else { return };
         let area = picker_rect(&geo, p);
-        // `>`: the command palette, in the same popup
-        let commands = p.kind == PickerKind::Find && p.input.starts_with('>');
+        let is_search = matches!(p.kind, PickerKind::Search { .. });
+        // `>`: the command palette (Book scope only)
+        let commands = matches!(p.kind, PickerKind::Search { scope: Scope::Book }) && p.input.starts_with('>');
         let footer = if p.kind == PickerKind::Toggles {
             " ↑↓ choose · Enter on/off · Esc close "
         } else if commands {
             " ↑↓ choose · Enter run · without > it searches the book · Esc close "
+        } else if is_search {
+            " ↑↓ choose · Enter go · Ctrl-r next scope · Esc close "
         } else {
             " ↑↓ choose · Enter go · Esc close "
         };
@@ -1047,32 +1051,69 @@ impl App {
             inner
         };
         let base = theme.base();
-        let x = put(buf, inner.x + 1, inner.y, inner.width, "› ", base.fg(theme.accent()).add_modifier(Modifier::BOLD));
-        let x = put(buf, x, inner.y, inner.width.saturating_sub(x - inner.x), &p.input, base);
-        put(buf, x, inner.y, 1, "▏", base.fg(theme.accent()));
-        let visible = App::filtered_items(p);
-        let info = if p.kind == PickerKind::FindAll {
-            let progress = if lib_done < lib_total {
-                format!("searching {lib_done} of {lib_total} books … ")
-            } else {
-                format!("{lib_books} books · ")
-            };
-            if p.input.trim().is_empty() {
-                format!("{progress}type to search ")
-            } else {
-                format!("{progress}{} results ", visible.len())
-            }
-        } else if commands {
-            format!("{} commands ", visible.len())
-        } else if p.kind == PickerKind::Find {
-            if p.input.trim().is_empty() {
-                if loaded < total {
-                    format!("indexing {loaded}/{total} ")
-                } else {
-                    "type to search ".to_string()
+        // For the Search picker: draw the scope row first, then shift the
+        // input and separator down by one row.
+        let input_y = if is_search {
+            let scope_row_y = inner.y;
+            let current_scope = if let PickerKind::Search { scope } = p.kind { scope } else { Scope::Book };
+            let scopes = Scope::enabled_scopes();
+            let mut sx = inner.x + 1;
+            for (i, s) in scopes.iter().enumerate() {
+                let selected = *s == current_scope;
+                let sep_before = i > 0;
+                if sep_before {
+                    sx = put(buf, sx, scope_row_y, 3, " · ", base.patch(theme.dim()));
                 }
-            } else {
-                format!("{} results ", visible.len())
+                let st = if selected {
+                    base.fg(theme.accent()).add_modifier(Modifier::BOLD)
+                } else {
+                    base.patch(theme.dim())
+                };
+                sx = put(buf, sx, scope_row_y, inner.width.saturating_sub(sx - inner.x), s.label(), st);
+            }
+            inner.y + 1
+        } else {
+            inner.y
+        };
+        let x = put(buf, inner.x + 1, input_y, inner.width, "› ", base.fg(theme.accent()).add_modifier(Modifier::BOLD));
+        let x = put(buf, x, input_y, inner.width.saturating_sub(x - inner.x), &p.input, base);
+        put(buf, x, input_y, 1, "▏", base.fg(theme.accent()));
+        let visible = App::filtered_items(p);
+        let info = if is_search {
+            let scope = if let PickerKind::Search { scope } = p.kind { scope } else { Scope::Book };
+            match scope {
+                Scope::Library => {
+                    let progress = if lib_done < lib_total {
+                        format!("searching {lib_done} of {lib_total} books … ")
+                    } else {
+                        format!("{lib_books} books · ")
+                    };
+                    if p.input.trim().is_empty() {
+                        format!("{progress}type to search ")
+                    } else {
+                        format!("{progress}{} results ", visible.len())
+                    }
+                }
+                Scope::Book => {
+                    if commands {
+                        format!("{} commands ", visible.len())
+                    } else if p.input.trim().is_empty() {
+                        if loaded < total {
+                            format!("indexing {loaded}/{total} ")
+                        } else {
+                            "type to search ".to_string()
+                        }
+                    } else {
+                        format!("{} results ", visible.len())
+                    }
+                }
+                Scope::Section | Scope::Page => {
+                    if p.input.trim().is_empty() {
+                        "type to search ".to_string()
+                    } else {
+                        format!("{} results ", visible.len())
+                    }
+                }
             }
         } else {
             format!("{} ", visible.len())
@@ -1080,14 +1121,17 @@ impl App {
         put(
             buf,
             inner.x + inner.width.saturating_sub(info.width() as u16),
-            inner.y,
+            input_y,
             info.width() as u16,
             &info,
             base.patch(theme.dim()),
         );
-        put(buf, inner.x, inner.y + 1, inner.width, &"─".repeat(inner.width as usize), base.patch(theme.border()));
-        let rows = inner.height.saturating_sub(2) as usize;
-        let per = if matches!(p.kind, PickerKind::Find | PickerKind::FindAll) { 2 } else { 1 };
+        let sep_y = input_y + 1;
+        put(buf, inner.x, sep_y, inner.width, &"─".repeat(inner.width as usize), base.patch(theme.border()));
+        // Items start after scope row (if any) + input + separator
+        let items_start_y = sep_y + 1;
+        let rows = inner.height.saturating_sub(items_start_y - inner.y + 1) as usize;
+        let per = if is_search { 2 } else { 1 };
         let fits = (rows / per).max(1);
         if p.selected < p.scroll {
             p.scroll = p.selected;
@@ -1098,7 +1142,7 @@ impl App {
         let tw = inner.width.saturating_sub(4) as usize;
         for (row, idx) in visible.iter().skip(p.scroll).take(fits).enumerate() {
             let it = &p.items[*idx];
-            let y = inner.y + 2 + (row * per) as u16;
+            let y = items_start_y + (row * per) as u16;
             let sel = p.scroll + row == p.selected;
             let mut st = base;
             if sel {
@@ -1108,12 +1152,9 @@ impl App {
                 }
             }
             let x = put(buf, inner.x + 1, y, 2, &it.icon, st.fg(theme.accent()));
-            let palette = p.kind == PickerKind::Find && p.input.starts_with('>');
-            let text = if matches!(p.kind, PickerKind::Find | PickerKind::FindAll) && !palette {
-                search::snippet(&it.text, &p.input, tw)
-            } else {
-                truncate(&it.text, tw)
-            };
+            let palette = commands;
+            let text =
+                if is_search && !palette { search::snippet(&it.text, &p.input, tw) } else { truncate(&it.text, tw) };
             // Bold the matching words
             let words: Vec<String> = p
                 .input
@@ -1179,7 +1220,7 @@ impl App {
             }
         }
         if visible.is_empty() && !p.input.trim().is_empty() {
-            put(buf, inner.x + 2, inner.y + 3, inner.width, "No results", base.patch(theme.dim()));
+            put(buf, inner.x + 2, items_start_y + 1, inner.width, "No results", base.patch(theme.dim()));
         }
     }
 

@@ -252,6 +252,87 @@ impl Index {
     pub fn entry(&self, hit: &Hit) -> &Entry {
         &self.entries[hit.entry]
     }
+
+    /// Like `search`, but only considers entries for which `keep` returns
+    /// true. Used by the Section and Page scopes to narrow results.
+    pub fn search_with_filter<F>(&self, query: &str, limit: usize, keep: F) -> Vec<Hit>
+    where
+        F: Fn(&Entry) -> bool,
+    {
+        let q = query.trim_start();
+        let (filter, q) = match q.chars().next() {
+            Some('#') => (Some(vec![Kind::Heading, Kind::Tool]), &q[1..]),
+            Some('$') => (Some(vec![Kind::Command]), &q[1..]),
+            Some('@') => (Some(vec![Kind::Tool]), &q[1..]),
+            Some('!') => (Some(vec![Kind::Caption]), &q[1..]),
+            Some('^') => (Some(vec![Kind::Footnote]), &q[1..]),
+            _ => (None, q),
+        };
+        let q = q.trim().to_lowercase();
+        let allowed = |k: Kind| filter.as_ref().is_none_or(|f| f.contains(&k));
+        if q.is_empty() {
+            if filter.is_some() {
+                return self
+                    .entries
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, e)| allowed(e.kind) && keep(e))
+                    .take(limit)
+                    .map(|(i, _)| Hit { entry: i, score: 0 })
+                    .collect();
+            }
+            return Vec::new();
+        }
+        let words: Vec<&str> = q.split_whitespace().collect();
+        let mut hits: Vec<Hit> = Vec::new();
+        let mut seen = HashSet::new();
+        for (i, e) in self.entries.iter().enumerate() {
+            if !allowed(e.kind) || !keep(e) {
+                continue;
+            }
+            if words.iter().all(|w| e.lower.contains(w)) {
+                let mut score = e.kind.weight();
+                if let Some(pos) = e.lower.find(&q) {
+                    score += 800;
+                    if pos == 0 {
+                        score += 400;
+                    }
+                    let before = e.lower[..pos].chars().last();
+                    let after = e.lower[pos + q.len()..].chars().next();
+                    if before.is_none_or(|c| !c.is_alphanumeric()) && after.is_none_or(|c| !c.is_alphanumeric()) {
+                        score += 600;
+                    }
+                }
+                if e.lower == q {
+                    score += 2000;
+                }
+                score -= (e.text.len() as i64 / 40).min(400);
+                hits.push(Hit { entry: i, score });
+                seen.insert(i);
+            }
+        }
+        if hits.len() < limit {
+            let mut matcher = Matcher::new(Config::DEFAULT);
+            let pattern = Pattern::new(&q, CaseMatching::Ignore, Normalization::Smart, AtomKind::Fuzzy);
+            let mut buf = Vec::new();
+            for (i, e) in self.entries.iter().enumerate() {
+                if seen.contains(&i) || !allowed(e.kind) || !keep(e) || e.text.len() > 160 {
+                    continue;
+                }
+                if !matches!(e.kind, Kind::Heading | Kind::Tool | Kind::Command | Kind::Caption) {
+                    continue;
+                }
+                if let Some(s) = pattern.score(Utf32Str::new(&e.text, &mut buf), &mut matcher) {
+                    if s as usize > q.len() * 12 {
+                        hits.push(Hit { entry: i, score: s as i64 - 1000 + e.kind.weight() / 10 });
+                    }
+                }
+            }
+        }
+        hits.sort_by(|a, b| b.score.cmp(&a.score).then(a.entry.cmp(&b.entry)));
+        hits.truncate(limit);
+        hits
+    }
 }
 
 /// A part of `text` around the first match, at most `width` characters

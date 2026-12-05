@@ -26,8 +26,7 @@ impl App {
                     Mode::Search { input, .. } | Mode::Command { input } => input.push_str(&s.replace('\n', " ")),
                     Mode::Picker(p) => {
                         p.input.push_str(&s.replace('\n', " "));
-                        self.update_find();
-                        self.update_find_all();
+                        self.update_search();
                     }
                     Mode::Library(lib) => {
                         lib.typing = true;
@@ -55,8 +54,8 @@ impl App {
                 self.index.add(&p, &label);
                 self.page_words.insert(p.href.clone(), words_of(&p));
                 self.book.parsed.entry(p.href.clone()).or_insert(p);
-                if matches!(&self.mode, Mode::Picker(pk) if pk.kind == PickerKind::Find) {
-                    self.update_find();
+                if matches!(&self.mode, Mode::Picker(pk) if matches!(pk.kind, PickerKind::Search { .. })) {
+                    self.update_search();
                 }
             }
             Msg::Cover(key, img) => self.covers.on_fetched(key, img),
@@ -75,9 +74,9 @@ impl App {
                 if let Some(b) = indexed {
                     self.lib_index.push(*b);
                 }
-                if matches!(&self.mode, Mode::Picker(pk) if pk.kind == PickerKind::FindAll) {
+                if matches!(&self.mode, Mode::Picker(pk) if matches!(pk.kind, PickerKind::Search { .. })) {
                     let keep = if let Mode::Picker(p) = &self.mode { p.selected } else { 0 };
-                    self.update_find_all();
+                    self.update_search();
                     if let Mode::Picker(p) = &mut self.mode {
                         p.selected = keep.min(p.items.len().saturating_sub(1));
                     }

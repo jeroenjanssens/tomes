@@ -679,7 +679,7 @@ impl App {
     }
 
     pub fn filtered_items(p: &Picker) -> Vec<usize> {
-        if matches!(p.kind, PickerKind::Find | PickerKind::FindAll) || p.input.is_empty() {
+        if matches!(p.kind, PickerKind::Search { .. }) || p.input.is_empty() {
             return (0..p.items.len()).collect();
         }
         let q = p.input.to_lowercase();

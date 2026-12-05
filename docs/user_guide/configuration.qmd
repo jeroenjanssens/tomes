@@ -71,6 +71,23 @@ lost all its keys to other actions.
 "next-chapter"`), still works and adds that key; `tomes config --check`
 shows how to write it the new way.
 
+## Search scope
+
+`Ctrl-p` opens the search at the Book scope by default. `search_scope` in
+`config.toml` changes where it starts:
+
+| Value | Starts at |
+|---|---|
+| `"book"` | Book (default) |
+| `"section"` | Section (the heading you are in) |
+| `"page"` | Page (the current chapter) |
+| `"library"` | Library (all your books) |
+| `"last"` | The scope you used last, kept across runs |
+
+```toml
+search_scope = "last"
+```
+
 ## The command palette
 
 `Ctrl-p` searches the book; type `>` first and it lists every command

@@ -912,6 +912,7 @@ impl App {
 
     pub(crate) fn picker_key(&mut self, k: KeyEvent, p: &mut Picker) {
         let ctrl = k.modifiers.contains(KeyModifiers::CONTROL);
+        let is_search = matches!(p.kind, PickerKind::Search { .. });
         let visible = Self::filtered_items(p);
         let n = visible.len();
         let mv = |p: &mut Picker, d: isize| {
@@ -928,8 +929,91 @@ impl App {
                 }
                 return;
             }
-            KeyCode::Down | KeyCode::Tab => mv(p, 1),
-            KeyCode::Up | KeyCode::BackTab => mv(p, -1),
+            // Ctrl-r: next scope; Ctrl-e: previous scope (Search picker only)
+            KeyCode::Char('r') if ctrl && is_search => {
+                let scope = if let PickerKind::Search { scope } = p.kind { scope } else { return };
+                let next = scope.next();
+                let kind = p.kind;
+                self.mode = Mode::Picker(std::mem::replace(
+                    p,
+                    Picker {
+                        kind,
+                        title: String::new(),
+                        input: String::new(),
+                        items: Vec::new(),
+                        selected: 0,
+                        scroll: 0,
+                    },
+                ));
+                self.switch_scope(next);
+                return;
+            }
+            KeyCode::Char('e') if ctrl && is_search => {
+                let scope = if let PickerKind::Search { scope } = p.kind { scope } else { return };
+                let prev = scope.prev();
+                let kind = p.kind;
+                self.mode = Mode::Picker(std::mem::replace(
+                    p,
+                    Picker {
+                        kind,
+                        title: String::new(),
+                        input: String::new(),
+                        items: Vec::new(),
+                        selected: 0,
+                        scroll: 0,
+                    },
+                ));
+                self.switch_scope(prev);
+                return;
+            }
+            // Tab: move down in list; at the last item (or no items), switch to
+            // next scope in the Search picker.
+            KeyCode::Tab => {
+                if is_search && (n == 0 || p.selected + 1 >= n) {
+                    let scope = if let PickerKind::Search { scope } = p.kind { scope } else { return };
+                    let next = scope.next();
+                    let kind = p.kind;
+                    self.mode = Mode::Picker(std::mem::replace(
+                        p,
+                        Picker {
+                            kind,
+                            title: String::new(),
+                            input: String::new(),
+                            items: Vec::new(),
+                            selected: 0,
+                            scroll: 0,
+                        },
+                    ));
+                    self.switch_scope(next);
+                    return;
+                }
+                mv(p, 1);
+            }
+            // Shift-Tab: move up; at the first item (or no items), switch to
+            // previous scope in the Search picker.
+            KeyCode::BackTab => {
+                if is_search && (n == 0 || p.selected == 0) {
+                    let scope = if let PickerKind::Search { scope } = p.kind { scope } else { return };
+                    let prev = scope.prev();
+                    let kind = p.kind;
+                    self.mode = Mode::Picker(std::mem::replace(
+                        p,
+                        Picker {
+                            kind,
+                            title: String::new(),
+                            input: String::new(),
+                            items: Vec::new(),
+                            selected: 0,
+                            scroll: 0,
+                        },
+                    ));
+                    self.switch_scope(prev);
+                    return;
+                }
+                mv(p, -1);
+            }
+            KeyCode::Down => mv(p, 1),
+            KeyCode::Up => mv(p, -1),
             KeyCode::PageDown => mv(p, 10),
             KeyCode::PageUp => mv(p, -10),
             KeyCode::Char('n') | KeyCode::Char('j') if ctrl => mv(p, 1),
@@ -987,16 +1071,11 @@ impl App {
             p,
             Picker { kind, title: String::new(), input: String::new(), items: Vec::new(), selected: 0, scroll: 0 },
         ));
-        if kind == PickerKind::Find && matches!(k.code, KeyCode::Char(_) | KeyCode::Backspace) && !ctrl
-            || kind == PickerKind::Find && ctrl && k.code == KeyCode::Char('u')
-        {
-            self.update_find();
-        }
-        if kind == PickerKind::FindAll
+        if matches!(kind, PickerKind::Search { .. })
             && (matches!(k.code, KeyCode::Char(_) | KeyCode::Backspace) && !ctrl
                 || ctrl && k.code == KeyCode::Char('u'))
         {
-            self.update_find_all();
+            self.update_search();
         }
         if kind == PickerKind::Schemes {
             self.preview_scheme();

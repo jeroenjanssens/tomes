@@ -106,14 +106,17 @@ pub struct PickItem {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PickerKind {
-    Find,
+    /// The unified search picker (Section / Page / Book / Library, and D.4
+    /// web scopes). Replaces the old `Find` (Book scope) and `FindAll`
+    /// (Library scope).
+    Search {
+        scope: search_picker::Scope,
+    },
     Chapters,
     Bookmarks,
     Targets,
     Schemes,
     Styles,
-    /// Search all your books
-    FindAll,
     /// Settings to switch on and off
     Toggles,
     Highlights,
@@ -255,6 +258,9 @@ pub struct App {
     pub lib_index: Vec<crate::libsearch::Indexed>,
     pub lib_total: Option<usize>,
     pub lib_done: usize,
+    /// The scope the last search used (session-level; persisted when
+    /// `config.search_scope = "last"`)
+    pub last_search_scope: search_picker::Scope,
     /// Where to go once the book that's opening is open
     pub pending_goto: Option<PickAction>,
     /// A picker to show once the book that's opening is open
@@ -443,6 +449,14 @@ impl App {
         let reading_time = config.reading_time.or(state.reading_time).unwrap_or(true);
         let default_width = config.width;
         let images_on = images.enabled();
+        let last_search_scope = {
+            use search_picker::Scope;
+            if config.search_scope == "last" {
+                state.last_scope.as_deref().and_then(Scope::from_name).unwrap_or(Scope::Book)
+            } else {
+                Scope::from_name(&config.search_scope).unwrap_or(Scope::Book)
+            }
+        };
         let mut app = App {
             loaded: Box::new(config.clone()),
             book,
@@ -457,6 +471,7 @@ impl App {
             lib_index: Vec::new(),
             lib_total: None,
             lib_done: 0,
+            last_search_scope,
             pending_goto: None,
             pending_note: None,
             pending_picker: None,
@@ -553,6 +568,7 @@ mod navigation;
 mod pickers;
 mod popups;
 mod search;
+pub mod search_picker;
 mod sidebar;
 
 pub fn picker_rect(geo: &Geo, p: &Picker) -> Rect {

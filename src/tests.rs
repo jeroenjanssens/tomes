@@ -2355,3 +2355,167 @@ fn another_version_opens_at_the_same_page_if_it_has_it() {
     app.pick(crate::app::PickAction::TryPage("not-in-this-version.html".into()));
     assert_eq!(app.page.href, "chapter-5-scrubbing-data.html", "stays where it is");
 }
+
+// ------------------------------------------------------------------ D.1-D.3: search with scopes
+
+mod search_scopes {
+    use crate::app::search_picker::Scope;
+    use crate::book::Book;
+    use crate::search::{flat_layout, Index};
+    use crate::source::DirSource;
+    use std::path::Path;
+    use std::sync::Arc;
+
+    fn root() -> std::path::PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
+    }
+
+    fn quarto_book() -> Book {
+        let p = root().join("tests/fixtures/quarto-book/_book");
+        let mut b = Book::open(Arc::new(DirSource::new(&p).unwrap())).unwrap();
+        b.load_all_now();
+        b
+    }
+
+    // ---- Scope navigation
+
+    #[test]
+    fn scope_next_goes_round() {
+        // Section → Page → Book → Library → Section
+        assert_eq!(Scope::Section.next(), Scope::Page);
+        assert_eq!(Scope::Page.next(), Scope::Book);
+        assert_eq!(Scope::Book.next(), Scope::Library);
+        assert_eq!(Scope::Library.next(), Scope::Section);
+    }
+
+    #[test]
+    fn scope_prev_goes_round() {
+        assert_eq!(Scope::Section.prev(), Scope::Library);
+        assert_eq!(Scope::Page.prev(), Scope::Section);
+        assert_eq!(Scope::Book.prev(), Scope::Page);
+        assert_eq!(Scope::Library.prev(), Scope::Book);
+    }
+
+    #[test]
+    fn scope_from_name_parses() {
+        assert_eq!(Scope::from_name("section"), Some(Scope::Section));
+        assert_eq!(Scope::from_name("page"), Some(Scope::Page));
+        assert_eq!(Scope::from_name("book"), Some(Scope::Book));
+        assert_eq!(Scope::from_name("library"), Some(Scope::Library));
+        assert_eq!(Scope::from_name("lib"), Some(Scope::Library));
+        assert_eq!(Scope::from_name("s"), Some(Scope::Section));
+        assert_eq!(Scope::from_name("b"), Some(Scope::Book));
+        assert_eq!(Scope::from_name("unknown"), None);
+    }
+
+    #[test]
+    fn scope_from_prefix_parses() {
+        assert_eq!(Scope::from_prefix("s:"), Some(Scope::Section));
+        assert_eq!(Scope::from_prefix("p:"), Some(Scope::Page));
+        assert_eq!(Scope::from_prefix("b:"), Some(Scope::Book));
+        assert_eq!(Scope::from_prefix("l:"), Some(Scope::Library));
+        assert_eq!(Scope::from_prefix("x:"), None);
+        assert_eq!(Scope::from_prefix(""), None);
+    }
+
+    // ---- Scope prefix stripping
+
+    #[test]
+    fn strip_scope_prefix_removes_known_prefixes() {
+        use crate::app::search_picker::strip_scope_prefix;
+        assert_eq!(strip_scope_prefix("s:pipeline"), "pipeline");
+        assert_eq!(strip_scope_prefix("b:data science"), "data science");
+        assert_eq!(strip_scope_prefix("pipeline"), "pipeline"); // no prefix
+        assert_eq!(strip_scope_prefix(""), "");
+    }
+
+    // ---- Page search only finds entries on the current page
+
+    #[test]
+    fn page_search_only_finds_entries_in_the_page() {
+        let book = quarto_book();
+        let mut index = Index::default();
+        let first_href = book.order.first().cloned().unwrap_or_default();
+        let second_href = book.order.get(1).cloned();
+        for href in &book.order {
+            if let Some(p) = book.parsed.get(href) {
+                let label = book.label(href);
+                index.add(p, &label);
+            }
+        }
+        // Search in the first page: hits should all be on first page
+        let hits = index.search_with_filter("the", 50, |e| e.page == first_href);
+        assert!(!hits.is_empty(), "should find 'the' on the first page");
+        for h in &hits {
+            let e = index.entry(h);
+            assert_eq!(e.page, first_href, "page-scoped hit should be on {first_href}, got {}", e.page);
+        }
+        // Entries from other pages should not appear
+        if let Some(second) = second_href {
+            for h in &hits {
+                let e = index.entry(h);
+                assert_ne!(e.page, second, "page-scoped hit should not come from second page");
+            }
+        }
+    }
+
+    // ---- Section search only finds entries in the section range
+
+    #[test]
+    fn section_search_only_finds_entries_in_range() {
+        let book = quarto_book();
+        let mut index = Index::default();
+        for href in &book.order {
+            if let Some(p) = book.parsed.get(href) {
+                let label = book.label(href);
+                index.add(p, &label);
+            }
+        }
+        let href = book.order.first().cloned().unwrap_or_default();
+        let page = book.parsed.get(&href).cloned().unwrap_or_default();
+        let lay = flat_layout(&page);
+        if lay.headings.is_empty() {
+            return; // no headings; skip
+        }
+        let hi = 0usize;
+        let h = &lay.headings[hi];
+        let start = h.line;
+        let end = lay.headings[hi + 1..]
+            .iter()
+            .find(|next| next.level <= h.level)
+            .map(|next| next.line)
+            .unwrap_or(lay.lines.len());
+        let section_units: std::collections::HashSet<u32> =
+            lay.units.iter().filter(|(_, &line)| line >= start && line < end).map(|(&unit, _)| unit).collect();
+        let hits = index.search_with_filter("the", 50, |e| {
+            e.page == href && lay.units.get(&e.unit).is_some_and(|&l| l >= start && l < end)
+        });
+        for h in &hits {
+            let e = index.entry(h);
+            assert!(section_units.contains(&e.unit), "section-scoped hit unit {} should be in the section", e.unit);
+        }
+    }
+
+    // ---- search_scope config drives the start scope
+
+    #[test]
+    fn scope_from_name_matches_config_values() {
+        assert_eq!(Scope::from_name("book"), Some(Scope::Book));
+        assert_eq!(Scope::from_name("section"), Some(Scope::Section));
+        assert_eq!(Scope::from_name("page"), Some(Scope::Page));
+        assert_eq!(Scope::from_name("library"), Some(Scope::Library));
+        // "last" is handled specially in App::start_scope; from_name won't know it
+        assert_eq!(Scope::from_name("last"), None);
+    }
+
+    // ---- All enabled_scopes are covered by navigation
+
+    #[test]
+    fn enabled_scopes_are_complete() {
+        let all = Scope::enabled_scopes();
+        assert!(all.contains(&Scope::Section));
+        assert!(all.contains(&Scope::Page));
+        assert!(all.contains(&Scope::Book));
+        assert!(all.contains(&Scope::Library));
+    }
+}

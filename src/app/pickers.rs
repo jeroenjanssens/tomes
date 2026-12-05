@@ -3,58 +3,17 @@ use super::*;
 impl App {
     // ---------------------------------------------------------------- pickers
 
+    /// `Ctrl-p`: open the search at the scope from `config.search_scope`
+    /// (default: Book).
     pub fn open_find(&mut self) {
-        // Make sure everything is indexed
-        let hrefs = self.book.order.clone();
-        for h in hrefs {
-            if !self.index.has(&h) {
-                if let Some(p) = self.book.parsed.get(&h).cloned() {
-                    let label = self.book.label(&h);
-                    self.index.add(&p, &label);
-                }
-            }
-        }
-        self.mode = Mode::Picker(Picker {
-            kind: PickerKind::Find,
-            title: " Search the book (#headings $code @tools !figures ^footnotes) · > commands ".into(),
-            input: String::new(),
-            items: Vec::new(),
-            selected: 0,
-            scroll: 0,
-        });
+        let scope = self.start_scope();
+        self.open_search(scope);
     }
 
+    /// Re-run the search when the query changes (called from key and message
+    /// handlers).
     pub fn update_find(&mut self) {
-        let Mode::Picker(p) = &mut self.mode else { return };
-        if p.kind != PickerKind::Find {
-            return;
-        }
-        // `>`: the commands, not the book
-        if let Some(q) = p.input.strip_prefix('>') {
-            let q = q.to_string();
-            let items = self.palette_items(&q);
-            if let Mode::Picker(p) = &mut self.mode {
-                p.items = items;
-                p.selected = 0;
-                p.scroll = 0;
-            }
-            return;
-        }
-        let hits = self.index.search(&p.input, 200);
-        p.items = hits
-            .iter()
-            .map(|h| {
-                let e = self.index.entry(h);
-                PickItem {
-                    icon: e.kind.icon().to_string(),
-                    text: e.text.clone(),
-                    detail: e.section.clone(),
-                    action: PickAction::Goto { page: e.page.clone(), unit: e.unit, query: Some(p.input.clone()) },
-                }
-            })
-            .collect();
-        p.selected = 0;
-        p.scroll = 0;
+        self.update_search();
     }
 
     /// Index your books on a thread (once)
@@ -527,44 +486,9 @@ impl App {
     }
 
     /// `Space /`: search all your books
+    /// `Space /`: open the search at Library scope.
     pub fn open_find_all(&mut self) {
-        self.start_lib_index();
-        self.mode = Mode::Picker(Picker {
-            kind: PickerKind::FindAll,
-            title: " Search your books (#headings $commands @tools !figures ^footnotes) ".into(),
-            input: String::new(),
-            items: Vec::new(),
-            selected: 0,
-            scroll: 0,
-        });
-    }
-
-    pub fn update_find_all(&mut self) {
-        let Mode::Picker(p) = &mut self.mode else { return };
-        if p.kind != PickerKind::FindAll {
-            return;
-        }
-        let hits = crate::libsearch::search(&self.lib_index, &p.input, 200);
-        p.items = hits
-            .iter()
-            .map(|h| {
-                let b = &self.lib_index[h.book];
-                let e = b.index.entry(&h.hit);
-                PickItem {
-                    icon: e.kind.icon().to_string(),
-                    text: e.text.clone(),
-                    detail: format!("{} › {}", crate::libsearch::short_title(&b.title), e.section),
-                    action: PickAction::BookGoto {
-                        location: b.location.clone(),
-                        key: b.key.clone(),
-                        page: e.page.clone(),
-                        unit: e.unit,
-                        query: p.input.clone(),
-                    },
-                }
-            })
-            .collect();
-        p.selected = 0;
-        p.scroll = 0;
+        use search_picker::Scope;
+        self.open_search(Scope::Library);
     }
 }

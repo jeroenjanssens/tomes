@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Search with scopes**: `Ctrl-p` opens one search with a row of scopes
+  at the top — Section, Page, Book, Library. `Ctrl-r` goes to the next
+  scope; `Ctrl-e` to the previous. Tab and Shift-Tab switch scope when
+  there is nothing to move in the list. A prefix picks a scope directly:
+  `s:` section, `p:` page, `b:` book, `l:` library. Switching scope
+  keeps the words and searches again. `Space /` opens at Library.
+  `search_scope` in `config.toml` sets where `Ctrl-p` starts (`"book"`
+  by default; `"last"` keeps the scope across runs). The design reserves
+  `w:` `a:` `d:` `h:` `e:` for the web scopes in D.4.
 - **`[sources]` in the configuration**: choose which sources to use.
   `include = ["books", "wikipedia", "man", ...]` turns on only those;
   `exclude = ["hacker-news", "slashdot"]` turns everything off but those.

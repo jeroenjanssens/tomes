@@ -366,11 +366,14 @@ impl App {
 
 fn picker_row_at(geo: &Geo, p: &Picker, y: u16) -> Option<usize> {
     let r = picker_rect(geo, p);
-    // Border, input line, separator
-    let first = r.y + 3;
-    let rows = r.height.saturating_sub(4) as usize;
+    // For Search: border, scope row, input line, separator = 4 rows before items
+    // For other pickers: border, input line, separator = 3 rows before items
+    let is_search = matches!(p.kind, PickerKind::Search { .. });
+    let header = if is_search { 4 } else { 3 };
+    let first = r.y + header;
+    let rows = r.height.saturating_sub(header + 1) as usize;
     if y >= first && ((y - first) as usize) < rows {
-        let per = if matches!(p.kind, PickerKind::Find | PickerKind::FindAll) { 2 } else { 1 };
+        let per = if is_search { 2 } else { 1 };
         return Some(p.scroll + (y - first) as usize / per);
     }
     None

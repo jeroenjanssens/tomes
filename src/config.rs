@@ -325,6 +325,9 @@ pub struct Config {
     pub style: toml::Table,
     /// Which sources are on (default: all)
     pub sources: Sources,
+    /// Where `Ctrl-p` starts searching: `"book"` (default), `"section"`,
+    /// `"page"`, `"library"`, or `"last"` (keep the last scope across runs)
+    pub search_scope: String,
 }
 
 impl Default for Config {
@@ -361,6 +364,7 @@ impl Default for Config {
             cover_width: 20,
             style: toml::Table::new(),
             sources: Sources::default(),
+            search_scope: "book".into(),
         }
     }
 }
@@ -562,6 +566,8 @@ pub struct State {
     /// The color schemes chosen with `:scheme` or `Space C`
     pub dark_scheme: Option<String>,
     pub light_scheme: Option<String>,
+    /// The search scope from the last run, when `search_scope = "last"`
+    pub last_scope: Option<String>,
 }
 
 impl State {
@@ -609,6 +615,7 @@ pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are
 # sidebar_marks = true       # a ✓ after chapters you've read
 # reading_time = true        # how long the chapter and the book take to read
 # fold_output_after = 30     # fold long output (0: never)
+# search_scope = "book"      # where Ctrl-p starts: "book", "section", "page", "library", or "last" (keep across runs)
 # cache_days = 7             # read books from the web from the cache for 7 days (0: always check the web)
 # library_url = "https://tomes.jeroenjanssens.com/library.toml"  # the list of books ("": don't fetch it)
 # cover_width = 20           # covers in the library's grid (v), in columns
