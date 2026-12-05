@@ -777,7 +777,7 @@ The Docs tab has one row per name, with what you have and what's newest:
 
 - The book is the doc in one version: the title says it ("Python 3.12"),
   and the status line shows the version.
-- **Switching versions**: `:doc version` (or `g v`, to check it's free)
+- **Switching versions**: `:doc version` (or `g v`, which is free)
   shows the versions (downloaded ones first) and opens the one you pick
   **at the same page** if it's there (DevDocs' pages have the same paths
   across versions: `library/functions` in 3.12 and 3.13), else at the
