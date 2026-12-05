@@ -638,6 +638,10 @@ impl Keymap {
 pub enum Continuation {
     Action(Action),
     Group(&'static str),
+    /// A context-specific description not tied to a keymap action (used when
+    /// the which-key panel needs focus-specific entries, e.g. ctrl-w in the
+    /// sidebar or terminal).
+    Label(&'static str),
 }
 
 /// Names shown in the which-key panel for known prefix sequences

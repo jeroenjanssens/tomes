@@ -3862,6 +3862,57 @@ mod which_key {
             assert!(!app.which_key_showing(), "panel closed after Esc");
         });
     }
+
+    /// In Sidebar focus with ctrl-w pending, which_key_entries returns focus-specific
+    /// entries (not the keymap's ctrl-w continuations, which are for Text focus).
+    #[test]
+    fn sidebar_ctrl_w_entries_follow_focus() {
+        crate::config::with_test_home(|_| {
+            let config = Config { which_key: true, which_key_delay: 0, ..Default::default() };
+            let (mut app, _) = make_app(config);
+            app.focus = crate::app::Focus::Sidebar;
+            app.pending = vec!["ctrl-w".into()];
+
+            let entries = app.which_key_entries();
+            // All entries should be Label, not Action or Group
+            assert!(!entries.is_empty(), "sidebar ctrl-w should have entries");
+            for (_, cont) in &entries {
+                assert!(
+                    matches!(cont, Continuation::Label(_)),
+                    "sidebar ctrl-w entries should all be Label, got {:?}",
+                    cont
+                );
+            }
+            // "l" should appear (go to text)
+            assert!(entries.iter().any(|(k, _)| k == "l"), "sidebar ctrl-w should include 'l'");
+            // "w" should appear
+            assert!(entries.iter().any(|(k, _)| k == "w"), "sidebar ctrl-w should include 'w'");
+        });
+    }
+
+    /// In Terminal focus with ctrl-w pending, which_key_entries returns terminal entries.
+    #[test]
+    fn terminal_ctrl_w_entries_follow_focus() {
+        crate::config::with_test_home(|_| {
+            let config = Config { which_key: true, which_key_delay: 0, ..Default::default() };
+            let (mut app, _) = make_app(config);
+            app.focus = crate::app::Focus::Terminal;
+            app.pending = vec!["ctrl-w".into()];
+
+            let entries = app.which_key_entries();
+            assert!(!entries.is_empty(), "terminal ctrl-w should have entries");
+            for (_, cont) in &entries {
+                assert!(
+                    matches!(cont, Continuation::Label(_)),
+                    "terminal ctrl-w entries should all be Label, got {:?}",
+                    cont
+                );
+            }
+            // "." (send) and "c" (close) should appear
+            assert!(entries.iter().any(|(k, _)| k == "."), "terminal ctrl-w should include '.'");
+            assert!(entries.iter().any(|(k, _)| k == "c"), "terminal ctrl-w should include 'c'");
+        });
+    }
 }
 
 #[test]

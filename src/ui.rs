@@ -906,7 +906,7 @@ impl App {
         if !self.which_key_showing() {
             return;
         }
-        let entries = self.keymap.continuations(&self.pending);
+        let entries = self.which_key_entries();
         if entries.is_empty() {
             return;
         }
@@ -923,6 +923,7 @@ impl App {
             .map(|(_, c)| match c {
                 crate::keys::Continuation::Action(a) => a.label().width(),
                 crate::keys::Continuation::Group(g) => g.width() + 1,
+                crate::keys::Continuation::Label(l) => l.width(),
             })
             .max()
             .unwrap_or(8)
@@ -997,6 +998,13 @@ impl App {
                     let dw = (inner.x + inner.width).saturating_sub(dx).min(desc_w as u16);
                     let label = format!("+{name}");
                     put(buf, dx, y, dw, &truncate(&label, desc_w), group_st.add_modifier(Modifier::DIM));
+                }
+                crate::keys::Continuation::Label(label) => {
+                    let kw = key.width().min(max_key_w);
+                    put(buf, x, y, kw as u16, key, key_st);
+                    let dx = x + max_key_w as u16 + 1;
+                    let dw = (inner.x + inner.width).saturating_sub(dx).min(desc_w as u16);
+                    put(buf, dx, y, dw, &truncate(label, desc_w), desc_st);
                 }
             }
         }

@@ -1255,4 +1255,36 @@ impl App {
         );
         self.mode = Mode::Popup(Box::new(taken));
     }
+
+    /// Which-key entries for the current focus and pending prefix.
+    ///
+    /// When in Sidebar or Terminal focus with "ctrl-w" pending, the keymap is
+    /// not consulted — the focus-specific handler's actions are listed directly
+    /// so the panel always matches what will actually happen.
+    pub(crate) fn which_key_entries(&self) -> Vec<(String, crate::keys::Continuation)> {
+        use crate::keys::Continuation;
+        // Sidebar: ctrl-w leads to focus changes
+        if self.focus == Focus::Sidebar && self.pending.first().is_some_and(|p| p == "ctrl-w") {
+            // j/w/Ctrl-w/↓ go to the terminal when it's visible, otherwise text
+            let to_right = if self.term_visible { "go to terminal" } else { "go to text" };
+            return vec![
+                ("w".to_string(), Continuation::Label(to_right)),
+                ("j".to_string(), Continuation::Label(to_right)),
+                ("↓".to_string(), Continuation::Label(to_right)),
+                ("l".to_string(), Continuation::Label("go to text")),
+                ("→".to_string(), Continuation::Label("go to text")),
+            ];
+        }
+        // Terminal: ctrl-w either sends the byte, closes, or changes focus
+        if self.focus == Focus::Terminal && self.pending.first().is_some_and(|p| p == "ctrl-w") {
+            return vec![
+                (".".to_string(), Continuation::Label("send Ctrl-w to terminal")),
+                ("c".to_string(), Continuation::Label("close terminal")),
+                ("q".to_string(), Continuation::Label("close terminal")),
+                ("h".to_string(), Continuation::Label("go to outline or text")),
+                ("←".to_string(), Continuation::Label("go to outline or text")),
+            ];
+        }
+        self.keymap.continuations(&self.pending)
+    }
 }
