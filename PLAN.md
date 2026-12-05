@@ -1,7 +1,8 @@
 # Plan: discussions, feeds, search with scopes, going back, and the outline
 
-Status: **agreed** (2026-12-05); nothing is built yet. Decisions from going
-over the draft:
+Status: **done** (2026-12-05): steps 1–12, apart from the release. How it
+turned out is in "3. What turned out differently" at the end. Decisions
+from going over the draft:
 
 - No worrying about breaking changes. `books.toml` goes: your list, the
   built-in one, and the website's are all `library.toml`, with `[[book]]`
@@ -828,3 +829,39 @@ tomes docs python@3.12 open
   later, if people ask.
 - Writing comments or voting on Hacker News (needs logging in).
 - Wikipedia offline (dumps): far too big.
+
+## 3. What turned out differently
+
+- **The code was reorganized first.** Several people worked on this at
+  once (in git worktrees), so the big files were split before the steps
+  that change them: `app.rs` into `src/app/` (16 files), the reader's loop
+  into `src/reader.rs`, `libpage.rs` and `layout.rs` into modules. Two
+  reviews of the whole crate are in `notes/architecture.md`; their fixes
+  are in (clippy has no warnings now).
+- **Going back** (E) found two problems the first tests didn't: a book
+  opened on a thread from the history added to the history when it was
+  open (so forward was lost), and a book opened from the library added
+  the book you left as well as the library. One `record` adds to the
+  history now, and a test opens books on their thread as the reader does.
+- **Sources** (H): the check for a source that's off was first written at
+  every command (29 times, three wordings); a `Service` knows its command
+  and how to say it's off now, and `tomes help`, `:help`, and `:info`
+  alone aren't the sources.
+- **Discussions** (A): as planned, with `HeadingKind::Comment` in the
+  layout's headings, so the outline, `]]`, and search see comments.
+- **Search** (D): `Ctrl-p` and `Space /` are one picker (`PickerKind::
+  Search`), the web's scopes are modules in `src/scopes/`; their cache
+  names use a stable hash (FNV-1a), not Rust's, which changes between
+  versions. Excerpts are read as HTML (entities, paragraphs).
+- **Feeds** (B): what you've read is passed to a feed
+  (`Source::set_read_state`), not through a global, and a change (`gu`,
+  `gh`) shows the feed again from memory instead of fetching it. The
+  Feeds tab's refresh in the background counts "All unread" again, and
+  doesn't fetch the feed you're reading a second time. Scripts as feeds
+  (`exec:`) run only from your own `library.toml`: the list on the
+  website could otherwise make tomes run a program. Stars are `g s` (`m`
+  is for marks). `:save` became the page as Markdown; settings are
+  `:settings`.
+- **DevDocs' versions** (I): the Docs tab's code is in
+  `src/libpage/docs.rs`.
+
