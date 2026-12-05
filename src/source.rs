@@ -437,9 +437,15 @@ pub fn cache_dir_of(url: &str) -> Option<PathBuf> {
 /// The key that a book at this location is saved under (without reading it,
 /// and without downloading anything)
 pub fn key_of(location: &str) -> Option<String> {
-    match key_from_address(location) {
-        Some(k) => k,
-        None => open_location(location).ok().map(|s| s.key()),
+    // For disk addresses parse+key() may differ from source.key() (single
+    // HTML files: DirSource uses the parent dir). Fall back to opening them
+    // (fast: no network).
+    let addr = crate::address::Address::parse(location).ok()?;
+    match &addr {
+        crate::address::Address::Dir(_) | crate::address::Address::Epub(_) | crate::address::Address::Markdown(_) => {
+            open_location(location).ok().map(|s| s.key())
+        }
+        _ => addr.key(),
     }
 }
 
@@ -447,10 +453,7 @@ pub fn key_of(location: &str) -> Option<String> {
 /// name of a book that's loading. A book on disk: its path (as its key
 /// usually is).
 pub fn key_of_address(location: &str) -> Option<String> {
-    match key_from_address(location) {
-        Some(k) => k,
-        None => expand(location).canonicalize().ok().map(|p| p.display().to_string()),
-    }
+    crate::address::Address::parse(location).ok().and_then(|a| a.key())
 }
 
 pub(crate) fn expand(location: &str) -> PathBuf {
@@ -463,112 +466,7 @@ pub(crate) fn expand(location: &str) -> PathBuf {
 /// What to call a book that isn't open yet, from its location:
 /// `Hacker News`, `man ls`, `r4ds.hadley.nz`, `_book`
 pub fn describe(location: &str) -> String {
-    let l = location.trim();
-    if let Some(site) = crate::news::site_of(l) {
-        return match site {
-            crate::news::Site::Hn(_) => "Hacker News",
-            crate::news::Site::Slashdot => "Slashdot",
-            crate::news::Site::Lobsters => "Lobsters",
-        }
-        .to_string();
-    }
-    if crate::news::hn_item_of(l).is_some() {
-        return "Hacker News".to_string();
-    }
-    if let Some(id) = crate::arxiv::paper_of(l).filter(|_| !Path::new(l).exists()) {
-        return format!("arXiv {id}");
-    }
-    if let Some((_, title)) = crate::wikipedia::article_of(l) {
-        return title.replace('_', " ");
-    }
-    if let Some(repo) = crate::github::repo_of(l) {
-        return repo;
-    }
-    // Unread river
-    if l == crate::feed::unread::UNREAD_PREFIX {
-        return "All unread".to_string();
-    }
-    if let Some(tag) = l.strip_prefix(&format!("{}:", crate::feed::unread::UNREAD_PREFIX)) {
-        return format!("All unread: {tag}");
-    }
-    let prefixed = [
-        (crate::man::PREFIX, "man", "the man pages"),
-        (crate::tldr::PREFIX, "tldr", "the tldr pages"),
-        (crate::info::PREFIX, "info", "the GNU manuals"),
-        (crate::devdocs::PREFIX, "the docs of", "DevDocs"),
-        (crate::cmdhelp::PREFIX, "the help of", "the help"),
-    ];
-    for (prefix, what, all) in prefixed {
-        if let Some(rest) = l.strip_prefix(prefix) {
-            let rest = rest.trim();
-            return if rest.is_empty() { all.to_string() } else { format!("{what} {rest}") };
-        }
-    }
-    let l = l.strip_prefix(crate::feed::PREFIX).unwrap_or(l);
-    if let Some(rest) = l.strip_prefix("https://").or_else(|| l.strip_prefix("http://")) {
-        let rest = rest.strip_prefix("www.").unwrap_or(rest);
-        let rest = rest.split(['?', '#']).next().unwrap_or(rest).trim_end_matches('/');
-        let rest = rest.strip_suffix("/index.html").unwrap_or(rest);
-        return rest.to_string();
-    }
-    let path = expand(l);
-    let path = path.canonicalize().unwrap_or(path);
-    path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| l.to_string())
-}
-
-/// The key of a book on the web from its address alone (opening it would
-/// download it); `None` when the address doesn't tell (a book on disk is
-/// quick to open). In the order `open_location` tries them.
-fn key_from_address(location: &str) -> Option<Option<String>> {
-    if let Some(b) = built_in() {
-        if location == b.key || location == b.url {
-            return None;
-        }
-    }
-    if let Some(id) = crate::arxiv::paper_of(location).filter(|_| !Path::new(location).exists()) {
-        return Some(Some(format!("{}{id}", crate::arxiv::PREFIX)));
-    }
-    if let Some((lang, _)) = crate::wikipedia::article_of(location) {
-        return Some(Some(format!("{}{lang}", crate::wikipedia::PREFIX)));
-    }
-    let feed = |url: &str| {
-        let site = crate::news::site_of(url).or(crate::news::hn_item_of(url).map(|_| crate::news::Site::Hn("")));
-        let url = match site {
-            Some(crate::news::Site::Hn(_)) => crate::news::address(crate::news::Site::Hn("")),
-            Some(s) => crate::news::address(s),
-            None => url.to_string(),
-        };
-        format!("{}{url}", crate::feed::PREFIX)
-    };
-    if crate::news::site_of(location).is_some() || crate::news::hn_item_of(location).is_some() {
-        return Some(Some(feed(location)));
-    }
-    if crate::catalog::is_epub_url(location) {
-        // The downloaded file's (none before it's downloaded)
-        let file = crate::catalog::epub_file(location)?;
-        return Some(file.canonicalize().ok().map(|p| p.display().to_string()));
-    }
-    if let Some(repo) = crate::github::repo_of(location) {
-        return Some(Some(format!("{}{repo}", crate::github::PREFIX)));
-    }
-    if location.starts_with("http://") || location.starts_with("https://") {
-        return Some(Some(split_url(location).0));
-    }
-    if location.starts_with(crate::man::PREFIX) {
-        return Some(Some(crate::man::PREFIX.to_string()));
-    }
-    if let Some(url) = location.strip_prefix(crate::feed::PREFIX) {
-        return Some(Some(feed(url)));
-    }
-    if location.starts_with(crate::tldr::PREFIX) {
-        return Some(Some(crate::tldr::PREFIX.to_string()));
-    }
-    if let Some(spec) = location.strip_prefix(crate::info::PREFIX) {
-        if !Path::new(spec).is_file() {
-            return Some(Some(crate::info::PREFIX.to_string()));
-        }
-    }
-    None
+    crate::address::Address::parse(location).map(|a| a.describe()).unwrap_or_else(|_| location.trim().to_string())
 }
 
 /// When the book in this cache directory was last downloaded
@@ -638,43 +536,10 @@ pub fn built_in() -> Option<std::sync::Arc<StaticSource>> {
 
 /// Which `Service` a book's key or location belongs to, if it belongs to one
 pub fn service_of(location: &str) -> Option<crate::config::Service> {
-    use crate::config::Service;
-    if location.starts_with(crate::man::PREFIX) {
-        return Some(Service::Man);
-    }
-    if location.starts_with(crate::tldr::PREFIX) {
-        return Some(Service::Tldr);
-    }
-    if location.starts_with(crate::info::PREFIX) {
-        return Some(Service::Info);
-    }
-    if location.starts_with(crate::devdocs::PREFIX) {
-        return Some(Service::Devdocs);
-    }
-    if location.starts_with(crate::cmdhelp::PREFIX) {
-        return Some(Service::Help);
-    }
-    if location.starts_with(crate::arxiv::PREFIX) {
-        return Some(Service::Arxiv);
-    }
-    if location.starts_with(crate::wikipedia::PREFIX) {
-        return Some(Service::Wikipedia);
-    }
-    if location.starts_with(crate::github::PREFIX) {
-        return Some(Service::Github);
-    }
-    if let Some(url) = location.strip_prefix(crate::feed::PREFIX) {
-        // The curated news sites
-        if let Some(site) = crate::news::site_of(url) {
-            match site {
-                crate::news::Site::Hn(_) => return Some(Service::HackerNews),
-                crate::news::Site::Slashdot => return Some(Service::Slashdot),
-                crate::news::Site::Lobsters => return Some(Service::Lobsters),
-            }
-        }
-        return Some(Service::Feeds);
-    }
-    None
+    // For plain prefix checks (keys from state.json) we need a fast path that
+    // doesn't touch the filesystem.  The service only depends on the prefix,
+    // so parse errors (e.g. a path that no longer exists) are safe to ignore.
+    crate::address::Address::parse(location).ok().and_then(|a| a.service())
 }
 
 /// A book from a location: a URL, a directory or HTML file, or the key of
@@ -686,127 +551,7 @@ pub fn open_location(location: &str) -> anyhow::Result<std::sync::Arc<dyn Source
 /// Open a location with explicit options (e.g. `refresh: true` to bypass the
 /// cache on `:refresh` / `--refresh`).
 pub fn open_location_with(location: &str, opts: &OpenOptions) -> anyhow::Result<std::sync::Arc<dyn Source>> {
-    if let Some(b) = built_in() {
-        if location == b.key || location == b.url {
-            // Built without the book's files: read it from the web
-            if (b.files)("index.html").is_none() {
-                return Ok(std::sync::Arc::new(UrlSource::new_with(b.url, opts.refresh)));
-            }
-            return Ok(b);
-        }
-    }
-    use crate::config::{enabled, Service};
-    // An arXiv paper: its abstract, and its HTML version (`2401.04088` alone
-    // only when there's no such file here)
-    if let Some(id) = crate::arxiv::paper_of(location).filter(|_| !Path::new(location).exists()) {
-        if enabled(Service::Arxiv) {
-            return Ok(std::sync::Arc::new(crate::arxiv::ArxivSource::new(&id)?));
-        }
-        // Off: open as a plain web page (the arxiv: prefix has no URL to fall through to)
-        if let Some(url) = location.strip_prefix(crate::arxiv::PREFIX) {
-            return Ok(std::sync::Arc::new(UrlSource::new(&format!("https://arxiv.org/abs/{url}"))));
-        }
-        // arxiv URL — fall through to UrlSource below
-    }
-    // Wikipedia: an article, in the book of its language
-    if let Some((lang, title)) = crate::wikipedia::article_of(location) {
-        if enabled(Service::Wikipedia) {
-            return Ok(std::sync::Arc::new(crate::wikipedia::WikipediaSource::new(&lang, &title)?));
-        }
-        // Off: open the Wikipedia article as a plain web page
-        return Ok(std::sync::Arc::new(UrlSource::new(&format!("https://{lang}.wikipedia.org/wiki/{title}"))));
-    }
-    // Hacker News and Slashdot: their stories, with the discussions
-    if let Some(site) = crate::news::site_of(location) {
-        let svc = match site {
-            crate::news::Site::Hn(_) => Service::HackerNews,
-            crate::news::Site::Slashdot => Service::Slashdot,
-            crate::news::Site::Lobsters => Service::Lobsters,
-        };
-        if enabled(svc) {
-            return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(location, false, opts.refresh)?));
-        }
-        // Off: fall through to UrlSource below
-    } else if crate::news::hn_item_of(location).is_some() && enabled(Service::HackerNews) {
-        return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(location, false, opts.refresh)?));
-        // HN item with hacker-news off: fall through to UrlSource below
-    }
-    // An EPUB on the web (from a catalog): downloaded once
-    if crate::catalog::is_epub_url(location) {
-        return Ok(std::sync::Arc::new(EpubSource::new(&crate::catalog::download_epub(location)?)?));
-    }
-    // A GitHub repo: its README and docs
-    if let Some(repo) = crate::github::repo_of(location) {
-        if enabled(Service::Github) {
-            return Ok(std::sync::Arc::new(crate::github::GitHubSource::new(&repo)?));
-        }
-        // Off: fall through to UrlSource below (github.com URLs work)
-    }
-    if location.starts_with("http://") || location.starts_with("https://") {
-        return Ok(std::sync::Arc::new(UrlSource::new_with(location, opts.refresh)));
-    }
-    if let Some(spec) = location.strip_prefix(crate::man::PREFIX) {
-        Service::Man.require()?;
-        return Ok(std::sync::Arc::new(crate::man::ManSource::new(spec)?));
-    }
-    // The "all unread" river: `feeds:unread` or `feeds:unread:TAG`
-    if location == crate::feed::unread::UNREAD_PREFIX
-        || location.starts_with(&format!("{}:", crate::feed::unread::UNREAD_PREFIX))
-    {
-        Service::Feeds.require()?;
-        let state = crate::config::State::load();
-        return crate::feed::unread::open(location, &state);
-    }
-    // The "Starred" virtual book: `feeds:starred`
-    if location == crate::feed::starred::STARRED_KEY {
-        Service::Feeds.require()?;
-        let state = crate::config::State::load();
-        return Ok(std::sync::Arc::new(crate::feed::starred::StarredSource::new(&state)?));
-    }
-    if let Some(url) = location.strip_prefix(crate::feed::PREFIX) {
-        Service::Feeds.require()?;
-        // `full_text = true` in your list: items open as their article
-        let full_text = crate::library::books().0.iter().any(|e| e.url == url && e.full_text == Some(true));
-        return Ok(std::sync::Arc::new(crate::feed::FeedSource::new(url, full_text, opts.refresh)?));
-    }
-    if let Some(spec) = location.strip_prefix(crate::devdocs::PREFIX) {
-        Service::Devdocs.require()?;
-        return Ok(std::sync::Arc::new(crate::devdocs::DocSource::new(spec)?));
-    }
-    if let Some(cmd) = location.strip_prefix(crate::cmdhelp::PREFIX) {
-        Service::Help.require()?;
-        return Ok(std::sync::Arc::new(crate::cmdhelp::HelpSource::new(cmd)?));
-    }
-    if let Some(name) = location.strip_prefix(crate::tldr::PREFIX) {
-        Service::Tldr.require()?;
-        return Ok(std::sync::Arc::new(crate::tldr::TldrSource::new(name)?));
-    }
-    if let Some(spec) = location.strip_prefix(crate::info::PREFIX) {
-        Service::Info.require()?;
-        // A file is a book of its own; a name, or none, is all manuals
-        if Path::new(spec).is_file() {
-            return Ok(std::sync::Arc::new(crate::info::InfoSource::new(spec)?));
-        }
-        return Ok(std::sync::Arc::new(crate::info::InfoCollection::new(spec)?));
-    }
-    let expanded = expand(location);
-    if !expanded.exists() {
-        anyhow::bail!("{location}: no such file or directory, and not a URL");
-    }
-    if expanded.is_file() && expanded.extension().is_some_and(|e| e.eq_ignore_ascii_case("epub")) {
-        return Ok(std::sync::Arc::new(EpubSource::new(&expanded)?));
-    }
-    if let Some(epub) = expanded.is_dir().then(|| single_epub(&expanded)).flatten() {
-        return Ok(std::sync::Arc::new(EpubSource::new(&epub)?));
-    }
-    let name = expanded.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-    if expanded.is_file() && (name.ends_with(".info") || name.ends_with(".info.gz")) {
-        return Ok(std::sync::Arc::new(crate::info::InfoSource::new(&expanded.display().to_string())?));
-    }
-    if expanded.is_file() && is_markdown(&expanded) || expanded.is_dir() && markdown_dir(&expanded) {
-        return Ok(std::sync::Arc::new(MarkdownSource::new(&expanded)?));
-    }
-    Ok(std::sync::Arc::new(DirSource::new(&expanded)?))
+    crate::address::Address::parse(location)?.open(opts)
 }
 
 /// The key of the empty book behind the library, when no book was read yet
