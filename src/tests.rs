@@ -2526,6 +2526,8 @@ fn wikipedia_linked_article_has_sections_in_outline() {
     assert!(labels.contains(&"Type categories"), "Type categories section missing: {labels:?}");
     // h3 items should appear too
     assert!(labels.contains(&"Static typing"), "Static typing (h3) missing: {labels:?}");
+}
+
 #[test]
 fn wikipedia_infobox_collapsed() {
     // The Rust fixture has an infobox; it should be collapsed=true.

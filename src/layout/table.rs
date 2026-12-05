@@ -34,6 +34,8 @@ impl<'a> Builder<'a> {
             } else {
                 String::new()
             };
+            // One line (a caption can have line breaks)
+            let label = label.split_whitespace().collect::<Vec<_>>().join(" ");
             let summary = if label.is_empty() {
                 format!("▸ Table  · {} rows × {} cols", n_rows, n_cols)
             } else {
