@@ -17,6 +17,9 @@ use serde::Deserialize;
 /// The list built into the program
 pub const BUILT_IN: &str = include_str!("../library.toml");
 
+/// The built-in curated list of package documentation sites
+pub const BUILT_IN_PKG_DOCS: &str = include_str!("../pkg-docs.toml");
+
 /// Where the latest list is (`library_url` in the configuration changes it)
 pub const DEFAULT_URL: &str = "https://tomes.jeroenjanssens.com/library.toml";
 
@@ -120,6 +123,9 @@ pub struct Entry {
     /// From your own `library.toml`
     #[serde(skip)]
     pub mine: bool,
+    /// From `pkg-docs.toml`: a package documentation site, not a book
+    #[serde(skip)]
+    pub pkg_doc: bool,
 }
 
 #[allow(dead_code)]
@@ -193,6 +199,43 @@ impl From<FeedEntry> for Entry {
             max_items: f.max_items,
             ignore: f.ignore,
             mine: false,
+            pkg_doc: false,
+        }
+    }
+}
+
+/// A package-documentation site in `pkg-docs.toml` (`[[pkg]]`): converted
+/// to an `Entry` with `pkg_doc = true`.  Requires only `title`, `url`, and
+/// `format`; authors are not needed for package docs.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PkgEntry {
+    title: String,
+    url: String,
+    format: Kind,
+    description: Option<String>,
+}
+
+impl From<PkgEntry> for Entry {
+    fn from(p: PkgEntry) -> Entry {
+        Entry {
+            title: p.title,
+            edition: None,
+            authors: Vec::new(),
+            publisher: None,
+            year: None,
+            url: p.url,
+            format: Some(p.format),
+            topics: Vec::new(),
+            language: Some("en".to_string()),
+            license: None,
+            cover: None,
+            description: p.description,
+            full_text: None,
+            max_items: None,
+            ignore: Vec::new(),
+            mine: false,
+            pkg_doc: true,
         }
     }
 }
@@ -323,6 +366,44 @@ pub fn books() -> (Vec<Entry>, Vec<String>) {
 /// Whether a book or feed is in your own library.toml
 pub fn in_your_list(url: &str) -> bool {
     books().0.iter().any(|e| e.mine && e.url == url)
+}
+
+/// Parse a `pkg-docs.toml` file: a list of `[[pkg]]` tables, each with
+/// `title`, `url`, `format`, and optionally `description`.
+pub fn parse_pkg_docs(text: &str, name: &str) -> (Vec<Entry>, Vec<String>) {
+    let mut entries = Vec::new();
+    let mut warnings = Vec::new();
+    let table: toml::Table = match toml::from_str(text) {
+        Ok(t) => t,
+        Err(e) => {
+            warnings.push(format!("{name}: {}", e.message()));
+            return (entries, warnings);
+        }
+    };
+    let pkgs = match table.get("pkg") {
+        None => return (entries, warnings),
+        Some(toml::Value::Array(a)) => a,
+        Some(_) => {
+            warnings.push(format!("{name}: `pkg` must be a list of [[pkg]] tables"));
+            return (entries, warnings);
+        }
+    };
+    for (i, p) in pkgs.iter().enumerate() {
+        let title = p.get("title").and_then(|t| t.as_str()).map(|t| format!(" ({t:?})")).unwrap_or_default();
+        match PkgEntry::deserialize(p.clone()) {
+            Ok(e) if e.title.is_empty() || e.url.is_empty() => {
+                warnings.push(format!("{name}: pkg {}{title}: title and url can't be empty", i + 1));
+            }
+            Ok(e) => entries.push(e.into()),
+            Err(e) => warnings.push(format!("{name}: pkg {}{title}: {}", i + 1, e.message())),
+        }
+    }
+    (entries, warnings)
+}
+
+/// The built-in curated package documentation sites.
+pub fn pkg_docs() -> Vec<Entry> {
+    parse_pkg_docs(BUILT_IN_PKG_DOCS, "pkg-docs.toml").0
 }
 
 /// Fetch the list from the website in the background, when the cached copy
@@ -542,5 +623,63 @@ max_items = 50
         assert!(list.warnings.is_empty(), "{:?}", list.warnings);
         assert_eq!(list.books.len(), 1);
         assert_eq!(list.books[0].max_items, Some(50));
+    }
+
+    // ── P.4: pkg-docs list ───────────────────────────────────────────────────
+
+    #[test]
+    fn the_built_in_pkg_docs_list_is_valid() {
+        let (entries, warnings) = parse_pkg_docs(BUILT_IN_PKG_DOCS, "pkg-docs.toml");
+        assert!(warnings.is_empty(), "{:?}", warnings);
+        assert!(!entries.is_empty(), "pkg-docs.toml has at least one entry");
+        let mut urls = std::collections::HashSet::new();
+        for e in &entries {
+            assert!(!e.title.is_empty(), "empty title");
+            assert!(e.url.starts_with("https://"), "{}: url must start with https://", e.title);
+            assert!(urls.insert(e.url.trim_end_matches('/')), "{}: listed twice", e.title);
+            assert!(e.format.is_some(), "{}: no format", e.title);
+            // Every pkg-doc entry must have a pkg-doc format (not a book format)
+            let fmt = e.format.unwrap();
+            assert!(
+                matches!(fmt, Kind::Pkgdown | Kind::GreatDocs | Kind::QuartoWebsite | Kind::Sphinx | Kind::Mkdocs),
+                "{}: format {:?} is not a pkg-doc kind",
+                e.title,
+                fmt,
+            );
+            assert!(e.pkg_doc, "{}: pkg_doc flag must be true", e.title);
+        }
+    }
+
+    #[test]
+    fn pkg_docs_list_covers_r_and_python() {
+        let (entries, _) = parse_pkg_docs(BUILT_IN_PKG_DOCS, "pkg-docs.toml");
+        let titles: Vec<&str> = entries.iter().map(|e| e.title.as_str()).collect();
+        // R packages
+        assert!(titles.contains(&"dplyr"), "dplyr missing");
+        assert!(titles.contains(&"ggplot2"), "ggplot2 missing");
+        // Python packages
+        assert!(titles.contains(&"FastAPI"), "FastAPI missing");
+        assert!(titles.contains(&"Polars"), "Polars missing");
+    }
+
+    #[test]
+    fn parse_pkg_docs_parses_well_formed_entry() {
+        let (entries, warnings) = parse_pkg_docs(
+            r#"
+[[pkg]]
+title = "dplyr"
+url = "https://dplyr.tidyverse.org/"
+format = "pkgdown"
+description = "A grammar of data manipulation."
+"#,
+            "test",
+        );
+        assert!(warnings.is_empty(), "{:?}", warnings);
+        assert_eq!(entries.len(), 1);
+        let e = &entries[0];
+        assert_eq!(e.title, "dplyr");
+        assert_eq!(e.format, Some(Kind::Pkgdown));
+        assert!(e.pkg_doc);
+        assert_eq!(e.description.as_deref(), Some("A grammar of data manipulation."));
     }
 }

@@ -1,0 +1,99 @@
+# Package documentation sites for Discover → API docs.
+#
+# Each [[pkg]] entry needs: title, url, format.
+# Format is one of: pkgdown, great-docs, quarto-website, sphinx, mkdocs.
+# description is optional.
+
+# ── R packages (tidyverse and Posit) ─────────────────────────────────────────
+
+[[pkg]]
+title = "dplyr"
+url = "https://dplyr.tidyverse.org/"
+format = "pkgdown"
+description = "A grammar of data manipulation."
+
+[[pkg]]
+title = "ggplot2"
+url = "https://ggplot2.tidyverse.org/"
+format = "pkgdown"
+description = "A system for declaratively creating graphics."
+
+[[pkg]]
+title = "tidyr"
+url = "https://tidyr.tidyverse.org/"
+format = "pkgdown"
+description = "Tidy messy data."
+
+[[pkg]]
+title = "purrr"
+url = "https://purrr.tidyverse.org/"
+format = "pkgdown"
+description = "Functional programming tools for R."
+
+[[pkg]]
+title = "readr"
+url = "https://readr.tidyverse.org/"
+format = "pkgdown"
+description = "Read rectangular text data."
+
+[[pkg]]
+title = "stringr"
+url = "https://stringr.tidyverse.org/"
+format = "pkgdown"
+description = "Consistent, simple, and easy-to-use string tools."
+
+[[pkg]]
+title = "usethis"
+url = "https://usethis.r-lib.org/"
+format = "pkgdown"
+description = "Automate package and project setup tasks."
+
+[[pkg]]
+title = "devtools"
+url = "https://devtools.r-lib.org/"
+format = "pkgdown"
+description = "Tools to make developing R packages easier."
+
+[[pkg]]
+title = "gt"
+url = "https://gt.rstudio.com/"
+format = "pkgdown"
+description = "Build display tables from tabular data."
+
+[[pkg]]
+title = "great_tables"
+url = "https://posit-dev.github.io/great-tables/reference/"
+format = "great-docs"
+description = "Make beautiful display tables with Python."
+
+# ── Python packages ───────────────────────────────────────────────────────────
+
+[[pkg]]
+title = "FastAPI"
+url = "https://fastapi.tiangolo.com/"
+format = "mkdocs"
+description = "High-performance web framework for building APIs."
+
+[[pkg]]
+title = "Pydantic"
+url = "https://docs.pydantic.dev/latest/"
+format = "mkdocs"
+description = "Data validation using Python type annotations."
+
+[[pkg]]
+title = "Typer"
+url = "https://typer.tiangolo.com/"
+format = "mkdocs"
+description = "Build great CLIs with Python type hints."
+
+[[pkg]]
+title = "requests"
+url = "https://requests.readthedocs.io/"
+format = "sphinx"
+description = "HTTP for Humans."
+
+[[pkg]]
+title = "Polars"
+url = "https://docs.pola.rs/"
+format = "mkdocs"
+description = "Blazingly fast DataFrames."

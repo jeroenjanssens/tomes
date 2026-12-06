@@ -212,6 +212,19 @@ The reader:
   one first. Feeds keeps only your RSS/Atom subscriptions, "All unread",
   and "Starred". The story/unread counts still appear on each news-site row.
 
+- **Package docs land in Reference, not Books**: when you open a pkgdown
+  site, a Great Docs site, a Quarto website, a Sphinx site, or a MkDocs
+  site, it appears under Yours → Reference in the library instead of Yours
+  → Books. The format name (e.g. `pkgdown`, `Sphinx`) shows as a kind label
+  on the right, the same as `Quarto` or `Epub` on a book row.
+- **Curated package docs in Discover → API docs**: tomes ships a built-in
+  list of R and Python package documentation sites. They appear alongside
+  DevDocs under Discover → API docs, each with its kind label. The list
+  includes dplyr, ggplot2, tidyr, purrr, readr, stringr, usethis, devtools,
+  gt, and great_tables (R); and FastAPI, Pydantic, Typer, requests, and
+  Polars (Python). `O` downloads a site for offline use; `D` removes the
+  download. ●/◐/○ marks show availability, as with web books.
+
 - **Outline as a tree**: the outline sidebar now shows the chapter and
   section hierarchy as a file-explorer-style tree with guide lines
   (`├─`, `└─`, `│`). Groups (parts and chapters with sub-chapters or

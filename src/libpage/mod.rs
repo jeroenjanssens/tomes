@@ -394,6 +394,8 @@ impl Library {
             let mut it = match known.iter().find(|it| it.key.as_deref() == Some(key)) {
                 Some(it) => it.clone(),
                 None => {
+                    // Restore the detected format from state (saved when the book was opened)
+                    let format = b.format_name.as_deref().and_then(library::Kind::of_format);
                     let mut it = item(&Entry {
                         title: b.title.clone().unwrap_or_else(|| location.clone()),
                         edition: None,
@@ -401,7 +403,7 @@ impl Library {
                         publisher: None,
                         year: None,
                         url: location.clone(),
-                        format: None,
+                        format,
                         topics: Vec::new(),
                         language: None,
                         license: None,
@@ -411,6 +413,7 @@ impl Library {
                         max_items: None,
                         ignore: Vec::new(),
                         mine: false,
+                        pkg_doc: false,
                     });
                     it.built_in = built_in.as_ref().is_some_and(|bi| bi.key == location);
                     it.location = location.clone();
@@ -460,6 +463,7 @@ impl Library {
                 max_items: None,
                 ignore: Vec::new(),
                 mine: false,
+                pkg_doc: false,
             });
             it.key = Some(key.clone());
             it.current = key == current;
@@ -509,6 +513,7 @@ impl Library {
                 max_items: None,
                 ignore: Vec::new(),
                 mine: false,
+                pkg_doc: false,
             });
             it.key = Some(key.clone());
             it.current = key == current;
@@ -567,6 +572,7 @@ impl Library {
                     max_items: None,
                     ignore: Vec::new(),
                     mine: false,
+                    pkg_doc: false,
                 },
                 location: all_unread_loc,
                 key: Some(all_unread_key.clone()),
@@ -603,6 +609,7 @@ impl Library {
                     max_items: None,
                     ignore: Vec::new(),
                     mine: false,
+                    pkg_doc: false,
                 },
                 location: starred_key.clone(),
                 key: Some(starred_key.clone()),
@@ -660,6 +667,7 @@ impl Library {
                         max_items: None,
                         ignore: Vec::new(),
                         mine: false,
+                        pkg_doc: false,
                     },
                     location: location.into(),
                     key: Some(location.into()),
@@ -732,7 +740,41 @@ impl Library {
             feeds,
             news,
             computer,
-            docs: docs_items(state, current),
+            docs: {
+                let mut d = docs_items(state, current);
+                // Append curated package-docs sites (level-0 items, shown in Discover)
+                for e in library::pkg_docs() {
+                    let key = crate::source::key_of(&e.url);
+                    let b = key.as_ref().and_then(|k| state.books.get(k));
+                    let in_state = b.is_some_and(|b| b.location.is_some());
+                    // Opened pkg-doc sites appear in Reference (via item_kind); show
+                    // only unopened ones in the Discover/ApiDocs section.
+                    if !in_state {
+                        let cached = e
+                            .url
+                            .strip_prefix("https://")
+                            .or_else(|| e.url.strip_prefix("http://"))
+                            .and_then(|_| crate::source::cache_dir_of(&e.url))
+                            .is_some();
+                        d.push(Item {
+                            location: e.url.clone(),
+                            key,
+                            progress: None,
+                            finished: false,
+                            built_in: false,
+                            current: false,
+                            in_state: false,
+                            cached,
+                            opened: 0,
+                            catalog: false,
+                            doc_level: 0,
+                            doc_family_name: None,
+                            entry: e,
+                        });
+                    }
+                }
+                d
+            },
             docs_expanded: std::collections::HashSet::new(),
             discover,
             query: String::new(),
@@ -802,7 +844,9 @@ impl Library {
                 items.extend(self.news.iter().cloned());
                 items
             }
-            ModelSection::FreeBooks => self.discover.iter().filter(|it| !it.catalog).cloned().collect(),
+            ModelSection::FreeBooks => {
+                self.discover.iter().filter(|it| !it.catalog && !it.entry.pkg_doc).cloned().collect()
+            }
             ModelSection::EbookCatalogs => self.discover.iter().filter(|it| it.catalog).cloned().collect(),
             ModelSection::ApiDocs => self.docs.clone(),
         }
@@ -814,7 +858,10 @@ impl Library {
     /// For YourBooks: counts all books (including in-progress).
     pub fn section_count(&self, section: ModelSection) -> usize {
         match section {
-            ModelSection::ApiDocs => self.docs.iter().filter(|it| it.doc_level == 1).count(),
+            ModelSection::ApiDocs => {
+                // Count DevDocs family headers and package-docs sites
+                self.docs.iter().filter(|it| it.doc_level == 1 || it.doc_level == 0).count()
+            }
             _ => self.section_items_vec(section).len(),
         }
     }
@@ -1101,7 +1148,12 @@ impl Library {
 
     /// The ApiDocs section again (DevDocs' catalog came in)
     pub fn reload_docs(&mut self, state: &State, current: &str) {
-        self.docs = docs_items(state, current);
+        let mut d = docs_items(state, current);
+        // Keep pkg-docs level-0 items (they don't come from DevDocs)
+        for it in self.docs.drain(..).filter(|it| it.doc_level == 0) {
+            d.push(it);
+        }
+        self.docs = d;
         if self.section == ModelSection::ApiDocs {
             let vis = self.visible().len();
             self.selected = self.selected.min(vis.saturating_sub(1));
@@ -1951,5 +2003,77 @@ mod tests {
         lib.focus = LibraryFocus::List;
         let text = footer_text(&mut lib, 120);
         assert!(!text.contains("O download"), "footer should not show O download for local book\n{text}");
+    }
+
+    // ── P.4: package-docs in the library ──────────────────────────────────────
+
+    #[test]
+    fn opened_pkgdown_site_lands_in_reference_not_books() {
+        let url = "https://dplyr.tidyverse.org/";
+        let mut state = State::default();
+        let st = state.books.entry(url.into()).or_default();
+        st.location = Some(url.into());
+        st.title = Some("dplyr".into());
+        st.opened = 10;
+        st.format_name = Some("pkgdown".into());
+        let lib = Library::new(&state, "", false);
+        // Should appear in YourReference (via item_kind → Reference)
+        let ref_items = lib.section_items_vec(ModelSection::YourReference);
+        assert!(
+            ref_items.iter().any(|it| it.location == url),
+            "pkgdown site should be in YourReference\n{:?}",
+            ref_items.iter().map(|it| &it.location).collect::<Vec<_>>()
+        );
+        // Must NOT appear in YourBooks
+        let books = lib.section_items_vec(ModelSection::YourBooks);
+        assert!(!books.iter().any(|it| it.location == url), "pkgdown site must not be in YourBooks");
+    }
+
+    #[test]
+    fn curated_pkg_docs_appear_in_api_docs_discover() {
+        let lib = Library::new(&State::default(), "", true);
+        // The ApiDocs section must include at least one pkg-docs level-0 item
+        let api_items = lib.section_items_vec(ModelSection::ApiDocs);
+        let pkg_items: Vec<&Item> = api_items.iter().filter(|it| it.doc_level == 0).collect();
+        assert!(!pkg_items.is_empty(), "ApiDocs must have pkg-doc items from the curated list");
+        // Every pkg-doc item has a pkg-doc format
+        for it in &pkg_items {
+            let fmt = it.entry.format.expect("pkg-doc item must have a format");
+            assert!(
+                matches!(
+                    fmt,
+                    crate::library::Kind::Pkgdown
+                        | crate::library::Kind::GreatDocs
+                        | crate::library::Kind::QuartoWebsite
+                        | crate::library::Kind::Sphinx
+                        | crate::library::Kind::Mkdocs
+                ),
+                "{}: unexpected format {:?}",
+                it.entry.title,
+                fmt
+            );
+        }
+    }
+
+    #[test]
+    fn pkg_doc_kind_label_shown_on_right() {
+        // The draw code uses entry.format.label() as the right-side text for items
+        // with no progress. Verify the kind labels are what we expect.
+        use crate::library::Kind;
+        assert_eq!(Kind::Pkgdown.label(), "pkgdown");
+        assert_eq!(Kind::GreatDocs.label(), "Great Docs");
+        assert_eq!(Kind::QuartoWebsite.label(), "Quarto website");
+        assert_eq!(Kind::Sphinx.label(), "Sphinx");
+        assert_eq!(Kind::Mkdocs.label(), "MkDocs");
+    }
+
+    #[test]
+    fn pkg_doc_items_not_in_free_books() {
+        let lib = Library::new(&State::default(), "", true);
+        // FreeBooks must not contain pkg-doc items
+        let free = lib.section_items_vec(ModelSection::FreeBooks);
+        for it in &free {
+            assert!(!it.entry.pkg_doc, "pkg-doc item {:?} must not appear in FreeBooks", it.entry.title);
+        }
     }
 }

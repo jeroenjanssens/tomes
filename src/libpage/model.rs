@@ -174,6 +174,17 @@ pub enum SortBy {
 
 // ── Classification functions ─────────────────────────────────────────────────
 
+/// Returns `true` if `kind` is a package-documentation format (pkgdown,
+/// Great Docs, Quarto website, Sphinx, MkDocs).  Opened sites with one of
+/// these formats land in `YourReference`, not `YourBooks`.
+///
+/// Rule for Sphinx / MkDocs: they are almost always API or reference docs,
+/// so we classify them as Reference unconditionally. A Quarto book stays
+/// `Book`; a Quarto *website* (the separate format) goes to Reference.
+pub fn is_pkg_doc_kind(kind: Kind) -> bool {
+    matches!(kind, Kind::Pkgdown | Kind::GreatDocs | Kind::QuartoWebsite | Kind::Sphinx | Kind::Mkdocs)
+}
+
 /// Determine the kind of a library item.
 ///
 /// The rule of thumb:
@@ -229,10 +240,14 @@ pub fn item_kind(item: &Item) -> ItemKind {
                 }
             }
 
-            // A plain web URL: yours if you have opened it; a discovery otherwise
+            // A plain web URL: Reference if it's a package-docs format; Book otherwise
             Address::Web(_) => {
                 if item.in_state {
-                    ItemKind::Book
+                    if item.entry.format.is_some_and(is_pkg_doc_kind) {
+                        ItemKind::Reference
+                    } else {
+                        ItemKind::Book
+                    }
                 } else {
                     ItemKind::Catalog
                 }
@@ -251,7 +266,11 @@ pub fn item_kind(item: &Item) -> ItemKind {
                     ItemKind::Feed
                 }
             } else if item.in_state {
-                ItemKind::Book
+                if item.entry.format.is_some_and(is_pkg_doc_kind) {
+                    ItemKind::Reference
+                } else {
+                    ItemKind::Book
+                }
             } else {
                 ItemKind::Catalog
             }
@@ -342,6 +361,9 @@ pub fn model_section(item: &Item, kind: ItemKind) -> ModelSection {
             let is_devdocs =
                 matches!(crate::address::Address::parse(&item.location).ok(), Some(crate::address::Address::Docs(_)));
             if is_devdocs {
+                ModelSection::ApiDocs
+            } else if item.entry.pkg_doc {
+                // A package-docs site from the curated list (unopened)
                 ModelSection::ApiDocs
             } else if item.catalog {
                 // A search result from an ebook catalog
@@ -470,6 +492,7 @@ mod tests {
                 max_items: None,
                 ignore: Vec::new(),
                 mine: false,
+                pkg_doc: false,
             },
             location: url.to_string(),
             key: None,
@@ -600,6 +623,74 @@ mod tests {
     fn unopened_web_book_is_catalog() {
         let it = bare_item("https://r4ds.hadley.nz/");
         assert_eq!(item_kind(&it), ItemKind::Catalog);
+    }
+
+    // ── P.4: package-docs classification ────────────────────────────────────
+
+    fn pkg_item(url: &str, kind: Kind) -> Item {
+        let mut it = bare_item(url);
+        it.entry.format = Some(kind);
+        it.entry.pkg_doc = true;
+        it.in_state = true;
+        it
+    }
+
+    #[test]
+    fn opened_pkgdown_is_reference_not_book() {
+        let it = pkg_item("https://dplyr.tidyverse.org/", Kind::Pkgdown);
+        assert_eq!(item_kind(&it), ItemKind::Reference, "pkgdown → Reference");
+    }
+
+    #[test]
+    fn opened_great_docs_is_reference() {
+        let it = pkg_item("https://posit-dev.github.io/great-tables/reference/", Kind::GreatDocs);
+        assert_eq!(item_kind(&it), ItemKind::Reference, "Great Docs → Reference");
+    }
+
+    #[test]
+    fn opened_quarto_website_is_reference() {
+        let it = pkg_item("https://shiny.posit.co/py/", Kind::QuartoWebsite);
+        assert_eq!(item_kind(&it), ItemKind::Reference, "Quarto website → Reference");
+    }
+
+    #[test]
+    fn opened_sphinx_site_is_reference() {
+        let it = pkg_item("https://pandas.pydata.org/docs/", Kind::Sphinx);
+        assert_eq!(item_kind(&it), ItemKind::Reference, "Sphinx → Reference");
+    }
+
+    #[test]
+    fn opened_mkdocs_site_is_reference() {
+        let it = pkg_item("https://fastapi.tiangolo.com/", Kind::Mkdocs);
+        assert_eq!(item_kind(&it), ItemKind::Reference, "MkDocs → Reference");
+    }
+
+    #[test]
+    fn opened_pkgdown_lands_in_your_reference() {
+        let it = pkg_item("https://dplyr.tidyverse.org/", Kind::Pkgdown);
+        let kind = item_kind(&it);
+        assert_eq!(kind, ItemKind::Reference);
+        assert_eq!(model_section(&it, kind), ModelSection::YourReference);
+    }
+
+    #[test]
+    fn unopened_pkgdown_with_pkg_doc_flag_lands_in_api_docs() {
+        let mut it = bare_item("https://dplyr.tidyverse.org/");
+        it.entry.format = Some(Kind::Pkgdown);
+        it.entry.pkg_doc = true;
+        // in_state = false → Catalog
+        let kind = item_kind(&it);
+        assert_eq!(kind, ItemKind::Catalog);
+        assert_eq!(model_section(&it, kind), ModelSection::ApiDocs);
+    }
+
+    #[test]
+    fn quarto_book_still_a_book() {
+        // A Quarto book (not a Quarto website) stays as Book
+        let mut it = bare_item("https://r4ds.hadley.nz/");
+        it.entry.format = Some(Kind::Quarto);
+        it.in_state = true;
+        assert_eq!(item_kind(&it), ItemKind::Book, "Quarto book → Book");
     }
 
     // ── offline tests ────────────────────────────────────────────────────────

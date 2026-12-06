@@ -63,8 +63,11 @@ The sections under **Yours**:
   items you haven't read; plus "All unread" and "Starred" at the top (see
   [Feeds](#feeds)).
 - **Reference**: the man pages, the tldr pages, and the info manuals (each
-  one a book, with the page you were on, `at jq(1)`), and the API docs you
-  downloaded from DevDocs (see [API docs](#api-docs)).
+  one a book, with the page you were on, `at jq(1)`), the API docs you
+  downloaded from DevDocs (see [API docs](#api-docs)), and the package
+  documentation sites you've opened — pkgdown, Great Docs, Quarto website,
+  Sphinx, and MkDocs sites. Each shows its kind (e.g. `pkgdown`, `Sphinx`)
+  as a label on the right.
 - **Web**: Wikipedia articles, arXiv papers, GitHub pages you've opened,
   and the three built-in news sites (Hacker News, Lobsters, Slashdot) when
   they're enabled — always visible here even before you open one.
@@ -289,7 +292,16 @@ in the reader (browser, `mpv` for audio and video).
 
 ## API docs
 
-The documentation of a language or a library, from
+Discover → API docs has two kinds of entries.
+
+**Package documentation sites**: a built-in list of R and Python package
+docs — dplyr, ggplot2, tidyr, purrr, readr, stringr, usethis, devtools,
+gt, great_tables, FastAPI, Pydantic, Typer, requests, and Polars. Each
+shows its kind label (`pkgdown`, `MkDocs`, etc.). Press `Enter` to open
+one, `O` to download it for offline use, and `D` to remove the download.
+Once you open one, it moves to Yours → Reference.
+
+**DevDocs**: the documentation of a language or a library, from
 [DevDocs](https://devdocs.io): Python, Rust, Git, Bash, pandas, R,
 PostgreSQL, the web, and 840 more. A doc is downloaded once (from 1 MB for
 Bash to 70 MB for Rust) and then works offline; tomes gets it again when

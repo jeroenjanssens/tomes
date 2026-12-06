@@ -271,6 +271,13 @@ impl App {
             st.title = Some(book.info.title.clone());
             // A page of a collection (`tldr:tar`): the collection
             st.location = Some(if book.source.wanted().is_some() { key.clone() } else { location.to_string() });
+            // Save the detected format so the library can classify the item later
+            if st.format_name.is_none() {
+                let name = book.format.name();
+                if !name.is_empty() && name != "generic" {
+                    st.format_name = Some(name.to_string());
+                }
+            }
             // Track the title for the tab bar's Reading tab
             self.tab_reading_title = book.info.title.clone();
             // A real book opening (e.g. via Backspace) replaces any parked book

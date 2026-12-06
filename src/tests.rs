@@ -4581,6 +4581,7 @@ mod far_scopes {
             max_items: None,
             ignore: Vec::new(),
             mine: false,
+            pkg_doc: false,
         }];
         let items = crate::scopes::ebooks::entries_to_items(entries);
         assert_eq!(items.len(), 1);

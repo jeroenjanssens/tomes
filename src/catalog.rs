@@ -23,6 +23,7 @@ fn entry(title: String, authors: Vec<String>, url: String, cover: Option<String>
         max_items: None,
         ignore: Vec::new(),
         mine: false,
+        pkg_doc: false,
     }
 }
 

@@ -729,6 +729,10 @@ pub struct BookState {
     pub chapters: usize,
     /// You've been in the last chapter
     pub finished: bool,
+    /// The detected format name (e.g. "pkgdown", "Sphinx") saved when the book
+    /// was first opened.  Used to classify package-docs sites as Reference.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub format_name: Option<String>,
     /// Passages you highlighted, some with a note
     pub highlights: Vec<Highlight>,
 }

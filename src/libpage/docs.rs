@@ -81,6 +81,7 @@ fn docs_items_with(state: &State, current: &str, catalog: &[crate::devdocs::Doc]
                 max_items: None,
                 ignore: Vec::new(),
                 mine: false,
+                pkg_doc: false,
             },
             key: None,
             location: family_location.clone(),
@@ -139,6 +140,7 @@ fn docs_items_with(state: &State, current: &str, catalog: &[crate::devdocs::Doc]
                     max_items: None,
                     ignore: Vec::new(),
                     mine: false,
+                    pkg_doc: false,
                 },
                 key: Some(location.clone()),
                 location: location.clone(),
@@ -233,6 +235,7 @@ pub(super) fn devdocs_your_items(
                 max_items: None,
                 ignore: Vec::new(),
                 mine: false,
+                pkg_doc: false,
             },
             key: Some(location.clone()),
             current: location == current,
@@ -310,6 +313,13 @@ impl Library {
                         i += 1;
                     }
                 }
+            } else if item.doc_level == 0 {
+                // Package-docs site: show if the title matches the filter
+                let name_lc = item.entry.title.to_lowercase();
+                if family_q.is_empty() || name_lc.contains(&family_q) {
+                    result.push(i);
+                }
+                i += 1;
             } else {
                 i += 1;
             }
