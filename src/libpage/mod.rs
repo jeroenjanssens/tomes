@@ -860,10 +860,9 @@ impl Library {
         // ContinueReading and empty Yours sub-sections (except Books) are hidden
         match section {
             ModelSection::ContinueReading => self.section_count(section) > 0,
-            ModelSection::YourBooks => true, // always shown
-            ModelSection::YourFeeds | ModelSection::YourReference | ModelSection::YourWeb => {
-                self.section_count(section) > 0
-            }
+            // Always shown, so you find them before you have any
+            ModelSection::YourBooks | ModelSection::YourFeeds => true,
+            ModelSection::YourReference | ModelSection::YourWeb => self.section_count(section) > 0,
             // Discover sections: shown if the service is on (even empty)
             ModelSection::FreeBooks | ModelSection::EbookCatalogs | ModelSection::ApiDocs => true,
         }
