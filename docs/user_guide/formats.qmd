@@ -1,6 +1,6 @@
 ---
 title: "Supported formats"
-description: "Quarto, bookdown, Jupyter Book, mdBook, pkgdown, Sphinx, MkDocs, EPUB, Texinfo, and man pages, and how to make a book read well"
+description: "Quarto books and websites, Great Docs, quartodoc, bookdown, Jupyter Book, mdBook, pkgdown, Sphinx, MkDocs, EPUB, Texinfo, and man pages, and how to make a book read well"
 ---
 
 tomes reads the HTML that these tools make for books, so books work as they
@@ -24,6 +24,36 @@ Man pages are read too, as one book of all of them (see
 
 tomes finds out the format by itself; `:info` shows which one it found. A
 page made with something else is read as a single page.
+
+## Quarto websites
+
+Documentation sites built with Quarto's website project type (not books) read
+as books. The outline comes from the sidebar: each section header groups the
+pages below it. When a site uses [quartodoc](https://machow.github.io/quartodoc/)
+for Python API reference, the reference index appears as grouped entries, and
+function pages show their signature as a code block.
+
+```bash
+tomes https://quarto.org/docs/guide/
+tomes https://machow.github.io/quartodoc/
+tomes https://shiny.posit.co/py/api/
+```
+
+In `library.toml`, the format is `quartowebsite`.
+
+## Great Docs
+
+[Great Docs](https://tomes.jeroenjanssens.com) is a Quarto-based documentation
+framework. tomes detects it ahead of plain Quarto websites and builds the
+outline from the site's structure: Home, User Guide (from the page sidebar),
+any additional navbar sections, Reference (quartodoc API docs when present),
+and Changelog.
+
+```bash
+tomes https://tomes.jeroenjanssens.com
+```
+
+In `library.toml`, the format is `greatdocs`.
 
 ## pkgdown
 

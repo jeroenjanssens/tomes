@@ -39,6 +39,8 @@ pub enum Kind {
     Sphinx,
     Mkdocs,
     Pkgdown,
+    GreatDocs,
+    QuartoWebsite,
 }
 
 impl Kind {
@@ -56,6 +58,8 @@ impl Kind {
             Kind::Sphinx => "Sphinx",
             Kind::Mkdocs => "MkDocs",
             Kind::Pkgdown => "pkgdown",
+            Kind::GreatDocs => "Great Docs",
+            Kind::QuartoWebsite => "Quarto website",
         }
     }
 
@@ -76,6 +80,8 @@ impl Kind {
             Kind::Sphinx,
             Kind::Mkdocs,
             Kind::Pkgdown,
+            Kind::GreatDocs,
+            Kind::QuartoWebsite,
         ]
         .into_iter()
         .find(|k| n.starts_with(&k.label().to_lowercase()))

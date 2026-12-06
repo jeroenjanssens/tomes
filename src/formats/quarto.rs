@@ -26,14 +26,24 @@ impl Format for Quarto {
     }
 
     fn detect(&self, doc: &Html) -> u8 {
-        let generator = generator(doc);
-        if generator.starts_with("quarto") {
-            return 100;
+        let gen = generator(doc);
+        let is_quarto = gen.starts_with("quarto") || doc.select(&sel("main#quarto-document-content")).next().is_some();
+        if !is_quarto {
+            return 0;
         }
-        if doc.select(&sel("main#quarto-document-content")).next().is_some() {
-            return 90;
+        // QuartoSite and GreatDocs handle websites (score 95/100); only give a
+        // high score here when the page is actually a book.
+        if crate::formats::quartosite::is_quarto_book(doc) {
+            100
+        } else {
+            // A Quarto page that isn't a book: return a low score so QuartoSite
+            // or GreatDocs win, but keep this as a fallback.
+            50
         }
-        0
+    }
+
+    fn site_root(&self, doc: &Html, _page: &str) -> Option<String> {
+        crate::formats::quartosite::quarto_offset(doc)
     }
 
     fn book_info(&self, doc: &Html, href: &str, _source: &dyn Source) -> BookInfo {

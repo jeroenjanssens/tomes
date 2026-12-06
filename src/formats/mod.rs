@@ -8,6 +8,7 @@ pub mod css;
 pub mod epub;
 mod feed;
 pub mod generic;
+pub mod greatdocs;
 pub mod highlight;
 pub mod html;
 mod jupyterbook;
@@ -17,6 +18,7 @@ pub mod mathml;
 mod mdbook;
 pub mod pkgdown;
 pub mod quarto;
+pub mod quartosite;
 mod sphinx;
 mod texinfo;
 pub mod wikipedia;
@@ -163,6 +165,8 @@ pub trait Format: Sync {
 pub fn all() -> &'static [&'static dyn Format] {
     &[
         &pkgdown::Pkgdown,
+        &greatdocs::GreatDocs,
+        &quartosite::QuartoSite,
         &quarto::Quarto,
         &bookdown::GitBook,
         &bookdown::Bs4Book,

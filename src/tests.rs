@@ -744,6 +744,175 @@ fn mdbook() {
     }
 }
 
+// ─── Quarto website ──────────────────────────────────────────────────────────
+
+fn quartosite_fixture() -> Book {
+    open(&root().join("tests/fixtures/quartosite/site"))
+}
+
+#[test]
+fn quartosite_detected() {
+    let book = quartosite_fixture();
+    assert_eq!(book.format.name(), "Quarto website");
+}
+
+#[test]
+fn quartosite_not_detected_as_book() {
+    let html = std::fs::read_to_string(root().join("tests/fixtures/quartosite/site/index.html")).unwrap();
+    let doc = scraper::Html::parse_document(&html);
+    assert_eq!(crate::formats::detect(&doc).name(), "Quarto website");
+    assert_ne!(crate::formats::detect(&doc).name(), "Quarto");
+}
+
+#[test]
+fn quarto_book_still_detected_as_quarto() {
+    // The Quarto book fixture must still be detected as "Quarto", not "Quarto website"
+    let html = std::fs::read_to_string(root().join("tests/fixtures/quarto-book/_book/index.html")).unwrap();
+    let doc = scraper::Html::parse_document(&html);
+    assert_eq!(crate::formats::detect(&doc).name(), "Quarto", "book is still Quarto");
+}
+
+#[test]
+fn quartosite_outline_uses_depth_not_parts() {
+    let book = quartosite_fixture();
+    // No is_part entries: sidebar groups and reference header use depth, not parts
+    assert!(
+        book.info.chapters.iter().all(|c| !c.is_part),
+        "no is_part entries: {:?}",
+        book.info.chapters.iter().map(|c| (&c.title, c.is_part, c.depth)).collect::<Vec<_>>()
+    );
+    let titles: Vec<&str> = book.info.chapters.iter().map(|c| c.title.as_str()).collect();
+    // "Get started" section header at depth 0
+    let gs = book.info.chapters.iter().find(|c| c.title == "Get started").expect("Get started in outline");
+    assert_eq!(gs.depth, 0);
+    // "Quick start" at depth 1
+    let qs = book.info.chapters.iter().find(|c| c.title == "Quick start").expect("Quick start in outline");
+    assert_eq!(qs.depth, 1);
+    // No separate "Installation" (it's the section header link)
+    assert!(!titles.contains(&"Installation"), "Installation promoted to section header: {titles:?}");
+}
+
+#[test]
+fn quartosite_has_reference_section() {
+    let book = quartosite_fixture();
+    // Reference section should appear (found via reference/index.html)
+    let has_ref = book.info.chapters.iter().any(|c| c.title == "Reference");
+    assert!(has_ref, "Reference in outline: {:?}", book.info.chapters.iter().map(|c| &c.title).collect::<Vec<_>>());
+    // Function entries under Reference
+    let fn_entries: Vec<_> = book.info.chapters.iter().filter(|c| c.depth >= 2).collect();
+    assert!(!fn_entries.is_empty(), "function entries in outline");
+    assert!(fn_entries.iter().any(|c| c.title.contains("hello")), "hello() in reference");
+}
+
+#[test]
+fn quartosite_deep_link_rereoots() {
+    // Opening a deep page (guide/installation.html) should re-root to the site root
+    let deep = root().join("tests/fixtures/quartosite/site/guide/installation.html");
+    let book = crate::book::Book::open(std::sync::Arc::new(
+        crate::source::DirSource::new(&deep).expect("open guide/installation.html"),
+    ))
+    .expect("open book");
+    // After re-rooting, we get the full outline (Reference should be there)
+    let titles: Vec<&str> = book.info.chapters.iter().map(|c| c.title.as_str()).collect();
+    assert!(titles.contains(&"Reference"), "Reference in outline after re-root: {titles:?}");
+    // The book's source key should be the site root directory
+    let key = book.source.key();
+    let site_root = root().join("tests/fixtures/quartosite/site");
+    assert_eq!(
+        std::path::PathBuf::from(&key).canonicalize().unwrap(),
+        site_root.canonicalize().unwrap(),
+        "source key is the site root"
+    );
+}
+
+#[test]
+fn quartosite_reference_page_has_signature() {
+    let mut book = quartosite_fixture();
+    book.load_all_now();
+    // The hello function page should have a code block with the signature
+    let href = book.order.iter().find(|h| h.contains("hello")).expect("hello page in order");
+    let page = &book.parsed[href];
+    let mut all = Vec::new();
+    walk(&page.blocks, &mut all);
+    // Should have a code block with "hello("
+    let has_sig = all.iter().any(|b| {
+        matches!(b, Block::Code { lines, .. }
+            if lines.iter().flatten().any(|r| r.text.contains("hello")))
+    });
+    assert!(has_sig, "hello signature code block: {:?}", &all[..all.len().min(5)]);
+    // Should have a definition list (parameters)
+    assert!(all.iter().any(|b| matches!(b, Block::DefList(_))), "definition list for parameters");
+}
+
+#[test]
+fn quartosite_formats_not_confused() {
+    let fixtures = [
+        ("tests/fixtures/quartosite/site/index.html", "Quarto website"),
+        ("tests/fixtures/quarto-book/_book/index.html", "Quarto"),
+        ("tests/fixtures/pkgdown/site/index.html", "pkgdown"),
+        ("tests/fixtures/mdbook/book/index.html", "mdBook"),
+    ];
+    for (path, expected) in &fixtures {
+        let p = root().join(path);
+        if !p.exists() {
+            continue;
+        }
+        let html = std::fs::read_to_string(&p).unwrap();
+        let doc = scraper::Html::parse_document(&html);
+        assert_eq!(crate::formats::detect(&doc).name(), *expected, "detecting {path}");
+    }
+}
+
+// ─── Great Docs ──────────────────────────────────────────────────────────────
+
+fn greatdocs_fixture() -> Book {
+    open(&root().join("tests/fixtures/greatdocs/site"))
+}
+
+#[test]
+fn greatdocs_detected() {
+    let book = greatdocs_fixture();
+    assert_eq!(book.format.name(), "Great Docs");
+}
+
+#[test]
+fn greatdocs_not_detected_as_quartosite() {
+    let html = std::fs::read_to_string(root().join("tests/fixtures/greatdocs/site/index.html")).unwrap();
+    let doc = scraper::Html::parse_document(&html);
+    assert_eq!(crate::formats::detect(&doc).name(), "Great Docs");
+    assert_ne!(crate::formats::detect(&doc).name(), "Quarto website");
+    assert_ne!(crate::formats::detect(&doc).name(), "Quarto");
+}
+
+#[test]
+fn greatdocs_outline_has_home_and_userguide() {
+    let book = greatdocs_fixture();
+    let titles: Vec<&str> = book.info.chapters.iter().map(|c| c.title.as_str()).collect();
+    assert!(titles.contains(&"Home"), "Home in outline: {titles:?}");
+    // User guide section
+    assert!(
+        titles.iter().any(|t| t.to_lowercase().contains("user guide") || t.to_lowercase().contains("section")),
+        "User guide section in outline: {titles:?}"
+    );
+}
+
+#[test]
+fn greatdocs_deep_link_reroots() {
+    let deep = root().join("tests/fixtures/greatdocs/site/user-guide/installation.html");
+    let book = crate::book::Book::open(std::sync::Arc::new(
+        crate::source::DirSource::new(&deep).expect("open user-guide/installation.html"),
+    ))
+    .expect("open great docs book");
+    // After re-rooting, source key should be the site root
+    let key = book.source.key();
+    let site_root = root().join("tests/fixtures/greatdocs/site");
+    assert_eq!(
+        std::path::PathBuf::from(&key).canonicalize().unwrap(),
+        site_root.canonicalize().unwrap(),
+        "source key is the site root"
+    );
+}
+
 // ─── pkgdown ─────────────────────────────────────────────────────────────────
 
 fn pkgdown_fixture() -> Book {

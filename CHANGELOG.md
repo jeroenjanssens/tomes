@@ -4,6 +4,18 @@
 
 Formats:
 
+- **Quarto websites**: Documentation sites built with Quarto's website (not
+  book) project type now read as books. The outline comes from the sidebar,
+  grouped by section header. Try `tomes https://quarto.org/docs/guide/`.
+- **Great Docs sites**: tomes' own documentation site and other sites built
+  with Great Docs (Quarto + `gd-` assets) are detected ahead of plain Quarto
+  websites. The outline assembles Home, User Guide (from the sidebar), any
+  additional navbar sections, Reference (quartodoc API docs when present), and
+  Changelog. Try `tomes https://tomes.jeroenjanssens.com`.
+- **quartodoc API reference**: Python package documentation built with
+  quartodoc (on top of Quarto) now shows the reference index as grouped
+  entries under a Reference section. Function pages show Usage as a code
+  block.
 - **pkgdown sites**: R package documentation built with pkgdown now reads as a
   book. The outline has Home, Get started (the vignette named after the
   package), Reference (each function page under its group heading), Articles,
