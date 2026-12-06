@@ -195,12 +195,24 @@ fn lam_alef_ligature(alef: char, prev_joins: bool) -> Option<char> {
 /// Returns a new vector of segments with the same styles but shaped text.
 /// When no Arabic letters are present the input is returned unchanged.
 pub fn shape_runs(segs: &[Seg]) -> Vec<Seg> {
+    shape_runs_with_map(segs).0
+}
+
+/// Like [`shape_runs`], but also returns a map from each logical character
+/// index to its position in the shaped output.
+///
+/// For most characters, the mapping is 1-to-1.  Lam-Alef ligatures are the
+/// exception: both the lam (at index i) and the alef (at index i+1 or further,
+/// skipping transparent chars) map to the *same* shaped position, because they
+/// collapse to a single glyph.
+fn shape_runs_with_map(segs: &[Seg]) -> (Vec<Seg>, Vec<usize>) {
     if segs.is_empty() {
-        return segs.to_vec();
+        return (Vec::new(), Vec::new());
     }
+    let n_logical: usize = segs.iter().map(|s| s.text.chars().count()).sum();
     // Quick check: any Arabic character?
     if !segs.iter().any(|s| s.text.chars().any(needs_arabic_shaping)) {
-        return segs.to_vec();
+        return (segs.to_vec(), (0..n_logical).collect());
     }
 
     // Flatten to (char, seg_index) keeping the byte boundaries per seg
@@ -217,6 +229,8 @@ pub fn shape_runs(segs: &[Seg]) -> Vec<Seg> {
 
     // Track consumed positions (ligatures eat two chars)
     let mut consumed = vec![false; n];
+    // For lam-alef: lam_consumes[i] = Some(next_i) when lam at i consumed alef at next_i
+    let mut lam_consumes: Vec<Option<usize>> = vec![None; n];
 
     let mut i = 0;
     while i < n {
@@ -276,6 +290,7 @@ pub fn shape_runs(segs: &[Seg]) -> Vec<Seg> {
                 shaped[i] = Some(lig);
                 shaped[next_i] = None; // the Alef's spot in output
                 consumed[next_i] = true; // skip it in future iterations
+                lam_consumes[i] = Some(next_i);
                 i += 1;
                 continue;
             }
@@ -287,6 +302,24 @@ pub fn shape_runs(segs: &[Seg]) -> Vec<Seg> {
         }
 
         i += 1;
+    }
+
+    // Build logical_to_shaped_pos: for each flat position (= logical char index),
+    // the index in the shaped output sequence.
+    let mut logical_to_shaped: Vec<usize> = vec![0; n];
+    let mut pos = 0usize;
+    for j in 0..n {
+        if !consumed[j] {
+            logical_to_shaped[j] = pos;
+            pos += 1;
+        }
+        // Consumed positions will be filled in the next loop.
+    }
+    // For consumed alefs: they map to the same shaped position as the lam.
+    for (lam_j, alef_j_opt) in lam_consumes.iter().enumerate() {
+        if let Some(alef_j) = alef_j_opt {
+            logical_to_shaped[*alef_j] = logical_to_shaped[lam_j];
+        }
     }
 
     // Reconstruct segments from the shaped characters
@@ -313,7 +346,7 @@ pub fn shape_runs(segs: &[Seg]) -> Vec<Seg> {
         }
     }
 
-    result
+    (result, logical_to_shaped)
 }
 
 fn needs_arabic_shaping(c: char) -> bool {
@@ -409,33 +442,51 @@ fn bidi_mirror(c: char) -> char {
 /// When `page_dir` is LTR and `has_rtl()` returns `false` for the line, this
 /// is a no-op.
 pub fn reorder_line(segs: &[Seg], page_dir: Direction) -> Vec<Seg> {
+    reorder_line_with_map(segs, page_dir).0
+}
+
+/// Like [`reorder_line`], but also returns a map from each shaped character's
+/// position (0-indexed within the shaped sequence) to its visual column in the
+/// content (0-indexed, counting from the leftmost content character).
+///
+/// For pure RTL text with all width-1 glyphs the mapping is simply a reversal
+/// (shaped char at index j ends up at visual column m-1-j where m is the total
+/// count).  For mixed-direction runs the Unicode Bidi algorithm determines the
+/// exact placement.
+fn reorder_line_with_map(segs: &[Seg], page_dir: Direction) -> (Vec<Seg>, Vec<usize>) {
     if segs.is_empty() {
-        return segs.to_vec();
+        return (Vec::new(), Vec::new());
     }
+    let m: usize = segs.iter().map(|s| s.text.chars().count()).sum();
     // Skip lines that have no RTL content and belong to an LTR page.
     let line_text_has_rtl = segs.iter().any(|s| has_rtl(&s.text));
     if !line_text_has_rtl && page_dir == Direction::Ltr {
-        return segs.to_vec();
+        return (segs.to_vec(), (0..m).collect());
     }
 
-    // Build the flat text and a byte→seg map
+    // Build the flat text with byte→seg and byte→shaped-char-index maps
     let mut text = String::new();
-    // For each UTF-8 byte, which seg does it belong to?
     let mut byte_to_seg: Vec<usize> = Vec::new();
+    let mut byte_to_shaped_char: Vec<usize> = Vec::new();
+    let mut shaped_char_idx = 0usize;
 
     for (i, seg) in segs.iter().enumerate() {
         for ch in seg.text.chars() {
             let prev_len = text.len();
             text.push(ch);
             let added = text.len() - prev_len;
-            byte_to_seg.extend(std::iter::repeat_n(i, added));
+            for _ in 0..added {
+                byte_to_seg.push(i);
+                byte_to_shaped_char.push(shaped_char_idx);
+            }
+            shaped_char_idx += 1;
         }
     }
 
     let base_level = if page_dir == Direction::Rtl { Level::rtl() } else { Level::ltr() };
     let bidi = BidiInfo::new(&text, Some(base_level));
     if bidi.paragraphs.is_empty() {
-        return segs.to_vec();
+        return (segs.to_vec(), (0..m).collect());
     }
     let para = &bidi.paragraphs[0];
     let (levels, runs) = bidi.visual_runs(para, para.range.clone());
@@ -443,21 +494,34 @@ pub fn reorder_line(segs: &[Seg], page_dir: Direction) -> Vec<Seg> {
     // Check whether any run reversal is actually needed
     let all_ltr = runs.iter().all(|r| !levels[r.start].is_rtl());
     if all_ltr && page_dir == Direction::Ltr {
-        return segs.to_vec();
+        return (segs.to_vec(), (0..m).collect());
     }
 
-    // Build the character sequence in visual order
+    // Build the character sequence in visual order, tracking visual positions
+    let mut shaped_to_visual: Vec<usize> = vec![0; m];
     let mut out_chars: Vec<(char, usize)> = Vec::new();
+    let mut visual_pos = 0usize;
+
     for range in &runs {
         let level = levels[range.start];
-        let run_chars: Vec<(char, usize)> =
-            text[range.clone()].char_indices().map(|(off, ch)| (ch, byte_to_seg[range.start + off])).collect();
+        let run_chars: Vec<(char, usize, usize)> = text[range.clone()]
+            .char_indices()
+            .map(|(off, ch)| (ch, byte_to_seg[range.start + off], byte_to_shaped_char[range.start + off]))
+            .collect();
         if level.is_rtl() {
             // Reverse the run and apply bidi mirroring to Bidi_Mirrored chars
             // (Unicode BidiMirroring.txt rule L4).
-            out_chars.extend(run_chars.into_iter().rev().map(|(c, i)| (bidi_mirror(c), i)));
+            for (ch, seg_i, shaped_j) in run_chars.iter().rev() {
+                shaped_to_visual[*shaped_j] = visual_pos;
+                visual_pos += 1;
+                out_chars.push((bidi_mirror(*ch), *seg_i));
+            }
         } else {
-            out_chars.extend(run_chars);
+            for (ch, seg_i, shaped_j) in run_chars.iter() {
+                shaped_to_visual[*shaped_j] = visual_pos;
+                visual_pos += 1;
+                out_chars.push((*ch, *seg_i));
+            }
         }
     }
 
@@ -484,7 +548,48 @@ pub fn reorder_line(segs: &[Seg], page_dir: Direction) -> Vec<Seg> {
         }
     }
 
-    result
+    (result, shaped_to_visual)
+}
+
+/// Apply shaping and bidi reordering to a line, returning the visual segments
+/// together with the original logical text and a per-logical-character column
+/// map.
+///
+/// The map (`content_cols`) gives, for each logical character index, its
+/// **content-relative** visual column (0 = leftmost content character, not
+/// counting any prefix indent or alignment padding).  The caller must add the
+/// total left-offset (prefix width + alignment spaces) to get the final column
+/// in the rendered line.
+///
+/// Returns `None` for the map/logical text when the line has no RTL characters:
+/// in that case the visual and logical orders are the same, and the caller can
+/// use `line.text()` directly for search.
+pub fn bidi_line_with_map(segs: &[Seg], effective_dir: Direction) -> (Vec<Seg>, Option<(String, Vec<usize>)>) {
+    let logical: String = segs.iter().map(|s| s.text.as_str()).collect();
+    // Only build a mapping for lines that actually contain RTL characters.
+    if !has_rtl(&logical) {
+        let visual = if effective_dir == Direction::Rtl {
+            let shaped = shape_runs(segs);
+            reorder_line(&shaped, effective_dir)
+        } else {
+            segs.to_vec()
+        };
+        return (visual, None);
+    }
+
+    let (shaped_segs, logical_to_shaped) = shape_runs_with_map(segs);
+    let (visual_segs, shaped_to_visual) = reorder_line_with_map(&shaped_segs, effective_dir);
+
+    // Combine: logical char i → content column
+    let n = logical.chars().count();
+    let content_cols: Vec<usize> = (0..n)
+        .map(|i| {
+            let shaped_j = logical_to_shaped.get(i).copied().unwrap_or(0);
+            shaped_to_visual.get(shaped_j).copied().unwrap_or(0)
+        })
+        .collect();
+
+    (visual_segs, Some((logical, content_cols)))
 }
 
 // ── Direction detection (for strings without HTML context) ───────────────────

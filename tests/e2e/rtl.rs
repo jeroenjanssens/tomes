@@ -61,3 +61,20 @@ fn rtl_list_bullets_on_right() {
     assert!(bullet_pos > arabic_pos, "bullet must be to the right of the Arabic text: {list_line:?}");
     r.quit();
 }
+
+/// Search for an Arabic word with `/` and verify it is found (hit count > 0).
+#[test]
+fn rtl_slash_search_finds_arabic() {
+    let home = TestHome::new("rtl-search");
+    let book = fixture("tests/fixtures/rtl");
+    let mut r = Reader::start(&home.path, &[&book]);
+    r.expect("ﻢﻟﺎﻌﻟﺎﺑ", OPEN);
+    // Type / to open search, type the Arabic word "رابط" (link), press Enter.
+    r.press("/");
+    r.press("رابط");
+    r.press(ENTER);
+    // The status bar shows "(N)" or "(N/M)" when N hits are found.
+    // A "(0)" means no hits; we expect at least one.
+    r.expect("(1", ACTION);
+    r.quit();
+}

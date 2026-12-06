@@ -18,6 +18,36 @@ impl App {
         let pat = if smart { pattern.to_string() } else { pattern.to_lowercase() };
         let mut hits = Vec::new();
         for (i, line) in self.layout.lines.iter().enumerate() {
+            // For RTL lines with a logical text + column map, search in the
+            // logical (pre-shaping, pre-reordering) text so that an Arabic
+            // query like "رابط" matches even though the display stores
+            // presentation forms in visual order.
+            if let (Some(logical), Some(l2c)) = (&line.logical, &line.logical_to_col) {
+                let hay = if smart { logical.clone() } else { logical.to_lowercase() };
+                // Collect logical chars for position arithmetic
+                let chars: Vec<char> = logical.chars().collect();
+                let hay_chars: Vec<char> = hay.chars().collect();
+                let pat_chars: Vec<char> = pat.chars().collect();
+                if pat_chars.is_empty() || hay_chars.len() < pat_chars.len() {
+                    continue;
+                }
+                for lo in 0..=(hay_chars.len() - pat_chars.len()) {
+                    if hay_chars[lo..lo + pat_chars.len()] == pat_chars[..] {
+                        let hi = lo + pat_chars.len();
+                        // Map logical char range [lo, hi) to visual column range.
+                        // For RTL text the mapping reverses, so min/max is needed.
+                        let col_min = l2c[lo..hi].iter().copied().min().unwrap_or(0);
+                        let col_max = l2c[lo..hi].iter().copied().max().unwrap_or(0);
+                        // col_max is the column of the last char; add its display
+                        // width (all Arabic pres-forms are width 1) to get the
+                        // exclusive end.
+                        let last_w = unicode_width::UnicodeWidthChar::width(chars[hi - 1]).unwrap_or(1).max(1);
+                        hits.push((i, col_min, col_max + last_w));
+                    }
+                }
+                continue;
+            }
+            // LTR path: search in the visual text as before.
             let text = line.text();
             let hay = if smart { text.clone() } else { text.to_lowercase() };
             if hay.len() != text.len() {
@@ -136,7 +166,10 @@ impl App {
     }
 
     pub(crate) fn word_at_cursor(&self) -> Option<String> {
-        let text = self.layout.lines.get(self.cursor)?.text();
+        let line = self.layout.lines.get(self.cursor)?;
+        // For RTL lines use the logical text so the word is in original
+        // script (Arabic/Hebrew), not presentation forms.
+        let text = line.logical.as_deref().map(str::to_owned).unwrap_or_else(|| line.text());
         text.split(|c: char| !c.is_alphanumeric() && c != '-' && c != '_')
             .filter(|w| w.chars().count() > 2)
             .max_by_key(|w| w.len())

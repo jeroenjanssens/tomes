@@ -46,6 +46,8 @@ impl<'a> Builder<'a> {
                 image: None,
                 heading: None,
                 edge: None,
+                logical: None,
+                logical_to_col: None,
             });
         }
 
@@ -116,6 +118,8 @@ impl<'a> Builder<'a> {
             image: None,
             heading: Some(hidx),
             edge: None,
+            logical: None,
+            logical_to_col: None,
         });
         let _ = line_idx;
 

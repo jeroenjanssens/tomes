@@ -51,6 +51,15 @@ pub struct Line {
     /// The top or bottom edge of a code block (drawn half height, with
     /// rounded corners)
     pub edge: Option<Edge>,
+    /// For RTL lines: the original logical text (before Arabic shaping and
+    /// bidi reordering).  Used by page search and copy so they operate on
+    /// readable Arabic/Hebrew rather than presentation forms.
+    pub logical: Option<String>,
+    /// For RTL lines: for each logical character index in `logical`, the
+    /// visual column of that character in the final rendered line (including
+    /// the prefix indent and right-alignment padding).  Used to map a search
+    /// hit in logical text to the correct highlight columns.
+    pub logical_to_col: Option<Vec<usize>>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -390,6 +399,8 @@ impl<'a> Builder<'a> {
             image: o.image,
             heading: o.heading,
             edge: o.edge,
+            logical: None,
+            logical_to_col: None,
         });
         idx
     }
@@ -620,14 +631,38 @@ impl<'a> Builder<'a> {
         let runs = decorate(runs, &p);
         let width = ctx.avail();
         let align = self.physical_align(p.align.unwrap_or(BlockAlign::Left));
+        let needs_map =
+            self.opts.bidi == crate::config::BidiMode::Tomes && self.effective_dir() == crate::model::Direction::Rtl;
         for mut line in self.wrap(&runs, width) {
             for s in &mut line {
                 if s.role == Role::Text {
                     s.role = role;
                 }
             }
-            let line = self.bidi_line(line);
-            self.emit(ctx, aligned(line, width, align), LineOpts::default());
+            let (visual, bidi_map) = if needs_map {
+                crate::bidi::bidi_line_with_map(&line, self.effective_dir())
+            } else {
+                (self.bidi_line(line), None)
+            };
+            // Compute the left-offset that precedes the content in the final line:
+            // prefix indent + alignment padding.
+            let content_w: usize = visual.iter().map(|s| s.width()).sum();
+            let pad = width.saturating_sub(content_w);
+            let align_w = match align {
+                BlockAlign::Left => 0,
+                BlockAlign::Right => pad,
+                BlockAlign::Center => pad / 2,
+            };
+            let prefix_offset = ctx.prefix_w() + align_w;
+            self.emit(ctx, aligned(visual, width, align), LineOpts::default());
+            // Patch the last-emitted line with logical text and final column map.
+            if let Some((logical_text, content_cols)) = bidi_map {
+                let final_cols: Vec<usize> = content_cols.iter().map(|&c| prefix_offset + c).collect();
+                if let Some(last) = self.out.lines.last_mut() {
+                    last.logical = Some(logical_text);
+                    last.logical_to_col = Some(final_cols);
+                }
+            }
         }
     }
 
@@ -728,13 +763,34 @@ impl<'a> Builder<'a> {
                         s.role = Role::Heading(level);
                     }
                 }
-                let lines: Vec<Vec<Seg>> = lines.into_iter().map(|l| self.bidi_line(l)).collect();
-                let max_w = lines.iter().map(|l| line_w(l)).max().unwrap_or(0);
+                let needs_map = self.opts.bidi == crate::config::BidiMode::Tomes
+                    && self.effective_dir() == crate::model::Direction::Rtl;
+                let lines_and_maps: Vec<(Vec<Seg>, Option<(String, Vec<usize>)>)> = if needs_map {
+                    lines.into_iter().map(|l| crate::bidi::bidi_line_with_map(&l, self.effective_dir())).collect()
+                } else {
+                    lines.into_iter().map(|l| (self.bidi_line(l), None)).collect()
+                };
+                let max_w = lines_and_maps.iter().map(|(l, _)| line_w(l)).max().unwrap_or(0);
                 let mut first = true;
-                let mut emit = |b: &mut Self, ctx: &mut Ctx, segs: Vec<Seg>| {
+                let mut emit = |b: &mut Self, ctx: &mut Ctx, segs: Vec<Seg>, bidi_map: Option<(String, Vec<usize>)>| {
                     let o = LineOpts { heading: if first { Some(hidx) } else { None }, ..Default::default() };
                     first = false;
+                    let content_w: usize = segs.iter().map(|s| s.width()).sum();
+                    let pad = width.saturating_sub(content_w);
+                    let align_w = match align {
+                        BlockAlign::Left => 0,
+                        BlockAlign::Right => pad,
+                        BlockAlign::Center => pad / 2,
+                    };
+                    let prefix_offset = ctx.prefix_w() + align_w;
                     b.emit(ctx, aligned(segs, width, align), o);
+                    if let Some((logical_text, content_cols)) = bidi_map {
+                        let final_cols: Vec<usize> = content_cols.iter().map(|&c| prefix_offset + c).collect();
+                        if let Some(last) = b.out.lines.last_mut() {
+                            last.logical = Some(logical_text);
+                            last.logical_to_col = Some(final_cols);
+                        }
+                    }
                 };
                 let mut box_w = max_w;
                 if let Some(c) = chars {
@@ -755,20 +811,31 @@ impl<'a> Builder<'a> {
                         v.push(Seg::new(c.v, edge));
                         v
                     };
-                    emit(self, ctx, vec![Seg::new(format!("{}{}{}", c.tl, repeat_to(c.h, box_w - 2), c.tr), edge)]);
+                    // Box headings: bidi map is omitted (column offset is complex inside borders)
+                    emit(
+                        self,
+                        ctx,
+                        vec![Seg::new(format!("{}{}{}", c.tl, repeat_to(c.h, box_w - 2), c.tr), edge)],
+                        None,
+                    );
                     for _ in 0..pad_lines {
-                        emit(self, ctx, side(Vec::new()));
+                        emit(self, ctx, side(Vec::new()), None);
                     }
-                    for line in lines {
-                        emit(self, ctx, side(line));
+                    for (line, _) in lines_and_maps {
+                        emit(self, ctx, side(line), None);
                     }
                     for _ in 0..pad_lines {
-                        emit(self, ctx, side(Vec::new()));
+                        emit(self, ctx, side(Vec::new()), None);
                     }
-                    emit(self, ctx, vec![Seg::new(format!("{}{}{}", c.bl, repeat_to(c.h, box_w - 2), c.br), edge)]);
+                    emit(
+                        self,
+                        ctx,
+                        vec![Seg::new(format!("{}{}{}", c.bl, repeat_to(c.h, box_w - 2), c.br), edge)],
+                        None,
+                    );
                 } else {
-                    for line in lines {
-                        emit(self, ctx, line);
+                    for (line, bidi_map) in lines_and_maps {
+                        emit(self, ctx, line, bidi_map);
                     }
                 }
                 let rule = hp.rule.as_deref().unwrap_or("");

@@ -1883,8 +1883,13 @@ impl App {
             }
             let x = put(buf, inner.x + 1, y, 2, &it.icon, st.fg(theme.accent()));
             let palette = commands;
-            let text =
-                if is_search && !palette { search::snippet(&it.text, &p.input, tw) } else { truncate(&it.text, tw) };
+            // Search snippets come from the flat layout (logical text); apply the
+            // full bidi display pipeline so Arabic/Hebrew text reads correctly.
+            let text = if is_search && !palette {
+                crate::bidi::bidi_display_str(&search::snippet(&it.text, &p.input, tw))
+            } else {
+                truncate(&it.text, tw)
+            };
             // Bold the matching words
             let words: Vec<String> = p
                 .input

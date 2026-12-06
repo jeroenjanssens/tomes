@@ -45,6 +45,13 @@ impl App {
         let (a, b) = (a.min(b), a.max(b));
         let mut out = Vec::new();
         for l in self.layout.lines.get(a..=b.min(self.layout.lines.len().saturating_sub(1))).unwrap_or(&[]) {
+            // For RTL lines, use the original logical text: it is already the
+            // meaningful Arabic/Hebrew content without presentation forms,
+            // alignment spaces, or bidi reordering.
+            if let Some(ref logical) = l.logical {
+                out.push(logical.trim_end().to_string());
+                continue;
+            }
             let t: String =
                 l.segs.iter().filter(|s| s.role != crate::theme::Role::Button).map(|s| s.text.as_str()).collect();
             // Drop the prefix (bars, list indent)

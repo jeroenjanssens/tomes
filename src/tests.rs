@@ -6209,3 +6209,84 @@ fn direction_detection_ltr_default() {
     let dir = crate::formats::page_direction(&doc);
     assert_eq!(dir, crate::model::Direction::Ltr);
 }
+
+// ── RTL search and copy ──────────────────────────────────────────────────────
+
+#[test]
+fn rtl_search_finds_arabic_word_in_paragraph() {
+    let html = std::fs::read_to_string(root().join("tests/fixtures/rtl/index.html")).unwrap();
+    let doc = scraper::Html::parse_document(&html);
+    let page = crate::formats::parse_page("index.html", &html, crate::formats::detect(&doc));
+    let lay = lay_rtl(&page, 80);
+
+    // "رابط" (rābīṭ, "link") appears in a list item.
+    // The layout stores logical text; the column map must be populated.
+    let hits: Vec<_> = lay
+        .lines
+        .iter()
+        .enumerate()
+        .filter_map(|(i, line)| line.logical.as_deref().filter(|t| t.contains("رابط")).map(|_| i))
+        .collect();
+    assert!(!hits.is_empty(), "should find a line with logical text containing 'رابط'");
+
+    // Verify the column map covers all query chars with valid visual columns.
+    let hit_line = &lay.lines[hits[0]];
+    let l2c = hit_line.logical_to_col.as_ref().unwrap();
+    let logical = hit_line.logical.as_ref().unwrap();
+    let pos = logical.find("رابط").expect("query must be in logical text");
+    let lo = logical[..pos].chars().count();
+    let hi = lo + "رابط".chars().count();
+    assert!(hi <= l2c.len(), "column map covers all query chars");
+    let min_col = l2c[lo..hi].iter().copied().min().unwrap();
+    let max_col = l2c[lo..hi].iter().copied().max().unwrap();
+    assert!(max_col >= min_col, "column range is valid");
+}
+
+#[test]
+fn rtl_lam_alef_ligature_col_map() {
+    // "الأول" (al-awwal, "the first") contains lam (ل) + alef-hamza (أ) → lam-alef
+    // ligature after shaping.  Both logical chars must map to the SAME visual column.
+    let html = std::fs::read_to_string(root().join("tests/fixtures/rtl/index.html")).unwrap();
+    let doc = scraper::Html::parse_document(&html);
+    let page = crate::formats::parse_page("index.html", &html, crate::formats::detect(&doc));
+    let lay = lay_rtl(&page, 80);
+
+    let list_line = lay
+        .lines
+        .iter()
+        .find(|l| l.logical.as_deref().map_or(false, |t| t.contains("الأول")))
+        .expect("should find list item with 'الأول'");
+    let logical = list_line.logical.as_ref().unwrap();
+    let l2c = list_line.logical_to_col.as_ref().unwrap();
+
+    // Locate "لأ" (lam + alef-hamza) inside "الأول"
+    let pos = logical.find("لأ").expect("lam + alef-hamza in 'الأول'");
+    let lam_idx = logical[..pos].chars().count();
+    let alef_idx = lam_idx + 1;
+    assert!(alef_idx < l2c.len(), "alef index in column map");
+    assert_eq!(l2c[lam_idx], l2c[alef_idx], "lam and alef must share a visual column (lam-alef ligature)");
+}
+
+#[test]
+fn rtl_lines_text_returns_logical_arabic() {
+    // `lines_text` (used by yy / copy) must return the original Arabic
+    // letters, not presentation forms or reversed visual text.
+    let html = std::fs::read_to_string(root().join("tests/fixtures/rtl/index.html")).unwrap();
+    let doc = scraper::Html::parse_document(&html);
+    let page = crate::formats::parse_page("index.html", &html, crate::formats::detect(&doc));
+    let lay = lay_rtl(&page, 80);
+
+    let line = lay
+        .lines
+        .iter()
+        .find(|l| l.logical.as_deref().map_or(false, |t| t.contains("رابط")))
+        .expect("list item with 'رابط' not found");
+
+    let logical = line.logical.as_ref().unwrap();
+    assert!(logical.contains("رابط"), "logical text contains the original Arabic word");
+    // Presentation forms (U+FE70..U+FEFF) must NOT appear in the logical text.
+    assert!(
+        !logical.chars().any(|c| matches!(c as u32, 0xFE70..=0xFEFF)),
+        "logical text must not contain Arabic presentation forms: {logical:?}"
+    );
+}
