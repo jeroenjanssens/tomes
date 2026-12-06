@@ -161,6 +161,17 @@ impl App {
                     self.toast("This feed has new items: gr shows them");
                 }
             }
+            Msg::ExploreStories(stories) => {
+                self.explore_stories = stories;
+                // If currently on the Explore page, rebuild it in-place so
+                // the stories appear without a full reload.
+                if self.book.source.key() == crate::explore::KEY {
+                    let src = crate::explore::ExploreSource::new(&self.state, self.explore_stories.clone());
+                    let new_page = src.build_page();
+                    self.page = Arc::new(new_page);
+                    self.layout_dirty = true;
+                }
+            }
             Msg::Pty(PtyMsg::Output(b)) => {
                 if let Some(t) = self.term.as_mut() {
                     t.feed(&b);

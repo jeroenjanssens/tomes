@@ -142,7 +142,7 @@ fn backspace_from_start_tab() {
     r.quit();
 }
 
-/// `g 4` opens Explore (the library at the Discover/Free books section).
+/// `g 4` opens the Explore page (books to try, Wikipedia, feeds).
 #[test]
 fn g4_opens_explore() {
     let home = TestHome::new("tabs-g4");
@@ -151,16 +151,21 @@ fn g4_opens_explore() {
     r.expect("This is a fixture with a footnote", OPEN);
 
     r.press("g4");
-    // Explore opens the library; Discover is shown
-    r.expect("Yours", ACTION);
+    // Wait for the Wikipedia section which is unique to the Explore page
+    r.expect("Wikipedia", ACTION);
+    let s = r.screen();
+    assert!(
+        s.contains("Wikipedia") || s.contains("Books to try") || s.contains("Explore"),
+        "Explore page not shown\n{s}"
+    );
 
-    // Close the library before quitting (q just closes library, not the app)
-    r.press("\x1b");
-    r.wait_gone("Yours", ACTION);
+    // Backspace returns to the reading tab
+    r.press(BACKSPACE);
+    r.expect("This is a fixture with a footnote", ACTION);
     r.quit();
 }
 
-/// `g 5` opens the Help screen.
+/// `g 5` opens the Help page (keys by group, with an outline).
 #[test]
 fn g5_opens_help() {
     let home = TestHome::new("tabs-g5");
@@ -169,12 +174,35 @@ fn g5_opens_help() {
     r.expect("This is a fixture with a footnote", OPEN);
 
     r.press("g5");
-    // Help mode shows the key bindings popup with its own footer
-    r.expect("j/k scroll", ACTION);
+    // The Help page shows "Moving" (first key group), unique to the Help page
+    r.expect("Moving", ACTION);
+    let s = r.screen();
+    assert!(s.contains("Moving"), "Moving group missing on Help page\n{s}");
 
-    // Close Help before quitting (Esc exits Help mode)
-    r.press("\x1b");
-    r.wait_gone("j/k scroll", ACTION);
+    // Backspace returns to the reading tab
+    r.press(BACKSPACE);
+    r.expect("This is a fixture with a footnote", ACTION);
+    r.quit();
+}
+
+/// The Explore page has sections; Backspace returns to the reading tab.
+#[test]
+fn explore_has_sections_and_backspace_returns() {
+    let home = TestHome::new("tabs-explore-link");
+    let book = fixture("tests/fixtures/mdbook/book");
+    let mut r = Reader::start(&home.path, &[&book]);
+    r.expect("This is a fixture with a footnote", OPEN);
+
+    r.press("g4");
+    // Wait for a section heading that is unique to the Explore page
+    // (Wikipedia source is on by default, so "Wikipedia" appears)
+    r.expect("Wikipedia", ACTION);
+    let s = r.screen();
+    assert!(s.contains("Wikipedia") || s.contains("Books to try"), "No sections on Explore page\n{s}");
+
+    // Backspace should return to the reading tab
+    r.press(BACKSPACE);
+    r.expect("This is a fixture with a footnote", ACTION);
     r.quit();
 }
 

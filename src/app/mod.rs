@@ -61,6 +61,8 @@ pub enum Msg {
     DownloadFailed(String, String, String),
     /// A downloaded book was fetched again in the background (key)
     DownloadRefreshed(String),
+    /// Top stories fetched for the Explore page (from HN / Lobsters)
+    ExploreStories(Vec<crate::explore::StoryLink>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -506,6 +508,15 @@ pub struct App {
     pub(crate) parked: Option<Box<Parked>>,
     /// Title of the last real book opened (shown in the third tab label)
     pub(crate) tab_reading_title: String,
+    /// Welcome-page-style: Explore scroll position saved when switching away
+    pub(crate) tab_explore_loc: Option<crate::config::Location>,
+    /// Help page scroll position saved when switching away
+    pub(crate) tab_help_loc: Option<crate::config::Location>,
+    /// Stories last fetched for the Explore page (HN / Lobsters); reused when
+    /// the Explore tab is re-opened within the same session.
+    pub(crate) explore_stories: Vec<crate::explore::StoryLink>,
+    /// Handle for the in-flight Explore story fetch; dropping it cancels.
+    pub(crate) explore_task: Option<crate::tasks::TaskHandle>,
     /// Whether Zen mode is active
     pub zen: bool,
     /// The cursor kind before entering Zen mode (restored on exit)
@@ -699,6 +710,10 @@ impl App {
             tab_welcome_loc: None,
             parked: None,
             tab_reading_title: String::new(),
+            tab_explore_loc: None,
+            tab_help_loc: None,
+            explore_stories: Vec::new(),
+            explore_task: None,
             zen: zen_start,
             zen_saved_cursor: None,
             zen_saved_focus: None,

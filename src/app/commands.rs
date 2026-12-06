@@ -39,6 +39,7 @@ impl App {
                 ));
             }
             "welcome" => self.open_welcome_page(),
+            "explore" => self.goto_tab(3),
             "open" | "o" | "e" | "book" | "library" if !arg.is_empty() || cmd != "e" => self.open_book(arg),
             "ch" | "chapter" | "c" => match self.book.find(arg) {
                 Some(h) => self.goto(&h, None, true),
@@ -268,7 +269,7 @@ impl App {
             "help" | "h" if !arg.is_empty() => {
                 self.open_book(&crate::address::Address::Help(arg.trim().to_string()).to_string());
             }
-            "help" | "h" | "keys" => self.mode = Mode::Help { scroll: 0 },
+            "help" | "h" | "keys" => self.goto_tab(4),
             "history" => self.open_history_picker(),
             "fold" => self.fold_all(true),
             "unfold" => self.fold_all(false),
@@ -404,6 +405,7 @@ impl App {
 const ALL_COMMANDS: &[&str] = &[
     "quit",
     "welcome",
+    "explore",
     "note",
     "toc",
     "chapter",

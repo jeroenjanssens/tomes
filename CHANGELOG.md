@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+Tabs:
+
+- **Explore tab** (`g 4`, `:explore`): a page of things to read that you
+  haven't opened yet. Shows up to five free books from the curated list,
+  today's top stories from Hacker News and Lobsters (fetched in the background;
+  shown as "Loading…" until they arrive), Wikipedia's random and featured
+  article links, and your feeds with unread items. Only sections for sources
+  that are on appear. Opens at once with no network; stories fill in when
+  they're ready.
+- **Help tab** (`g 5`, `:help`, `?` still opens the quick popup): a full
+  reference page of every key binding, by group. The outline lists the groups
+  (Moving, Searching, Links and references, …) so you can jump straight to
+  one; search works on it. At the bottom, a link to the user guide at
+  tomes.jeroenjanssens.com. Keys you remap in your config show your bindings.
+- Both pages have an outline that lists their sections.
+
 Formats:
 
 - **Quarto websites**: Documentation sites built with Quarto's website (not

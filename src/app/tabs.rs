@@ -7,15 +7,19 @@ use super::*;
 /// 0 = Start (welcome page)
 /// 1 = Library
 /// 2 = Reading (a real book)
-/// 3 = Explore (library at Discover, for now)
-/// 4 = Help
+/// 3 = Explore (`tomes:explore` page)
+/// 4 = Help (`tomes:help` page)
+///
+/// Note: `Mode::Help { .. }` is the quick `?` popup; it doesn't set the tab.
 pub(crate) fn active_tab(app: &App) -> usize {
-    if app.book.source.key() == crate::welcome::KEY && !matches!(app.mode, Mode::Library(_) | Mode::Help { .. }) {
-        return 0;
+    // Library overlay always wins (shown over whatever is in the book slot)
+    if matches!(app.mode, Mode::Library(_)) {
+        return 1;
     }
-    match &app.mode {
-        Mode::Library(_) => 1,
-        Mode::Help { .. } => 4,
+    match app.book.source.key().as_str() {
+        k if k == crate::welcome::KEY => 0,
+        k if k == crate::explore::KEY => 3,
+        k if k == crate::helppage::KEY => 4,
         _ => 2,
     }
 }
@@ -33,7 +37,7 @@ impl App {
                 // Leaving Start: save the welcome-page scroll position
                 self.tab_welcome_loc = Some(self.here());
             }
-            1 | 3 => {
+            1 => {
                 // Leaving Library: save the Library struct
                 if let Mode::Library(lib) = std::mem::replace(&mut self.mode, Mode::Normal) {
                     self.saved_library = Some(lib);
@@ -47,6 +51,14 @@ impl App {
                     self.push_history();
                     self.park_book();
                 }
+            }
+            3 => {
+                // Leaving Explore: save scroll position for when we return
+                self.tab_explore_loc = Some(self.here());
+            }
+            4 => {
+                // Leaving Help: save scroll position
+                self.tab_help_loc = Some(self.here());
             }
             _ => {}
         }
@@ -175,46 +187,33 @@ impl App {
         if self.unpark_book() {
             return;
         }
-        // If we're on the welcome page and no parked book, there's no reading tab yet
-        if self.book.source.key() == crate::welcome::KEY {
-            // No prior book: open the library so the user can pick one
+        // On a built-in page with no parked reading book: open the library
+        let key = self.book.source.key();
+        let is_built_in = key == crate::welcome::KEY
+            || key == crate::explore::KEY
+            || key == crate::helppage::KEY
+            || key == crate::source::NO_BOOK;
+        if is_built_in {
             self.open_library();
         }
-        // Otherwise we're already in Normal mode on a real book (came from Help), done.
+        // Otherwise we're already in Normal mode on a real book, done.
     }
 
     fn goto_tab_explore(&mut self) {
-        // For T.1: Explore opens the library at the Discover/Free Books section.
-        // If a saved library exists, restore it at Discover.
-        if let Some(mut lib) = self.saved_library.take() {
-            use crate::libpage::ModelSection;
-            if !matches!(lib.section, ModelSection::FreeBooks | ModelSection::EbookCatalogs | ModelSection::ApiDocs) {
-                lib.section = ModelSection::FreeBooks;
-                lib.set_selected(0);
-            }
-            self.push_history();
-            self.mode = Mode::Library(lib);
-            self.needs_clear = true;
-        } else {
-            // Open library at Discover.
-            // `no_book` controls whether ESC/q quits the app (true) or just closes
-            // the library (false). We have a parked book if self.parked is Some, so
-            // `no_book` is true only when there is genuinely no book to return to.
-            let key = self.book.source.key();
-            let has_book = self.parked.is_some() || (key != crate::source::NO_BOOK && key != crate::welcome::KEY);
-            self.push_history();
-            if key != crate::source::NO_BOOK {
-                self.save_state();
-            }
-            let mut lib = crate::libpage::Library::new(&self.state, &key, !has_book);
-            lib.section = crate::libpage::ModelSection::FreeBooks;
-            lib.set_selected(0);
-            self.mode = Mode::Library(Box::new(lib));
-            self.needs_clear = true;
-        }
+        // Open the Explore page (tomes:explore), restoring the saved position.
+        let then = match self.tab_explore_loc.take() {
+            Some(loc) => AfterOpen::GoTo(PickAction::Location(loc)),
+            None => AfterOpen::Nothing,
+        };
+        self.open_explore_page(then);
     }
 
     fn goto_tab_help(&mut self) {
-        self.mode = Mode::Help { scroll: 0 };
+        // Open the Help page (tomes:help), restoring the saved position.
+        let then = match self.tab_help_loc.take() {
+            Some(loc) => AfterOpen::GoTo(PickAction::Location(loc)),
+            None => AfterOpen::Nothing,
+        };
+        self.open_help_page(then);
     }
 }

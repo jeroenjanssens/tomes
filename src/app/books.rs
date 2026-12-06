@@ -264,8 +264,9 @@ impl App {
                 .unwrap_or_else(|| slug.split('~').next().unwrap_or(&slug).to_lowercase());
             self.state.docs_versions.insert(family_name, slug);
         }
-        // Don't record internal pages (the welcome page) in the state
-        if key != crate::welcome::KEY {
+        // Don't record internal pages in the state
+        let is_internal = key == crate::welcome::KEY || key == crate::explore::KEY || key == crate::helppage::KEY;
+        if !is_internal {
             let st = self.state.books.entry(key.clone()).or_default();
             st.title = Some(book.info.title.clone());
             // A page of a collection (`tldr:tar`): the collection
@@ -390,6 +391,42 @@ impl App {
         let source = std::sync::Arc::new(crate::welcome::WelcomeSource::new(&self.state, &self.keymap));
         let location = crate::welcome::KEY.to_string();
         self.load_book(OpenRequest { location, from: OpenedFrom::Link, then: AfterOpen::Nothing }, move || {
+            Ok(source as std::sync::Arc<dyn crate::source::Source>)
+        });
+    }
+
+    /// Open the Explore page, capturing state and already-fetched stories.
+    /// Also spawns a background task to fetch new stories (HN / Lobsters).
+    pub fn open_explore_page(&mut self, then: AfterOpen) {
+        let stories = self.explore_stories.clone();
+        let state_ref = &self.state;
+        let source = std::sync::Arc::new(crate::explore::ExploreSource::new(state_ref, stories));
+        let location = crate::explore::KEY.to_string();
+        self.load_book(OpenRequest { location, from: OpenedFrom::Link, then }, move || {
+            Ok(source as std::sync::Arc<dyn crate::source::Source>)
+        });
+
+        // Spawn background fetch for HN/Lobsters stories (cancels previous)
+        if crate::config::enabled(crate::config::Service::HackerNews)
+            || crate::config::enabled(crate::config::Service::Lobsters)
+        {
+            let tx = self.tx.clone();
+            let handle = crate::tasks::spawn(move |cancel| {
+                let stories = crate::explore::fetch_stories(5);
+                if cancel.is_cancelled() {
+                    return;
+                }
+                let _ = tx.send(crate::app::Msg::ExploreStories(stories));
+            });
+            self.explore_task = Some(handle);
+        }
+    }
+
+    /// Open the Help page, capturing the keymap at this instant.
+    pub fn open_help_page(&mut self, then: AfterOpen) {
+        let source = std::sync::Arc::new(crate::helppage::HelpSource::new(&self.keymap));
+        let location = crate::helppage::KEY.to_string();
+        self.load_book(OpenRequest { location, from: OpenedFrom::Link, then }, move || {
             Ok(source as std::sync::Arc<dyn crate::source::Source>)
         });
     }
