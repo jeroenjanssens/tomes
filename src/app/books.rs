@@ -321,7 +321,7 @@ impl App {
             let pages = self.book.order.clone();
             let title = self.book.info.title.clone();
             let base_url = key_ref.clone();
-            let handle = crate::downloads::start(key_ref.clone(), title, pages, base_url, self.tx.clone());
+            let handle = crate::downloads::refresh(key_ref.clone(), title, pages, base_url, self.tx.clone());
             self.download_handles.insert(key_ref, handle);
         }
     }
@@ -333,14 +333,16 @@ impl App {
         let key = self.book.source.key();
         let title = self.book.info.title.clone();
 
-        // Check if already in flight
-        if let Some(status) = crate::downloads::status(&key) {
-            if !status.complete {
-                let total = status.total;
-                let done = status.done;
-                self.toast(format!("Downloading {title} · {done} of {total} pages"));
+        // Already in flight: say how far it is
+        if self.download_handles.contains_key(&key) {
+            if let Some(s) = crate::downloads::status(&key).filter(|s| !s.complete) {
+                self.toast(format!("Downloading {title} · {} of {} pages", s.done, s.total));
                 return;
             }
+        }
+        if crate::downloads::is_complete(&key) && !self.download_handles.contains_key(&key) {
+            self.toast(format!("{title} is downloaded; it's kept up to date"));
+            return;
         }
 
         // Web books: download all pages + images

@@ -168,12 +168,33 @@ pub fn start(
     if let Ok(mut map) = PROGRESS.lock() {
         map.insert(key.clone(), (0, pages.len()));
     }
-    tasks::spawn(move |cancel| run(key, title, pages, base_url, cancel, tx))
+    tasks::spawn(move |cancel| run(key, title, pages, base_url, cancel, tx, false))
+}
+
+/// Fetch every page of a downloaded book again, quietly (no progress
+/// messages). A page is replaced only when its new copy has arrived; at the
+/// end comes `Msg::DownloadRefreshed`.
+pub fn refresh(
+    key: String,
+    title: String,
+    pages: Vec<String>,
+    base_url: String,
+    tx: Sender<crate::app::Msg>,
+) -> TaskHandle {
+    tasks::spawn(move |cancel| run(key, title, pages, base_url, cancel, tx, true))
 }
 
 // ------------------------------------------------------------------ task
 
-fn run(key: String, title: String, pages: Vec<String>, base_url: String, cancel: Cancel, tx: Sender<crate::app::Msg>) {
+fn run(
+    key: String,
+    title: String,
+    pages: Vec<String>,
+    base_url: String,
+    cancel: Cancel,
+    tx: Sender<crate::app::Msg>,
+    refresh: bool,
+) {
     let Some(dir) = download_dir(&key) else { return };
     if let Err(e) = std::fs::create_dir_all(&dir) {
         let _ = tx.send(crate::app::Msg::DownloadFailed(key, title, e.to_string()));
@@ -182,7 +203,15 @@ fn run(key: String, title: String, pages: Vec<String>, base_url: String, cancel:
 
     let total = pages.len();
     let mut done = 0;
-    let mut any_failed = false;
+    let mut failed = 0;
+    let progress = |done: usize| {
+        if let Ok(mut map) = PROGRESS.lock() {
+            map.insert(key.clone(), (done, total));
+        }
+        if !refresh {
+            let _ = tx.send(crate::app::Msg::DownloadProgress(key.clone(), title.clone(), done, total));
+        }
+    };
 
     for page in &pages {
         if cancel.is_cancelled() {
@@ -193,12 +222,10 @@ fn run(key: String, title: String, pages: Vec<String>, base_url: String, cancel:
 
         // If the page is already there (from a previous partial download or
         // a currently-running refresh), count it and move on.
-        if page_path.exists() {
+        // (A refresh fetches it again.)
+        if page_path.exists() && !refresh {
             done += 1;
-            if let Ok(mut map) = PROGRESS.lock() {
-                map.insert(key.clone(), (done, total));
-            }
-            let _ = tx.send(crate::app::Msg::DownloadProgress(key.clone(), title.clone(), done, total));
+            progress(done);
             continue;
         }
 
@@ -217,33 +244,41 @@ fn run(key: String, title: String, pages: Vec<String>, base_url: String, cancel:
                 if cancel.is_cancelled() {
                     return;
                 }
-                let _ = std::fs::write(&page_path, data);
-                done += 1;
+                // Write next to it and rename, so the old copy serves
+                // until the new one is whole
+                let tmp = page_path.with_extension("part");
+                if std::fs::write(&tmp, data).and_then(|_| std::fs::rename(&tmp, &page_path)).is_ok() {
+                    done += 1;
+                } else {
+                    let _ = std::fs::remove_file(&tmp);
+                    failed += 1;
+                }
             }
             Err(_) if cancel.is_cancelled() => return,
-            Err(_) => {
-                any_failed = true;
-                // Skip; this page will be retried on the next :download
-            }
+            Err(_) => failed += 1, // the next :download tries it again
         }
-
-        if let Ok(mut map) = PROGRESS.lock() {
-            map.insert(key.clone(), (done, total));
-        }
-        let _ = tx.send(crate::app::Msg::DownloadProgress(key.clone(), title.clone(), done, total));
+        progress(done);
     }
 
     if cancel.is_cancelled() {
         return;
     }
-
-    if !any_failed {
-        // All pages fetched: write the manifest
-        let _ = std::fs::write(dir.join(MANIFEST), b"");
-        let _ = tx.send(crate::app::Msg::DownloadDone(key, title));
+    if let Ok(mut map) = PROGRESS.lock() {
+        map.remove(&key);
     }
-    // If some pages failed: leave PROGRESS so status() shows partial state;
-    // next :download will retry the missing pages.
+    if failed == 0 {
+        // Every page is there: the manifest says so, and when
+        let _ = std::fs::write(dir.join(MANIFEST), b"");
+    }
+    let msg = if refresh {
+        crate::app::Msg::DownloadRefreshed(key)
+    } else if failed == 0 {
+        crate::app::Msg::DownloadDone(key, title)
+    } else {
+        let why = format!("{failed} of {total} pages didn't come; :download tries them again");
+        crate::app::Msg::DownloadFailed(key, title, why)
+    };
+    let _ = tx.send(msg);
 }
 
 // ------------------------------------------------------------------ images
@@ -626,5 +661,54 @@ mod tests {
         assert_eq!(normalize_path("a/b/c"), Some("a/b/c".into()));
         assert_eq!(normalize_path("../escape"), None);
         assert_eq!(normalize_path(""), None);
+    }
+
+    #[test]
+    fn a_refresh_fetches_the_pages_again() {
+        let (url, _) = serve_pages(vec![("index.html", b"<html><body>Old</body></html>")]);
+        let key = url.clone();
+        let dir = download_dir(&key).unwrap();
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("index.html"), b"stale").unwrap();
+        std::fs::write(dir.join(MANIFEST), b"").unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let handle = refresh(key.clone(), "T".into(), vec!["index.html".into()], url.clone(), tx);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let mut refreshed = false;
+        while !refreshed && std::time::Instant::now() < deadline {
+            match rx.recv_timeout(std::time::Duration::from_millis(50)) {
+                Ok(crate::app::Msg::DownloadRefreshed(k)) if k == key => refreshed = true,
+                Ok(crate::app::Msg::DownloadProgress(..)) => panic!("a refresh is quiet"),
+                _ => {}
+            }
+        }
+        drop(handle);
+        assert!(refreshed);
+        assert_eq!(std::fs::read(dir.join("index.html")).unwrap(), b"<html><body>Old</body></html>");
+        assert!(!dir.join("index.part").exists());
+        let _ = remove(&key);
+    }
+
+    #[test]
+    fn a_download_with_a_missing_page_ends_with_a_message() {
+        let (url, _) = serve_pages(vec![("index.html", b"<html><body>Hello</body></html>")]);
+        let key = url.clone();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let pages = vec!["index.html".to_string(), "gone.html".to_string()];
+        let handle = start(key.clone(), "T".into(), pages, url.clone(), tx);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let mut why = None;
+        while why.is_none() && std::time::Instant::now() < deadline {
+            if let Ok(crate::app::Msg::DownloadFailed(k, _, e)) = rx.recv_timeout(std::time::Duration::from_millis(50))
+            {
+                if k == key {
+                    why = Some(e);
+                }
+            }
+        }
+        drop(handle);
+        assert_eq!(why.as_deref(), Some("1 of 2 pages didn't come; :download tries them again"));
+        assert!(status(&key).is_none(), "no longer in progress");
+        let _ = remove(&key);
     }
 }

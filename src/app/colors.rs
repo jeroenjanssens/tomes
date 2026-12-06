@@ -325,6 +325,7 @@ impl App {
             ("subscribe URL", "Add a feed to your library.toml", true),
             ("subscribe", "Subscribe to the feed on the page you're reading", false),
             ("refresh", "Fetch the book (a feed or a web book) again now", false),
+            ("download", "Keep the whole book on this computer, to read offline", false),
             ("save", "Save the current page as Markdown (save FILE to name it)", false),
             ("settings", "Save the style settings you changed in config.toml", false),
             ("reload", "Read the configuration again", false),

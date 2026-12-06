@@ -135,7 +135,10 @@ impl App {
             }
             Msg::DownloadFailed(key, title, err) => {
                 self.download_handles.remove(&key);
-                self.toast(format!("Download of {title} failed: {err}"));
+                self.toast(format!("Downloading {title}: {err}"));
+            }
+            Msg::DownloadRefreshed(key) => {
+                self.download_handles.remove(&key);
             }
             Msg::FeedRefreshed(url) => {
                 // Update the unread count for this feed in the library

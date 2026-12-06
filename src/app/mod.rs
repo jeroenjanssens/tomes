@@ -59,6 +59,8 @@ pub enum Msg {
     DownloadDone(String, String),
     /// A book download failed: (key, title, error)
     DownloadFailed(String, String, String),
+    /// A downloaded book was fetched again in the background (key)
+    DownloadRefreshed(String),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
