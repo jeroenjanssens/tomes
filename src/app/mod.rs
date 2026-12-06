@@ -280,6 +280,8 @@ pub enum OutlineKind {
     Code,
     Callout,
     Equation,
+    /// An autodoc function/class/method signature
+    Function,
 }
 
 impl OutlineKind {
@@ -293,6 +295,7 @@ impl OutlineKind {
             OutlineKind::Code => "code",
             OutlineKind::Callout => "callouts",
             OutlineKind::Equation => "equations",
+            OutlineKind::Function => "functions",
         }
     }
 }
@@ -362,6 +365,9 @@ impl SidebarItem {
             }
             OutlineKind::Equation => {
                 format!("eq:{}:{}", self.href.as_deref().unwrap_or(""), self.heading_line.unwrap_or(0))
+            }
+            OutlineKind::Function => {
+                format!("fn:{}:{}", self.href.as_deref().unwrap_or(""), self.heading_line.unwrap_or(0))
             }
             _ => {
                 if let Some(anchor) = &self.anchor {

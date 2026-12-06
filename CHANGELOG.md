@@ -39,14 +39,27 @@ Formats:
 
 Outline kinds and icons:
 
+- **Functions and classes in the outline** (`OutlineKind::Function`, icon `ƒ`):
+  Sphinx autodoc pages (pandas, NumPy, FastAPI, …) now show each function,
+  class, and method as a named outline entry under the heading it's in.
+  The entry is labelled with the short name: `run`, `Fixture`,
+  `Fixture.execute`. Clicking or pressing Enter jumps to the definition.
+  - Enabled by default (`"functions"` in `[outline] show`). Only appears on
+    pages that actually have autodoc entries, so other books are unaffected.
+  - Styled via `[style.sidebar.icon_function]` (default: `ƒ`, dimmed).
+  - pkgdown R reference pages are skipped: each function there is its own page,
+    not an autodoc block, so there is nothing to extract.
+- **Search scope `ƒ:` (Functions)**: search function names across all parsed
+  pages of the current book. Type `ƒ:merge` to find `DataFrame.merge` and
+  similar. Cycled through last in the scope ring (after the web scopes).
 - **Figures, tables, code blocks, callouts, and equations in the outline**: the
   outline can now show entries for block elements on the current page, each under
   the heading it's in. Labels come from captions, the first line of code, callout
   titles, or equation tags.
-- **`[outline] show`**: controls which kinds appear. Default is `["headings",
-  "comments"]`, the same as before. Add `"figures"`, `"tables"`, `"code"`,
-  `"callouts"`, or `"equations"` to include those.
-- **Icons** (`▣ ▦ ❮ ⓘ ∑ ✎`) before block entries, styled via
+- **`[outline] show`**: controls which kinds appear. Default is now
+  `["headings", "comments", "functions"]`. Add `"figures"`, `"tables"`,
+  `"code"`, `"callouts"`, or `"equations"` to include those.
+- **Icons** (`▣ ▦ ❮ ⓘ ∑ ✎ ƒ`) before block entries, styled via
   `[style.sidebar.icon_figure]` etc. Set `icons = false` under `[outline]` to
   turn them off.
 - **Chips row** at the top of the outline (below the title) shows which block

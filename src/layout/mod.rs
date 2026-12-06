@@ -104,6 +104,12 @@ pub enum TargetKind {
         tex: String,
         src: Option<String>,
     },
+    /// An autodoc function/class/method signature (Sphinx `dl.py.*`).
+    /// `name` is the display label: the id minus the leading module name
+    /// (e.g. `fixture.Fixture.execute` → `Fixture.execute`).
+    Function {
+        name: String,
+    },
 }
 
 #[derive(Clone, Debug)]
@@ -257,6 +263,20 @@ struct Builder<'a> {
     cur_target: Option<usize>,
     /// The page's TeX macros, for its math
     macros: &'a str,
+    /// Set by `Block::Anchor(id)` when the anchor precedes an autodoc
+    /// signature code block; taken and cleared at the start of every
+    /// subsequent `block()` call.
+    last_autodoc_anchor: Option<String>,
+}
+
+/// Display name for an autodoc id: drop the leading lowercase module
+/// segment(s), keep from the first uppercase component onwards.
+/// `fixture.Fixture.execute` → `Fixture.execute`, `fixture.run` → `run`.
+pub(crate) fn short_autodoc_name(id: &str) -> String {
+    let parts: Vec<&str> = id.split('.').collect();
+    let start =
+        parts.iter().position(|p| p.chars().next().is_some_and(|c| c.is_uppercase())).unwrap_or(parts.len() - 1);
+    parts[start..].join(".")
 }
 
 pub fn layout(page: &Page, opts: &Options) -> Layout {
@@ -268,6 +288,7 @@ pub fn layout(page: &Page, opts: &Options) -> Layout {
         cur_unit: 0,
         cur_target: None,
         macros: &page.macros,
+        last_autodoc_anchor: None,
     };
     let mut ctx = Ctx { first: None, rest: Vec::new(), width: opts.width, text_role: Role::Text, list_depth: 0 };
     b.blank(&ctx);
@@ -453,6 +474,9 @@ impl<'a> Builder<'a> {
             let b = &blocks[i];
             if let Block::Anchor(id) = b {
                 self.pending_anchors.push(id.clone());
+                // Also track as a potential autodoc anchor: a python Code block
+                // that immediately follows picks this up as a Function target.
+                self.last_autodoc_anchor = Some(id.clone());
                 i += 1;
                 continue;
             }
@@ -547,8 +571,14 @@ impl<'a> Builder<'a> {
     fn block(&mut self, b: &Block, ctx: &mut Ctx, folded: bool) {
         self.cur_unit = self.next_seq();
         let unit = self.cur_unit;
+        // Take any pending autodoc anchor.  It was set by the previous
+        // Block::Anchor and is consumed here; for Code blocks it may
+        // become a Function target; for all others it is simply dropped.
+        let pending_anchor = self.last_autodoc_anchor.take();
         match b {
-            Block::Anchor(_) => {}
+            Block::Anchor(id) => {
+                self.last_autodoc_anchor = Some(id.clone());
+            }
             Block::Heading { level, number, runs, id } => {
                 let level = *level;
                 let hp = self.props(Element::heading(level));
@@ -808,7 +838,18 @@ impl<'a> Builder<'a> {
                 let n_hidden = hidden.iter().filter(|h| **h).count();
                 let shown = n_hidden == 0 || self.opts.toggled.contains(&unit);
                 let start = self.out.lines.len();
-                let t = self.add_target(TargetKind::Code { text, foldable: n_hidden > 0 }, start);
+                // A python code block immediately preceded by Block::Anchor is an
+                // autodoc function/class/method signature → emit a Function target.
+                let target_kind = if lang.as_deref() == Some("python") {
+                    if let Some(id) = pending_anchor {
+                        TargetKind::Function { name: short_autodoc_name(&id) }
+                    } else {
+                        TargetKind::Code { text, foldable: n_hidden > 0 }
+                    }
+                } else {
+                    TargetKind::Code { text, foldable: n_hidden > 0 }
+                };
+                let t = self.add_target(target_kind, start);
                 self.cur_target = Some(t);
                 let fill = LineOpts { fill: Some(Role::CodeBg), nowrap: true, ..Default::default() };
                 let top = self.emit(ctx, Vec::new(), LineOpts { edge: Some(Edge::Top), ..fill });

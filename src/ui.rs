@@ -962,6 +962,7 @@ impl App {
                             | OutlineKind::Code
                             | OutlineKind::Callout
                             | OutlineKind::Equation
+                            | OutlineKind::Function
                     )
                     && !ks.contains(&it.kind)
                 {
@@ -977,6 +978,7 @@ impl App {
             let chips_y = s.y + 1;
             let show = &self.config.outline.show;
             let chip_defs: &[(OutlineKind, &str, Element, &str)] = &[
+                (OutlineKind::Function, "ƒ", Element::SidebarIconFunction, "functions"),
                 (OutlineKind::Figure, "▣", Element::SidebarIconFigure, "figures"),
                 (OutlineKind::Table, "▦", Element::SidebarIconTable, "tables"),
                 (OutlineKind::Code, "❮", Element::SidebarIconCode, "code"),
@@ -1115,6 +1117,7 @@ impl App {
                         | OutlineKind::Callout
                         | OutlineKind::Equation
                         | OutlineKind::Comment
+                        | OutlineKind::Function
                 );
             let icon_reserve = if has_icon { 1 } else { 0 };
             let room =
@@ -1213,6 +1216,7 @@ impl App {
                                                              // Icon for block entry kinds (figure, table, code, callout, equation, comment)
             let icon_w = if self.config.outline.icons && line.first {
                 let icon_opt: Option<(Element, &str)> = match it.kind {
+                    OutlineKind::Function => Some((Element::SidebarIconFunction, "ƒ")),
                     OutlineKind::Figure => Some((Element::SidebarIconFigure, "▣")),
                     OutlineKind::Table => Some((Element::SidebarIconTable, "▦")),
                     OutlineKind::Code => Some((Element::SidebarIconCode, "❮")),
@@ -1788,6 +1792,13 @@ impl App {
                         }
                     }
                     Scope::Section | Scope::Page => {
+                        if p.input.trim().is_empty() {
+                            "type to search ".to_string()
+                        } else {
+                            format!("{} results ", visible.len())
+                        }
+                    }
+                    Scope::Function => {
                         if p.input.trim().is_empty() {
                             "type to search ".to_string()
                         } else {

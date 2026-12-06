@@ -181,6 +181,7 @@ elements! {
     SidebarIconCallout => "sidebar.icon_callout", Some(E::Sidebar), Outline, "Icon for a callout in the outline (ⓘ)";
     SidebarIconEquation => "sidebar.icon_equation", Some(E::Sidebar), Outline, "Icon for an equation in the outline (∑)";
     SidebarIconComment => "sidebar.icon_comment", Some(E::Sidebar), Outline, "Icon for a comment thread in the outline (✎)";
+    SidebarIconFunction => "sidebar.icon_function", Some(E::Sidebar), Outline, "Icon for a function definition in the outline (ƒ)";
 
     Unfocused => "unfocused", None, Around, "Lines outside the focus (focus = \"paragraph\" / \"sentence\" / \"line\")";
     CursorLine => "cursor_line", None, Around, "The line with the cursor";
@@ -715,6 +716,7 @@ pub const PROPERTIES: &[Property] = &[
             E::SidebarIconCallout,
             E::SidebarIconEquation,
             E::SidebarIconComment,
+            E::SidebarIconFunction,
             E::FigurePlaceholder,
             E::CodeBlockHidden,
         ]),

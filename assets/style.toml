@@ -362,6 +362,10 @@ dim = true
 mark = "✎"
 dim = true
 
+[style.sidebar.icon_function]
+mark = "ƒ"
+dim = true
+
 # ── Around the text ─────────────────────────────────────────────────────
 
 [style.unfocused]

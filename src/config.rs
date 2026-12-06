@@ -440,7 +440,7 @@ pub struct FeedsConfig {
 #[serde(default, deny_unknown_fields)]
 pub struct OutlineConfig {
     /// Which entry kinds to show: "headings", "comments", "figures",
-    /// "tables", "code", "callouts", "equations"
+    /// "tables", "code", "callouts", "equations", "functions"
     pub show: Vec<String>,
     /// Show an icon before non-heading entries
     pub icons: bool,
@@ -448,7 +448,7 @@ pub struct OutlineConfig {
 
 impl Default for OutlineConfig {
     fn default() -> Self {
-        OutlineConfig { show: vec!["headings".into(), "comments".into()], icons: true }
+        OutlineConfig { show: vec!["headings".into(), "comments".into(), "functions".into()], icons: true }
     }
 }
 

@@ -3414,11 +3414,7 @@ fn pydata_sphinx_outline() {
     let root_ch = chapters(&root_html, "index.html");
     assert_eq!(
         root_ch,
-        [
-            ("guide/index.html".into(), 0),
-            ("api/index.html".into(), 0),
-            ("release.html".into(), 0),
-        ],
+        [("guide/index.html".into(), 0), ("api/index.html".into(), 0), ("release.html".into(), 0),],
         "pydata root: expected navbar items at depth 0"
     );
 
@@ -3429,13 +3425,53 @@ fn pydata_sphinx_outline() {
         sec_ch,
         [
             ("guide/index.html".into(), 0),
-            ("api/index.html".into(), 0),  // active navbar item
-            ("api/io.html".into(), 1),     // section toctree at depth 1
+            ("api/index.html".into(), 0), // active navbar item
+            ("api/io.html".into(), 1),    // section toctree at depth 1
             ("api/general.html".into(), 1),
             ("api/concat.html".into(), 2), // sub-entry
             ("release.html".into(), 0),
         ],
         "pydata section: navbar + toctree nested under active"
+    );
+}
+
+#[test]
+fn sphinx_api_function_outline_entries() {
+    // OutlineKind::Function entries appear on the sphinx api.html fixture
+    // in the order: run, Fixture, Fixture.execute.
+    use crate::app::OutlineKind;
+    let mut app = reader("tests/fixtures/sphinx/html", "api.html", 120);
+    app.config.outline.show = vec!["headings".into(), "functions".into()];
+    app.build_sidebar();
+    let items = &app.outline.items;
+    let fn_items: Vec<&str> =
+        items.iter().filter(|it| it.kind == OutlineKind::Function).map(|it| it.label.as_str()).collect();
+    assert_eq!(fn_items, ["run", "Fixture", "Fixture.execute"], "function entries in api.html: {fn_items:?}");
+}
+
+#[test]
+fn sphinx_function_scope_finds_run() {
+    // Scope::Function (ƒ:) searches across parsed pages for autodoc entries.
+    use crate::app::search_picker::Scope;
+    let mut app = reader("tests/fixtures/sphinx/html", "api.html", 120);
+    app.open_search(Scope::Function);
+    // Empty query: all functions
+    app.update_search();
+    let crate::app::Mode::Picker(p) = &app.mode else { panic!("not in search mode") };
+    let all_icons: Vec<&str> = p.items.iter().map(|it| it.icon.as_str()).collect();
+    assert!(all_icons.iter().all(|&i| i == "ƒ"), "all function scope items have ƒ icon");
+    assert!(!p.items.is_empty(), "function scope: no items for empty query");
+    // Filtered query: "run" matches run() signature
+    drop(all_icons);
+    if let crate::app::Mode::Picker(p) = &mut app.mode {
+        p.input = "run".into();
+    }
+    app.update_search();
+    let crate::app::Mode::Picker(p) = &app.mode else { panic!("not in search mode") };
+    assert!(
+        p.items.iter().any(|it| it.icon == "ƒ" && it.text.contains("run")),
+        "function scope 'run' query: not found in {:?}",
+        p.items.iter().map(|it| &it.text).collect::<Vec<_>>()
     );
 }
 

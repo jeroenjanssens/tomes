@@ -170,13 +170,7 @@ impl Format for Sphinx {
         // is consistent regardless of where the book was opened from.
         let pydata_nav: Vec<(String, String, bool)> = doc
             .select(&sel("ul.bd-navbar-elements a.nav-link.nav-internal"))
-            .map(|a| {
-                (
-                    a.value().attr("href").unwrap_or("").to_string(),
-                    text_of(*a),
-                    has_class(a.value(), "active"),
-                )
-            })
+            .map(|a| (a.value().attr("href").unwrap_or("").to_string(), text_of(*a), has_class(a.value(), "active")))
             .collect();
         if !pydata_nav.is_empty() {
             for (link, text, is_active) in &pydata_nav {

@@ -667,6 +667,7 @@ fn outline_entry_from_target(target: &crate::layout::BlockTarget) -> Option<(Out
             Some((OutlineKind::Callout, if title.is_empty() { "Callout".to_string() } else { title.clone() }))
         }
         TargetKind::Math { tex, .. } => Some((OutlineKind::Equation, outline_eq_label(tex))),
+        TargetKind::Function { name } => Some((OutlineKind::Function, name.clone())),
         TargetKind::Heading | TargetKind::Term { .. } => None,
     }
 }

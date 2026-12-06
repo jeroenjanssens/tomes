@@ -22,6 +22,8 @@ pub enum Scope {
     Page,
     Book,
     Library,
+    /// Function/class/method definitions in the current book's parsed pages
+    Function,
     /// Wikipedia full-text search
     Wikipedia,
     /// arXiv paper search
@@ -54,6 +56,8 @@ impl Scope {
         if enabled(Service::Gutenberg) || enabled(Service::StandardEbooks) {
             scopes.push(Scope::Ebooks);
         }
+        // Function scope: near, but specialized — cycled through last before wrapping
+        scopes.push(Scope::Function);
         scopes
     }
 
@@ -68,6 +72,7 @@ impl Scope {
             Scope::Page => "Page",
             Scope::Book => "Book",
             Scope::Library => "Library",
+            Scope::Function => "Functions",
             Scope::Wikipedia => "Wikipedia",
             Scope::Arxiv => "arXiv",
             Scope::Devdocs => "DevDocs",
@@ -83,6 +88,7 @@ impl Scope {
             Scope::Page => "p:",
             Scope::Book => "b:",
             Scope::Library => "l:",
+            Scope::Function => "ƒ:",
             Scope::Wikipedia => "w:",
             Scope::Arxiv => "a:",
             Scope::Devdocs => "d:",
@@ -98,6 +104,7 @@ impl Scope {
             "p:" => Some(Scope::Page),
             "b:" => Some(Scope::Book),
             "l:" => Some(Scope::Library),
+            "ƒ:" => Some(Scope::Function),
             "w:" => Some(Scope::Wikipedia),
             "a:" => Some(Scope::Arxiv),
             "d:" => Some(Scope::Devdocs),
@@ -115,6 +122,7 @@ impl Scope {
             "page" | "p" => Some(Scope::Page),
             "book" | "b" => Some(Scope::Book),
             "library" | "lib" | "l" => Some(Scope::Library),
+            "functions" | "function" | "fn" => Some(Scope::Function),
             "wikipedia" | "wiki" | "w" => Some(Scope::Wikipedia),
             "arxiv" | "a" => Some(Scope::Arxiv),
             "devdocs" | "docs" | "d" => Some(Scope::Devdocs),
@@ -314,6 +322,7 @@ impl App {
                 Scope::Page => self.search_page(&query),
                 Scope::Book => self.search_book(&query),
                 Scope::Library => self.search_library(&query),
+                Scope::Function => self.search_functions(&query),
                 _ => Vec::new(),
             };
             if let Mode::Picker(p) = &mut self.mode {
@@ -409,6 +418,42 @@ impl App {
             .collect()
     }
 
+    /// Function scope: autodoc function/class/method names across all parsed pages.
+    /// Finds Block::Anchor(id) immediately followed by Block::Code { lang: Some("python") }.
+    fn search_functions(&self, query: &str) -> Vec<PickItem> {
+        use crate::model::Block;
+        let query_lc = query.to_lowercase();
+        let mut items = Vec::new();
+        for href in &self.book.order {
+            let Some(page) = self.book.parsed.get(href) else { continue };
+            let detail = self.book.label(href);
+            let mut prev_anchor: Option<String> = None;
+            for block in &page.blocks {
+                match block {
+                    Block::Anchor(id) => prev_anchor = Some(id.clone()),
+                    Block::Code { lang: Some(l), lines, .. } if l == "python" => {
+                        if let Some(id) = prev_anchor.take() {
+                            let name = crate::layout::short_autodoc_name(&id);
+                            if query.is_empty() || name.to_lowercase().contains(&query_lc) {
+                                let sig = crate::model::runs_text(lines.first().unwrap_or(&vec![]));
+                                items.push(PickItem {
+                                    icon: "ƒ".into(),
+                                    text: sig,
+                                    detail: detail.clone(),
+                                    action: PickAction::Entry(href.clone(), Some(id)),
+                                });
+                            }
+                        }
+                    }
+                    _ => {
+                        prev_anchor = None;
+                    }
+                }
+            }
+        }
+        items
+    }
+
     /// Library scope: every book in `lib_index` (the existing `Space /`
     /// behaviour).
     fn search_library(&self, query: &str) -> Vec<PickItem> {
@@ -486,6 +531,7 @@ pub fn search_title(scope: Scope, hn_sort: crate::scopes::hn::HnSort) -> String 
         Scope::Devdocs => " DevDocs entries · Enter opens the doc ".into(),
         Scope::HackerNews => format!(" Hacker News · {} · Ctrl-s switches · Enter opens the story ", hn_sort.label()),
         Scope::Ebooks => " Project Gutenberg & Standard Ebooks · Enter opens the book ".into(),
+        Scope::Function => " Functions and classes (ƒ:name) · Enter jumps to definition ".into(),
     }
 }
 
