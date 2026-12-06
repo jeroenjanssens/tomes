@@ -3,7 +3,8 @@
 tomes works without configuration. To change its defaults, write them to `~/.config/tomes/config.toml`; `tomes config --init` writes an example with every setting, and `tomes config --check` says what's wrong with your configuration, if anything. How the text looks (`[style]`) is on [Styling](styling.md).
 
 ``` toml
-start = "last"              # without a book: the one you read last, or "library"
+start = "last"              # without a book: "last", "library", or "welcome"
+tabs = "auto"               # tab bar: "auto" (≥ 24 lines), "always", or "never"
 colors = "book"             # "terminal": yours; "scheme": a color scheme
 dark_scheme = "nord"        # the schemes for dark and light (tomes schemes)
 light_scheme = "github-light"
@@ -23,10 +24,27 @@ send = "auto"               # where s sends commands: tmux, terminal, clipboard
 terminal_position = "auto"  # bottom or right
 shell = "/bin/zsh"          # for the terminal in the reader
 scrolloff = 4
+sticky = true               # breadcrumb of the current heading at the top of the text column (false to hide)
+cursor = "line"             # "line", "block", "sentence", "text", "margin", or "none" (Space u c cycles)
+focus = "none"              # dim everything outside the cursor's block: "none", "paragraph", "sentence", or "line"
 smooth_scroll = false
 keys_preset = "vim"         # or "less"
+cache_size = "500 MB"       # maximum cache size; oldest files go first ("0": no cap)
 library_url = "https://tomes.jeroenjanssens.com/library.toml"  # the list of books ("": don't fetch it)
 cover_width = 20            # covers in the library's grid, in columns
+
+[zen]
+# enabled = true            # start in Zen mode on every launch
+cursor = "none"             # cursor look in Zen (default: "none")
+focus  = "paragraph"        # focus in Zen (default: "paragraph")
+# tabs = false              # keep these visible in Zen (all off by default)
+# status = false
+# outline = false
+# scrollbar = false
+
+[outline]
+show = ["headings", "comments", "functions"]  # add "figures", "tables", "code", "callouts", "equations"
+icons = true
 
 [keys]
 next-chapter = ["ctrl-n", "g t"]
@@ -50,6 +68,15 @@ A key is a character (`j`, `G`, `?`) or a name (`enter`, `tab`, `space`, `up`, `
 `tomes keys` lists every action with its keys, as they are after your `[keys]`. `tomes config --check` also says when a key of yours keeps others from working (`g` alone would make `gg` impossible), and when an action lost all its keys to other actions.
 
 `[keys]` written the way 0.2.0 had it, a key and its action (`"ctrl-n" = "next-chapter"`), still works and adds that key; `tomes config --check` shows how to write it the new way.
+
+## Which-key hints
+
+After pressing a prefix key (`Space`, `g`, `z`, …), tomes waits a moment and then shows a panel listing the keys that can follow. Two settings control this:
+
+``` toml
+which_key = true        # set to false to turn off the panel
+which_key_delay = 300   # milliseconds to wait before the panel opens
+```
 
 ## Search scope
 
@@ -98,6 +125,33 @@ What you switch in the reader (the mouse, the outline, light or dark, code block
 | `:settings` | Write the style settings you changed to `config.toml` |
 | `:fold`, `:unfold`, `:bookmarks`, `:web`, `:q` | And more |
 
+## Zen mode
+
+`Space z` toggles Zen mode. The `[zen]` section controls what stays visible and the cursor and focus to use inside Zen. See [Zen mode](zen.md).
+
+``` toml
+[zen]
+enabled = true       # start in Zen mode on every launch (default: false)
+cursor = "none"      # cursor look in Zen (default: "none")
+focus  = "paragraph" # focus in Zen (default: "paragraph")
+tabs      = false    # keep the tab bar visible in Zen (default: false)
+status    = false    # keep the status line visible (default: false)
+outline   = false    # keep the outline visible (default: false)
+scrollbar = false    # keep the scrollbar visible (default: false)
+sticky    = true     # keep sticky headings in Zen (default: true)
+```
+
+## The outline's kinds
+
+`[outline] show` lists which kinds of entries appear in the outline. See [Kinds and icons](navigating.md#kinds-and-icons).
+
+``` toml
+[outline]
+show = ["headings", "comments", "functions"]  # default
+# add "figures", "tables", "code", "callouts", "equations"
+icons = true    # show icons before block entries (default: true)
+```
+
 ## What tomes remembers
 
 `~/.local/state/tomes/state.json` keeps, for every book, where you were, your marks and bookmarks, the chapters you've read, and how far you are; and your choices (colors, light or dark, the color schemes, the style preset, the mouse, the outline, and the library as a list or a grid). Your settings in `config.toml` win over these when tomes starts. `tomes config` shows where both files are. `TOMES_HOME` puts them, and the cache, in another directory.
@@ -141,14 +195,21 @@ What off means: a source that's off isn't offered anywhere and tomes doesn't con
 A book from the web is downloaded once and kept in your cache folder (`~/Library/Caches/tomes` on macOS, `~/.cache/tomes` on Linux). For a week after that, tomes reads it from there: it opens at once, and also without the internet. After a week, tomes checks the web again, and uses the cache when it can't reach it.
 
 - `cache_days = 30` in the configuration changes the week; `cache_days = 0` always checks the web.
+- `cache_size = "500 MB"` sets the maximum size of the cache; when the cache is over it, the oldest files go first at start-up. Use `"1 GB"`, `"200 MB"`, or a number of bytes; `"0"` removes the cap.
 - `:refresh` in the reader, or `--refresh` on the command line, downloads the book again now.
-- `tomes cache` lists the cached books with their size and when they were downloaded; `tomes cache --clear` removes them.
+- `tomes cache` shows the cache size, the downloads size, and the biggest entries in each; `tomes cache --clear` removes the cache.
+
+## Downloads
+
+API docs (from DevDocs), EPUBs from catalogs, and feed archives are downloads you chose to keep. They go in your data folder (`~/Library/Application Support/tomes` on macOS, `~/.local/share/tomes` on Linux), not the cache. The OS won't clear them when the disk is full. `tomes cache --clear` leaves them alone.
+
+**Saving a web book for offline use**: type `:download` in the reader to fetch every page of the current web book and its images into the data directory. The status line shows progress: "Downloading R for Data Science · 12 of 38 pages". When it finishes, the book opens from the data directory; no network connection is needed. If pages were missed on a previous run, `:download` fetches only those. When you open a book whose download is older than `cache_days`, tomes refreshes it in the background.
 
 ## Environment variables
 
 | Variable | What |
 |----|----|
-| `TOMES_HOME` | Directory for the configuration and the state |
+| `TOMES_HOME` | Directory for the configuration, state, cache, and downloads |
 | `TOMES_NO_QUERY=1` | Ask the terminal nothing at startup (for terminals that don't answer) |
 | `TOMES_TIMING=1` | Print how long the first frame took, and when the book was open |
 | `NO_COLOR` | `cat` prints without colors |

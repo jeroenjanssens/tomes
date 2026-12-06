@@ -183,7 +183,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
     <a class="nav-link" href="https://github.com/jeroenjanssens/tomes"> 
-<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/jeroenjanssens/tomes" data-issues-url="https://github.com/jeroenjanssens/tomes/issues" data-requests-url="https://github.com/jeroenjanssens/tomes/pulls" data-releases-url="https://github.com/jeroenjanssens/tomes/releases" data-fork-url="https://github.com/jeroenjanssens/tomes/fork" data-public-api="https://api.github.com/repos/jeroenjanssens/tomes" data-stars="3" data-forks="0"></span></span></a>
+<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/jeroenjanssens/tomes" data-issues-url="https://github.com/jeroenjanssens/tomes/issues" data-requests-url="https://github.com/jeroenjanssens/tomes/pulls" data-releases-url="https://github.com/jeroenjanssens/tomes/releases" data-fork-url="https://github.com/jeroenjanssens/tomes/fork" data-public-api="https://api.github.com/repos/jeroenjanssens/tomes" data-stars="4" data-forks="0"></span></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -203,6 +203,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul class="collapse">
   <li><a href="#how-the-code-is-laid-out" id="toc-how-the-code-is-laid-out" class="nav-link active" data-scroll-target="#how-the-code-is-laid-out">How the code is laid out</a></li>
+  <li><a href="#end-to-end-tests" id="toc-end-to-end-tests" class="nav-link" data-scroll-target="#end-to-end-tests">End-to-end tests</a></li>
   <li><a href="#the-website" id="toc-the-website" class="nav-link" data-scroll-target="#the-website">The website</a></li>
   <li><a href="#releases" id="toc-releases" class="nav-link" data-scroll-target="#releases">Releases</a></li>
   <li><a href="#adding-a-book" id="toc-adding-a-book" class="nav-link" data-scroll-target="#adding-a-book">Adding a book</a>
@@ -309,7 +310,66 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uvx</span> maturin build <span class="at">--release</span>          <span class="co"># a wheel in target/wheels</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">scripts/snapshot.sh</span> /tmp/before      <span class="co"># every fixture page, to compare before and after a change</span></span></code></pre></div>
 <p><code>TOMES_NO_QUERY=1</code> makes tomes ask the terminal nothing at startup (for terminals that don’t answer); <code>TOMES_TIMING=1</code> prints how long the first frame took, and when the book was open; <code>TOMES_HOME</code> keeps the configuration, state, and cache in one directory.</p>
-<p>The reader starts at once: it opens the book on a thread, with a popup that says what’s loading. Keep it that way: nothing slow (downloading, running a program, reading a whole book) before the first frame. <code>tests/startup.rs</code> checks this, in a terminal of its own: the first frame comes while the book’s web server hasn’t answered yet, and in less than 500 ms (in a debug build).</p>
+<p>The reader starts at once: it opens the book on a thread, with a popup that says what’s loading. Keep it that way: nothing slow (downloading, running a program, reading a whole book) before the first frame.</p>
+</section>
+<section id="end-to-end-tests" class="level1">
+<h1>End-to-end tests</h1>
+<p><code>tests/e2e/</code> starts the binary in a pty, sends key presses, and checks what appears on the screen. Each module covers one flow:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>opening</code></td>
+<td>First frame, ESC while loading, error messages, start-up modes</td>
+</tr>
+<tr class="even">
+<td><code>navigation</code></td>
+<td>Back and Forward between books and through the library</td>
+</tr>
+<tr class="odd">
+<td><code>outline</code></td>
+<td>Sidebar: open, <code>j</code>/<code>k</code>, Enter, <code>/</code> filter</td>
+</tr>
+<tr class="even">
+<td><code>search</code></td>
+<td><code>Ctrl-p</code>, typing, <code>Ctrl-r</code> scope cycling, library scope</td>
+</tr>
+<tr class="odd">
+<td><code>feeds</code></td>
+<td>Feeds tab, “All unread”, <code>gU</code>/<code>gu</code>, <code>:subscribe</code></td>
+</tr>
+<tr class="even">
+<td><code>discussions</code></td>
+<td>HN comment threads: fold, <code>[p</code>/<code>]n</code>, outline</td>
+</tr>
+<tr class="odd">
+<td><code>sources</code></td>
+<td>Sources disabled: tab gone, command message</td>
+</tr>
+<tr class="even">
+<td><code>which_key</code></td>
+<td>Leader key → panel after the delay</td>
+</tr>
+<tr class="odd">
+<td><code>sentinel</code></td>
+<td><code>#[should_panic]</code> tests that verify the harness catches failures</td>
+</tr>
+</tbody>
+</table>
+<p>The harness:</p>
+<ul>
+<li>Each test gets its own <code>TOMES_HOME</code> via <code>TestHome::new</code>. It is deleted when the test drops.</li>
+<li><code>TOMES_NO_QUERY=1</code> suppresses terminal capability queries.</li>
+<li><code>TOMES_TIMING=1</code> lets <code>quit_in_time()</code> check the first-frame time.</li>
+<li><code>FixtureServer</code> serves <code>tests/fixtures/</code> over HTTP. Its “slow” mode holds the response until the test calls <code>release()</code>. Pass <code>TOMES_NO_QUERY=1</code> for tests that must not hit the network.</li>
+<li>Fixed network addresses (HN, Wikipedia) are answered from a pre-written cache in the test’s <code>TOMES_HOME</code>, not from the real network.</li>
+</ul>
+<p><strong>Timing notes.</strong> ESC (<code>\x1b</code>) followed by another key within crossterm’s ~50 ms escape-sequence timeout is parsed as Alt-key, not as a standalone ESC. After pressing ESC, wait at least 200 ms before the next keypress. The pattern used in the tests is <code>r.press(ESC); std::thread::sleep(Duration::from_millis(200));</code>.</p>
 </section>
 <section id="the-website" class="level1">
 <h1>The website</h1>

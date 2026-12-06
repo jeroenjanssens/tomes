@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Quarto, bookdown, Jupyter Book, mdBook, Sphinx, MkDocs, EPUB, Texinfo, and man pages, and how to make a book read well">
+<meta name="description" content="Quarto books and websites, Great Docs, quartodoc, bookdown, Jupyter Book, mdBook, pkgdown, Sphinx, MkDocs, EPUB, Texinfo, and man pages, and how to make a book read well">
 
 <title>Supported formats | tomes</title>
 <meta property="og:type" content="website">
@@ -89,6 +89,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="../site_libs/bootstrap/bootstrap-10d0d65171963c212f85c20aa2d0ef9c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/quarto-contrib/quarto-term-0.8.2/term.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -138,10 +139,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="Supported formats | tomes">
-<meta property="og:description" content="Quarto, bookdown, Jupyter Book, mdBook, Sphinx, MkDocs, EPUB, Texinfo, and man pages, and how to make a book read well">
+<meta property="og:description" content="Quarto books and websites, Great Docs, quartodoc, bookdown, Jupyter Book, mdBook, pkgdown, Sphinx, MkDocs, EPUB, Texinfo, and man pages, and how to make a book read well">
 <meta property="og:site_name" content="tomes">
 <meta name="twitter:title" content="Supported formats | tomes">
-<meta name="twitter:description" content="Quarto, bookdown, Jupyter Book, mdBook, Sphinx, MkDocs, EPUB, Texinfo, and man pages, and how to make a book read well">
+<meta name="twitter:description" content="Quarto books and websites, Great Docs, quartodoc, bookdown, Jupyter Book, mdBook, pkgdown, Sphinx, MkDocs, EPUB, Texinfo, and man pages, and how to make a book read well">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -185,7 +186,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
     <a class="nav-link" href="https://github.com/jeroenjanssens/tomes"> 
-<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/jeroenjanssens/tomes" data-issues-url="https://github.com/jeroenjanssens/tomes/issues" data-requests-url="https://github.com/jeroenjanssens/tomes/pulls" data-releases-url="https://github.com/jeroenjanssens/tomes/releases" data-fork-url="https://github.com/jeroenjanssens/tomes/fork" data-public-api="https://api.github.com/repos/jeroenjanssens/tomes" data-stars="3" data-forks="0"></span></span></a>
+<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/jeroenjanssens/tomes" data-issues-url="https://github.com/jeroenjanssens/tomes/issues" data-requests-url="https://github.com/jeroenjanssens/tomes/pulls" data-releases-url="https://github.com/jeroenjanssens/tomes/releases" data-fork-url="https://github.com/jeroenjanssens/tomes/fork" data-public-api="https://api.github.com/repos/jeroenjanssens/tomes" data-stars="4" data-forks="0"></span></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -265,6 +266,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Styling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/zen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Zen mode and focus</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -355,7 +362,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#sphinx-and-mkdocs" id="toc-sphinx-and-mkdocs" class="nav-link active" data-scroll-target="#sphinx-and-mkdocs">Sphinx and MkDocs</a></li>
+  <li><a href="#quarto-websites" id="toc-quarto-websites" class="nav-link active" data-scroll-target="#quarto-websites">Quarto websites</a></li>
+  <li><a href="#great-docs" id="toc-great-docs" class="nav-link" data-scroll-target="#great-docs">Great Docs</a></li>
+  <li><a href="#pkgdown" id="toc-pkgdown" class="nav-link" data-scroll-target="#pkgdown">pkgdown</a></li>
+  <li><a href="#sphinx-and-mkdocs" id="toc-sphinx-and-mkdocs" class="nav-link" data-scroll-target="#sphinx-and-mkdocs">Sphinx and MkDocs</a>
+  <ul class="collapse">
+  <li><a href="#functions-and-classes-in-the-outline" id="toc-functions-and-classes-in-the-outline" class="nav-link" data-scroll-target="#functions-and-classes-in-the-outline">Functions and classes in the outline</a></li>
+  </ul></li>
   <li><a href="#a-commands-help" id="toc-a-commands-help" class="nav-link" data-scroll-target="#a-commands-help">A command’s help</a></li>
   <li><a href="#web-articles" id="toc-web-articles" class="nav-link" data-scroll-target="#web-articles">Web articles</a></li>
   <li><a href="#epub" id="toc-epub" class="nav-link" data-scroll-target="#epub">EPUB</a></li>
@@ -379,7 +392,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    Quarto, bookdown, Jupyter Book, mdBook, Sphinx, MkDocs, EPUB, Texinfo, and man pages, and how to make a book read well
+    Quarto books and websites, Great Docs, quartodoc, bookdown, Jupyter Book, mdBook, pkgdown, Sphinx, MkDocs, EPUB, Texinfo, and man pages, and how to make a book read well
   </div>
 </div>
 
@@ -504,12 +517,124 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>Man pages are read too, as one book of all of them (see <a href="#man-pages">below</a>).</p>
 <p>tomes finds out the format by itself; <code>:info</code> shows which one it found. A page made with something else is read as a single page.</p>
+<section id="quarto-websites" class="level1">
+<h1>Quarto websites</h1>
+<p>Documentation sites built with Quarto’s website project type (not books) read as books. The outline comes from the sidebar: each section header groups the pages below it. When a site uses <a href="https://machow.github.io/quartodoc/">quartodoc</a> for Python API reference, the reference index appears as grouped entries, and function pages show their signature as a code block.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://quarto.org/docs/guide/</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://machow.github.io/quartodoc/</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://shiny.posit.co/py/api/</span></code></pre></div>
+<p>In <code>library.toml</code>, the format is <code>quartowebsite</code>.</p>
+</section>
+<section id="great-docs" class="level1">
+<h1>Great Docs</h1>
+<p><a href="https://tomes.jeroenjanssens.com">Great Docs</a> is a Quarto-based documentation framework. tomes detects it ahead of plain Quarto websites and builds the outline from the site’s structure: Home, User Guide (from the page sidebar), any additional navbar sections, Reference (quartodoc API docs when present), and Changelog.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://tomes.jeroenjanssens.com</span></code></pre></div>
+<p>In <code>library.toml</code>, the format is <code>greatdocs</code>.</p>
+</section>
+<section id="pkgdown" class="level1">
+<h1>pkgdown</h1>
+<p>R package documentation built with <a href="https://pkgdown.r-lib.org/">pkgdown</a> reads as a book. The outline has:</p>
+<ul>
+<li><strong>Home</strong>: the package’s README.</li>
+<li><strong>Get started</strong>: the vignette named after the package, when there is one.</li>
+<li><strong>Reference</strong>: each function page, grouped as the reference index groups them.</li>
+<li><strong>Articles</strong>: the other vignettes, in the order <code>pkgdown.yml</code> gives them.</li>
+<li><strong>News</strong>: the changelog, with each release as a section.</li>
+</ul>
+<p>Reference pages show the function’s usage as a code block, its arguments as a list, and its examples with the R output.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://dplyr.tidyverse.org</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://ggplot2.tidyverse.org</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://tidyr.tidyverse.org</span></code></pre></div>
+<p>In <code>library.toml</code>, the format is <code>pkgdown</code>.</p>
+<p>The outline of a pkgdown site, using the small fixture included with tomes:</p>
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes "$TOMES_DOCS_ROOT/tests/fixtures/pkgdown/site"</code></pre>
+</div>
+
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● tomespkg </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                                       </span>
+ <span style="font-weight:bold">tomespkg</span>                        <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>  <span style="color:var(--term-4)">█</span>
+<span style="color:var(--term-4);font-weight:bold">▾ Home</span>                           <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">tomespkg</span>                                                                  <span style="color:var(--term-4)">█</span>
+<span style="opacity:0.5">├─  Installation</span>                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="color:var(--term-4)">█</span>
+<span style="opacity:0.5">├─  Usage</span>                        <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+<span style="opacity:0.5">└─  Functions</span>                    <span style="opacity:0.5">│</span> A minimal R package used to test tomes’ pkgdown format support.           <span style="color:var(--term-4)">█</span>
+  Get started                    <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+▸ Reference                    <span style="opacity:0.5">1</span> <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">Installation</span>                                                              <span style="color:var(--term-4)">█</span>
+▸ Articles                     <span style="opacity:0.5">1</span> <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">────────────</span>                                                              <span style="color:var(--term-4)">█</span>
+  News                           <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="background:#262626;opacity:0.5"> r</span><span style="background:#262626">                                                             </span><span style="background:#262626;opacity:0.5"> ⧉ copy </span><span style="background:#262626"> </span>  <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="background:#262626"> </span><span style="color:var(--term-8);background:#262626;font-style:italic"># Install the development version</span><span style="background:#262626">                                      </span>  <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="background:#262626"> </span><span style="color:var(--term-8);background:#262626;font-style:italic"># remotes::install_github("example/tomespkg")</span><span style="background:#262626">                          </span>  <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="background:#262626">                                                                        </span>  <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">Usage</span>                                                                     <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">─────</span>                                                                     <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="background:#262626;opacity:0.5"> r</span><span style="background:#262626">                                                             </span><span style="background:#262626;opacity:0.5"> ⧉ copy </span><span style="background:#262626"> </span>  <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="background:#262626"> </span><span style="color:var(--term-12);background:#262626;font-weight:bold;text-decoration:underline">library</span><span style="background:#262626">(</span><span style="color:var(--term-12);background:#262626;text-decoration:underline">tomespkg</span><span style="background:#262626">)                                                      </span>  <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="background:#262626">                                                                        </span>  <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="background:#262626"> </span><span style="color:var(--term-12);background:#262626;text-decoration:underline">add</span><span style="background:#262626">(</span><span style="color:var(--term-3);background:#262626">1</span><span style="background:#262626">, </span><span style="color:var(--term-3);background:#262626">2</span><span style="background:#262626">)                                                              </span>  <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="background:#262626"> </span><span style="color:var(--term-8);background:#262626;font-style:italic">#&gt; [1] 3</span><span style="background:#262626">                                                               </span>  <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="background:#262626">                                                                        </span>  <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="background:#262626"> </span><span style="color:var(--term-12);background:#262626;text-decoration:underline">multiply</span><span style="background:#262626">(</span><span style="color:var(--term-3);background:#262626">3</span><span style="background:#262626">, </span><span style="color:var(--term-3);background:#262626">4</span><span style="background:#262626">)                                                         </span>  <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> <span style="background:#262626"> </span><span style="color:var(--term-8);background:#262626;font-style:italic">#&gt; [1] 12</span><span style="background:#262626">                                                              </span>  <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> <span style="background:#262626">                                                                        </span>  <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">Functions</span>                                                                 <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> Welcome! Press ? for every command, Space E for the outline,… </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  1 min · 2 min left  1/8  Top </span></code></pre>
+</div>
+
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● tomespkg </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                                       </span>
+             <span style="background:#303030">                                                                                  </span>              <span style="color:var(--term-4)">█</span>
+             <span style="color:var(--term-4);font-weight:bold">tomespkg</span>                                                                                        <span style="color:var(--term-4)">█</span>
+             <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>              <span style="color:var(--term-4)">█</span>
+                                                                                                             <span style="color:var(--term-4)">█</span>
+             A minimal R package used to test tomes’ pkgdown format support.                                 <span style="color:var(--term-4)">█</span>
+                                                                                                             <span style="color:var(--term-4)">█</span>
+             <span style="color:var(--term-4);font-weight:bold">Installation</span>                                                                                    <span style="color:var(--term-4)">█</span>
+             <span style="color:var(--term-4)">────────────</span>                                                                                    <span style="color:var(--term-4)">█</span>
+                                                                                                             <span style="color:var(--term-4)">█</span>
+             <span style="background:#262626;opacity:0.5"> r</span><span style="background:#262626">                                                                       </span><span style="background:#262626;opacity:0.5"> ⧉ copy </span><span style="background:#262626"> </span>              <span style="color:var(--term-4)">█</span>
+             <span style="background:#262626"> </span><span style="color:var(--term-8);background:#262626;font-style:italic"># Install the development version</span><span style="background:#262626">                                                </span>              <span style="color:var(--term-4)">█</span>
+             <span style="background:#262626"> </span><span style="color:var(--term-8);background:#262626;font-style:italic"># remotes::install_github("example/tomespkg")</span><span style="background:#262626">                                    </span>              <span style="color:var(--term-4)">█</span>
+             <span style="background:#262626">                                                                                  </span>              <span style="color:var(--term-4)">█</span>
+                                                                                                             <span style="color:var(--term-4)">█</span>
+             <span style="color:var(--term-4);font-weight:bold">Usage</span>                                                                                           <span style="color:var(--term-4)">█</span>
+             <span style="color:var(--term-4)">─────</span>                                                                                           <span style="color:var(--term-4)">█</span>
+                                                                                                             <span style="color:var(--term-4)">█</span>
+             <span style="background:#262626;opacity:0.5"> r</span><span style="background:#262626">                                                                       </span><span style="background:#262626;opacity:0.5"> ⧉ copy </span><span style="background:#262626"> </span>              <span style="color:var(--term-4)">█</span>
+             <span style="background:#262626"> </span><span style="color:var(--term-12);background:#262626;font-weight:bold;text-decoration:underline">library</span><span style="background:#262626">(</span><span style="color:var(--term-12);background:#262626;text-decoration:underline">tomespkg</span><span style="background:#262626">)                                                                </span>              <span style="color:var(--term-4)">█</span>
+             <span style="background:#262626">                                                                                  </span>              <span style="color:var(--term-4)">█</span>
+             <span style="background:#262626"> </span><span style="color:var(--term-12);background:#262626;text-decoration:underline">add</span><span style="background:#262626">(</span><span style="color:var(--term-3);background:#262626">1</span><span style="background:#262626">, </span><span style="color:var(--term-3);background:#262626">2</span><span style="background:#262626">)                                                                        </span>              <span style="color:var(--term-4)">█</span>
+             <span style="background:#262626"> </span><span style="color:var(--term-8);background:#262626;font-style:italic">#&gt; [1] 3</span><span style="background:#262626">                                                                         </span>              <span style="color:var(--term-4)">█</span>
+             <span style="background:#262626">                                                                                  </span>              <span style="color:var(--term-4)">█</span>
+             <span style="background:#262626"> </span><span style="color:var(--term-12);background:#262626;text-decoration:underline">multiply</span><span style="background:#262626">(</span><span style="color:var(--term-3);background:#262626">3</span><span style="background:#262626">, </span><span style="color:var(--term-3);background:#262626">4</span><span style="background:#262626">)                                                                   </span>              <span style="opacity:0.5">│</span>
+             <span style="background:#262626"> </span><span style="color:var(--term-8);background:#262626;font-style:italic">#&gt; [1] 12</span><span style="background:#262626">                                                                        </span>              <span style="opacity:0.5">│</span>
+             <span style="background:#262626">                                                                                  </span>              <span style="opacity:0.5">│</span>
+                                                                                                             <span style="opacity:0.5">│</span>
+             <span style="color:var(--term-4);font-weight:bold">Functions</span>                                                                                       <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> Home                                                          </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  1 min · 2 min left  1/8  Top </span></code></pre>
+</div>
+
+
+<p>Package docs you open land in <strong>Yours → Reference</strong> in the library, with their kind label (e.g.&nbsp;<code>pkgdown</code>). Discover → API docs has a curated list of R and Python package documentation sites. See <a href="../user-guide/other-books.html#api-docs">Other books</a>.</p>
+</section>
 <section id="sphinx-and-mkdocs" class="level1">
 <h1>Sphinx and MkDocs</h1>
 <p>Documentation sites made with Sphinx (Python’s documentation, pytest, requests, and most Python libraries on Read the Docs) or MkDocs (with its own theme, Material, or Read the Docs’) read as books: the outline is the site’s table of contents, with Sphinx’s numbers when it has them, and code keeps its colors.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://docs.python.org/3/tutorial/</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://typer.tiangolo.com/</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://docs.python.org/3/tutorial/</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://typer.tiangolo.com/</span></code></pre></div>
 <p>In <code>library.toml</code>, their formats are <code>sphinx</code> and <code>mkdocs</code>.</p>
+<section id="functions-and-classes-in-the-outline" class="level2">
+<h2 class="anchored" data-anchor-id="functions-and-classes-in-the-outline">Functions and classes in the outline</h2>
+<p>Sphinx autodoc pages (pandas, NumPy, FastAPI, and similar) show each function, class, and method as a named outline entry (<code>ƒ</code> icon) under the heading it’s in. The entry shows the short name: <code>run</code>, <code>Fixture</code>, <code>Fixture.execute</code>. Clicking or pressing Enter jumps to the definition.</p>
+<p>Enabled by default (<code>"functions"</code> in <code>[outline] show</code>). It only appears on pages that have autodoc entries; other books are unaffected.</p>
+<p>The search scope <code>ƒ:</code> finds function names across all parsed pages of the current book. Type <code>ƒ:merge</code> to find <code>DataFrame.merge</code> and similar.</p>
+</section>
 </section>
 <section id="a-commands-help" class="level1">
 <h1>A command’s help</h1>
@@ -518,7 +643,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="web-articles" class="level1">
 <h1>Web articles</h1>
 <p>A web page that isn’t a book, like a blog post or a news article, is read in reader mode: only the article, with its title, who wrote it, and when, and without the menus, sidebars, share buttons, comments, and footers around it. tomes follows a page that redirects to another address.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://jvns.ca/blog/2023/08/03/behind--hello-world/</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://jvns.ca/blog/2023/08/03/behind--hello-world/</span></code></pre></div>
 </section>
 <section id="epub" class="level1">
 <h1>EPUB</h1>
@@ -539,7 +664,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="texinfo-manuals" class="level1">
 <h1>Texinfo manuals</h1>
 <p>The GNU manuals (Bash, Coreutils, Gawk, Make, sed, grep, Emacs, …) are made with Texinfo, and their HTML on gnu.org reads like a book:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://www.gnu.org/software/bash/manual/html_node/</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://www.gnu.org/software/bash/manual/html_node/</span></code></pre></div>
 <p>The outline is the manual’s table of contents, with its numbers; the navigation panels and the index are left out. A manual as one page (<code>makeinfo --no-split</code>) works too. Several GNU manuals are in the library’s list.</p>
 </section>
 <section id="info-files" class="level1">
@@ -575,26 +700,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="your-book-in-a-program-of-its-own" class="level1">
 <h1>Your book in a program of its own</h1>
 <p>tomes is also a Rust library. A program of a few lines builds your book in, opens it right away (also offline), and can bring the book’s data and Docker image. <a href="https://github.com/jeroenjanssens/data-science-at-the-command-line/tree/main/dsatcl">dsatcl</a> does that for <em>Data Science at the Command Line</em>:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode rust"><code class="sourceCode rust"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> files(path<span class="op">:</span> <span class="op">&amp;</span><span class="dt">str</span>) <span class="op">-&gt;</span> <span class="dt">Option</span><span class="op">&lt;</span><span class="pp">std::borrow::</span>Cow<span class="op">&lt;</span><span class="ot">'static</span><span class="op">,</span> [<span class="dt">u8</span>]<span class="op">&gt;&gt;</span> <span class="op">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="pp">Book::</span>get(path)<span class="op">.</span>map(<span class="op">|</span>f<span class="op">|</span> f<span class="op">.</span>data) <span class="co">// rust-embed</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> main() <span class="op">{</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="pp">tomes::</span>main(<span class="pp">tomes::</span>Profile <span class="op">{</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        name<span class="op">:</span> <span class="st">"mybook"</span><span class="op">,</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        version<span class="op">:</span> <span class="pp">env!</span>(<span class="st">"CARGO_PKG_VERSION"</span>)<span class="op">,</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        about<span class="op">:</span> <span class="st">"Read My Book in your terminal"</span><span class="op">,</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        examples<span class="op">:</span> <span class="st">""</span><span class="op">,</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        companion<span class="op">:</span> <span class="cn">Some</span>(<span class="pp">tomes::</span>Companion <span class="op">{</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>            key<span class="op">:</span> <span class="st">"mybook"</span><span class="op">,</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>            url<span class="op">:</span> <span class="st">"https://mybook.example.com/"</span><span class="op">,</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>            files<span class="op">,</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>            data_url<span class="op">:</span> <span class="cn">None</span><span class="op">,</span></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>            docker_image<span class="op">:</span> <span class="cn">None</span><span class="op">,</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>            toolbox_env<span class="op">:</span> <span class="cn">None</span><span class="op">,</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span>)<span class="op">,</span></span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span>)<span class="op">;</span></span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode rust"><code class="sourceCode rust"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> files(path<span class="op">:</span> <span class="op">&amp;</span><span class="dt">str</span>) <span class="op">-&gt;</span> <span class="dt">Option</span><span class="op">&lt;</span><span class="pp">std::borrow::</span>Cow<span class="op">&lt;</span><span class="ot">'static</span><span class="op">,</span> [<span class="dt">u8</span>]<span class="op">&gt;&gt;</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="pp">Book::</span>get(path)<span class="op">.</span>map(<span class="op">|</span>f<span class="op">|</span> f<span class="op">.</span>data) <span class="co">// rust-embed</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> main() <span class="op">{</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="pp">tomes::</span>main(<span class="pp">tomes::</span>Profile <span class="op">{</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        name<span class="op">:</span> <span class="st">"mybook"</span><span class="op">,</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        version<span class="op">:</span> <span class="pp">env!</span>(<span class="st">"CARGO_PKG_VERSION"</span>)<span class="op">,</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        about<span class="op">:</span> <span class="st">"Read My Book in your terminal"</span><span class="op">,</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        examples<span class="op">:</span> <span class="st">""</span><span class="op">,</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        companion<span class="op">:</span> <span class="cn">Some</span>(<span class="pp">tomes::</span>Companion <span class="op">{</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>            key<span class="op">:</span> <span class="st">"mybook"</span><span class="op">,</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>            url<span class="op">:</span> <span class="st">"https://mybook.example.com/"</span><span class="op">,</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>            files<span class="op">,</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>            data_url<span class="op">:</span> <span class="cn">None</span><span class="op">,</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>            docker_image<span class="op">:</span> <span class="cn">None</span><span class="op">,</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>            toolbox_env<span class="op">:</span> <span class="cn">None</span><span class="op">,</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span>)<span class="op">,</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span>)<span class="op">;</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Build it with maturin’s <code>bindings = "bin"</code> to put it on PyPI, so readers can run <code>uvx mybook</code>.</p>
 
 
@@ -1064,6 +1189,47 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../navbar-widgets.js"></script>
 <script src="../navbar-style.js"></script>
 <script src="../content-style.js"></script>
+<script>
+(function() {
+  function addCopyButtons() {
+    var pres = document.querySelectorAll('pre.term-output, pre.term-screen, pre.term-source');
+    pres.forEach(function(pre) {
+      var wrap = document.createElement('div');
+      wrap.className = 'term-container';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      var btn = document.createElement('button');
+      btn.className = 'term-copy-btn';
+      btn.setAttribute('aria-label', 'Copy commands to clipboard');
+      btn.setAttribute('title', 'Copy commands to clipboard');
+      var clipIcon = '<svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/></svg>';
+      var checkIcon = '<svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>';
+      btn.innerHTML = clipIcon;
+      btn.addEventListener('click', function() {
+        var code = pre.querySelector('code');
+        var source = code || pre;
+        var clone = source.cloneNode(true);
+        clone.querySelectorAll('.term-output').forEach(function(el) { el.remove(); });
+        var text = clone.innerText.replace(/\n{2,}/g, '\n').trim();
+        navigator.clipboard.writeText(text).then(function() {
+          btn.innerHTML = checkIcon;
+          btn.setAttribute('title', 'Copied!');
+          setTimeout(function() {
+            btn.innerHTML = clipIcon;
+            btn.setAttribute('title', 'Copy commands to clipboard');
+          }, 1500);
+        });
+      });
+      wrap.appendChild(btn);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addCopyButtons);
+  } else {
+    addCopyButtons();
+  }
+})();
+</script>
 
 
 

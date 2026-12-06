@@ -10,15 +10,32 @@ tomes page.html                   # a single page
 tomes ~/Books/frankenstein.epub   # an EPUB
 ```
 
-`Space o` opens the library, also while you read (and `tomes library` from the command line; the first time, `tomes` opens it by itself, and always with `start = "library"` in the configuration). It has five parts, and `Tab` goes to the next one (`Shift-Tab` back):
+## The welcome page
 
-- **Your books**: the ones you've read, newest first, with how far you are (`ch. 5 of 29`, and `✓` when you've reached the last chapter), and the ones in your own list and in the cache.
-- **Feeds**: the feeds in your list and the ones you opened, with how many items you haven't read (see [Feeds](#feeds)).
-- **On this computer**: the man pages, the tldr pages, and the info manuals, each one book, with the page you were on (`at jq(1)`).
-- **Docs**: the API docs you downloaded, then all of DevDocs (see [API docs](#api-docs)).
-- **Discover**: the list of free books. Type a title or an author after `/` and press `Enter` when nothing in the list matches (or `S` when something does) to also search [Project Gutenberg](https://www.gutenberg.org) and [Standard Ebooks](https://standardebooks.org); `Enter` on one of their books downloads its EPUB into the cache and opens it.
+The first time you start tomes, a welcome page opens with the keys to know, links to try, and the path to your config file. `:welcome` or `g w` opens it any time. `start = "welcome"` in your config shows it on every launch.
 
-`j` and `k` move, `Enter` opens a book, and `o` opens it in the browser. `/` filters by title, author, publisher, and topic as you type; `t` picks a topic, `F` a format, and `L` a language; `Esc` clears the filters. Type a URL or a path after `/` and press `Enter` to open any other book. `d` removes a book from your books (where you were in it); `D` also removes it from the cache.
+------------------------------------------------------------------------
+
+`Space o` opens the library, also while you read (and `tomes library` from the command line, and always with `start = "library"` in the configuration).
+
+The library has two columns. The left sidebar lists sections with their counts; the right shows the books for the selected section. `←`/`h` and `→`/`l` move focus between sidebar and list; `↑`/`↓` and `j`/`k` move within the focused column. `Tab` goes to the next section (`Shift-Tab` back); `Enter` in the sidebar moves focus to the list. On a narrow terminal (below 80 columns) the sidebar is hidden; press `h` or `←` to show it as an overlay.
+
+The sections under **Yours**:
+
+- **Books**: the ones you've read, newest first, with how far you are (`ch. 5 of 29`, and `✓` when you've reached the last chapter), and the ones in your own list and in the cache. When you're in the middle of one or more, **Continue reading** appears above Books.
+- **Feeds**: your RSS/Atom feeds and the ones you opened, with how many items you haven't read; plus "All unread" and "Starred" at the top (see [Feeds](#feeds)).
+- **Reference**: the man pages, the tldr pages, and the info manuals (each one a book, with the page you were on, `at jq(1)`), the API docs you downloaded from DevDocs (see [API docs](#api-docs)), and the package documentation sites you've opened -- pkgdown, Great Docs, Quarto website, Sphinx, and MkDocs sites. Each shows its kind (e.g. `pkgdown`, `Sphinx`) as a label on the right.
+- **Web**: Wikipedia articles, arXiv papers, GitHub pages you've opened, and the three built-in news sites (Hacker News, Lobsters, Slashdot) when they're enabled -- always visible here even before you open one.
+
+Under **Discover**:
+
+- **Free books**: the list of free books. Type a title or author after `/` and press `Enter` when nothing in the list matches (or `S` when something does) to also search [Project Gutenberg](https://www.gutenberg.org) and [Standard Ebooks](https://standardebooks.org); `Enter` on one of their books downloads its EPUB into the cache and opens it.
+- **Ebook catalogs**: search results from Project Gutenberg and Standard Ebooks.
+- **API docs**: all of DevDocs (see [API docs](#api-docs)).
+
+`j` and `k` move, `Enter` opens a book, and `x` opens it in the browser.
+
+Before each item, a mark says whether you can read it offline: `●` yes (the book is local, or fully downloaded), `◐` partly (some pages are in the cache, or the download is incomplete), `○` no. `o` shows only what you can read offline (● only); `s` sorts by when you last read it, by title, or by how far you are. `/` filters by title, author, publisher, and topic as you type; `t` picks a topic, `F` a format, and `L` a language; `Esc` clears the filters. Type a URL or a path after `/` and press `Enter` to open any other book. `d` removes a book from your books (where you were in it). `O` on a web book downloads it for offline use; while it downloads, the row shows the progress ("12/29"). `D` on a fully downloaded book removes the download (it asks first with the size); the book stays in your list.
 
 `v` switches between the list and a grid of covers (`h` `j` `k` `l` move), and tomes remembers which you chose. The covers come from the list, or from the book's start page; they're downloaded only when the grid shows them, and cached. A book without a cover gets one in a color of its own, with its title on it, and so does every book with `images = "none"`. `cover_width = 20` in the configuration sets the width of a cover, in columns.
 
@@ -31,71 +48,71 @@ tomes https://r4ds.hadley.nz/
 tomes
 
 ``` term-screen
- R for Data Science (2e)         │                                                                           ┃
-▸Welcome                         │ R for Data Science (2e)                                                   ┃
- Preface to the second edition   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- Introduction                    │                                                                           ┃
- Whole game                      │ Welcome                                                                   ┃
- 1  Data visualization           │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 2  Workflow: basics             │                                                                           ┃
- 3  Data transformation          │                ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▄▄▄▄▄▄▀▄▄▄                  ┃
- 4  Workflow: code style         │                  ▀▀▀▀▀▀▀▀▀                  ▄▄▀▀▀▀▄▀▀▄▀▀                  ┃
- 5  Data tidying                 │                  ▄▄▄▄▄▄▄▄▄                    ▄▄▀▄▄▀▄▀▀▄                  ┃
- 6  Workflow: scripts and proj…  │                  ▀▀▀▀▀ ▀▀▀      ▀▀▀▀▀▀   ▀▀▀    ▄▄▀▄▄▄▄                   │
- 7  Data import                  │                   ▀▀▀▄ ▄▄▀▀▄▀▀▀▄ ▄▄▄▄▀▀▄▀▀▄▀▀▄▀▀  ▄▄▀▀                    │
- 8  Workflow: getting help       │                  ▄▄▄▄▀ ▄▄▄▀▀▄▄▄ ▄▄▀▀▄▄▀▀▀▄▄▀▄▀▀▄    ▄▄▀▀                  │
- Visualize                       │                  ▀▀▀▀  ▄▀▀▄▄▄▄▄  ▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄      ▄▄                  │
- 9  Layers                       │                  ▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▀▀▀▀▀                                 │
- 10  Exploratory data analysis   │                  ▀▀▀▄▄▀▀▀▄▄▄▀▄▄▄▄▄▀▀▀▄▀▄▄                                 │
- 11  Communication               │                  ▀▀▄▀▀▀▄▀▀▀▄▀▀▀▀▀▀▀▄▀▀▄▀▀▀▀                               │
- Transform                       │                  ▄▄▄▄▄▀▀▀▄▄▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀                              │
- 12  Logical vectors             │                  ▄▄▄▄▄▄▄▄▄▄▄▄▄  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │
- 13  Numbers                     │                              ▀▀▀▀▀▄▄▀▀▄▄▄▄▄▀▄▀▀▀▀▀                        │
- 14  Strings                     │                            ▀▀▀▄▄▄▄▄▄▄▄▄▄▄▀▄▄▄▀▀▀▄▀▀                       │
- 15  Regular expressions         │                           ▀▀▀▄▄▀▀▄▄▄▄▀▄▀▄▀▄▄▄▄▄▄▀▄▄                       │
- 16  Factors                     │                         ▀▀▀▄▄▄▄▀▄▀▄▄▄▄▄▄▀▀▀▄▄▄▄▄▄▄▄                       │
- 17  Dates and times             │                        ▀▀▀▀▀▀▀▀▀▀▄▄▄▀▀▀▄▄▀▄▄▄ ▄▄▄                         │
- 18  Missing values              │                       ▀▀▀▀▀▀▀▀▄▄▀▄▄▄▄▄▀▄▄▄▄                               │
- 19  Joins                       │                       ▄▄▀▄▀▄▄▄▄▀▀▄▀▀▄▄▄▄▄   ▀▀▀                           │
- Import                          │                       ▀▀▀▀▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀ ▀▀▀▄▄                           │
- 20  Spreadsheets                │                      ▀▀▀▀▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄                           │
- 21  Databases                   │                ▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▀▄▄▄▀▀▀▀▀▀▀▄▄▄▄▄                           │
+  ⌂ Start   ▤ Library   ● R for Data Science (2e)   ✦ Explore   ? Help                                        
+ R for Data Science (2e)         │                                                                           █
+  Welcome                        █ R for Data Science (2e)                                                   █
+  Preface to the second edition  █ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+  Introduction                   █                                                                           █
+  Whole game                     █ Welcome                                                                   █
+  1  Data visualization          █ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+  2  Workflow: basics            █                                                                           █
+  3  Data transformation         █                 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▄▄▄▄▄▄ ▄▄▄                  █
+  4  Workflow: code style        █                   ▀▀▀▀▀▀▀▀▄                 ▄▄▀▀▀▀▀▀▀▄▀▀                  █
+  5  Data tidying                █                   ▄▄▄▄▄▄▄▄                    ▄▄▀▄▄▀▄▀▀▄                  █
+  6  Workflow: scripts and proj… █                   ▀▀▀▀▀ ▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▄▄▄▄                   │
+  7  Data import                 █                    ▀▀▀▄▄▄▄▀▄▄▀▀▄▄▄▄▄▄▀▀▄▄▀▄▄▀▄▄▀  ▄▄ ▀▀                   │
+  8  Workflow: getting help      █                   ▄▄▄▄▀ ▄▄▄ ▄▄▄▄ ▄▄▀▄▄▄▀▄▄▄▄▄▀▄▄▄   ▄▄ ▀                  │
+  Visualize                      █                   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀             ▄▄                  │
+  9  Layers                      █                   ▄▄▀▀▀▄▄▄▀▀▄▀▀▄▄▀▀▄▄▀▀▄▀▀                                │
+  10  Exploratory data analysis  █                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                │
+  11  Communication              █                   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                              │
+  Transform                      █                   ▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▀                           │
+  12  Logical vectors            █                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▄▄▀▀▀▀▀▀                        │
+  13  Numbers                    █                              ▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▀▀▀                       │
+  14  Strings                    │                            ▀▀▀▄▄▄▄▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                       │
+  15  Regular expressions        │                           ▀▀▄▄▄▄▄▄▄▀▀▄▄▄▄▄▄▀▀▄▄▄▄▄                        │
+  16  Factors                    │                         ▀▀▀▄▄▀▀▀▀▀▀▄▄▄▄▀▀▀▀▄▄▄▄▄▄▄                        │
+  17  Dates and times            │                        ▀▀▀▀▀▀▀▀▀▄▄▀▄▄▄▄▄▄▄▄▄                              │
+  18  Missing values             │                       ▄▄▄▄▄▄▄▄▄▄▀▀▀▄▀▄▄▄▄▄  ▀▀▀                           │
+  19  Joins                      │                        ▀▀▀▀▄▄▄▄▄▄▄▄▀▄▄▄    ▀▀▀▄▄                          │
+  Import                         │                       ▀▀▀▀▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                          │
+  20  Spreadsheets               │                 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▄▄▀▀▄▀▀▀▀▀▀▄▄▄                           │
  Welcome                                                       ▶ terminal  term  2 min · 10 h left  1/38  Top 
 ```
 
 tomes
 
 ``` term-screen
- R for Data Science (2e)         │                                                                           ┃
-▸Welcome                         │ R for Data Science (2e)                                                   ┃
- Preface to the second edition   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- Introduction                    │                                                                           ┃
- Whole game                      │ Welcome                                                                   ┃
- 1  Data visualization           │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 2  Workflow: basics             │                                                                           ┃
- 3  Data transformation          │                ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▄▄▄▄▄▄▀▄▄▄                  ┃
- 4  Workflow: code style         │                  ▀▀▀▀▀▀▀▀▀                  ▄▄▀▀▀▀▄▀▀▄▀▀                  ┃
- 5  Data tidying                 │                  ▄▄▄▄▄▄▄▄▄                    ▄▄▀▄▄▀▄▀▀▄                  ┃
- 6  Workflow: scripts and proj…  │                  ▀▀▀▀▀ ▀▀▀      ▀▀▀▀▀▀   ▀▀▀    ▄▄▀▄▄▄▄                   │
- 7  Data import                  │                   ▀▀▀▄ ▄▄▀▀▄▀▀▀▄ ▄▄▄▄▀▀▄▀▀▄▀▀▄▀▀  ▄▄▀▀                    │
- 8  Workflow: getting help       │                  ▄▄▄▄▀ ▄▄▄▀▀▄▄▄ ▄▄▀▀▄▄▀▀▀▄▄▀▄▀▀▄    ▄▄▀▀                  │
- Visualize                       │                  ▀▀▀▀  ▄▀▀▄▄▄▄▄  ▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄      ▄▄                  │
- 9  Layers                       │                  ▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▀▀▀▀▀                                 │
- 10  Exploratory data analysis   │                  ▀▀▀▄▄▀▀▀▄▄▄▀▄▄▄▄▄▀▀▀▄▀▄▄                                 │
- 11  Communication               │                  ▀▀▄▀▀▀▄▀▀▀▄▀▀▀▀▀▀▀▄▀▀▄▀▀▀▀                               │
- Transform                       │                  ▄▄▄▄▄▀▀▀▄▄▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀                              │
- 12  Logical vectors             │                  ▄▄▄▄▄▄▄▄▄▄▄▄▄  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                         │
- 13  Numbers                     │                              ▀▀▀▀▀▄▄▀▀▄▄▄▄▄▀▄▀▀▀▀▀                        │
- 14  Strings                     │                            ▀▀▀▄▄▄▄▄▄▄▄▄▄▄▀▄▄▄▀▀▀▄▀▀                       │
- 15  Regular expressions         │                           ▀▀▀▄▄▀▀▄▄▄▄▀▄▀▄▀▄▄▄▄▄▄▀▄▄                       │
- 16  Factors                     │                         ▀▀▀▄▄▄▄▀▄▀▄▄▄▄▄▄▀▀▀▄▄▄▄▄▄▄▄                       │
- 17  Dates and times             │                        ▀▀▀▀▀▀▀▀▀▀▄▄▄▀▀▀▄▄▀▄▄▄ ▄▄▄                         │
- 18  Missing values              │                       ▀▀▀▀▀▀▀▀▄▄▀▄▄▄▄▄▀▄▄▄▄                               │
- 19  Joins                       │                       ▄▄▀▄▀▄▄▄▄▀▀▄▀▀▄▄▄▄▄   ▀▀▀                           │
- Import                          │                       ▀▀▀▀▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀ ▀▀▀▄▄                           │
- 20  Spreadsheets                │                      ▀▀▀▀▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄                           │
- 21  Databases                   │                ▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▀▄▄▄▀▀▀▀▀▀▀▄▄▄▄▄                           │
- Welcome                                                space  ▶ terminal  term  2 min · 10 h left  1/38  Top 
+  ⌂ Start   ▤ Library   ● R for Data Science (2e)   ✦ Explore   ? Help                                        
+ Library  / filter or URL                                                                            ↕ recent
+─────────────────────┬────────────────────────────────────────────────────────────────────────────────────────
+ Continue reading  1 │ ◐▶ R for Data Science (2e)                                                 ch. 1 of 38
+                     │      Hadley Wickham, Mine Çetinkaya-Rundel, and Garrett Grolemund · O'Reilly · 2023   
+ Yours               │
+   Books           1 │
+   Feeds           0 │
+   Reference       3 │
+   Web             3 │
+                     │
+ Discover            │
+   Free books     46 │
+   Ebook catalogs    │
+   API docs       17 │
+                     │
+                     │
+                     │
+                     │
+                     │
+                     │
+                     │
+                     │
+                     │
+                     │
+                     │
+                     │
+                     │
+                     │
+ Enter open · Tab section · o offline · s sort · x browser · v grid · d remove · O download · q back        1
 ```
 
 Every book remembers where you were. tomes without arguments opens the book you read last.
@@ -147,7 +164,7 @@ tomes feeds --import subscriptions.opml
 
 Keep your feeds in your own `library.toml` (next to `config.toml`), and the library shows them under "Feeds", with how many items you haven't read. `tomes feeds --import FILE.opml` adds the feeds of an OPML file, which other feed readers export. `tomes feeds --export FILE.opml` (or `--export -` for stdout) writes your feeds as OPML, with their tags as folders, so you can move them to another reader.
 
-When you open a web page that has a feed linked in its `<head>`, tomes shows a toast "This site has a feed · :subscribe adds it". `:subscribe` adds that feed to your `library.toml`; `:subscribe URL` subscribes to any feed by URL. `d` in the Feeds tab removes a feed you added (Hacker News and similar stay).
+When you open a web page that has a feed linked in its `<head>`, tomes shows a toast "This site has a feed · :subscribe adds it". `:subscribe` adds that feed to your `library.toml`; `:subscribe URL` subscribes to any feed by URL. `d` in the Feeds section removes a feed you added. Hacker News, Lobsters, and Slashdot are shown under Web, not Feeds.
 
 ``` toml
 [[feed]]
@@ -194,7 +211,11 @@ ignore = ["link:tracking.example.com"]
 
 ## API docs
 
-The documentation of a language or a library, from [DevDocs](https://devdocs.io): Python, Rust, Git, Bash, pandas, R, PostgreSQL, the web, and 840 more. A doc is downloaded once (from 1 MB for Bash to 70 MB for Rust) and then works offline; tomes gets it again when DevDocs has a newer one. It reads like a book: the outline has its kinds of entries (Built-in Functions, Modules, …) with their pages, and `Ctrl-p` searches it.
+Discover → API docs has two kinds of entries.
+
+**Package documentation sites**: a built-in list of R and Python package docs -- dplyr, ggplot2, tidyr, purrr, readr, stringr, usethis, devtools, gt, great_tables, FastAPI, Typer, requests, Polars, pandas, NumPy, and Shiny for Python. Each shows its kind label (`pkgdown`, `MkDocs`, etc.). Press `Enter` to open one, `O` to download it for offline use, and `D` to remove the download. Once you open one, it moves to Yours → Reference.
+
+**DevDocs**: the documentation of a language or a library, from [DevDocs](https://devdocs.io): Python, Rust, Git, Bash, pandas, R, PostgreSQL, the web, and 840 more. A doc is downloaded once (from 1 MB for Bash to 70 MB for Rust) and then works offline; tomes gets it again when DevDocs has a newer one. It reads like a book: the outline has its kinds of entries (Built-in Functions, Modules, …) with their pages, and `Ctrl-p` searches it.
 
 ``` bash
 tomes docs python              # download and read Python's documentation
@@ -215,6 +236,8 @@ tomes https://de.wikipedia.org/wiki/Berlin
 ```
 
 An article reads like a page of a book: its sections are in the outline, the infobox is a table, and footnotes open with `K`. A link to another article opens it in tomes (`Ctrl-o` comes back), and `gx` opens it in the browser. A title that isn't an article's goes to the first one Wikipedia finds for it; `:wikipedia TITLE` opens another one while you read. Articles you've read are in the cache, also for offline.
+
+Infoboxes and large tables (more than 8 rows) start folded, to keep the article readable. `za` on the fold line opens them; `zR` opens everything.
 
 ## arXiv
 
@@ -239,7 +262,7 @@ Hacker News is one book: the outline has the front page, New, Ask HN, and Show H
 
 Lobsters reads the same way, with its points, tags, and comments.
 
-**Threads**: each comment is indented under its parent, with a vertical guide line on the left. The original poster's comments are highlighted. The outline shows the top-level comments with their reply counts, the path to the comment you're reading, and its direct replies.
+**Threads**: each comment is indented under its parent, with a vertical guide line on the left. The original poster's comments are highlighted. Each reply has a blank line before its author line, to separate it from the comment above. The outline shows the top-level comments with their reply counts, the path to the comment you're reading, and its direct replies.
 
 **Folding**: `za` or a click on the author line folds or unfolds a comment and all its replies. `[-]` on the author line means it is open; `[+N]` shows how many comments are hidden inside it. Folded comments show `▸` in the outline. `zM` and `zR` fold and unfold the whole thread.
 
@@ -260,36 +283,36 @@ tomes https://mastering-shiny.org/ -c 1
 tomes
 
 ``` term-screen
- Mastering Shiny                 │                                                                           ┃
- Welcome                         │ 1  Your first Shiny app                                                   │
- Preface                         │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
- Getting started                 │                                                                           │
- Introduction                    │ 1.1 Introduction                                                          │
-▸1  Your first Shiny app         │ ────────────────                                                          │
-   1.1 Introduction              │                                                                           │
-   1.2 Create app directory an…  │ In this chapter, we'll create a simple Shiny app. I'll start by showing   │
-   1.3 Running and stopping      │ you the minimum boilerplate needed for a Shiny app, and then you'll       │
-   1.4 Adding UI controls        │ learn how to start and stop it. Next you'll learn the two key components  │
-   1.5 Adding behaviour          │ of every Shiny app: the UI (short for user interface) which defines how   │
-   1.6 Reducing duplication wi…  │ your app looks, and the server function which defines how your app        │
-   1.7 Summary                   │ works. Shiny uses reactive programming to automatically update outputs    │
-   1.8 Exercises                 │ when inputs change so we'll finish off the chapter by learning the third  │
- 2  Basic UI                     │ important component of Shiny apps: reactive expressions.                  │
- 3  Basic reactivity             │                                                                           │
- 4  Case study: ER injuries      │ If you haven't already installed Shiny, install it now with:              │
- Shiny in action                 │                                                                           │
- Introduction                    │  r                                                              ⧉ copy    │
- 5  Workflow                     │  install.packages("shiny")                                                │
- 6  Layout, themes, HTML         │                                                                           │
- 7  Graphics                     │                                                                           │
- 8  User feedback                │ If you've already installed Shiny, use packageVersion("shiny") to check   │
- 9  Uploads and downloads        │ that you have version 1.6.0 or greater.                                   │
- 10  Dynamic UI                  │                                                                           │
- 11  Bookmarking                 │ Then load in your current R session:                                      │
- 12  Tidy evaluation             │                                                                           │
- Mastering reactivity            │  r                                                              ⧉ copy    │
- Introduction                    │  library(shiny)                                                           │
- Welcome! Press ? for every command, Space e for the outlin… ▶ terminal  term  11 min · 5.0 h left  4/29  Top 
+  ⌂ Start   ▤ Library   ● Mastering Shiny   ✦ Explore   ? Help                                                
+ Mastering Shiny                 │                                                                           █
+  Welcome ✓                      │ 1  Your first Shiny app                                                   │
+  Preface                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
+▾ Getting started                │                                                                           │
+├─  Introduction                 │ 1.1 Introduction                                                          │
+├─▾ 1  Your first Shiny app      │ ────────────────                                                          │
+│ ├─  1.1 Introduction           │                                                                           │
+│ ├─  1.2 Create app directory … │ In this chapter, we'll create a simple Shiny app. I'll start by showing   │
+│ ├─  1.3 Running and stopping   │ you the minimum boilerplate needed for a Shiny app, and then you'll       │
+│ ├─  1.4 Adding UI controls     │ learn how to start and stop it. Next you'll learn the two key components  │
+│ ├─  1.5 Adding behaviour       │ of every Shiny app: the UI (short for user interface) which defines how   │
+│ ├─  1.6 Reducing duplication … │ your app looks, and the server function which defines how your app        │
+│ ├─  1.7 Summary                │ works. Shiny uses reactive programming to automatically update outputs    │
+│ └─  1.8 Exercises              │ when inputs change so we'll finish off the chapter by learning the third  │
+├─  2  Basic UI                  │ important component of Shiny apps: reactive expressions.                  │
+├─  3  Basic reactivity          │                                                                           │
+└─  4  Case study: ER injuries   │ If you haven't already installed Shiny, install it now with:              │
+▸ Shiny in action              9 │                                                                           │
+▸ Mastering reactivity         5 │  r                                                              ⧉ copy    │
+▸ Best practices               8 │  install.packages("shiny")                                                │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ If you've already installed Shiny, use packageVersion("shiny") to check   │
+                                 │ that you have version 1.6.0 or greater.                                   │
+                                 │                                                                           │
+                                 │ Then load in your current R session:                                      │
+                                 │                                                                           │
+                                 │  r                                                              ⧉ copy    │
+ 1  Your first Shiny app                                     ▶ terminal  term  11 min · 4.3 h left  4/29  Top 
 ```
 
 A notebook in Jupyter Book, like *Think Python*: every cell is followed by its output.
@@ -303,70 +326,70 @@ tomes https://allendowney.github.io/ThinkPython/ -c 1
 tomes
 
 ``` term-screen
- Think Python                    │                                                                           ┃
- Think Python, 3rd edition       │ You can order print and ebook versions of Think Python 3e from            │
- Front Matter                    │ Bookshop.org and Amazon (affiliate links).                                │
- Preface                         │                                                                           │
- Chapters                        │ If you find this book useful, please consider supporting free, open       │
-▸1  Programming as a way of th…  │ educational materials from Green Tea Press.                               │
-   1.1 Arithmetic operators      │                                                                           │
-   1.2 Expressions               │ And you might like this new book-in-progress by Allen Downey, You Would   │
-   1.3 Arithmetic functions      │ Choose Now: Measuring America's Progress Toward Fairness and Tolerance.   │
-   1.4 Strings                   │                                                                           │
-   1.5 Values and types          │ 1  Programming as a way of thinking                                       │
-   1.6 Formal and natural lang…  │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
-   1.7 Debugging                 │                                                                           │
-   1.8 Glossary                  │ Run this notebook on Colab                                                │
-   1.9 Exercises                 │                                                                           │
-     1.9.1 Ask a virtual assis…  │ The first goal of this book is to teach you how to program in Python.     │
-     1.9.2 Exercise              │ But learning to program means learning a new way to think, so the second  │
-     1.9.3 Exercise              │ goal of this book is to help you think like a computer scientist. This    │
-     1.9.4 Exercise              │ way of thinking combines some of the best features of mathematics,        │
-     1.9.5 Exercise              │ engineering, and natural science. Like mathematicians, computer           │
- 2  Variables and Statements     │ scientists use formal languages to denote ideas - specifically            │
- 3  Functions                    │ computations. Like engineers, they design things, assembling components   │
- 4  Functions and Interfaces     │ into systems and evaluating trade-offs among alternatives. Like           │
- 5  Conditionals and Recursion   │ scientists, they observe the behavior of complex systems, form            │
- 6  Return Values                │ hypotheses, and test predictions.                                         │
- 7  Iteration and Search         │                                                                           │
- 8  Strings and Regular Expres…  │ We will start with the most basic elements of programming and work our    │
- 9  Lists                        │ way up. In this chapter, we'll see how Python represents numbers,         │
- 10  Dictionaries                │ letters, and words. And you'll learn to perform arithmetic operations.    │
+  ⌂ Start   ▤ Library   ● Think Python   ✦ Explore   ? Help                                                   
+ Think Python                    │                                                                           █
+  Think Python, 3rd edition ✓    █ You can order print and ebook versions of Think Python 3e from            │
+▸ Front Matter                 1 █ Bookshop.org and Amazon (affiliate links).                                │
+▾ Chapters                       █                                                                           │
+├─▾ 1  Programming as a way of … █ If you find this book useful, please consider supporting free, open       │
+│ ├─  1.1 Arithmetic operators   █ educational materials from Green Tea Press.                               │
+│ ├─  1.2 Expressions            █                                                                           │
+│ ├─  1.3 Arithmetic functions   █ And you might like this new book-in-progress by Allen Downey, You Would   │
+│ ├─  1.4 Strings                █ Choose Now: Measuring America's Progress Toward Fairness and Tolerance.   │
+│ ├─  1.5 Values and types       █                                                                           │
+│ ├─  1.6 Formal and natural la… █ 1  Programming as a way of thinking                                       │
+│ ├─  1.7 Debugging              █ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
+│ ├─  1.8 Glossary               █                                                                           │
+│ └─▾ 1.9 Exercises              █ Run this notebook on Colab                                                │
+│   ├─  1.9.1 Ask a virtual ass… █                                                                           │
+│   ├─  1.9.2 Exercise           █ The first goal of this book is to teach you how to program in Python.     │
+│   ├─  1.9.3 Exercise           █ But learning to program means learning a new way to think, so the second  │
+│   ├─  1.9.4 Exercise           █ goal of this book is to help you think like a computer scientist. This    │
+│   └─  1.9.5 Exercise           █ way of thinking combines some of the best features of mathematics,        │
+├─  2  Variables and Statements  █ engineering, and natural science. Like mathematicians, computer           │
+├─  3  Functions                 │ scientists use formal languages to denote ideas - specifically            │
+├─  4  Functions and Interfaces  │ computations. Like engineers, they design things, assembling components   │
+├─  5  Conditionals and Recursi… │ into systems and evaluating trade-offs among alternatives. Like           │
+├─  6  Return Values             │ scientists, they observe the behavior of complex systems, form            │
+├─  7  Iteration and Search      │ hypotheses, and test predictions.                                         │
+├─  8  Strings and Regular Expr… │                                                                           │
+├─  9  Lists                     │ We will start with the most basic elements of programming and work our    │
+├─  10  Dictionaries             │ way up. In this chapter, we'll see how Python represents numbers,         │
  1  Programming as a way of thinking                         ▶ terminal  term  14 min · 4.6 h left  3/23  Top 
 ```
 
 tomes
 
 ``` term-screen
- Think Python                    │                                                                           ┃
- Think Python, 3rd edition       │ And you might like this new book-in-progress by Allen Downey, You Would   │
- Front Matter                    │ Choose Now: Measuring America's Progress Toward Fairness and Tolerance.   │
- Preface                         │                                                                           │
- Chapters                        │ 1  Programming as a way of thinking                                       │
-▸1  Programming as a way of th…  │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
-   1.1 Arithmetic operators      │                                                                           │
-   1.2 Expressions               │ Run this notebook on Colab                                                │
-   1.3 Arithmetic functions      │                                                                           │
-   1.4 Strings                   │ The first goal of this book is to teach you how to program in Python.     │
-   1.5 Values and types          │ But learning to program means learning a new way to think, so the second  │
-   1.6 Formal and natural lang…  │ goal of this book is to help you think like a computer scientist. This    │
-   1.7 Debugging                 │ way of thinking combines some of the best features of mathematics,        │
-   1.8 Glossary                  │ engineering, and natural science. Like mathematicians, computer           │
-   1.9 Exercises                 │ scientists use formal languages to denote ideas - specifically            │
-     1.9.1 Ask a virtual assis…  │ computations. Like engineers, they design things, assembling components   │
-     1.9.2 Exercise              │ into systems and evaluating trade-offs among alternatives. Like           │
-     1.9.3 Exercise              │ scientists, they observe the behavior of complex systems, form            │
-     1.9.4 Exercise              │ hypotheses, and test predictions.                                         │
-     1.9.5 Exercise              │                                                                           │
- 2  Variables and Statements     │ We will start with the most basic elements of programming and work our    │
- 3  Functions                    │ way up. In this chapter, we'll see how Python represents numbers,         │
- 4  Functions and Interfaces     │ letters, and words. And you'll learn to perform arithmetic operations.    │
- 5  Conditionals and Recursion   │                                                                           │
- 6  Return Values                │ You will also start to learn the vocabulary of programming, including     │
- 7  Iteration and Search         │ terms like operator, expression, value, and type. This vocabulary is      │
- 8  Strings and Regular Expres…  │ important - you will need it to understand the rest of the book, to       │
- 9  Lists                        │ communicate with other programmers, and to use and understand virtual     │
- 10  Dictionaries                │ assistants.                                                               │
+  ⌂ Start   ▤ Library   ● Think Python   ✦ Explore   ? Help                                                   
+ Think Python                    │                                                                           █
+  Think Python, 3rd edition ✓    █ And you might like this new book-in-progress by Allen Downey, You Would   │
+▸ Front Matter                 1 █ Choose Now: Measuring America's Progress Toward Fairness and Tolerance.   │
+▾ Chapters                       █                                                                           │
+├─▾ 1  Programming as a way of … █ 1  Programming as a way of thinking                                       │
+│ ├─  1.1 Arithmetic operators   █ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
+│ ├─  1.2 Expressions            █                                                                           │
+│ ├─  1.3 Arithmetic functions   █ Run this notebook on Colab                                                │
+│ ├─  1.4 Strings                █                                                                           │
+│ ├─  1.5 Values and types       █ The first goal of this book is to teach you how to program in Python.     │
+│ ├─  1.6 Formal and natural la… █ But learning to program means learning a new way to think, so the second  │
+│ ├─  1.7 Debugging              █ goal of this book is to help you think like a computer scientist. This    │
+│ ├─  1.8 Glossary               █ way of thinking combines some of the best features of mathematics,        │
+│ └─▾ 1.9 Exercises              █ engineering, and natural science. Like mathematicians, computer           │
+│   ├─  1.9.1 Ask a virtual ass… █ scientists use formal languages to denote ideas - specifically            │
+│   ├─  1.9.2 Exercise           █ computations. Like engineers, they design things, assembling components   │
+│   ├─  1.9.3 Exercise           █ into systems and evaluating trade-offs among alternatives. Like           │
+│   ├─  1.9.4 Exercise           █ scientists, they observe the behavior of complex systems, form            │
+│   └─  1.9.5 Exercise           █ hypotheses, and test predictions.                                         │
+├─  2  Variables and Statements  █                                                                           │
+├─  3  Functions                 │ We will start with the most basic elements of programming and work our    │
+├─  4  Functions and Interfaces  │ way up. In this chapter, we'll see how Python represents numbers,         │
+├─  5  Conditionals and Recursi… │ letters, and words. And you'll learn to perform arithmetic operations.    │
+├─  6  Return Values             │                                                                           │
+├─  7  Iteration and Search      │ You will also start to learn the vocabulary of programming, including     │
+├─  8  Strings and Regular Expr… │ terms like operator, expression, value, and type. This vocabulary is      │
+├─  9  Lists                     │ important - you will need it to understand the rest of the book, to       │
+├─  10  Dictionaries             │ communicate with other programmers, and to use and understand virtual     │
  1  Programming as a way of thinking                          ▶ terminal  term  14 min · 4.6 h left  3/23  4% 
 ```
 

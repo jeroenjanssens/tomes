@@ -19,6 +19,128 @@ Man pages are read too, as one book of all of them (see [below](#man-pages)).
 
 tomes finds out the format by itself; `:info` shows which one it found. A page made with something else is read as a single page.
 
+## Quarto websites
+
+Documentation sites built with Quarto's website project type (not books) read as books. The outline comes from the sidebar: each section header groups the pages below it. When a site uses [quartodoc](https://machow.github.io/quartodoc/) for Python API reference, the reference index appears as grouped entries, and function pages show their signature as a code block.
+
+``` bash
+tomes https://quarto.org/docs/guide/
+tomes https://machow.github.io/quartodoc/
+tomes https://shiny.posit.co/py/api/
+```
+
+In `library.toml`, the format is `quartowebsite`.
+
+## Great Docs
+
+[Great Docs](https://tomes.jeroenjanssens.com) is a Quarto-based documentation framework. tomes detects it ahead of plain Quarto websites and builds the outline from the site's structure: Home, User Guide (from the page sidebar), any additional navbar sections, Reference (quartodoc API docs when present), and Changelog.
+
+``` bash
+tomes https://tomes.jeroenjanssens.com
+```
+
+In `library.toml`, the format is `greatdocs`.
+
+## pkgdown
+
+R package documentation built with [pkgdown](https://pkgdown.r-lib.org/) reads as a book. The outline has:
+
+- **Home**: the package's README.
+- **Get started**: the vignette named after the package, when there is one.
+- **Reference**: each function page, grouped as the reference index groups them.
+- **Articles**: the other vignettes, in the order `pkgdown.yml` gives them.
+- **News**: the changelog, with each release as a section.
+
+Reference pages show the function's usage as a code block, its arguments as a list, and its examples with the R output.
+
+``` bash
+tomes https://dplyr.tidyverse.org
+tomes https://ggplot2.tidyverse.org
+tomes https://tidyr.tidyverse.org
+```
+
+In `library.toml`, the format is `pkgdown`.
+
+The outline of a pkgdown site, using the small fixture included with tomes:
+
+tomes
+
+``` term-output
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/pkgdown/site"
+```
+
+tomes
+
+``` term-screen
+  ⌂ Start   ▤ Library   ● tomespkg   ✦ Explore   ? Help                                                       
+ tomespkg                        │                                                                           █
+▾ Home                           │ tomespkg                                                                  █
+├─  Installation                 │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+├─  Usage                        │                                                                           █
+└─  Functions                    │ A minimal R package used to test tomes' pkgdown format support.           █
+  Get started                    │                                                                           █
+▸ Reference                    1 │ Installation                                                              █
+▸ Articles                     1 │ ────────────                                                              █
+  News                           │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  # Install the development version                                        █
+                                 │  # remotes::install_github("example/tomespkg")                            █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ Usage                                                                     █
+                                 │ ─────                                                                     █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  library(tomespkg)                                                        █
+                                 │                                                                           █
+                                 │  add(1, 2)                                                                █
+                                 │  #> [1] 3                                                                 █
+                                 │                                                                           █
+                                 │  multiply(3, 4)                                                           │
+                                 │  #> [1] 12                                                                │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ Functions                                                                 │
+ Welcome! Press ? for every command, Space E for the outline,… ▶ terminal  term  1 min · 2 min left  1/8  Top 
+```
+
+tomes
+
+``` term-screen
+  ⌂ Start   ▤ Library   ● tomespkg   ✦ Explore   ? Help                                                       
+                                                                                                             █
+             tomespkg                                                                                        █
+             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━              █
+                                                                                                             █
+             A minimal R package used to test tomes' pkgdown format support.                                 █
+                                                                                                             █
+             Installation                                                                                    █
+             ────────────                                                                                    █
+                                                                                                             █
+              r                                                                        ⧉ copy                █
+              # Install the development version                                                              █
+              # remotes::install_github("example/tomespkg")                                                  █
+                                                                                                             █
+                                                                                                             █
+             Usage                                                                                           █
+             ─────                                                                                           █
+                                                                                                             █
+              r                                                                        ⧉ copy                █
+              library(tomespkg)                                                                              █
+                                                                                                             █
+              add(1, 2)                                                                                      █
+              #> [1] 3                                                                                       █
+                                                                                                             █
+              multiply(3, 4)                                                                                 │
+              #> [1] 12                                                                                      │
+                                                                                                             │
+                                                                                                             │
+             Functions                                                                                       │
+ Home                                                          ▶ terminal  term  1 min · 2 min left  1/8  Top 
+```
+
+Package docs you open land in **Yours → Reference** in the library, with their kind label (e.g. `pkgdown`). Discover → API docs has a curated list of R and Python package documentation sites. See [Other books](other-books.md#api-docs).
+
 ## Sphinx and MkDocs
 
 Documentation sites made with Sphinx (Python's documentation, pytest, requests, and most Python libraries on Read the Docs) or MkDocs (with its own theme, Material, or Read the Docs') read as books: the outline is the site's table of contents, with Sphinx's numbers when it has them, and code keeps its colors.
@@ -29,6 +151,14 @@ tomes https://typer.tiangolo.com/
 ```
 
 In `library.toml`, their formats are `sphinx` and `mkdocs`.
+
+### Functions and classes in the outline
+
+Sphinx autodoc pages (pandas, NumPy, FastAPI, and similar) show each function, class, and method as a named outline entry (`ƒ` icon) under the heading it's in. The entry shows the short name: `run`, `Fixture`, `Fixture.execute`. Clicking or pressing Enter jumps to the definition.
+
+Enabled by default (`"functions"` in `[outline] show`). It only appears on pages that have autodoc entries; other books are unaffected.
+
+The search scope `ƒ:` finds function names across all parsed pages of the current book. Type `ƒ:merge` to find `DataFrame.merge` and similar.
 
 ## A command's help
 

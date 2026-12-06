@@ -16,105 +16,105 @@ tomes https://dsatcl.jeroenjanssens.com/ -c 5
 tomes
 
 ``` term-screen
- Data Science at the Command Li… │                                                                           ┃
- Welcome                         │ 5  Scrubbing Data                                                         │
- Foreword                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
- Preface                         │                                                                           │
- 1  Introduction                 │ Two chapters ago, in the first step of the OSEMN model for data science,  │
- 2  Getting Started              │ we looked at obtaining data from a variety of sources. This chapter is    │
- 3  Obtaining Data               │ all about the second step: scrubbing data. You see, it's quite rare that  │
- 4  Creating Command-line Tools  │ you can immediately continue with exploring or even modeling the data.    │
-▸5  Scrubbing Data               │ There's a plethora of reasons why your data first needs some cleaning,    │
-   5.1 Overview                  │ or scrubbing.                                                             │
-   5.2 Transformations, Transf…  │                                                                           │
-   5.3 Plain Text                │ For starters, the data might not be in the desired format. For example,   │
-     5.3.1 Filtering Lines       │ you may have obtained some JSON data from an API, but you need it to be   │
-     5.3.2 Extracting Values     │ in CSV format to create a visualization. Other common formats include     │
-     5.3.3 Replacing and Delet…  │ plain text, HTML, and XML. Most command-line tools only work with one or  │
-   5.4 CSV                       │ two formats, so it's important that you're able to convert data from one  │
-     5.4.1 Bodies and Headers …  │ format to another.                                                        │
-     5.4.2 Performing SQL Quer…  │                                                                           │
-     5.4.3 Extracting and Reor…  │ Once the data is in the desired format, there could still be issues like  │
-     5.4.4 Filtering Rows        │ missing values, inconsistencies, weird characters, or unnecessary parts.  │
-     5.4.5 Merging Columns       │ You can fix these by applying filters, replacing values, and combining    │
-     5.4.6 Combining Multiple …  │ multiple files. The command line is especially well-suited for these      │
-   5.5 Working with XML/HTML a…  │ kind of transformations, because there are many specialized tools         │
-   5.6 Summary                   │ available, most of which can handle large amounts of data. In this        │
-   5.7 For Further Exploration   │ chapter I'll discuss classic tools such as grep¹ and awk², and newer      │
- 6  Project Management with Ma…  │ tools such as jq³ and pup⁴.                                               │
- 7  Exploring Data               │                                                                           │
- 8  Parallel Pipelines           │ Sometimes you can use the same command-line tool to perform several       │
- 9  Modeling Data                │ operations or multiple tools to perform the same operation. This chapter  │
+  ⌂ Start   ▤ Library   ● Data Science at the Com…   ✦ Explore   ? Help                                       
+ Data Science at the Command Li… │                                                                           █
+  Welcome ✓                      █ 5  Scrubbing Data                                                         │
+  Foreword                       █ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
+  Preface                        █                                                                           │
+  1  Introduction                █ Two chapters ago, in the first step of the OSEMN model for data science,  │
+  2  Getting Started             █ we looked at obtaining data from a variety of sources. This chapter is    │
+  3  Obtaining Data              █ all about the second step: scrubbing data. You see, it's quite rare that  │
+  4  Creating Command-line Tools █ you can immediately continue with exploring or even modeling the data.    │
+▾ 5  Scrubbing Data              █ There's a plethora of reasons why your data first needs some cleaning,    │
+├─  5.1 Overview                 █ or scrubbing.                                                             │
+├─  5.2 Transformations, Transf… █                                                                           │
+├─▾ 5.3 Plain Text               █ For starters, the data might not be in the desired format. For example,   │
+│ ├─  5.3.1 Filtering Lines      █ you may have obtained some JSON data from an API, but you need it to be   │
+│ ├─  5.3.2 Extracting Values    █ in CSV format to create a visualization. Other common formats include     │
+│ └─  5.3.3 Replacing and Delet… █ plain text, HTML, and XML. Most command-line tools only work with one or  │
+├─▾ 5.4 CSV                      █ two formats, so it's important that you're able to convert data from one  │
+│ ├─  5.4.1 Bodies and Headers … █ format to another.                                                        │
+│ ├─  5.4.2 Performing SQL Quer… █                                                                           │
+│ ├─  5.4.3 Extracting and Reor… █ Once the data is in the desired format, there could still be issues like  │
+│ ├─  5.4.4 Filtering Rows       █ missing values, inconsistencies, weird characters, or unnecessary parts.  │
+│ ├─  5.4.5 Merging Columns      █ You can fix these by applying filters, replacing values, and combining    │
+│ └─  5.4.6 Combining Multiple … █ multiple files. The command line is especially well-suited for these      │
+├─  5.5 Working with XML/HTML a… █ kind of transformations, because there are many specialized tools         │
+├─  5.6 Summary                  │ available, most of which can handle large amounts of data. In this        │
+└─  5.7 For Further Exploration  │ chapter I'll discuss classic tools such as grep¹ and awk², and newer      │
+  6  Project Management with Ma… │ tools such as jq³ and pup⁴.                                               │
+  7  Exploring Data              │                                                                           │
+  8  Parallel Pipelines          │ Sometimes you can use the same command-line tool to perform several       │
  5  Scrubbing Data                                           ▶ terminal  term  38 min · 3.1 h left  8/17  Top 
 ```
 
 tomes
 
 ``` term-screen
- Data Science at the Command Li… │                                                                           ┃
- Welcome                         │ This chapter starts with the following files:                             │
- Foreword                        │                                                                           │
- Preface                         │                                                         ⧉ copy  ▶ send    │
- 1  Introduction                 │  $ cd /data/ch05                                                          │
- 2  Getting Started              │                                                                           │
- 3  Obtaining Data               │  $ l                                                                      │
- 4  Creating Command-line Tools  │  total 200K                                                               │
- 5  Scrubbing Data               │  -rw-r--r-- 1 dst dst 164K Dec  2 15:41 alice.txt                         │
-▸  5.1 Overview                  │  -rw-r--r-- 1 dst dst 4.5K Dec  2 15:41 iris.csv                          │
-   5.2 Transformations, Transf…  │  -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                      │
-   5.3 Plain Text                │  -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                   │
-     5.3.1 Filtering Lines       │  -rw-r--r-- 1 dst dst  129 Dec  2 15:41 names.csv                         │
-     5.3.2 Extracting Values     │  -rw-r--r-- 1 dst dst 7.8K Dec  2 15:41 tips.csv                          │
-     5.3.3 Replacing and Delet…  │  -rw-r--r-- 1 dst dst 5.1K Dec  2 15:41 users.json                        │
-   5.4 CSV                       │                                                                           │
-     5.4.1 Bodies and Headers …  │                                                                           │
-     5.4.2 Performing SQL Quer…  │╭ /opt/homebrew/bin/bash · Ctrl-w w: type here ────────────────────────────╮
-     5.4.3 Extracting and Reor…  ││$                                                                         │
-     5.4.4 Filtering Rows        ││                                                                          │
-     5.4.5 Merging Columns       ││                                                                          │
-     5.4.6 Combining Multiple …  ││                                                                          │
-   5.5 Working with XML/HTML a…  ││                                                                          │
-   5.6 Summary                   ││                                                                          │
-   5.7 For Further Exploration   ││                                                                          │
- 6  Project Management with Ma…  ││                                                                          │
- 7  Exploring Data               ││                                                                          │
- 8  Parallel Pipelines           ││                                                                          │
- 9  Modeling Data                │╰──────────────────────────────────────────────────────────────────────────╯
+  ⌂ Start   ▤ Library   ● Data Science at the Com…   ✦ Explore   ? Help                                       
+ Data Science at the Command Li… │ 5 Scrubbing Data › 5.1 Overview                                           █
+  Welcome ✓                      █ This chapter starts with the following files:                             │
+  Foreword                       █                                                                           │
+  Preface                        █                                                         ⧉ copy  ▶ send    │
+  1  Introduction                █  $ cd /data/ch05                                                          │
+  2  Getting Started             █                                                                           │
+  3  Obtaining Data              █  $ l                                                                      │
+  4  Creating Command-line Tools █  total 200K                                                               │
+▾ 5  Scrubbing Data              █  -rw-r--r-- 1 dst dst 164K Dec  2 15:41 alice.txt                         │
+├─  5.1 Overview                 █  -rw-r--r-- 1 dst dst 4.5K Dec  2 15:41 iris.csv                          │
+├─  5.2 Transformations, Transf… █  -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                      │
+├─▾ 5.3 Plain Text               █  -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                   │
+│ ├─  5.3.1 Filtering Lines      █  -rw-r--r-- 1 dst dst  129 Dec  2 15:41 names.csv                         │
+│ ├─  5.3.2 Extracting Values    █  -rw-r--r-- 1 dst dst 7.8K Dec  2 15:41 tips.csv                          │
+│ └─  5.3.3 Replacing and Delet… █  -rw-r--r-- 1 dst dst 5.1K Dec  2 15:41 users.json                        │
+├─▾ 5.4 CSV                      █                                                                           │
+│ ├─  5.4.1 Bodies and Headers … █                                                                           │
+│ ├─  5.4.2 Performing SQL Quer… █╭ /opt/homebrew/bin/bash · Ctrl-w w: type here ────────────────────────────╮
+│ ├─  5.4.3 Extracting and Reor… █│$                                                                         │
+│ ├─  5.4.4 Filtering Rows       █│                                                                          │
+│ ├─  5.4.5 Merging Columns      █│                                                                          │
+│ └─  5.4.6 Combining Multiple … █│                                                                          │
+├─  5.5 Working with XML/HTML a… █│                                                                          │
+├─  5.6 Summary                  ││                                                                          │
+└─  5.7 For Further Exploration  ││                                                                          │
+  6  Project Management with Ma… ││                                                                          │
+  7  Exploring Data              ││                                                                          │
+  8  Parallel Pipelines          │╰──────────────────────────────────────────────────────────────────────────╯
  Terminal opened (Ctrl-w w switches to it)                    ▶ terminal  term  37 min · 3.1 h left  8/17  3% 
 ```
 
 tomes
 
 ``` term-screen
- Data Science at the Command Li… │                                                                           ┃
- Welcome                         │ This chapter starts with the following files:                             │
- Foreword                        │                                                                           │
- Preface                         │                                                         ⧉ copy  ▶ send    │
- 1  Introduction                 │  $ cd /data/ch05                                                          │
- 2  Getting Started              │                                                                           │
- 3  Obtaining Data               │  $ l                                                                      │
- 4  Creating Command-line Tools  │  total 200K                                                               │
- 5  Scrubbing Data               │  -rw-r--r-- 1 dst dst 164K Dec  2 15:41 alice.txt                         │
-▸  5.1 Overview                  │  -rw-r--r-- 1 dst dst 4.5K Dec  2 15:41 iris.csv                          │
-   5.2 Transformations, Transf…  │  -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                      │
-   5.3 Plain Text                │  -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                   │
-     5.3.1 Filtering Lines       │  -rw-r--r-- 1 dst dst  129 Dec  2 15:41 names.csv                         │
-     5.3.2 Extracting Values     │  -rw-r--r-- 1 dst dst 7.8K Dec  2 15:41 tips.csv                          │
-     5.3.3 Replacing and Delet…  │  -rw-r--r-- 1 dst dst 5.1K Dec  2 15:41 users.json                        │
-   5.4 CSV                       │                                                                           │
-     5.4.1 Bodies and Headers …  │                                                                           │
-     5.4.2 Performing SQL Quer…  │╭ /opt/homebrew/bin/bash · Ctrl-w w: type here ────────────────────────────╮
-     5.4.3 Extracting and Reor…  ││$ cd /data/ch05                                                           │
-     5.4.4 Filtering Rows        ││l                                                                         │
-     5.4.5 Merging Columns       ││                                                                          │
-     5.4.6 Combining Multiple …  ││                                                                          │
-   5.5 Working with XML/HTML a…  ││                                                                          │
-   5.6 Summary                   ││                                                                          │
-   5.7 For Further Exploration   ││                                                                          │
- 6  Project Management with Ma…  ││                                                                          │
- 7  Exploring Data               ││                                                                          │
- 8  Parallel Pipelines           ││                                                                          │
- 9  Modeling Data                │╰──────────────────────────────────────────────────────────────────────────╯
+  ⌂ Start   ▤ Library   ● Data Science at the Com…   ✦ Explore   ? Help                                       
+ Data Science at the Command Li… │ 5 Scrubbing Data › 5.1 Overview                                           █
+  Welcome ✓                      █ This chapter starts with the following files:                             │
+  Foreword                       █                                                                           │
+  Preface                        █                                                         ⧉ copy  ▶ send    │
+  1  Introduction                █  $ cd /data/ch05                                                          │
+  2  Getting Started             █                                                                           │
+  3  Obtaining Data              █  $ l                                                                      │
+  4  Creating Command-line Tools █  total 200K                                                               │
+▾ 5  Scrubbing Data              █  -rw-r--r-- 1 dst dst 164K Dec  2 15:41 alice.txt                         │
+├─  5.1 Overview                 █  -rw-r--r-- 1 dst dst 4.5K Dec  2 15:41 iris.csv                          │
+├─  5.2 Transformations, Transf… █  -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                      │
+├─▾ 5.3 Plain Text               █  -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                   │
+│ ├─  5.3.1 Filtering Lines      █  -rw-r--r-- 1 dst dst  129 Dec  2 15:41 names.csv                         │
+│ ├─  5.3.2 Extracting Values    █  -rw-r--r-- 1 dst dst 7.8K Dec  2 15:41 tips.csv                          │
+│ └─  5.3.3 Replacing and Delet… █  -rw-r--r-- 1 dst dst 5.1K Dec  2 15:41 users.json                        │
+├─▾ 5.4 CSV                      █                                                                           │
+│ ├─  5.4.1 Bodies and Headers … █                                                                           │
+│ ├─  5.4.2 Performing SQL Quer… █╭ /opt/homebrew/bin/bash · Ctrl-w w: type here ────────────────────────────╮
+│ ├─  5.4.3 Extracting and Reor… █│$ cd /data/ch05                                                           │
+│ ├─  5.4.4 Filtering Rows       █│l                                                                         │
+│ ├─  5.4.5 Merging Columns      █│                                                                          │
+│ └─  5.4.6 Combining Multiple … █│                                                                          │
+├─  5.5 Working with XML/HTML a… █│                                                                          │
+├─  5.6 Summary                  ││                                                                          │
+└─  5.7 For Further Exploration  ││                                                                          │
+  6  Project Management with Ma… ││                                                                          │
+  7  Exploring Data              ││                                                                          │
+  8  Parallel Pipelines          │╰──────────────────────────────────────────────────────────────────────────╯
  Typed it in the terminal (press Enter there to run it)       ▶ terminal  term  37 min · 3.1 h left  8/17  3% 
 ```
 

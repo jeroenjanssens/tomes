@@ -11,24 +11,25 @@ The same page with the default style in your terminal's colors, with the `nord` 
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables                       │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -39,31 +40,31 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- Welcome! Press ? for every command, Space e for the outline, Ctrl-p … ▶ terminal  term  1 min left  3/3  Top 
+ Welcome! Press ? for every command, Space E for the outline, Ctrl-p … ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables                       │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -74,31 +75,31 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- Welcome! Press ? for every command, Space e for the outline, Ctrl-p … ▶ terminal  nord  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                              ▶ terminal  nord  1 min left  3/3  Top 
 ```
 
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │                            CHAPTER 1 · TABLES                             ┃
- Part One                        │                            ══════════════════                             ┃
-▸1  Tables                       │                                                                           ┃
-   1.1 Math                      │                          Table 1.1: Some tools                            ┃
-   1.2 Wide                      │ ┌────────┬───────────────────────────────────────────────────┬─────────┐  ┃
- 2  Code ✓                       │ │ Tool   │ Description                                       │ Version │  ┃
-                                 │ ╞════════╪═══════════════════════════════════════════════════╪═════════╡  ┃
-                                 │ │ jq     │ Command-line JSON processor                       │   1.8.1 │  ┃
-                                 │ ├────────┼───────────────────────────────────────────────────┼─────────┤  ┃
-                                 │ │ csvkit │ A suite of utilities for converting to and        │   2.0.1 │  ┃
-                                 │ │        │ working with CSV, the king of tabular file        │         │  ┃
-                                 │ │        │ formats                                           │         │  ┃
-                                 │ ├────────┼───────────────────────────────────────────────────┼─────────┤  ┃
-                                 │ │ xsv    │ Fast CSV toolkit                                  │  0.13.0 │  ┃
-                                 │ └────────┴───────────────────────────────────────────────────┴─────────┘  ┃
-                                 │                                                                           ┃
-                                 │ See Table 1.1.                                                            ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+  Preface ✓                      │                            CHAPTER 1 · TABLES                             █
+▾ Part One                       │                            ══════════════════                             █
+├─▾ 1  Tables                    │                                                                           █
+│ ├─  1.1 Math                   │                          Table 1.1: Some tools                            █
+│ └─  1.2 Wide                   │ ┌────────┬───────────────────────────────────────────────────┬─────────┐  █
+└─  2  Code                      │ │ Tool   │ Description                                       │ Version │  █
+                                 │ ╞════════╪═══════════════════════════════════════════════════╪═════════╡  █
+                                 │ │ jq     │ Command-line JSON processor                       │   1.8.1 │  █
+                                 │ ├────────┼───────────────────────────────────────────────────┼─────────┤  █
+                                 │ │ csvkit │ A suite of utilities for converting to and        │   2.0.1 │  █
+                                 │ │        │ working with CSV, the king of tabular file        │         │  █
+                                 │ │        │ formats                                           │         │  █
+                                 │ ├────────┼───────────────────────────────────────────────────┼─────────┤  █
+                                 │ │ xsv    │ Fast CSV toolkit                                  │  0.13.0 │  █
+                                 │ └────────┴───────────────────────────────────────────────────┴─────────┘  █
+                                 │                                                                           █
+                                 │ See Table 1.1.                                                            │
                                  │                                                                           │
                                  │ ┌────────────┬───────────┐                                                │
                                  │ │ Grid       │ Table     │                                                │
@@ -109,29 +110,29 @@ tomes
                                  │                                                                           │
                                  │ ┌───────┬───┐                                                             │
                                  │ │ Span  │ C │                                                             │
-                                 │ ╞═══╤═══╪═══╡                                                             │
- 1  Tables                                          ▶ terminal  solarized-light  1 min · 2 min left  2/3  Top 
+ Fixture Book · Space o opens the library           ▶ terminal  solarized-light  1 min · 2 min left  2/3  Top 
 ```
 
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │                              ╭───────────╮                                ┃
- Part One                        │                              │  2  Code  │                                ┃
- 1  Tables ✓                     │                              ╰───────────╯                                ┃
-▸2  Code                         │                                                                           ┃
-                                 │╭─python──────────────────────────────────────────────────────── ⧉ copy ─╮ ┃
-                                 ││ def hello(name: str) -> str:                                           │ ┃
-                                 ││     # Say hello                                                        │ ┃
-                                 ││     return f"Hello, {name}!"  # trailing                               │ ┃
-                                 │╰────────────────────────────────────────────────────────────────────────╯ ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │╭─r───────────────────────────────────────────────────────────── ⧉ copy ─╮ ┃
-                                 ││ x <- c(1, 2, 3)                                                        │ ┃
-                                 │╰────────────────────────────────────────────────────────────────────────╯ ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │                              ╭───────────╮                                █
+  Preface ✓                      │                              │  2  Code  │                                █
+▾ Part One                       │                              ╰───────────╯                                █
+├─  1  Tables                    │                                                                           █
+└─▾ 2  Code                      │╭─python──────────────────────────────────────────────────────── ⧉ copy ─╮ █
+  ├─ƒ  cb1                       ││ def hello(name: str) -> str:                                           │ █
+  └─ƒ  cb3                       ││     # Say hello                                                        │ █
+                                 ││     return f"Hello, {name}!"  # trailing                               │ █
+                                 │╰────────────────────────────────────────────────────────────────────────╯ █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │╭─r───────────────────────────────────────────────────────────── ⧉ copy ─╮ █
+                                 ││ x <- c(1, 2, 3)                                                        │ █
+                                 │╰────────────────────────────────────────────────────────────────────────╯ │
                                  │                                                                           │
                                  │ ▍ Python                                                                  │
                                  │                                                                           │
@@ -144,8 +145,7 @@ tomes
                                  │ ╰──────────────────────────────────────────────────────────────────────╯  │
                                  │                                                                           │
                                  │ ╭──────────────────────────────────────────────────────────────────────╮  │
-                                 │ │ 💡 A tip                                                             │  │
- 2  Code                                                            ▶ terminal  dracula  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                           ▶ terminal  dracula  1 min left  3/3  Top 
 ```
 
 ## Quick start
@@ -189,24 +189,25 @@ ayu-dark
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -217,8 +218,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                           ▶ terminal  ayu-dark  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                          ▶ terminal  ayu-dark  1 min left  3/3  Top 
 ```
 
 #### campbell
@@ -228,24 +228,25 @@ campbell
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -256,8 +257,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                           ▶ terminal  campbell  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                          ▶ terminal  campbell  1 min left  3/3  Top 
 ```
 
 #### catppuccin-frappe
@@ -267,24 +267,25 @@ catppuccin-frappe
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -295,8 +296,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                  ▶ terminal  catppuccin-frappe  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                 ▶ terminal  catppuccin-frappe  1 min left  3/3  Top 
 ```
 
 #### catppuccin-macchiato
@@ -306,24 +306,25 @@ catppuccin-macchiato
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -334,8 +335,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                               ▶ terminal  catppuccin-macchiato  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library              ▶ terminal  catppuccin-macchiato  1 min left  3/3  Top 
 ```
 
 #### catppuccin-mocha
@@ -345,24 +345,25 @@ catppuccin-mocha
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -373,8 +374,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                   ▶ terminal  catppuccin-mocha  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                  ▶ terminal  catppuccin-mocha  1 min left  3/3  Top 
 ```
 
 #### dracula
@@ -384,24 +384,25 @@ dracula
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -412,8 +413,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                            ▶ terminal  dracula  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                           ▶ terminal  dracula  1 min left  3/3  Top 
 ```
 
 #### everforest-dark
@@ -423,24 +423,25 @@ everforest-dark
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -451,8 +452,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                    ▶ terminal  everforest-dark  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                   ▶ terminal  everforest-dark  1 min left  3/3  Top 
 ```
 
 #### github-dark
@@ -462,24 +462,25 @@ github-dark
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -490,8 +491,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                        ▶ terminal  github-dark  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                       ▶ terminal  github-dark  1 min left  3/3  Top 
 ```
 
 #### gruvbox-dark
@@ -501,24 +501,25 @@ gruvbox-dark
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -529,8 +530,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                       ▶ terminal  gruvbox-dark  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                      ▶ terminal  gruvbox-dark  1 min left  3/3  Top 
 ```
 
 #### iterm2
@@ -540,24 +540,25 @@ iterm2
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -568,8 +569,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                             ▶ terminal  iterm2  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                            ▶ terminal  iterm2  1 min left  3/3  Top 
 ```
 
 #### kanagawa
@@ -579,24 +579,25 @@ kanagawa
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -607,8 +608,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                           ▶ terminal  kanagawa  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                          ▶ terminal  kanagawa  1 min left  3/3  Top 
 ```
 
 #### material-ocean
@@ -618,24 +618,25 @@ material-ocean
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -646,8 +647,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                     ▶ terminal  material-ocean  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                    ▶ terminal  material-ocean  1 min left  3/3  Top 
 ```
 
 #### material-palenight
@@ -657,24 +657,25 @@ material-palenight
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -685,8 +686,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                 ▶ terminal  material-palenight  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                ▶ terminal  material-palenight  1 min left  3/3  Top 
 ```
 
 #### monokai
@@ -696,24 +696,25 @@ monokai
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -724,8 +725,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                            ▶ terminal  monokai  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                           ▶ terminal  monokai  1 min left  3/3  Top 
 ```
 
 #### night-owl
@@ -735,24 +735,25 @@ night-owl
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -763,8 +764,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                          ▶ terminal  night-owl  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                         ▶ terminal  night-owl  1 min left  3/3  Top 
 ```
 
 #### nightfox
@@ -774,24 +774,25 @@ nightfox
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -802,8 +803,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                           ▶ terminal  nightfox  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                          ▶ terminal  nightfox  1 min left  3/3  Top 
 ```
 
 #### nord
@@ -813,24 +813,25 @@ nord
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -841,8 +842,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                               ▶ terminal  nord  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                              ▶ terminal  nord  1 min left  3/3  Top 
 ```
 
 #### one-dark
@@ -852,24 +852,25 @@ one-dark
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -880,8 +881,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                           ▶ terminal  one-dark  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                          ▶ terminal  one-dark  1 min left  3/3  Top 
 ```
 
 #### rose-pine
@@ -891,24 +891,25 @@ rose-pine
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -919,8 +920,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                          ▶ terminal  rose-pine  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                         ▶ terminal  rose-pine  1 min left  3/3  Top 
 ```
 
 #### solarized-dark
@@ -930,24 +930,25 @@ solarized-dark
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -958,8 +959,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                     ▶ terminal  solarized-dark  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                    ▶ terminal  solarized-dark  1 min left  3/3  Top 
 ```
 
 #### tokyo-night
@@ -969,24 +969,25 @@ tokyo-night
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -997,8 +998,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                        ▶ terminal  tokyo-night  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                       ▶ terminal  tokyo-night  1 min left  3/3  Top 
 ```
 
 #### ubuntu
@@ -1008,24 +1008,25 @@ ubuntu
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -1036,8 +1037,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                             ▶ terminal  ubuntu  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                            ▶ terminal  ubuntu  1 min left  3/3  Top 
 ```
 
 ### Light schemes (7)
@@ -1049,24 +1049,25 @@ ayu-light
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -1077,8 +1078,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                          ▶ terminal  ayu-light  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                         ▶ terminal  ayu-light  1 min left  3/3  Top 
 ```
 
 #### catppuccin-latte
@@ -1088,24 +1088,25 @@ catppuccin-latte
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -1116,8 +1117,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                   ▶ terminal  catppuccin-latte  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                  ▶ terminal  catppuccin-latte  1 min left  3/3  Top 
 ```
 
 #### everforest-light
@@ -1127,24 +1127,25 @@ everforest-light
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -1155,8 +1156,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                   ▶ terminal  everforest-light  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                  ▶ terminal  everforest-light  1 min left  3/3  Top 
 ```
 
 #### github-light
@@ -1166,24 +1166,25 @@ github-light
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -1194,8 +1195,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                       ▶ terminal  github-light  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                      ▶ terminal  github-light  1 min left  3/3  Top 
 ```
 
 #### gruvbox-light
@@ -1205,24 +1205,25 @@ gruvbox-light
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -1233,8 +1234,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                      ▶ terminal  gruvbox-light  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                     ▶ terminal  gruvbox-light  1 min left  3/3  Top 
 ```
 
 #### rose-pine-dawn
@@ -1244,24 +1244,25 @@ rose-pine-dawn
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -1272,8 +1273,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                     ▶ terminal  rose-pine-dawn  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                    ▶ terminal  rose-pine-dawn  1 min left  3/3  Top 
 ```
 
 #### solarized-light
@@ -1283,24 +1283,25 @@ solarized-light
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -1311,8 +1312,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                    ▶ terminal  solarized-light  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                   ▶ terminal  solarized-light  1 min left  3/3  Top 
 ```
 
 ### Your own schemes
@@ -1351,24 +1351,25 @@ What tomes looks like when you change nothing.
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -1379,8 +1380,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                              ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### minimal
@@ -1435,24 +1435,25 @@ marker_color = "default"
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │                                                                           ┃
- 1  Tables ✓                     │  python                                                         ⧉ copy    ┃
-▸2  Code                         │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
-                                 │  python                                                         ⧉ copy    ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │                                                                           █
+▾ Part One                       │  python                                                         ⧉ copy    █
+├─  1  Tables                    │  def hello(name: str) -> str:                                             █
+└─▾ 2  Code                      │      # Say hello                                                          █
+  ├─ƒ  cb1                       │      return f"Hello, {name}!"  # trailing                                 █
+  └─ƒ  cb3                       │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           █
+                                 │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
                                  │                                                                           │
@@ -1463,8 +1464,7 @@ tomes
                                  │ │ Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
-                                 │                               ▀▀▀▀▀▀▀▀▀▀▀▀                                │
- 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                              ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### high-contrast
@@ -1561,24 +1561,25 @@ background = "mix:25"
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -1589,8 +1590,7 @@ tomes
                                  │ ┃                                                                         │
                                  │ ┃ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                              ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### classic
@@ -1646,24 +1646,25 @@ marker_color = "default"
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │                             CHAPTER 2 · CODE                              ┃
- Part One                        │                             ════════════════                              ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │                             CHAPTER 2 · CODE                              █
+  Preface ✓                      │                             ════════════════                              █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -1674,8 +1675,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                              ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### boxed
@@ -1719,22 +1719,23 @@ border = "rounded"
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │                              ╭───────────╮                                ┃
- Part One                        │                              │  2  Code  │                                ┃
- 1  Tables ✓                     │                              ╰───────────╯                                ┃
-▸2  Code                         │                                                                           ┃
-                                 │╭─python──────────────────────────────────────────────────────── ⧉ copy ─╮ ┃
-                                 ││ def hello(name: str) -> str:                                           │ ┃
-                                 ││     # Say hello                                                        │ ┃
-                                 ││     return f"Hello, {name}!"  # trailing                               │ ┃
-                                 │╰────────────────────────────────────────────────────────────────────────╯ ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │╭─r───────────────────────────────────────────────────────────── ⧉ copy ─╮ ┃
-                                 ││ x <- c(1, 2, 3)                                                        │ ┃
-                                 │╰────────────────────────────────────────────────────────────────────────╯ ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │                              ╭───────────╮                                █
+  Preface ✓                      │                              │  2  Code  │                                █
+▾ Part One                       │                              ╰───────────╯                                █
+├─  1  Tables                    │                                                                           █
+└─▾ 2  Code                      │╭─python──────────────────────────────────────────────────────── ⧉ copy ─╮ █
+  ├─ƒ  cb1                       ││ def hello(name: str) -> str:                                           │ █
+  └─ƒ  cb3                       ││     # Say hello                                                        │ █
+                                 ││     return f"Hello, {name}!"  # trailing                               │ █
+                                 │╰────────────────────────────────────────────────────────────────────────╯ █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │╭─r───────────────────────────────────────────────────────────── ⧉ copy ─╮ █
+                                 ││ x <- c(1, 2, 3)                                                        │ █
+                                 │╰────────────────────────────────────────────────────────────────────────╯ │
                                  │                                                                           │
                                  │ ▍ Python                                                                  │
                                  │                                                                           │
@@ -1747,8 +1748,7 @@ tomes
                                  │ ╰──────────────────────────────────────────────────────────────────────╯  │
                                  │                                                                           │
                                  │ ╭──────────────────────────────────────────────────────────────────────╮  │
-                                 │ │ 💡 A tip                                                             │  │
- 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                              ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### compact
@@ -1792,27 +1792,28 @@ rule_width = 10
 tomes
 
 ``` term-screen
- Fixture Book            │                                                                                   ┃
- Preface                 │ 2 Code                                                                            ┃
- Part One                │                                                                                   ┃
- 1 Tables ✓              │  python                                                                 ⧉ copy    ┃
-▸2 Code                  │  def hello(name: str) -> str:                                                     ┃
-                         │      # Say hello                                                                  ┃
-                         │      return f"Hello, {name}!"  # trailing                                         ┃
-                         │                                                                                   ┃
-                         │                                                                                   ┃
-                         │ ▍ R                                                                               ┃
-                         │                                                                                   ┃
-                         │  r                                                                      ⧉ copy    ┃
-                         │  x <- c(1, 2, 3)                                                                  ┃
-                         │                                                                                   ┃
-                         │                                                                                   ┃
-                         │ ▍ Python                                                                          ┃
-                         │                                                                                   ┃
-                         │  python                                                                 ⧉ copy    ┃
-                         │  x = [1, 2, 3]                                                                    ┃
-                         │                                                                                   ┃
-                         │                                                                                   ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book            │                                                                                   █
+ ƒ                       │ 2 Code                                                                            █
+  Preface ✓              │                                                                                   █
+▾ Part One               │  python                                                                 ⧉ copy    █
+├─  1 Tables             │  def hello(name: str) -> str:                                                     █
+└─▾ 2 Code               │      # Say hello                                                                  █
+  ├─ƒ  cb1               │      return f"Hello, {name}!"  # trailing                                         █
+  └─ƒ  cb3               │                                                                                   █
+                         │                                                                                   █
+                         │ ▍ R                                                                               █
+                         │                                                                                   █
+                         │  r                                                                      ⧉ copy    █
+                         │  x <- c(1, 2, 3)                                                                  █
+                         │                                                                                   █
+                         │                                                                                   █
+                         │ ▍ Python                                                                          █
+                         │                                                                                   █
+                         │  python                                                                 ⧉ copy    │
+                         │  x = [1, 2, 3]                                                                    │
+                         │                                                                                   │
+                         │                                                                                   │
                          │ ▌ ▸ Collapsed warning                                                             │
                          │                                                                                   │
                          │ ▌ A tip                                                                           │
@@ -1820,8 +1821,7 @@ tomes
                          │ ▌ Shown body.                                                                     │
                          │                                                                                   │
                          │                                      ▀▀▀▀▀▀                                       │
-                         │                                     ▀▀▀  ▀▀▀                                      │
- 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                              ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### markdown
@@ -1883,24 +1883,25 @@ superscript = false
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ # 2  Code                                                                 ┃
- Part One                        │                                                                           ┃
- 1  Tables ✓                     │  python                                                         ⧉ copy    ┃
-▸2  Code                         │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
-                                 │  python                                                         ⧉ copy    ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+ ƒ                               │ # 2  Code                                                                 █
+  Preface ✓                      │                                                                           █
+▾ Part One                       │  python                                                         ⧉ copy    █
+├─  1  Tables                    │  def hello(name: str) -> str:                                             █
+└─▾ 2  Code                      │      # Say hello                                                          █
+  ├─ƒ  cb1                       │      return f"Hello, {name}!"  # trailing                                 █
+  └─ƒ  cb3                       │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           █
+                                 │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
                                  │                                                                           │
@@ -1911,8 +1912,7 @@ tomes
                                  │ > Shown body.                                                             │
                                  │                                                                           │
                                  │                                  ▀▀▀▀▀▀                                   │
-                                 │                               ▀▀▀▀▀▀▀▀▀▀▀▀                                │
- 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                              ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### no-color
@@ -1958,24 +1958,25 @@ underline = true
 tomes
 
 ``` term-screen
- Fixture Book                    │                                                                           ┃
- Preface                         │ 2  Code                                                                   ┃
- Part One                        │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ┃
- 1  Tables ✓                     │                                                                           ┃
-▸2  Code                         │  python                                                         ⧉ copy    ┃
-                                 │  def hello(name: str) -> str:                                             ┃
-                                 │      # Say hello                                                          ┃
-                                 │      return f"Hello, {name}!"  # trailing                                 ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ R                                                                       ┃
-                                 │                                                                           ┃
-                                 │  r                                                              ⧉ copy    ┃
-                                 │  x <- c(1, 2, 3)                                                          ┃
-                                 │                                                                           ┃
-                                 │                                                                           ┃
-                                 │ ▍ Python                                                                  ┃
-                                 │                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help
+ Fixture Book                    │                                                                           █
+ ƒ                               │ 2  Code                                                                   █
+  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+▾ Part One                       │                                                                           █
+├─  1  Tables                    │  python                                                         ⧉ copy    █
+└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       │      # Say hello                                                          █
+  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
                                  │  python                                                         ⧉ copy    │
                                  │  x = [1, 2, 3]                                                            │
                                  │                                                                           │
@@ -1986,8 +1987,7 @@ tomes
                                  │ ▌                                                                         │
                                  │ ▌ Shown body.                                                             │
                                  │                                                                           │
-                                 │                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                              ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### ascii
@@ -2060,24 +2060,25 @@ border = "ascii"
 tomes
 
 ``` term-screen
- Fixture Book                    |                                                                           ┃
- Preface                         | 2  Code                                                                   ┃
- Part One                        | ========================================================================  ┃
- 1  Tables *                     |                                                                           ┃
->2  Code                         |  python                                                         ⧉ copy    ┃
-                                 |  def hello(name: str) -> str:                                             ┃
-                                 |      # Say hello                                                          ┃
-                                 |      return f"Hello, {name}!"  # trailing                                 ┃
-                                 |                                                                           ┃
-                                 |                                                                           ┃
-                                 | > R                                                                       ┃
-                                 |                                                                           ┃
-                                 |  r                                                              ⧉ copy    ┃
-                                 |  x <- c(1, 2, 3)                                                          ┃
-                                 |                                                                           ┃
-                                 |                                                                           ┃
-                                 | > Python                                                                  ┃
-                                 |                                                                           ┃
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    |                                                                           █
+ ƒ                               | 2  Code                                                                   █
+  Preface *                      | ========================================================================  █
+▾ Part One                       |                                                                           █
+├─  1  Tables                    |  python                                                         ⧉ copy    █
+└─▾ 2  Code                      |  def hello(name: str) -> str:                                             █
+  ├─ƒ  cb1                       |      # Say hello                                                          █
+  └─ƒ  cb3                       |      return f"Hello, {name}!"  # trailing                                 █
+                                 |                                                                           █
+                                 |                                                                           █
+                                 | > R                                                                       █
+                                 |                                                                           █
+                                 |  r                                                              ⧉ copy    █
+                                 |  x <- c(1, 2, 3)                                                          █
+                                 |                                                                           █
+                                 |                                                                           █
+                                 | > Python                                                                  █
+                                 |                                                                           │
                                  |  python                                                         ⧉ copy    │
                                  |  x = [1, 2, 3]                                                            │
                                  |                                                                           │
@@ -2088,8 +2089,7 @@ tomes
                                  | |                                                                         │
                                  | | Shown body.                                                             │
                                  |                                                                           │
-                                 |                                  ▀▀▀▀▀▀                                   │
- 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
+ Fixture Book · Space o opens the library                              ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 ### Your own presets
@@ -2432,7 +2432,7 @@ Every property, the values it takes, and which elements it's for. "Elements with
 | `marker_color` | color | The color of that character | tabset.title |
 | `collapsed_marker` | text | The mark before the title of a callout that unfolds | callout |
 | `bullets` | list of bullets | One bullet per level | list.bullet |
-| `mark` | text | A symbol in the outline | sidebar.chapter_read, sidebar.current_marker, figure.placeholder, code_block.hidden |
+| `mark` | text | A symbol in the outline | sidebar.chapter_read, sidebar.current_marker, sidebar.icon_figure, sidebar.icon_table, sidebar.icon_code, sidebar.icon_callout, sidebar.icon_equation, sidebar.icon_comment, sidebar.icon_function, figure.placeholder, code_block.hidden |
 | `show` | true, false, or "chapters" | Whether numbers are shown | heading.number, heading.h1.number, heading.h2.number, heading.h3.number, heading.h4.number, heading.h5.number, heading.h6.number, sidebar.number, list.number |
 | `format` | number format | How a number is written | heading.number, heading.h1.number, heading.h2.number, heading.h3.number, heading.h4.number, heading.h5.number, heading.h6.number, sidebar.number, list.number |
 | `title` | text | The title above the footnotes | footnotes |
@@ -2821,13 +2821,59 @@ reverse = true
 show = true
 format = "{n}  "
 
+[style.sidebar.guide]
+dim = true
+
+[style.sidebar.icon_figure]
+mark = "▣"
+dim = true
+
+[style.sidebar.icon_table]
+mark = "▦"
+dim = true
+
+[style.sidebar.icon_code]
+mark = "❮"
+dim = true
+
+[style.sidebar.icon_callout]
+mark = "ⓘ"
+dim = true
+
+[style.sidebar.icon_equation]
+mark = "∑"
+dim = true
+
+[style.sidebar.icon_comment]
+mark = "✎"
+dim = true
+
+[style.sidebar.icon_function]
+mark = "ƒ"
+dim = true
+
 # ── Around the text ─────────────────────────────────────────────────────
+
+[style.unfocused]
+color = "mix:40"              # lines outside the focus (focus = "paragraph" / "sentence" / "line")
 
 [style.cursor_line]
 background = "mix:10"
 
 [style.cursor_line.code]
 background = "mix:16"
+
+[style.cursor_block]
+background = "mix:6"
+
+[style.cursor_sentence]
+background = "mix:8"
+
+[style.cursor_text]
+bold = true
+
+[style.cursor_margin]
+color = "blue"
 
 [style.selection]
 reverse = true
@@ -2893,6 +2939,37 @@ bold = true
 [style.library.selected]
 border = "rounded"
 border_color = "blue"
+
+[style.library.offline_yes]
+color = "green"
+
+[style.library.offline_partly]
+color = "yellow"
+
+[style.library.offline_no]
+
+[style.tabs]
+color = "text"
+background = "mix:14"
+
+[style.tabs.current]
+bold = true
+background = "mix:22"
+
+[style.sticky]
+dim = true
+
+[style.which_key]
+border = "rounded"
+border_color = "blue"
+
+[style.which_key.key]
+color = "blue"
+bold = true
+
+[style.which_key.group]
+color = "magenta"
+bold = true
 
 # ── With the book's colors or a scheme ──────────────────────────────────
 

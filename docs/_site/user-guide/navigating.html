@@ -186,7 +186,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
     <a class="nav-link" href="https://github.com/jeroenjanssens/tomes"> 
-<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/jeroenjanssens/tomes" data-issues-url="https://github.com/jeroenjanssens/tomes/issues" data-requests-url="https://github.com/jeroenjanssens/tomes/pulls" data-releases-url="https://github.com/jeroenjanssens/tomes/releases" data-fork-url="https://github.com/jeroenjanssens/tomes/fork" data-public-api="https://api.github.com/repos/jeroenjanssens/tomes" data-stars="3" data-forks="0"></span></span></a>
+<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/jeroenjanssens/tomes" data-issues-url="https://github.com/jeroenjanssens/tomes/issues" data-requests-url="https://github.com/jeroenjanssens/tomes/pulls" data-releases-url="https://github.com/jeroenjanssens/tomes/releases" data-fork-url="https://github.com/jeroenjanssens/tomes/fork" data-public-api="https://api.github.com/repos/jeroenjanssens/tomes" data-stars="4" data-forks="0"></span></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -266,6 +266,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Styling</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/zen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Zen mode and focus</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -356,8 +362,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#scrolling" id="toc-scrolling" class="nav-link active" data-scroll-target="#scrolling">Scrolling</a></li>
-  <li><a href="#the-outline" id="toc-the-outline" class="nav-link" data-scroll-target="#the-outline">The outline</a></li>
+  <li><a href="#the-tab-bar" id="toc-the-tab-bar" class="nav-link active" data-scroll-target="#the-tab-bar">The tab bar</a>
+  <ul class="collapse">
+  <li><a href="#the-welcome-page" id="toc-the-welcome-page" class="nav-link" data-scroll-target="#the-welcome-page">The welcome page</a></li>
+  <li><a href="#explore" id="toc-explore" class="nav-link" data-scroll-target="#explore">Explore</a></li>
+  <li><a href="#help" id="toc-help" class="nav-link" data-scroll-target="#help">Help</a></li>
+  </ul></li>
+  <li><a href="#sticky-headings" id="toc-sticky-headings" class="nav-link" data-scroll-target="#sticky-headings">Sticky headings</a></li>
+  <li><a href="#scrolling" id="toc-scrolling" class="nav-link" data-scroll-target="#scrolling">Scrolling</a></li>
+  <li><a href="#which-key-hints" id="toc-which-key-hints" class="nav-link" data-scroll-target="#which-key-hints">Which-key hints</a></li>
+  <li><a href="#the-outline" id="toc-the-outline" class="nav-link" data-scroll-target="#the-outline">The outline</a>
+  <ul class="collapse">
+  <li><a href="#kinds-and-icons" id="toc-kinds-and-icons" class="nav-link" data-scroll-target="#kinds-and-icons">Kinds and icons</a></li>
+  </ul></li>
   <li><a href="#reading-aloud" id="toc-reading-aloud" class="nav-link" data-scroll-target="#reading-aloud">Reading aloud</a></li>
   <li><a href="#reading-time" id="toc-reading-time" class="nav-link" data-scroll-target="#reading-time">Reading time</a></li>
   <li><a href="#settings-to-switch" id="toc-settings-to-switch" class="nav-link" data-scroll-target="#settings-to-switch">Settings to switch</a></li>
@@ -396,6 +413,209 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>tomes uses Vim’s keys, and counts work too (<code>5j</code>, <code>50%</code>).</p>
+<section id="the-tab-bar" class="level1">
+<h1>The tab bar</h1>
+<p>A one-line bar at the top shows five tabs:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Tab</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>⌂ Start</code></td>
+<td>The welcome page</td>
+</tr>
+<tr class="even">
+<td><code>▤ Library</code></td>
+<td>Your books, feeds, and reference docs</td>
+</tr>
+<tr class="odd">
+<td><code>● &lt;title&gt;</code></td>
+<td>The book you are reading</td>
+</tr>
+<tr class="even">
+<td><code>✦ Explore</code></td>
+<td>Free books and ebook catalogs</td>
+</tr>
+<tr class="odd">
+<td><code>? Help</code></td>
+<td>Key bindings and commands</td>
+</tr>
+</tbody>
+</table>
+<p>Click a tab to switch, or press <code>g 1</code>–<code>g 5</code> or <code>Alt-1</code>–<code>Alt-5</code>. Each tab remembers where you were: Library remembers its section and selection; the reading tab remembers your page and position; Start remembers your scroll position on the welcome page.</p>
+<p>The bar shows when the terminal has at least 24 lines (<code>tabs = "auto"</code>, the default). Set <code>tabs = "always"</code> or <code>tabs = "never"</code> to override.</p>
+<section id="the-welcome-page" class="level2">
+<h2 class="anchored" data-anchor-id="the-welcome-page">The welcome page</h2>
+<p>The Start tab opens the welcome page: the keys to know, links to try, and where your config file is. <code>:welcome</code> or <code>g w</code> opens it any time. <code>start = "welcome"</code> in your config opens it on every launch (the default is <code>"last"</code>, which opens the book you read last).</p>
+</section>
+<section id="explore" class="level2">
+<h2 class="anchored" data-anchor-id="explore">Explore</h2>
+<p>The Explore tab shows things to read that you haven’t opened yet: a few free books from the curated list, today’s top stories from Hacker News and Lobsters (fetched in the background), Wikipedia’s random and featured article, and your feeds with unread items. Each is a link. Only sections for sources that are on appear; the tab opens at once and fills in as content arrives.</p>
+</section>
+<section id="help" class="level2">
+<h2 class="anchored" data-anchor-id="help">Help</h2>
+<p>The Help tab shows every key binding, by group. The outline lists the groups (Moving, Searching, Links and references, …) so you can jump to one; search works on it. At the bottom is a link to the user guide at tomes.jeroenjanssens.com.</p>
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book"</code></pre>
+</div>
+
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● Fixture Book </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                                   </span>
+ <span style="font-weight:bold">Fixture Book</span>                    <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>
+<span style="color:var(--term-4);font-weight:bold">  Preface</span>                        <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">Fixture Book</span>
+<span style="opacity:0.5">▸ Part One</span>                     <span style="opacity:0.5">2</span> <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">Preface</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> This is a fixture with a footnote<span style="color:var(--term-12)">¹</span> and a link to <span style="color:var(--term-12);text-decoration:underline">1  Tables</span>.
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> <span style="opacity:0.5">────────────────────</span>
+                                 <span style="opacity:0.5">│</span> <span style="font-weight:bold">Footnotes</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">1. </span>The footnote text, with <span style="color:var(--term-6)">code</span>.
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> Welcome! Press ? for every command, Space E for the outline,… </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  1 min · 2 min left  1/3  All </span></code></pre>
+</div>
+
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a"> </span><span style="background:#4e4e4e;font-weight:bold"> ⌂ Start </span><span style="background:#3a3a3a">  ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   </span>
+ <span style="font-weight:bold">tomes</span>                           <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>  <span style="color:var(--term-4)">█</span>
+<span style="color:var(--term-4);font-weight:bold">▾ tomes</span>                          <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">tomes · read books in your terminal</span>                                       <span style="color:var(--term-4)">█</span>
+<span style="opacity:0.5">├─  Continue</span>                     <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="color:var(--term-4)">█</span>
+<span style="opacity:0.5">├─  Keys to know</span>                 <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+<span style="opacity:0.5">└─  Try</span>                          <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">Continue</span>                                                                  <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">────────</span>                                                                  <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">• </span><span style="color:var(--term-12);text-decoration:underline">Fixture Book</span>                                                            <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">Keys to know</span>                                                              <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">────────────</span>                                                              <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="opacity:0.5">┌──────────────┬───────────────────────────────────────────┐</span>              <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="opacity:0.5">│</span> <span style="color:var(--term-6)">Space (wait)</span> <span style="opacity:0.5">│</span> every key that follows it, as you type    <span style="opacity:0.5">│</span>              <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="opacity:0.5">│</span> <span style="color:var(--term-6)">Space E</span>      <span style="opacity:0.5">│</span> the outline                               <span style="opacity:0.5">│</span>              <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="opacity:0.5">│</span> <span style="color:var(--term-6)">Space o</span>      <span style="opacity:0.5">│</span> the library: your books, free books       <span style="opacity:0.5">│</span>              <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="opacity:0.5">│</span> <span style="color:var(--term-6)">Ctrl-p</span>       <span style="opacity:0.5">│</span> search the book, your library, or the web <span style="opacity:0.5">│</span>              <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="opacity:0.5">│</span> <span style="color:var(--term-6)">?</span>            <span style="opacity:0.5">│</span> every key on one page                     <span style="opacity:0.5">│</span>              <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="opacity:0.5">│</span> <span style="color:var(--term-6)">Backspace</span>    <span style="opacity:0.5">│</span> back                                      <span style="opacity:0.5">│</span>              <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="opacity:0.5">└──────────────┴───────────────────────────────────────────┘</span>              <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">Try</span>                                                                       <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">───</span>                                                                       <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">• </span><span style="color:var(--term-12);text-decoration:underline">Hacker News</span><span style="opacity:0.5"> — stories and discussions</span>                                   <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">• </span><span style="color:var(--term-12);text-decoration:underline">man ls</span><span style="opacity:0.5"> — man page for ls</span>                                                <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">• </span><span style="color:var(--term-12);text-decoration:underline">tldr tar</span><span style="opacity:0.5"> — common uses of tar</span>                                           <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">• </span><span style="color:var(--term-12);text-decoration:underline">Wikipedia: Unix</span><span style="opacity:0.5"> — Wikipedia article</span>                                     <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> tomes · Space o opens the library                                     </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  1 min left  1/1  Top </span></code></pre>
+</div>
+
+
+</section>
+</section>
+<section id="sticky-headings" class="level1">
+<h1>Sticky headings</h1>
+<p>When a section heading scrolls off the top of the text column, it stays on the first line as a dim breadcrumb:</p>
+<pre><code>3 Data transformation › 3.2 Rows › 3.2.1 filter()</code></pre>
+<p>Each part is clickable: click anywhere in a part to jump to that heading. The breadcrumb is cut from the left when it’s too long, keeping the last (deepest) heading whole. It disappears once the heading comes back into view as a new section begins.</p>
+<p>Set <code>sticky = false</code> in your config to turn it off. Style it with <code>[style.sticky]</code> (default: <code>dim = true</code>).</p>
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes "$TOMES_DOCS_ROOT/tests/fixtures/dsatcl" -c chapter-1-introduction.html</code></pre>
+</div>
+
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● Data Science at the Com… </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                       </span>
+ <span style="font-weight:bold">Data Science at the Command Li…</span> <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>  <span style="color:var(--term-4)">█</span>
+  Welcome <span style="opacity:0.5">✓</span>                      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">1  Introduction</span>                                                           <span style="opacity:0.5">│</span>
+  Foreword                       <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="opacity:0.5">│</span>
+  Preface                        <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="color:var(--term-4);font-weight:bold">▾ 1  Introduction</span>                <span style="color:var(--term-4);opacity:0.5">█</span> This book is about doing data science at the command line. My aim is to   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─▾ 1.1 Data Science is OSEMN</span>    <span style="color:var(--term-4);opacity:0.5">█</span> make you a more efficient and productive data scientist by teaching you   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.1.1 Obtaining Data</span>       <span style="color:var(--term-4);opacity:0.5">█</span> how to leverage the power of the command line.                            <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.1.2 Scrubbing Data</span>       <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.1.3 Exploring Data</span>       <span style="color:var(--term-4);opacity:0.5">█</span> Having both the terms <span style="font-style:italic">data science</span> and <span style="font-style:italic">command line</span> in the title          <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.1.4 Modeling Data</span>        <span style="color:var(--term-4);opacity:0.5">█</span> requires an explanation. How can a technology that is over 50 years old<span style="color:var(--term-12)">¹</span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ └─  1.1.5 Interpreting Data</span>    <span style="color:var(--term-4);opacity:0.5">█</span> be of any use to a field that is only a few years young?                  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─  1.2 Intermezzo Chapters</span>      <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─  1.3 What is the Command Lin…</span> <span style="color:var(--term-4);opacity:0.5">█</span> Today, data scientists can choose from an overwhelming collection of      <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─▾ 1.4 Why Data Science at the…</span> <span style="color:var(--term-4);opacity:0.5">█</span> exciting technologies and programming languages. Python, R, Julia, and    <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.4.1 The Command Line is…</span> <span style="color:var(--term-4);opacity:0.5">█</span> Apache Spark are but a few examples. You may already have experience in   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.4.2 The Command Line is…</span> <span style="color:var(--term-4);opacity:0.5">█</span> one or more of these. If so, then why should you still care about the     <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.4.3 The Command Line is…</span> <span style="color:var(--term-4);opacity:0.5">█</span> command line for doing data science? What does the command line have to   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.4.4 The Command Line is…</span> <span style="color:var(--term-4);opacity:0.5">█</span> offer that these other technologies and programming languages do not?     <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ └─  1.4.5 The Command Line is…</span> <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─  1.5 Summary</span>                  <span style="color:var(--term-4);opacity:0.5">█</span> These are all valid questions. In this first chapter I will answer these  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">└─  1.6 For Further Exploration</span>  <span style="color:var(--term-4);opacity:0.5">█</span> questions as follows. First, I provide a practical definition of data     <span style="opacity:0.5">│</span>
+  2  Getting Started             <span style="color:var(--term-4);opacity:0.5">█</span> science that will act as the backbone of this book. Second, I’ll list     <span style="opacity:0.5">│</span>
+  3  Obtaining Data              <span style="color:var(--term-4);opacity:0.5">█</span> five important advantages of the command line. By the end of this         <span style="opacity:0.5">│</span>
+  4  Creating Command-line Tools <span style="opacity:0.5">│</span> chapter I hope to have convinced you that the command line is indeed      <span style="opacity:0.5">│</span>
+  5  Scrubbing Data              <span style="opacity:0.5">│</span> worth learning for doing data science.                                    <span style="opacity:0.5">│</span>
+  6  Project Management with Ma… <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+  7  Exploring Data              <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">1.1 Data Science is OSEMN</span>                                                 <span style="opacity:0.5">│</span>
+  8  Parallel Pipelines          <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">─────────────────────────</span>                                                 <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> Welcome! Press ? for every command, Space E for the outlin… </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  13 min · 4.4 h left  4/16  Top </span></code></pre>
+</div>
+
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● Data Science at the Com… </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                       </span>
+ <span style="font-weight:bold">Data Science at the Command Li…</span> <span style="opacity:0.5">│</span> <span style="opacity:0.5">1 Introduction                                                          </span>  <span style="opacity:0.5">│</span>
+  Welcome <span style="opacity:0.5">✓</span>                      <span style="color:var(--term-4);opacity:0.5">█</span> one or more of these. If so, then why should you still care about the     <span style="color:var(--term-4)">█</span>
+  Foreword                       <span style="color:var(--term-4);opacity:0.5">█</span> command line for doing data science? What does the command line have to   <span style="opacity:0.5">│</span>
+  Preface                        <span style="color:var(--term-4);opacity:0.5">█</span> offer that these other technologies and programming languages do not?     <span style="opacity:0.5">│</span>
+<span style="color:var(--term-4);font-weight:bold">▾ 1  Introduction</span>                <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span><span style="color:var(--term-4)">▾ 1.1 Data Science is OSEMN</span>    <span style="color:var(--term-4);opacity:0.5">█</span> These are all valid questions. In this first chapter I will answer these  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.1.1 Obtaining Data</span>       <span style="color:var(--term-4);opacity:0.5">█</span> questions as follows. First, I provide a practical definition of data     <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.1.2 Scrubbing Data</span>       <span style="color:var(--term-4);opacity:0.5">█</span> science that will act as the backbone of this book. Second, I’ll list     <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.1.3 Exploring Data</span>       <span style="color:var(--term-4);opacity:0.5">█</span> five important advantages of the command line. By the end of this         <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.1.4 Modeling Data</span>        <span style="color:var(--term-4);opacity:0.5">█</span> chapter I hope to have convinced you that the command line is indeed      <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ └─  1.1.5 Interpreting Data</span>    <span style="color:var(--term-4);opacity:0.5">█</span> worth learning for doing data science.                                    <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─  1.2 Intermezzo Chapters</span>      <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─  1.3 What is the Command Lin…</span> <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">1.1 Data Science is OSEMN</span>                                                 <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─▾ 1.4 Why Data Science at the…</span> <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">─────────────────────────</span>                                                 <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.4.1 The Command Line is…</span> <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.4.2 The Command Line is…</span> <span style="color:var(--term-4);opacity:0.5">█</span> The field of data science is still in its infancy, and as such, there     <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.4.3 The Command Line is…</span> <span style="color:var(--term-4);opacity:0.5">█</span> exist various definitions of what it encompasses. Throughout this book I  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.4.4 The Command Line is…</span> <span style="color:var(--term-4);opacity:0.5">█</span> employ a very practical definition by Hilary Mason and Chris H.           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ └─  1.4.5 The Command Line is…</span> <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#303030">Wiggins</span><span style="color:var(--term-12);background:#303030">²</span><span style="background:#303030">. They define data science according to the following five      </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─  1.5 Summary</span>                  <span style="color:var(--term-4);opacity:0.5">█</span> steps: (1) obtaining data, (2) scrubbing data, (3) exploring data, (4)    <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">└─  1.6 For Further Exploration</span>  <span style="color:var(--term-4);opacity:0.5">█</span> modeling data, and (5) interpreting data. Together, these steps form the  <span style="opacity:0.5">│</span>
+  2  Getting Started             <span style="color:var(--term-4);opacity:0.5">█</span> OSEMN model (which is pronounced as <span style="font-style:italic">awesome</span>). This definition serves as   <span style="opacity:0.5">│</span>
+  3  Obtaining Data              <span style="color:var(--term-4);opacity:0.5">█</span> the backbone of this book because each step, (except step 5,              <span style="opacity:0.5">│</span>
+  4  Creating Command-line Tools <span style="opacity:0.5">│</span> interpreting data, which I explain below) has its own chapter.            <span style="opacity:0.5">│</span>
+  5  Scrubbing Data              <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+  6  Project Management with Ma… <span style="opacity:0.5">│</span> Although the five steps are discussed in a linear and incremental         <span style="opacity:0.5">│</span>
+  7  Exploring Data              <span style="opacity:0.5">│</span> fashion, in practice it is very common to move back and forth between     <span style="opacity:0.5">│</span>
+  8  Parallel Pipelines          <span style="opacity:0.5">│</span> them or to perform multiple steps at the same time. <span style="color:var(--term-12);text-decoration:underline">Figure 1.1</span>            <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> 1  Introduction › 1.1 Data Science is OSEMN                 </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  13 min · 4.4 h left  4/16  10% </span></code></pre>
+</div>
+
+
+</section>
 <section id="scrolling" class="level1">
 <h1>Scrolling</h1>
 <table class="caption-top table">
@@ -457,11 +677,138 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 </section>
+<section id="which-key-hints" class="level1">
+<h1>Which-key hints</h1>
+<p>Many keys start a sequence: <code>Space</code>, <code>g</code>, <code>z</code>, <code>[</code>, <code>]</code>, <code>Ctrl-w</code>, and any first key of a two-key binding you set yourself. After pressing one of them, wait a moment — a panel opens at the bottom of the screen listing the keys that can follow. Each entry shows the key and what it does; entries that are themselves prefixes are shown in a different color with a <code>+name</code>. Press the next key to run the action, <code>Backspace</code> to close the panel and go back up a level, or <code>Esc</code> to cancel. The panel only opens if you pause; typing the full sequence without pausing runs the action with no panel.</p>
+<p>The panel shows what <code>Ctrl-w</code> does in the current context. In the outline (<code>Ctrl-w</code> after <code>Space E</code>), it shows how to get to the text or the terminal. In the terminal, it shows how to send <code>Ctrl-w</code> to the program, close the terminal, or move focus.</p>
+<p><code>which_key = false</code> turns the hints off; <code>which_key_delay = 300</code> sets how long to wait (in milliseconds) before the panel opens.</p>
+</section>
 <section id="the-outline" class="level1">
 <h1>The outline</h1>
-<p>The outline lists the chapters, and the sections of the chapter you’re reading; the one you’re in is marked with <code>▸</code>. Chapters you’ve read get a <code>✓</code>. <code>Space e</code> shows or hides it. <code>Space E</code> moves into it (or back to the text), as does <code>Ctrl-w h</code>. A click in the outline gives it the focus.</p>
-<p>In the outline: <code>j</code>, <code>k</code>, and <code>Enter</code> pick a section; <code>/</code> filters items as you type (Esc clears and exits); <code>Space</code>/<code>za</code> folds or unfolds a section, <code>zM</code>/<code>zR</code> fold or unfold all; <code>Esc</code>, <code>Tab</code>, or <code>q</code> go back to the text. The status line shows “Outline · j k move · Enter open · / filter · Esc back to the text” while the outline has the focus. In a narrow terminal the outline opens on top of the text.</p>
+<p>The outline shows the chapter and section hierarchy as a tree with guide lines (<code>├─</code>, <code>└─</code>, <code>│</code>). The chapter you’re reading is highlighted; the one you’re in is marked with <code>▸</code>. Chapters you’ve read get a <code>✓</code>. Parts and chapters with sub-chapters show <code>▸</code> (closed) or <code>▾</code> (open); a closed group also shows how many items are inside it.</p>
+<p><code>Space e</code> shows or hides the outline. <code>Space E</code> moves into it (or back to the text), as does <code>Ctrl-w h</code>. A click on an item goes there, as Enter does; a click on its <code>▸</code> or <code>▾</code> opens or closes it.</p>
+<p>In the outline, <code>j</code>/<code>k</code> move up and down through visible items. <code>l</code>/<code>→</code> opens a closed group or, when it is already open, moves into its first child. <code>h</code>/<code>←</code> closes an open group or moves to its parent. <code>Enter</code> navigates to the selected item and returns focus to the text. <code>/</code> filters items as you type (Esc clears and exits); when filtering, matching items and all their ancestors are shown regardless of fold state. <code>zM</code>/<code>zR</code> close or open every group; <code>za</code> toggles the selected one. <code>Space</code> is the leader as in the text (wait, and which-key shows its keys). <code>Esc</code>, <code>Tab</code>, or <code>q</code> go back to the text. Only the branch to the current page is open by default; the choices you make stay while the book is open.</p>
 <p>Long titles are cut off with <code>…</code>; to see them in full, let them wrap (<code>sidebar_wrap = true</code>, or in <code>Space T</code>). The <code>✓</code> marks can go too (<code>sidebar_marks = false</code>).</p>
+<section id="kinds-and-icons" class="level2">
+<h2 class="anchored" data-anchor-id="kinds-and-icons">Kinds and icons</h2>
+<p>Besides chapters and headings, the outline can show block elements from the current page — figures, tables, code blocks, callouts, and equations — each under the heading it’s in. Each kind has an icon:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>Icon</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Figure</td>
+<td><code>▣</code></td>
+</tr>
+<tr class="even">
+<td>Table</td>
+<td><code>▦</code></td>
+</tr>
+<tr class="odd">
+<td>Code</td>
+<td><code>❮</code></td>
+</tr>
+<tr class="even">
+<td>Callout</td>
+<td><code>ⓘ</code></td>
+</tr>
+<tr class="odd">
+<td>Equation</td>
+<td><code>∑</code></td>
+</tr>
+<tr class="even">
+<td>Comment</td>
+<td><code>✎</code></td>
+</tr>
+<tr class="odd">
+<td>Function</td>
+<td><code>ƒ</code></td>
+</tr>
+</tbody>
+</table>
+<p>The row of chips just below the outline title shows which kinds are on the current page. Click a chip to open the toggle picker.</p>
+<p><code>t</code> in the outline opens a picker to toggle each kind on or off. <code>Space u o</code> does the same from anywhere.</p>
+<p><code>T</code> in the outline filters to one kind: press <code>T</code>, then pick a kind, to show only those entries for the current page. <code>Esc</code> clears the filter.</p>
+<p>Control which kinds appear with <code>[outline] show</code> in your config:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[outline]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">show</span> <span class="op">=</span> <span class="op">[</span><span class="st">"headings"</span><span class="op">,</span> <span class="st">"comments"</span><span class="op">,</span> <span class="st">"functions"</span><span class="op">]</span>  <span class="co"># default</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># add "figures", "tables", "code", "callouts", "equations"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">icons</span> <span class="op">=</span> <span class="cn">true</span></span></code></pre></div>
+
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● Data Science at the Com… </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                       </span>
+ <span style="font-weight:bold">Data Science at the Command Li…</span> <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>  <span style="color:var(--term-4)">█</span>
+ <span style="opacity:0.5">▣</span>                               <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">1  Introduction</span>                                                           <span style="opacity:0.5">│</span>
+  Welcome <span style="opacity:0.5">✓</span>                      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="opacity:0.5">│</span>
+  Foreword                       <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+  Preface                        <span style="color:var(--term-4);opacity:0.5">█</span> This book is about doing data science at the command line. My aim is to   <span style="opacity:0.5">│</span>
+<span style="color:var(--term-4);font-weight:bold">▾ 1  Introduction</span>                <span style="color:var(--term-4);opacity:0.5">█</span> make you a more efficient and productive data scientist by teaching you   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─▾ 1.1 Data Science is OSEMN</span>    <span style="color:var(--term-4);opacity:0.5">█</span> how to leverage the power of the command line.                            <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─▣  Figure&nbsp;1.1: Doing data s…</span> <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.1.1 Obtaining Data</span>       <span style="color:var(--term-4);opacity:0.5">█</span> Having both the terms <span style="font-style:italic">data science</span> and <span style="font-style:italic">command line</span> in the title          <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.1.2 Scrubbing Data</span>       <span style="color:var(--term-4);opacity:0.5">█</span> requires an explanation. How can a technology that is over 50 years old<span style="color:var(--term-12)">¹</span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.1.3 Exploring Data</span>       <span style="color:var(--term-4);opacity:0.5">█</span> be of any use to a field that is only a few years young?                  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.1.4 Modeling Data</span>        <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ └─  1.1.5 Interpreting Data</span>    <span style="color:var(--term-4);opacity:0.5">█</span> Today, data scientists can choose from an overwhelming collection of      <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─  1.2 Intermezzo Chapters</span>      <span style="color:var(--term-4);opacity:0.5">█</span> exciting technologies and programming languages. Python, R, Julia, and    <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─▾ 1.3 What is the Command Lin…</span> <span style="color:var(--term-4);opacity:0.5">█</span> Apache Spark are but a few examples. You may already have experience in   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─▣  Figure&nbsp;1.2: Command line…</span> <span style="color:var(--term-4);opacity:0.5">█</span> one or more of these. If so, then why should you still care about the     <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ └─▣  Figure&nbsp;1.3: Command line…</span> <span style="color:var(--term-4);opacity:0.5">█</span> command line for doing data science? What does the command line have to   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─▾ 1.4 Why Data Science at the…</span> <span style="color:var(--term-4);opacity:0.5">█</span> offer that these other technologies and programming languages do not?     <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.4.1 The Command Line is…</span> <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.4.2 The Command Line is…</span> <span style="color:var(--term-4);opacity:0.5">█</span> These are all valid questions. In this first chapter I will answer these  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.4.3 The Command Line is…</span> <span style="color:var(--term-4);opacity:0.5">█</span> questions as follows. First, I provide a practical definition of data     <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─  1.4.4 The Command Line is…</span> <span style="opacity:0.5">│</span> science that will act as the backbone of this book. Second, I’ll list     <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ └─  1.4.5 The Command Line is…</span> <span style="opacity:0.5">│</span> five important advantages of the command line. By the end of this         <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─  1.5 Summary</span>                  <span style="opacity:0.5">│</span> chapter I hope to have convinced you that the command line is indeed      <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">└─  1.6 For Further Exploration</span>  <span style="opacity:0.5">│</span> worth learning for doing data science.                                    <span style="opacity:0.5">│</span>
+  2  Getting Started             <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+  3  Obtaining Data              <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">1.1 Data Science is OSEMN</span>                                                 <span style="opacity:0.5">│</span>
+  4  Creating Command-line Tools <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">─────────────────────────</span>                                                 <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> Data Science at the Command Line, 2e · Space o opens the l… </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  13 min · 4.4 h left  4/16  Top </span></code></pre>
+</div>
+
+<div class="term-chrome term-chrome-macos">
+<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
+<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● Data Science at the Com… </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                       </span>
+             <span style="background:#303030">                                                                                  </span>              <span style="color:var(--term-4)">█</span>
+             <span style="color:var(--term-4);font-weight:bold">1  Introduction</span>                                                                                 <span style="color:var(--term-4)">█</span>
+             <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>              <span style="opacity:0.5">│</span>
+                                                                                                             <span style="opacity:0.5">│</span>
+             This book is about doing data science at the command line. My aim is to make you a              <span style="opacity:0.5">│</span>
+             more efficient and productive data scientist by teaching you how to leverage the                <span style="opacity:0.5">│</span>
+             power of the command line.                                                                      <span style="opacity:0.5">│</span>
+                                                                                                             <span style="opacity:0.5">│</span>
+             Having both the terms <span style="font-style:italic">data science</span> and <span style="font-style:italic">command line</span> in the title requires an                    <span style="opacity:0.5">│</span>
+             explanation. How can a technology that is over 50 years old<span style="color:var(--term-12)">¹</span> be of any use to a                 <span style="opacity:0.5">│</span>
+             field that is only a few years young?                                                           <span style="opacity:0.5">│</span>
+                                                                                                             <span style="opacity:0.5">│</span>
+             Today, data scientists can choose from an overwhelming collection of exciting                   <span style="opacity:0.5">│</span>
+             technologies and programming languages. Python, R, Julia, and Apache Spark are but              <span style="opacity:0.5">│</span>
+             a few examples. You may already have experience in one or more of these. If so,                 <span style="opacity:0.5">│</span>
+             then why should you still care about the command line for doing data science? What              <span style="opacity:0.5">│</span>
+             does the command line have to offer that these other technologies and programming               <span style="opacity:0.5">│</span>
+             languages do not?                                                                               <span style="opacity:0.5">│</span>
+                                                                                                             <span style="opacity:0.5">│</span>
+             These are all valid questions. In this first chapter I will answer these questions              <span style="opacity:0.5">│</span>
+             as follows. First, I provide a practical definition of data science that will act               <span style="opacity:0.5">│</span>
+             as the backbone of this book. Second, I’ll list five important advantages of the                <span style="opacity:0.5">│</span>
+             command line. By the end of this chapter I hope to have convinced you that the                  <span style="opacity:0.5">│</span>
+             command line is indeed worth learning for doing data science.                                   <span style="opacity:0.5">│</span>
+                                                                                                             <span style="opacity:0.5">│</span>
+             <span style="color:var(--term-4);font-weight:bold">1.1 Data Science is OSEMN</span>                                                                       <span style="opacity:0.5">│</span>
+             <span style="color:var(--term-4)">─────────────────────────</span>                                                                       <span style="opacity:0.5">│</span>
+                                                                                                             <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> 1  Introduction                                             </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  13 min · 4.4 h left  4/16  Top </span></code></pre>
+</div>
+
+
+</section>
 </section>
 <section id="reading-aloud" class="level1">
 <h1>Reading aloud</h1>
@@ -481,111 +828,112 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
-<pre class="term-screen" style="font-size:0.6em"><code> <span style="font-weight:bold">R for Data Science (2e)</span>         <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>  <span style="color:var(--term-4)">┃</span>
- Welcome                         <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">3  Data transformation</span>                                                    <span style="opacity:0.5">│</span>
- Preface to the second edition   <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="opacity:0.5">│</span>
- Introduction                    <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
- Whole game                      <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">3.1 Introduction</span>                                                          <span style="opacity:0.5">│</span>
- 1  Data visualization           <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">────────────────</span>                                                          <span style="opacity:0.5">│</span>
- 2  Workflow: basics             <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="color:var(--term-4);font-weight:bold">▸3  Data transformation</span>          <span style="opacity:0.5">│</span> Visualization is an important tool for generating insight, but it’s rare  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.1 Introduction</span>              <span style="opacity:0.5">│</span> that you get the data in exactly the right form you need to make the      <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.1.1 Prerequisites</span>         <span style="opacity:0.5">│</span> graph you want. Often you’ll need to create some new variables or         <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.1.2 nycflights13</span>          <span style="opacity:0.5">│</span> summaries to answer your questions with your data, or maybe you just      <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.1.3 dplyr basics</span>          <span style="opacity:0.5">│</span> want to rename the variables or reorder the observations to make the      <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.2 Rows</span>                      <span style="opacity:0.5">│</span> data a little easier to work with. You’ll learn how to do all that (and   <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.2.1 filter()</span>              <span style="opacity:0.5">│</span> more!) in this chapter, which will introduce you to data transformation   <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.2.2 Common mistakes</span>       <span style="opacity:0.5">│</span> using the <span style="font-weight:bold">dplyr</span> package and a new dataset on flights that departed from   <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.2.3 arrange()</span>             <span style="opacity:0.5">│</span> New York City in 2013.                                                    <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.2.4 distinct()</span>            <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.2.5 Exercises</span>             <span style="opacity:0.5">│</span> The goal of this chapter is to give you an overview of all the key tools  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.3 Columns</span>                   <span style="opacity:0.5">│</span> for transforming a data frame. We’ll start with functions that operate    <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.3.1 mutate()</span>              <span style="opacity:0.5">│</span> on rows and then columns of a data frame, then circle back to talk more   <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.3.2 select()</span>              <span style="opacity:0.5">│</span> about the pipe, an important tool that you use to combine verbs. We will  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.3.3 rename()</span>              <span style="opacity:0.5">│</span> then introduce the ability to work with groups. We will end the chapter   <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.3.4 relocate()</span>            <span style="opacity:0.5">│</span> with a case study that showcases these functions in action. In later      <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.3.5 Exercises</span>             <span style="opacity:0.5">│</span> chapters, we’ll return to the functions in more detail as we start to     <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.4 The pipe</span>                  <span style="opacity:0.5">│</span> dig into specific types of data (e.g., numbers, strings, dates).          <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.5 Groups</span>                    <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.5.1 group_by()</span>            <span style="opacity:0.5">│</span> <span style="font-weight:bold">3.1.1 Prerequisites</span>                                                       <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.5.2 summarize()</span>           <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.5.3 The slice_ functions</span>  <span style="opacity:0.5">│</span> In this chapter, we’ll focus on the dplyr package, another core member    <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> Welcome! Press ? for every command, Space e for the outlin… </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  35 min · 9.8 h left  7/38  Top </span></code></pre>
+<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● R for Data Science (2e) </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                        </span>
+             <span style="background:#303030">                                                                                  </span>              <span style="color:var(--term-4)">█</span>
+             <span style="color:var(--term-4);font-weight:bold">3  Data transformation</span>                                                                          <span style="opacity:0.5">│</span>
+             <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>              <span style="opacity:0.5">│</span>
+                                                                                                             <span style="opacity:0.5">│</span>
+             <span style="color:var(--term-4);font-weight:bold">3.1 Introduction</span>                                                                                <span style="opacity:0.5">│</span>
+             <span style="color:var(--term-4)">────────────────</span>                                                                                <span style="opacity:0.5">│</span>
+                                                                                                             <span style="opacity:0.5">│</span>
+             Visualization is an important tool for generating insight, but it’s rare that you               <span style="opacity:0.5">│</span>
+             get the data in exactly the right form you need to make the graph you want. Often               <span style="opacity:0.5">│</span>
+             you’ll need to create some new variables or summaries to answer your questions                  <span style="opacity:0.5">│</span>
+             with your data, or maybe you just want to rename the variables or reorder the                   <span style="opacity:0.5">│</span>
+             observations to make the data a little easier to work with. You’ll learn how to do              <span style="opacity:0.5">│</span>
+             all that (and more!) in this chapter, which will introduce you to data                          <span style="opacity:0.5">│</span>
+             transformation using the <span style="font-weight:bold">dplyr</span> package and a new dataset on flights that departed               <span style="opacity:0.5">│</span>
+             from New York City in 2013.                                                                     <span style="opacity:0.5">│</span>
+                                                                                                             <span style="opacity:0.5">│</span>
+             The goal of this chapter is to give you an overview of all the key tools for                    <span style="opacity:0.5">│</span>
+             transforming a data frame. We’ll start with functions that operate on rows and                  <span style="opacity:0.5">│</span>
+             then columns of a data frame, then circle back to talk more about the pipe, an                  <span style="opacity:0.5">│</span>
+             important tool that you use to combine verbs. We will then introduce the ability                <span style="opacity:0.5">│</span>
+             to work with groups. We will end the chapter with a case study that showcases                   <span style="opacity:0.5">│</span>
+             these functions in action. In later chapters, we’ll return to the functions in                  <span style="opacity:0.5">│</span>
+             more detail as we start to dig into specific types of data (e.g., numbers,                      <span style="opacity:0.5">│</span>
+             strings, dates).                                                                                <span style="opacity:0.5">│</span>
+                                                                                                             <span style="opacity:0.5">│</span>
+             <span style="font-weight:bold">3.1.1 Prerequisites</span>                                                                             <span style="opacity:0.5">│</span>
+                                                                                                             <span style="opacity:0.5">│</span>
+             In this chapter, we’ll focus on the dplyr package, another core member of the                   <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> 3  Data transformation                                       </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  35 min · 10 h left  7/38  Top </span></code></pre>
 </div>
 
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
-<pre class="term-screen" style="font-size:0.6em"><code> <span style="font-weight:bold">R for Data Science (2e)</span>         <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">┃</span>
- Welcome                         <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">3  Data transformation</span>                                                    <span style="opacity:0.5">│</span>
- Preface to the second edition   <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="opacity:0.5">│</span>
- Introduction                    <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
- Whole game                      <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">3.1 Introduction</span>                                                          <span style="opacity:0.5">│</span>
- 1  Data visualization           <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">────────────────</span>                                                          <span style="opacity:0.5">│</span>
- 2  Workflow: basics             <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="color:var(--term-4);font-weight:bold">▸3  Data transformation</span>          <span style="opacity:0.5">│</span> Visualization is an important tool for generating insight, but it’s rare  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.1 Introduction</span>              <span style="opacity:0.5">│</span> that you get the data in exactly the right form you need to make the      <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.1.1 Prerequisites</span>         <span style="opacity:0.5">│</span> graph you want. Often you’ll need to create some new variables or         <span style="opacity:0.5">│</span>
-<span style="color:var(--term-bg, #000);background:var(--term-fg, #fff);opacity:0.5">     3.1.2 nycflights13          </span><span style="opacity:0.5">│</span> summaries to answer your questions with your data, or maybe you just      <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.1.3 dplyr basics</span>          <span style="opacity:0.5">│</span> want to rename the variables or reorder the observations to make the      <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.2 Rows</span>                      <span style="opacity:0.5">│</span> data a little easier to work with. You’ll learn how to do all that (and   <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.2.1 filter()</span>              <span style="opacity:0.5">│</span> more!) in this chapter, which will introduce you to data transformation   <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.2.2 Common mistakes</span>       <span style="opacity:0.5">│</span> using the <span style="font-weight:bold">dplyr</span> package and a new dataset on flights that departed from   <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.2.3 arrange()</span>             <span style="opacity:0.5">│</span> New York City in 2013.                                                    <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.2.4 distinct()</span>            <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.2.5 Exercises</span>             <span style="opacity:0.5">│</span> The goal of this chapter is to give you an overview of all the key tools  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.3 Columns</span>                   <span style="opacity:0.5">│</span> for transforming a data frame. We’ll start with functions that operate    <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.3.1 mutate()</span>              <span style="opacity:0.5">│</span> on rows and then columns of a data frame, then circle back to talk more   <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.3.2 select()</span>              <span style="opacity:0.5">│</span> about the pipe, an important tool that you use to combine verbs. We will  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.3.3 rename()</span>              <span style="opacity:0.5">│</span> then introduce the ability to work with groups. We will end the chapter   <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.3.4 relocate()</span>            <span style="opacity:0.5">│</span> with a case study that showcases these functions in action. In later      <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.3.5 Exercises</span>             <span style="opacity:0.5">│</span> chapters, we’ll return to the functions in more detail as we start to     <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.4 The pipe</span>                  <span style="opacity:0.5">│</span> dig into specific types of data (e.g., numbers, strings, dates).          <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.5 Groups</span>                    <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.5.1 group_by()</span>            <span style="opacity:0.5">│</span> <span style="font-weight:bold">3.1.1 Prerequisites</span>                                                       <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.5.2 summarize()</span>           <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">     3.5.3 The slice_ functions</span>  <span style="opacity:0.5">│</span> In this chapter, we’ll focus on the dplyr package, another core member    <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> 3  Data transformation                                       </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  35 min · 10 h left  7/38  Top </span></code></pre>
+<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● R for Data Science (2e) </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                        </span>
+ <span style="font-weight:bold">R for Data Science (2e)</span>         <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+ <span style="opacity:0.5">▣</span> <span style="opacity:0.5">❮</span>                             <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">3  Data transformation</span>                                                    <span style="opacity:0.5">│</span>
+  Welcome <span style="opacity:0.5">✓</span>                      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="opacity:0.5">│</span>
+  Preface to the second edition  <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+  Introduction                   <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">3.1 Introduction</span>                                                          <span style="opacity:0.5">│</span>
+  Whole game                     <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">────────────────</span>                                                          <span style="opacity:0.5">│</span>
+  1  Data visualization          <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+  2  Workflow: basics            <span style="opacity:0.5">│</span> Visualization is an important tool for generating insight, but it’s rare  <span style="opacity:0.5">│</span>
+<span style="color:var(--term-4);font-weight:bold">▾ 3  Data transformation</span>         <span style="opacity:0.5">│</span> that you get the data in exactly the right form you need to make the      <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─▾ 3.1 Introduction</span>             <span style="opacity:0.5">│</span> graph you want. Often you’ll need to create some new variables or         <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─▾ 3.1.1 Prerequisites</span>        <span style="opacity:0.5">│</span> summaries to answer your questions with your data, or maybe you just      <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ │ └─</span><span style="color:var(--term-bg, #000);background:var(--term-fg, #fff);opacity:0.5">❮  library(nycflights13)   </span><span style="opacity:0.5">│</span> want to rename the variables or reorder the observations to make the      <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─▾ 3.1.2 nycflights13</span>         <span style="opacity:0.5">│</span> data a little easier to work with. You’ll learn how to do all that (and   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ │ ├─❮  flights</span>                 <span style="opacity:0.5">│</span> more!) in this chapter, which will introduce you to data transformation   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ │ └─❮  glimpse(flights)</span>        <span style="opacity:0.5">│</span> using the <span style="font-weight:bold">dplyr</span> package and a new dataset on flights that departed from   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ └─▾ 3.1.3 dplyr basics</span>         <span style="opacity:0.5">│</span> New York City in 2013.                                                    <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│   └─❮  flights |&gt;</span>              <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─▾ 3.2 Rows</span>                     <span style="opacity:0.5">│</span> The goal of this chapter is to give you an overview of all the key tools  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─▾ 3.2.1 filter()</span>             <span style="opacity:0.5">│</span> for transforming a data frame. We’ll start with functions that operate    <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ │ ├─❮  flights |&gt;</span>              <span style="opacity:0.5">│</span> on rows and then columns of a data frame, then circle back to talk more   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ │ ├─❮  # Flights that departe…</span> <span style="opacity:0.5">│</span> about the pipe, an important tool that you use to combine verbs. We will  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ │ ├─❮  # A shorter way to sel…</span> <span style="opacity:0.5">│</span> then introduce the ability to work with groups. We will end the chapter   <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ │ └─❮  jan1 &lt;- flights |&gt;</span>      <span style="opacity:0.5">│</span> with a case study that showcases these functions in action. In later      <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─▾ 3.2.2 Common mistakes</span>      <span style="opacity:0.5">│</span> chapters, we’ll return to the functions in more detail as we start to     <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ │ ├─❮  flights |&gt;</span>              <span style="opacity:0.5">│</span> dig into specific types of data (e.g., numbers, strings, dates).          <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ │ └─❮  flights |&gt;</span>              <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─▾ 3.2.3 arrange()</span>            <span style="opacity:0.5">│</span> <span style="font-weight:bold">3.1.1 Prerequisites</span>                                                       <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ │ ├─❮  flights |&gt;</span>              <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> Outline · j k move · Enter open · / filter · Esc back to the text                                            </span></code></pre>
 </div>
 
 </section>
 <section id="folding" class="level1">
 <h1>Folding</h1>
-<p><code>za</code> folds the section the cursor is in (or a callout, or long output), <code>zM</code> folds every section, and <code>zR</code> unfolds everything:</p>
+<p><code>za</code> folds the section the cursor is in (or a callout, a table, or long output), <code>zM</code> folds every section, and <code>zR</code> unfolds everything:</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
-<pre class="term-screen" style="font-size:0.6em"><code> <span style="font-weight:bold">R for Data Science (2e)</span>         <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>
- Welcome                         <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">3  Data transformation</span>
- Preface to the second edition   <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
- Introduction                    <span style="opacity:0.5">│</span>
- Whole game                      <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.1 Introduction</span><span style="color:var(--term-4);opacity:0.5"> …</span>
- 1  Data visualization           <span style="opacity:0.5">│</span>
- 2  Workflow: basics             <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.2 Rows</span><span style="color:var(--term-4);opacity:0.5"> …</span>
-<span style="color:var(--term-4);font-weight:bold">▸3  Data transformation</span>          <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.1 Introduction ▸</span>            <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.3 Columns</span><span style="color:var(--term-4);opacity:0.5"> …</span>
-<span style="opacity:0.5">   3.2 Rows ▸</span>                    <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.3 Columns ▸</span>                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.4 The pipe</span><span style="color:var(--term-4);opacity:0.5"> …</span>
-<span style="opacity:0.5">   3.4 The pipe ▸</span>                <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.5 Groups ▸</span>                  <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.5 Groups</span><span style="color:var(--term-4);opacity:0.5"> …</span>
-<span style="opacity:0.5">   3.6 Case study: aggregates …</span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">   3.7 Summary ▸</span>                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.6 Case study: aggregates and sample size</span><span style="color:var(--term-4);opacity:0.5"> …</span>
- 4  Workflow: code style         <span style="opacity:0.5">│</span>
- 5  Data tidying                 <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.7 Summary</span><span style="color:var(--term-4);opacity:0.5"> …</span>
- 6  Workflow: scripts and proj…  <span style="opacity:0.5">│</span>
- 7  Data import                  <span style="opacity:0.5">│</span> <span style="opacity:0.5">────────────────────</span>
- 8  Workflow: getting help       <span style="opacity:0.5">│</span> <span style="font-weight:bold">Footnotes</span>
- Visualize                       <span style="opacity:0.5">│</span>
- 9  Layers                       <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">1. </span>Later, you’ll learn about the <span style="color:var(--term-6)">slice_*()</span> family, which allows you to
- 10  Exploratory data analysis   <span style="opacity:0.5">│</span>    choose rows based on their positions.
- 11  Communication               <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">2. </span>Remember that in RStudio, the easiest way to see a dataset with many
- Transform                       <span style="opacity:0.5">│</span>    columns is <span style="color:var(--term-12);text-decoration:underline">View()</span>.
- 12  Logical vectors             <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">3. </span>Or <span style="color:var(--term-12);text-decoration:underline">summarise()</span>, if you prefer British English.
- 13  Numbers                     <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">4. </span>*cough* the law of large numbers *cough*.
- 14  Strings                     <span style="opacity:0.5">│</span>
- 15  Regular expressions         <span style="opacity:0.5">│</span>
+<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● R for Data Science (2e) </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                        </span>
+ <span style="font-weight:bold">R for Data Science (2e)</span>         <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>
+  Welcome <span style="opacity:0.5">✓</span>                      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">3  Data transformation</span>
+  Preface to the second edition  <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+  Introduction                   <span style="color:var(--term-4);opacity:0.5">█</span>
+  Whole game                     <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.1 Introduction</span><span style="color:var(--term-4);opacity:0.5"> …</span>
+  1  Data visualization          <span style="color:var(--term-4);opacity:0.5">█</span>
+  2  Workflow: basics            <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.2 Rows</span><span style="color:var(--term-4);opacity:0.5"> …</span>
+<span style="color:var(--term-4);font-weight:bold">▾ 3  Data transformation</span>         <span style="color:var(--term-4);opacity:0.5">█</span>
+<span style="opacity:0.5">├─  3.1 Introduction ▸</span>           <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.3 Columns</span><span style="color:var(--term-4);opacity:0.5"> …</span>
+<span style="opacity:0.5">├─  3.2 Rows ▸</span>                   <span style="color:var(--term-4);opacity:0.5">█</span>
+<span style="opacity:0.5">├─  3.3 Columns ▸</span>                <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.4 The pipe</span><span style="color:var(--term-4);opacity:0.5"> …</span>
+<span style="opacity:0.5">├─  3.4 The pipe ▸</span>               <span style="color:var(--term-4);opacity:0.5">█</span>
+<span style="opacity:0.5">├─  3.5 Groups ▸</span>                 <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.5 Groups</span><span style="color:var(--term-4);opacity:0.5"> …</span>
+<span style="opacity:0.5">├─  3.6 Case study: aggregates …</span> <span style="color:var(--term-4);opacity:0.5">█</span>
+<span style="opacity:0.5">└─  3.7 Summary ▸</span>                <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.6 Case study: aggregates and sample size</span><span style="color:var(--term-4);opacity:0.5"> …</span>
+  4  Workflow: code style        <span style="color:var(--term-4);opacity:0.5">█</span>
+  5  Data tidying                <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">▸ 3.7 Summary</span><span style="color:var(--term-4);opacity:0.5"> …</span>
+  6  Workflow: scripts and proj… <span style="opacity:0.5">│</span>
+  7  Data import                 <span style="opacity:0.5">│</span> <span style="opacity:0.5">────────────────────</span>
+  8  Workflow: getting help      <span style="opacity:0.5">│</span> <span style="font-weight:bold">Footnotes</span>
+  Visualize                      <span style="opacity:0.5">│</span>
+  9  Layers                      <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">1. </span>Later, you’ll learn about the <span style="color:var(--term-6)">slice_*()</span> family, which allows you to
+  10  Exploratory data analysis  <span style="opacity:0.5">│</span>    choose rows based on their positions.
+  11  Communication              <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">2. </span>Remember that in RStudio, the easiest way to see a dataset with many
+  Transform                      <span style="opacity:0.5">│</span>    columns is <span style="color:var(--term-12);text-decoration:underline">View()</span>.
+  12  Logical vectors            <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">3. </span>Or <span style="color:var(--term-12);text-decoration:underline">summarise()</span>, if you prefer British English.
+  13  Numbers                    <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">4. </span>*cough* the law of large numbers *cough*.
+  14  Strings                    <span style="opacity:0.5">│</span>
 <span style="background:#3a3a3a"> 3  Data transformation                                       </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  1 min · 9.4 h left  7/38  All </span></code></pre>
 </div>
 
 <p>Long output of terminal sessions is folded from the start, with a line that says how much is hidden; <code>za</code> on it (or a click) shows it.</p>
+<p><code>za</code> on a table folds it to one line showing the caption or first header cells and the row and column count; click it or press <code>za</code> again to open it.</p>
 <p>On a discussion page (Hacker News, Lobsters, Slashdot), <code>za</code> folds a comment and all its replies. <code>]n</code> goes to the next top-level comment, <code>[n</code> to the previous, <code>[p</code> to the parent comment, and <code>]r</code> back to the root.</p>
 </section>
 <section id="going-back" class="level1">
@@ -597,17 +945,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1>Highlights and notes</h1>
 <p><code>v</code> selects lines (<code>j</code> and <code>k</code> make it longer). Then <code>h</code> highlights them: the paragraphs and blocks they’re in get a background of their own, which stays when you change the width. <code>n</code> instead asks for a note (type it, then <code>Enter</code>), and a <code>✎</code> at the end of the first line shows there is one; <code>:note TEXT</code> puts a note on the paragraph at the cursor. <code>h</code> on a highlight takes it off.</p>
 <p><code>Space h</code> lists the highlights and notes of the book, in reading order; <code>Enter</code> goes to one, <code>d</code> deletes it. <code>tomes notes</code> prints them as Markdown, for all your books or one:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes                          <span class="co"># every book with highlights</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes https://r4ds.hadley.nz/  <span class="co"># one book</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes                          <span class="co"># every book with highlights</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes https://r4ds.hadley.nz/  <span class="co"># one book</span></span></code></pre></div>
 <p>To keep them elsewhere:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes <span class="at">--format</span> obsidian <span class="at">--out</span> ~/Vault/Books   <span class="co"># a file per book, with front matter</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes <span class="at">--format</span> readwise <span class="op">&gt;</span> highlights.csv      <span class="co"># Readwise's CSV, to import</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes <span class="at">--format</span> obsidian <span class="at">--out</span> ~/Vault/Books   <span class="co"># a file per book, with front matter</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> notes <span class="at">--format</span> readwise <span class="op">&gt;</span> highlights.csv      <span class="co"># Readwise's CSV, to import</span></span></code></pre></div>
 <p><code>tomes review</code> shows a few highlights to look at again (<code>tomes review 10</code> for more): the ones that are due first. One you’ve seen comes back after a day, then two, four, and so on.</p>
 <p>The colors are the style elements <code>highlight</code> and <code>highlight.note</code> (see <a href="../user-guide/styling.html">Styling</a>).</p>
 </section>
 <section id="the-mouse" class="level1">
 <h1>The mouse</h1>
-<p>Everything works with the keyboard, but the mouse works too: scroll with the wheel, click links, sections in the outline, headings (to fold), figures, and the <code>⧉ copy</code> and <code>▶ send</code> buttons. Drag to select lines and copy them. The text and the outline have scrollbars: drag them, or click the text’s to jump. Drag the outline’s edge to make it wider or narrower. <code>Space m</code> turns the mouse off, so your terminal selects text as usual (with the mouse on, hold Shift).</p>
+<p>Everything works with the keyboard, but the mouse works too: scroll with the wheel, click links, sections in the outline, headings (to fold), figures, and the <code>⧉ copy</code> and <code>▶ send</code> buttons. Drag to select lines and copy them. The text and the outline have scrollbars (a <code>█</code> thumb on a <code>│</code> track): drag them, or click the text’s to jump. A click one column to the left of the text’s scrollbar counts too. Drag the outline’s edge to make it wider or narrower; on the scrollbar thumb, hold Shift to drag and resize rather than scroll. (Some terminals intercept Shift-drag for text selection; in those, the outline won’t see it.) <code>Space m</code> turns the mouse off, so your terminal selects text as usual (with the mouse on, hold Shift).</p>
 
 
 
