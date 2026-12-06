@@ -97,7 +97,7 @@ impl App {
             match &tg.kind {
                 TargetKind::Term { foldable: true, .. }
                 | TargetKind::Code { foldable: true, .. }
-                | TargetKind::Callout
+                | TargetKind::Callout { .. }
                 | TargetKind::Table { foldable: true, .. } => {
                     self.toggle_unit(unit);
                     self.ensure_layout();

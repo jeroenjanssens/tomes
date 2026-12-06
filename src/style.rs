@@ -175,6 +175,12 @@ elements! {
     SidebarSelected => "sidebar.selected", Some(E::Sidebar), Outline, "The selected line, with the outline focused";
     SidebarNumber => "sidebar.number", Some(E::HeadingNumber), Outline, "Chapter numbers in the outline";
     SidebarGuide => "sidebar.guide", Some(E::Sidebar), Outline, "The tree guide lines (├─ └─ │) in the outline";
+    SidebarIconFigure => "sidebar.icon_figure", Some(E::Sidebar), Outline, "Icon for a figure in the outline (▣)";
+    SidebarIconTable => "sidebar.icon_table", Some(E::Sidebar), Outline, "Icon for a table in the outline (▦)";
+    SidebarIconCode => "sidebar.icon_code", Some(E::Sidebar), Outline, "Icon for a code block in the outline (❮)";
+    SidebarIconCallout => "sidebar.icon_callout", Some(E::Sidebar), Outline, "Icon for a callout in the outline (ⓘ)";
+    SidebarIconEquation => "sidebar.icon_equation", Some(E::Sidebar), Outline, "Icon for an equation in the outline (∑)";
+    SidebarIconComment => "sidebar.icon_comment", Some(E::Sidebar), Outline, "Icon for a comment thread in the outline (✎)";
 
     CursorLine => "cursor_line", None, Around, "The line with the cursor";
     CursorLineCode => "cursor_line.code", Some(E::CursorLine), Around, "The cursor line in a code block";
@@ -700,6 +706,12 @@ pub const PROPERTIES: &[Property] = &[
         applies: Applies::Only(&[
             E::SidebarChapterRead,
             E::SidebarCurrentMarker,
+            E::SidebarIconFigure,
+            E::SidebarIconTable,
+            E::SidebarIconCode,
+            E::SidebarIconCallout,
+            E::SidebarIconEquation,
+            E::SidebarIconComment,
             E::FigurePlaceholder,
             E::CodeBlockHidden,
         ]),

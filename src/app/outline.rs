@@ -30,6 +30,9 @@ pub struct Outline {
     pub filter: String,
     /// Actively typing the outline filter
     pub typing: bool,
+    /// Whether the chips row (kind toggles) is shown above the items.
+    /// Written by `draw_sidebar()`, read by `mouse.rs` for click offsets.
+    pub chips: bool,
 
     // ----- private: accessed only through methods below -----
     /// Outline panel is showing
@@ -336,7 +339,7 @@ impl Outline {
             .items
             .iter()
             .enumerate()
-            .filter(|(_, it)| !it.is_part && it.label.to_lowercase().contains(&filter))
+            .filter(|(_, it)| !it.is_part() && it.label.to_lowercase().contains(&filter))
             .map(|(i, _)| i)
             .collect();
         // Include every ancestor of a matching item
@@ -369,14 +372,20 @@ impl Outline {
     /// The outline item for where the cursor is (scrollspy): the last item
     /// on `page_href` whose heading starts at or above `cursor`.
     pub fn current_item(&self, page_href: &str, cursor: usize, top: usize) -> usize {
-        let mut best = None;
+        let mut best: Option<usize> = None;
+        let mut best_line: Option<usize> = None;
         for (i, it) in self.items.iter().enumerate() {
             if it.current {
                 best = Some(i);
+                best_line = None; // reset so a heading_line match can still win
             }
             if let (Some(l), Some(href)) = (it.heading_line, &it.href) {
                 if href == page_href && l <= cursor.max(top) {
-                    best = Some(i);
+                    // prefer the highest line number at or below the cursor
+                    if best_line.is_none_or(|bl| l >= bl) {
+                        best = Some(i);
+                        best_line = Some(l);
+                    }
                 }
             }
         }
@@ -387,6 +396,7 @@ impl Outline {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::app::OutlineKind;
 
     /// Minimal leaf node (no children, no parent)
     fn leaf(label: &str, current: bool, heading_line: Option<usize>, href: Option<&str>) -> SidebarItem {
@@ -396,9 +406,8 @@ mod tests {
             href: href.map(|s| s.to_string()),
             anchor: None,
             heading_line,
-            is_part: false,
+            kind: OutlineKind::Chapter,
             current,
-            is_comment: false,
             parent: None,
             children: vec![],
             open: false,
@@ -426,9 +435,8 @@ mod tests {
                 href: None,
                 anchor: None,
                 heading_line: None,
-                is_part: false,
+                kind: OutlineKind::Chapter,
                 current: false,
-                is_comment: false,
                 parent: None,
                 children: vec![1],
                 open: false,
@@ -440,9 +448,8 @@ mod tests {
                 href: None,
                 anchor: None,
                 heading_line: None,
-                is_part: false,
+                kind: OutlineKind::Chapter,
                 current: false,
-                is_comment: false,
                 parent: Some(0),
                 children: vec![],
                 open: false,
@@ -462,9 +469,8 @@ mod tests {
                 href: None,
                 anchor: None,
                 heading_line: None,
-                is_part: false,
+                kind: OutlineKind::Chapter,
                 current: false,
-                is_comment: false,
                 parent: None,
                 children: vec![1],
                 open: true, // open!
@@ -476,9 +482,8 @@ mod tests {
                 href: None,
                 anchor: None,
                 heading_line: None,
-                is_part: false,
+                kind: OutlineKind::Chapter,
                 current: false,
-                is_comment: false,
                 parent: Some(0),
                 children: vec![],
                 open: false,
@@ -501,9 +506,8 @@ mod tests {
                 href: None,
                 anchor: None,
                 heading_line: None,
-                is_part: true,
+                kind: OutlineKind::Part,
                 current: false,
-                is_comment: false,
                 parent: None,
                 children: vec![1],
                 open: false,
@@ -515,9 +519,8 @@ mod tests {
                 href: Some("ch.html".into()),
                 anchor: None,
                 heading_line: None,
-                is_part: false,
+                kind: OutlineKind::Chapter,
                 current: false,
-                is_comment: false,
                 parent: Some(0),
                 children: vec![2],
                 open: false,
@@ -529,9 +532,8 @@ mod tests {
                 href: Some("ch.html".into()),
                 anchor: None,
                 heading_line: Some(10),
-                is_part: false,
+                kind: OutlineKind::Chapter,
                 current: false,
-                is_comment: false,
                 parent: Some(1),
                 children: vec![],
                 open: false,
@@ -553,9 +555,8 @@ mod tests {
                 href: Some("a.html".into()),
                 anchor: None,
                 heading_line: None,
-                is_part: false,
+                kind: OutlineKind::Chapter,
                 current: false,
-                is_comment: false,
                 parent: None,
                 children: vec![],
                 open: false,
@@ -567,9 +568,8 @@ mod tests {
                 href: Some("b.html".into()),
                 anchor: None,
                 heading_line: None,
-                is_part: false,
+                kind: OutlineKind::Chapter,
                 current: false,
-                is_comment: false,
                 parent: None,
                 children: vec![],
                 open: false,
@@ -590,9 +590,8 @@ mod tests {
             href: Some("g.html".into()),
             anchor: None,
             heading_line: None,
-            is_part: false,
+            kind: OutlineKind::Chapter,
             current: false,
-            is_comment: false,
             parent: None,
             children: vec![1],
             open: false,
@@ -621,9 +620,8 @@ mod tests {
             href: Some("g.html".into()),
             anchor: None,
             heading_line: None,
-            is_part: false,
+            kind: OutlineKind::Chapter,
             current: false,
-            is_comment: false,
             parent: None,
             children: vec![1],
             open: false,
@@ -740,9 +738,8 @@ mod tests {
             href: Some("ch.html".into()),
             anchor: None,
             heading_line: None,
-            is_part: false,
+            kind: OutlineKind::Chapter,
             current: false,
-            is_comment: false,
             parent: None,
             children: vec![],
             open: false,
@@ -756,9 +753,8 @@ mod tests {
             href: Some("discussion.html".into()),
             anchor: Some("cmt-42".into()),
             heading_line: Some(5),
-            is_part: false,
+            kind: OutlineKind::Comment,
             current: false,
-            is_comment: true,
             parent: None,
             children: vec![],
             open: false,
@@ -778,9 +774,8 @@ mod tests {
             href: Some("g.html".into()),
             anchor: None,
             heading_line: None,
-            is_part: false,
+            kind: OutlineKind::Chapter,
             current: false,
-            is_comment: false,
             parent: None,
             children: vec![1],
             open: true, // auto-open from branch
@@ -807,9 +802,8 @@ mod tests {
             href: Some("hn.html".into()),
             anchor: Some("cmt-99".into()),
             heading_line: Some(10),
-            is_part: false,
+            kind: OutlineKind::Comment,
             current: false,
-            is_comment: true,
             parent: None,
             children: vec![],
             open: false,
@@ -827,9 +821,8 @@ mod tests {
             href: Some("hn.html".into()),
             anchor: Some("cmt-99".into()),
             heading_line: Some(10),
-            is_part: false,
+            kind: OutlineKind::Comment,
             current: false,
-            is_comment: true,
             parent: None,
             children: vec![],
             open: false,
@@ -862,9 +855,8 @@ mod tests {
             href: Some("hn.html".into()),
             anchor: Some("cmt-55".into()),
             heading_line: Some(5),
-            is_part: false,
+            kind: OutlineKind::Comment,
             current: false,
-            is_comment: true,
             parent: None,
             children: vec![],
             open: false,

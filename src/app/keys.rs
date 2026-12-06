@@ -319,7 +319,7 @@ impl App {
             "l" | "right" => {
                 let i = self.outline.selected();
                 let (is_group, is_open, is_comment) =
-                    self.outline.items.get(i).map(|it| (it.is_group(), it.open, it.is_comment)).unwrap_or_default();
+                    self.outline.items.get(i).map(|it| (it.is_group(), it.open, it.is_comment())).unwrap_or_default();
                 if is_group && !is_open {
                     // Closed group: open it
                     self.outline.set_node_open(i, true);
@@ -345,7 +345,7 @@ impl App {
             "h" | "left" => {
                 let i = self.outline.selected();
                 let (is_group, is_open, is_comment) =
-                    self.outline.items.get(i).map(|it| (it.is_group(), it.open, it.is_comment)).unwrap_or_default();
+                    self.outline.items.get(i).map(|it| (it.is_group(), it.open, it.is_comment())).unwrap_or_default();
                 if is_group && is_open {
                     // Open group: close it
                     self.outline.set_node_open(i, false);
@@ -373,10 +373,10 @@ impl App {
                     if it.is_group() {
                         // Toggle the outline tree group
                         self.outline.toggle_node_open(i);
-                        if it.is_comment {
+                        if it.is_comment() {
                             self.rebuild_comment_sidebar_keep_selection();
                         }
-                    } else if it.is_comment {
+                    } else if it.is_comment() {
                         if let Some(anchor) = &it.anchor {
                             self.fold_comment_id(anchor, None);
                         }
@@ -387,6 +387,9 @@ impl App {
                     }
                 }
             }
+
+            // ── kinds toggle ─────────────────────────────────────────────────
+            "t" => self.open_outline_kinds_picker(),
 
             // ── filter ───────────────────────────────────────────────────────
             "/" => {
@@ -842,6 +845,7 @@ impl App {
                     "No ✓ after chapters you've read"
                 });
             }
+            Action::OutlineKinds => self.open_outline_kinds_picker(),
             Action::NarrowerText => {
                 self.config.width = self.config.width.saturating_sub(10).max(40);
                 self.layout_dirty = true;

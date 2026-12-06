@@ -13,8 +13,15 @@ impl<'a> Builder<'a> {
         let start = self.out.lines.len();
         let foldable = self.opts.fold_tables;
         let folded = foldable && (table.collapsed ^ self.opts.toggled.contains(&unit));
-        let t = self
-            .add_target(TargetKind::Table { tsv: table.to_tsv(), foldable, default_folded: table.collapsed }, start);
+        let t = self.add_target(
+            TargetKind::Table {
+                tsv: table.to_tsv(),
+                caption: runs_text(&table.caption),
+                foldable,
+                default_folded: table.collapsed,
+            },
+            start,
+        );
         self.cur_target = Some(t);
         if folded {
             // Folded: show a one-line summary

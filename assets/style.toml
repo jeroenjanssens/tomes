@@ -338,6 +338,30 @@ format = "{n}  "
 [style.sidebar.guide]
 dim = true
 
+[style.sidebar.icon_figure]
+mark = "▣"
+dim = true
+
+[style.sidebar.icon_table]
+mark = "▦"
+dim = true
+
+[style.sidebar.icon_code]
+mark = "❮"
+dim = true
+
+[style.sidebar.icon_callout]
+mark = "ⓘ"
+dim = true
+
+[style.sidebar.icon_equation]
+mark = "∑"
+dim = true
+
+[style.sidebar.icon_comment]
+mark = "✎"
+dim = true
+
 # ── Around the text ─────────────────────────────────────────────────────
 
 [style.cursor_line]

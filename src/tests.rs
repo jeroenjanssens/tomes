@@ -2712,12 +2712,13 @@ fn comment_with_replies_off_branch_shows_count_and_opens() {
     app.build_sidebar();
 
     // Find bob in the sidebar items
-    let all_labels: Vec<(&str, bool)> = app.outline.items.iter().map(|it| (it.label.as_str(), it.is_comment)).collect();
+    let all_labels: Vec<(&str, bool)> =
+        app.outline.items.iter().map(|it| (it.label.as_str(), it.is_comment())).collect();
     let bob_i = app
         .outline
         .items
         .iter()
-        .position(|it| it.is_comment && it.label == "bob")
+        .position(|it| it.is_comment() && it.label == "bob")
         .unwrap_or_else(|| panic!("bob should be in sidebar, items: {all_labels:?}"));
     let bob = &app.outline.items[bob_i];
     assert!(bob.reply_count > 0, "bob.reply_count should be > 0, got {}", bob.reply_count);
@@ -2725,7 +2726,7 @@ fn comment_with_replies_off_branch_shows_count_and_opens() {
     assert!(!bob.open, "bob should be closed by default (not on cursor path)");
 
     // alice is NOT in the sidebar yet (she's bob's reply, off the cursor path)
-    let alice_before = app.outline.items.iter().any(|it| it.is_comment && it.label == "alice");
+    let alice_before = app.outline.items.iter().any(|it| it.is_comment() && it.label == "alice");
     assert!(!alice_before, "alice should not appear before opening bob");
 
     // Select bob and press l to open
@@ -2734,22 +2735,22 @@ fn comment_with_replies_off_branch_shows_count_and_opens() {
     app.sidebar_key("l");
 
     // After opening, alice should appear in the sidebar
-    let alice_after = app.outline.items.iter().any(|it| it.is_comment && it.label == "alice");
+    let alice_after = app.outline.items.iter().any(|it| it.is_comment() && it.label == "alice");
     assert!(alice_after, "alice should appear after pressing l on bob");
     let bob_after =
-        app.outline.items.iter().find(|it| it.is_comment && it.label == "bob").expect("bob still in sidebar");
+        app.outline.items.iter().find(|it| it.is_comment() && it.label == "bob").expect("bob still in sidebar");
     assert!(bob_after.open, "bob should be open after l");
 
     // Press h to close bob
-    let bob_j = app.outline.items.iter().position(|it| it.is_comment && it.label == "bob").unwrap();
+    let bob_j = app.outline.items.iter().position(|it| it.is_comment() && it.label == "bob").unwrap();
     app.outline.select(bob_j);
     app.sidebar_key("h");
 
     // alice should be gone again
-    let alice_closed = app.outline.items.iter().any(|it| it.is_comment && it.label == "alice");
+    let alice_closed = app.outline.items.iter().any(|it| it.is_comment() && it.label == "alice");
     assert!(!alice_closed, "alice should disappear after pressing h on bob");
     let bob_closed =
-        app.outline.items.iter().find(|it| it.is_comment && it.label == "bob").expect("bob still in sidebar");
+        app.outline.items.iter().find(|it| it.is_comment() && it.label == "bob").expect("bob still in sidebar");
     assert!(!bob_closed.open, "bob should be closed after h");
 }
 
@@ -5054,7 +5055,7 @@ fn the_outline_tree_holds_together_around_comments() {
     app.goto(&href, None, false);
     app.build_sidebar();
     let items = &app.outline.items;
-    assert!(items.iter().any(|it| it.is_comment), "the comments are in the outline");
+    assert!(items.iter().any(|it| it.is_comment()), "the comments are in the outline");
     let list = items.iter().position(|it| it.label.contains("A list")).expect("the list");
     let child = items.iter().position(|it| it.label.contains("Its story")).expect("its story");
     assert_eq!(items[child].parent, Some(list), "the list's story is under the list");
@@ -5063,7 +5064,7 @@ fn the_outline_tree_holds_together_around_comments() {
             assert!(p < i, "{} comes after its parent", it.label);
             assert!(items[p].children.contains(&i), "{} is among {}'s children", it.label, items[p].label);
             assert!(
-                !(items[p].is_comment && !it.is_comment),
+                !(items[p].is_comment() && !it.is_comment()),
                 "{} isn't under the comment {}",
                 it.label,
                 items[p].label
@@ -5074,8 +5075,9 @@ fn the_outline_tree_holds_together_around_comments() {
         }
     }
     // A chapter after the story is at the top, not under a comment
-    let after = items.iter().position(|it| !it.is_comment && it.label.contains("Obtaining")).expect("a later chapter");
-    assert!(items[after].parent.is_none_or(|p| !items[p].is_comment));
+    let after =
+        items.iter().position(|it| !it.is_comment() && it.label.contains("Obtaining")).expect("a later chapter");
+    assert!(items[after].parent.is_none_or(|p| !items[p].is_comment()));
 }
 
 #[test]

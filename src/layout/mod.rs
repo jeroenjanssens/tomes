@@ -87,12 +87,17 @@ pub enum TargetKind {
     },
     Table {
         tsv: String,
+        /// The table's caption text (empty when there is none)
+        caption: String,
         /// Whether the layout was built with fold_tables = true
         foldable: bool,
         /// The table's `collapsed` flag from the model
         default_folded: bool,
     },
-    Callout,
+    Callout {
+        /// The callout's title text
+        title: String,
+    },
     Heading,
     /// Display math: its TeX, and its image
     Math {
@@ -735,7 +740,8 @@ impl<'a> Builder<'a> {
             Block::Callout { kind, title, body, collapsed } => {
                 let k = callout_kind(kind);
                 let collapsed = *collapsed ^ self.opts.toggled.contains(&unit);
-                let t = self.add_target(TargetKind::Callout, self.out.lines.len());
+                let title_text = crate::model::runs_text(title);
+                let t = self.add_target(TargetKind::Callout { title: title_text }, self.out.lines.len());
                 self.cur_target = Some(t);
                 let cp = self.props(Element::callout(k));
                 let chars = cp.border.and_then(box_chars);

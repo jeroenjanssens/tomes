@@ -117,6 +117,8 @@ pub enum PickAction {
     /// Remove the download of a web book (key, title); called from the
     /// confirm dialog shown by `D` in the library.
     RemoveDownload(String, String),
+    /// Toggle an outline kind (figures, tables, …) on/off
+    ToggleKind(OutlineKind),
 }
 
 #[derive(Clone, Debug)]
@@ -143,6 +145,8 @@ pub enum PickerKind {
     /// Settings to switch on and off
     Toggles,
     Highlights,
+    /// Which kinds of outline entries to show (figures, tables, …)
+    OutlineKinds,
 }
 
 pub struct Picker {
@@ -258,6 +262,36 @@ pub enum CommentNav {
     Root,
 }
 
+/// The kind of an outline (sidebar) entry.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum OutlineKind {
+    Part,
+    #[default]
+    Chapter,
+    Heading,
+    Comment,
+    Figure,
+    Table,
+    Code,
+    Callout,
+    Equation,
+}
+
+impl OutlineKind {
+    /// The config string used in `[outline] show`
+    pub fn show_key(self) -> &'static str {
+        match self {
+            OutlineKind::Part | OutlineKind::Chapter | OutlineKind::Heading => "headings",
+            OutlineKind::Comment => "comments",
+            OutlineKind::Figure => "figures",
+            OutlineKind::Table => "tables",
+            OutlineKind::Code => "code",
+            OutlineKind::Callout => "callouts",
+            OutlineKind::Equation => "equations",
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct SidebarItem {
     /// Visual depth in the tree (number of ancestors)
@@ -267,10 +301,9 @@ pub struct SidebarItem {
     /// Where on its page an outline entry starts
     pub anchor: Option<String>,
     pub heading_line: Option<usize>,
-    pub is_part: bool,
+    /// The kind of this outline entry
+    pub kind: OutlineKind,
     pub current: bool,
-    /// True when this item is a discussion comment (not a chapter/section)
-    pub is_comment: bool,
     // ── tree structure ────────────────────────────────────────────────────
     /// Index of the parent node in `Outline::items`, or `None` for a root node
     pub parent: Option<usize>,
@@ -286,6 +319,16 @@ pub struct SidebarItem {
 }
 
 impl SidebarItem {
+    /// True when this item is a part header
+    pub fn is_part(&self) -> bool {
+        matches!(self.kind, OutlineKind::Part)
+    }
+
+    /// True when this item is a discussion comment
+    pub fn is_comment(&self) -> bool {
+        matches!(self.kind, OutlineKind::Comment)
+    }
+
     /// True when this item is a group: either it has loaded children, or it
     /// is a comment with known replies that haven't been loaded yet.
     pub fn is_group(&self) -> bool {
@@ -295,16 +338,35 @@ impl SidebarItem {
     /// A stable string key used to persist the user's open/close choice
     /// for this node across sidebar rebuilds.
     pub fn node_key(&self) -> String {
-        if self.is_comment {
-            format!("cmt:{}", self.anchor.as_deref().unwrap_or(&self.label))
-        } else if self.is_part {
-            format!("part:{}", self.label)
-        } else if let Some(anchor) = &self.anchor {
-            format!("sec:{}:{anchor}", self.href.as_deref().unwrap_or(""))
-        } else if let Some(href) = &self.href {
-            format!("ch:{href}")
-        } else {
-            format!("orphan:{}", self.label)
+        match self.kind {
+            OutlineKind::Comment => {
+                format!("cmt:{}", self.anchor.as_deref().unwrap_or(&self.label))
+            }
+            OutlineKind::Part => format!("part:{}", self.label),
+            OutlineKind::Figure => {
+                format!("fig:{}:{}", self.href.as_deref().unwrap_or(""), self.heading_line.unwrap_or(0))
+            }
+            OutlineKind::Table => {
+                format!("tbl:{}:{}", self.href.as_deref().unwrap_or(""), self.heading_line.unwrap_or(0))
+            }
+            OutlineKind::Code => {
+                format!("code:{}:{}", self.href.as_deref().unwrap_or(""), self.heading_line.unwrap_or(0))
+            }
+            OutlineKind::Callout => {
+                format!("clt:{}:{}", self.href.as_deref().unwrap_or(""), self.heading_line.unwrap_or(0))
+            }
+            OutlineKind::Equation => {
+                format!("eq:{}:{}", self.href.as_deref().unwrap_or(""), self.heading_line.unwrap_or(0))
+            }
+            _ => {
+                if let Some(anchor) = &self.anchor {
+                    format!("sec:{}:{anchor}", self.href.as_deref().unwrap_or(""))
+                } else if let Some(href) = &self.href {
+                    format!("ch:{href}")
+                } else {
+                    format!("orphan:{}", self.label)
+                }
+            }
         }
     }
 }

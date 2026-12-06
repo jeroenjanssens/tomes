@@ -128,6 +128,7 @@ actions! {
     ToggleOutlineWrap => "toggle-outline-wrap", "Long titles in the outline: wrapped or cut off";
     ToggleReadingTime => "toggle-reading-time", "How long the chapter and the book take to read, in the status line, or not";
     ToggleOutlineMarks => "toggle-outline-marks", "A ✓ after chapters you've read, or not";
+    OutlineKinds => "outline-kinds", "Toggle which kinds of entries show in the outline (figures, tables, …)";
     ResetWidth => "reset-width", "The text as wide as it was when tomes started";
     Toggles => "toggles", "Settings to switch on and off (images, the mouse, the outline, …)";
     ToggleSmoothScroll => "toggle-smooth-scroll", "Smooth scrolling on or off";
@@ -339,6 +340,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::ToggleImages,
                 Action::ToggleOutlineWrap,
                 Action::ToggleOutlineMarks,
+                Action::OutlineKinds,
                 Action::ResetWidth,
                 Action::Toggles,
                 Action::ToggleCodeStyle,
@@ -515,6 +517,7 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> 0", Action::ResetWidth),
     ("<leader> T", Action::Toggles),
     ("<leader> u c", Action::CycleCursor),
+    ("<leader> u o", Action::OutlineKinds),
     ("<leader> h", Action::Highlights),
     ("<leader> p", Action::Commands),
     ("<leader> a", Action::ReadAloud),
@@ -699,6 +702,7 @@ pub fn prefix_name(seq: &[String]) -> Option<&'static str> {
         "]" => Some("next"),
         "ctrl-w" => Some("panes"),
         "space" => Some("leader"),
+        "space u" => Some("the outline"),
         "y" => Some("copy"),
         _ => None,
     }

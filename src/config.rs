@@ -343,6 +343,8 @@ pub struct Config {
     /// The tab bar: `"auto"` (shown when the terminal has at least 24 lines),
     /// `"always"`, or `"never"`
     pub tabs: String,
+    /// Outline (sidebar) display options
+    pub outline: OutlineConfig,
 }
 
 /// `[feeds]` in `config.toml`
@@ -352,6 +354,23 @@ pub struct FeedsConfig {
     /// Patterns to ignore across all feeds: `title:word`, `author:name`,
     /// `link:domain`, or plain text (matches the title)
     pub ignore: Vec<String>,
+}
+
+/// `[outline]` in `config.toml`
+#[derive(Clone, Debug, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct OutlineConfig {
+    /// Which entry kinds to show: "headings", "comments", "figures",
+    /// "tables", "code", "callouts", "equations"
+    pub show: Vec<String>,
+    /// Show an icon before non-heading entries
+    pub icons: bool,
+}
+
+impl Default for OutlineConfig {
+    fn default() -> Self {
+        OutlineConfig { show: vec!["headings".into(), "comments".into()], icons: true }
+    }
 }
 
 impl Default for Config {
@@ -395,6 +414,7 @@ impl Default for Config {
             which_key_delay: 300,
             feeds: FeedsConfig::default(),
             tabs: "auto".into(),
+            outline: OutlineConfig::default(),
         }
     }
 }

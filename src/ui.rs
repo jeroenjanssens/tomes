@@ -14,7 +14,7 @@ use std::collections::HashSet;
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
-use crate::app::{dialog_rect, picker_rect, App, Focus, Mode, PickerKind, ScreenLink};
+use crate::app::{dialog_rect, picker_rect, App, Focus, Mode, OutlineKind, PickerKind, ScreenLink};
 use crate::layout::{Edge, Layout, Line};
 use crate::search;
 use crate::style::Element;
@@ -861,7 +861,61 @@ impl App {
         };
         put(buf, s.x + 1, s.y, w, &title_text, bg.patch(theme.el(Element::SidebarTitle)));
         let current = self.sidebar_current();
-        let rows = s.height.saturating_sub(1) as usize;
+
+        // Chips row: shown when any block entry kind has entries on the page.
+        // Each chip is an icon (active = normal, inactive = dim).
+        let page_href = self.page.href.clone();
+        let kinds_on_page: Vec<OutlineKind> = {
+            let mut ks: Vec<OutlineKind> = Vec::new();
+            for it in &self.outline.items {
+                if it.href.as_deref() == Some(&page_href)
+                    && matches!(
+                        it.kind,
+                        OutlineKind::Figure
+                            | OutlineKind::Table
+                            | OutlineKind::Code
+                            | OutlineKind::Callout
+                            | OutlineKind::Equation
+                    )
+                    && !ks.contains(&it.kind)
+                {
+                    ks.push(it.kind);
+                }
+            }
+            ks
+        };
+        let show_chips = !kinds_on_page.is_empty();
+        self.outline.chips = show_chips;
+        let chips_offset: u16 = if show_chips { 1 } else { 0 };
+        if show_chips {
+            let chips_y = s.y + 1;
+            let show = &self.config.outline.show;
+            let chip_defs: &[(OutlineKind, &str, Element, &str)] = &[
+                (OutlineKind::Figure, "▣", Element::SidebarIconFigure, "figures"),
+                (OutlineKind::Table, "▦", Element::SidebarIconTable, "tables"),
+                (OutlineKind::Code, "❮", Element::SidebarIconCode, "code"),
+                (OutlineKind::Callout, "ⓘ", Element::SidebarIconCallout, "callouts"),
+                (OutlineKind::Equation, "∑", Element::SidebarIconEquation, "equations"),
+            ];
+            let mut cx = s.x + 1;
+            for (kind, dflt_glyph, el, show_key) in chip_defs {
+                if !kinds_on_page.contains(kind) {
+                    continue;
+                }
+                let p = theme.props(*el);
+                let glyph = p.mark.as_deref().unwrap_or(dflt_glyph);
+                let gw = glyph.width() as u16;
+                let active = show.iter().any(|s| s == *show_key);
+                let chip_st = if active { bg.patch(theme.text_style(p)) } else { bg.patch(theme.dim()) };
+                put(buf, cx, chips_y, gw, glyph, chip_st);
+                cx += gw + 1; // icon + space
+                if cx >= s.x + w {
+                    break;
+                }
+            }
+        }
+
+        let rows = s.height.saturating_sub(1 + chips_offset) as usize;
         let focus = self.focus == Focus::Sidebar;
         let anchor = if focus { self.outline.selected() } else { current };
         let key = self.book.source.key();
@@ -1018,10 +1072,10 @@ impl App {
         for (row, line) in lines.iter().skip(scroll).take(rows).enumerate() {
             let i = line.item;
             let it = &self.outline.items[i];
-            let y = s.y + 1 + row as u16;
+            let y = s.y + 1 + chips_offset + row as u16;
             // Determine item style
             let mut st = bg;
-            if it.is_part {
+            if it.is_part() {
                 st = st.patch(theme.el(Element::SidebarPart));
             } else if it.current {
                 if it.depth == 0 {
@@ -1057,8 +1111,33 @@ impl App {
             }
             let label_x = x0 + guide_w;
             let label_max = (w + 1).saturating_sub(guide_w); // +1 matches old w+1
+                                                             // Icon for block entry kinds (figure, table, code, callout, equation, comment)
+            let icon_w = if self.config.outline.icons && line.first {
+                let icon_opt: Option<(Element, &str)> = match it.kind {
+                    OutlineKind::Figure => Some((Element::SidebarIconFigure, "▣")),
+                    OutlineKind::Table => Some((Element::SidebarIconTable, "▦")),
+                    OutlineKind::Code => Some((Element::SidebarIconCode, "❮")),
+                    OutlineKind::Callout => Some((Element::SidebarIconCallout, "ⓘ")),
+                    OutlineKind::Equation => Some((Element::SidebarIconEquation, "∑")),
+                    OutlineKind::Comment => Some((Element::SidebarIconComment, "✎")),
+                    _ => None,
+                };
+                if let Some((el, dflt)) = icon_opt {
+                    let p = theme.props(el);
+                    let g = p.mark.as_deref().unwrap_or(dflt);
+                    let gw = g.width() as u16;
+                    put(buf, label_x, y, gw, g, st.patch(theme.text_style(p)));
+                    gw
+                } else {
+                    0
+                }
+            } else {
+                0
+            };
+            let label_x = label_x + icon_w;
+            let label_max = label_max.saturating_sub(icon_w);
             put(buf, label_x, y, label_max, &fold_label, st);
-            let text_w = guide_w as usize + fold_label_w;
+            let text_w = guide_w as usize + icon_w as usize + fold_label_w;
             if read {
                 let p = theme.props(Element::SidebarChapterRead);
                 let mark = p.mark.as_deref().unwrap_or("✓");

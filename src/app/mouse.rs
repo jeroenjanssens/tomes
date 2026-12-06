@@ -209,8 +209,12 @@ impl App {
                     }
                     MouseEventKind::Down(MouseButton::Left) => {
                         let row = (y - s.y) as usize;
-                        if row >= 1 {
-                            let row = row - 1 + self.outline.scroll_offset();
+                        let item_start_row = 1 + self.outline.chips as usize;
+                        if row == 1 && self.outline.chips {
+                            // Click on the chips row: open the outline-kinds picker
+                            self.open_outline_kinds_picker();
+                        } else if row >= item_start_row {
+                            let row = row - item_start_row + self.outline.scroll_offset();
                             if let Some(i) = self.outline.item_at_row(row) {
                                 self.outline.select(i);
                                 self.focus = Focus::Sidebar;
@@ -220,7 +224,7 @@ impl App {
                                 let fold_col = s.x + 2 * d;
                                 let (is_group, is_comment) = {
                                     let it = &self.outline.items[i];
-                                    (it.is_group(), it.is_comment)
+                                    (it.is_group(), it.is_comment())
                                 };
                                 if is_group && x == fold_col {
                                     // Click on ▸/▾: toggle the group
@@ -331,7 +335,7 @@ impl App {
                 }
                 if let Some(t) = self.layout.target_at(line) {
                     match self.layout.targets[t].kind {
-                        TargetKind::Heading | TargetKind::Callout | TargetKind::Table { foldable: true, .. } => {
+                        TargetKind::Heading | TargetKind::Callout { .. } | TargetKind::Table { foldable: true, .. } => {
                             if self.layout.targets[t].start == line {
                                 self.fold_at_cursor(None);
                                 return;
@@ -373,9 +377,10 @@ impl App {
     /// Drag the outline's thumb so its top is at `top` (a screen row)
     pub(crate) fn sidebar_thumb_to(&mut self, top: u16) {
         let (Some(s), Some((_, thumb))) = (self.geo.sidebar, self.sidebar_thumb()) else { return };
-        let (n, h) = (self.outline.row_count(), s.height.saturating_sub(1) as usize);
+        let chips = self.outline.chips as u16;
+        let (n, h) = (self.outline.row_count(), s.height.saturating_sub(1 + chips) as usize);
         let room = h.saturating_sub(thumb as usize).max(1);
-        let pos = (top.saturating_sub(s.y + 1) as usize).min(room);
+        let pos = (top.saturating_sub(s.y + 1 + chips) as usize).min(room);
         self.outline.set_scroll(((pos as f32 / room as f32) * (n - h) as f32).round() as usize);
     }
 

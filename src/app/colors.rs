@@ -777,6 +777,26 @@ impl App {
                     p.selected = at;
                 }
             }
+            PickAction::ToggleKind(kind) => {
+                let key = kind.show_key().to_string();
+                let was_on = self.config.outline.show.iter().any(|s| s == &key);
+                if was_on {
+                    self.config.outline.show.retain(|s| s != &key);
+                } else {
+                    self.config.outline.show.push(key.clone());
+                }
+                self.build_sidebar();
+                // Reopen the picker so the ● / ○ updates
+                let at_kind = kind;
+                self.open_outline_kinds_picker();
+                if let Mode::Picker(p) = &mut self.mode {
+                    if let Some(pos) =
+                        p.items.iter().position(|it| matches!(&it.action, PickAction::ToggleKind(k) if *k == at_kind))
+                    {
+                        p.selected = pos;
+                    }
+                }
+            }
             PickAction::Style(name) => {
                 self.before_preview = None;
                 self.use_style(&name);

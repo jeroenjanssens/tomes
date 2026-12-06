@@ -166,7 +166,7 @@ impl App {
                     self.mode = Mode::Image { src };
                     return;
                 }
-                TargetKind::Callout
+                TargetKind::Callout { .. }
                 | TargetKind::Heading
                 | TargetKind::Term { foldable: true, .. }
                 | TargetKind::Code { foldable: true, .. } => {

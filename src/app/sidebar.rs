@@ -49,8 +49,7 @@ impl App {
                     href: None,
                     anchor: None,
                     heading_line: None,
-                    is_part: true,
-                    is_comment: false,
+                    kind: OutlineKind::Part,
                     current: false,
                     parent: None,
                     children: vec![],
@@ -107,8 +106,7 @@ impl App {
                 href: Some(c.href.clone()),
                 anchor: c.anchor.clone(),
                 heading_line,
-                is_part: false,
-                is_comment: false,
+                kind: OutlineKind::Chapter,
                 current,
                 parent,
                 children: vec![],
@@ -145,10 +143,44 @@ impl App {
                         href: Some(c.href.clone()),
                         anchor: None,
                         heading_line: Some(h.line),
-                        is_part: false,
-                        is_comment: false,
+                        kind: OutlineKind::Heading,
                         current: false,
                         parent: Some(i),
+                        children: vec![],
+                        open: false,
+                        reply_count: 0,
+                    });
+                }
+                // Block entries (figures, tables, code, callouts, equations) for the
+                // current page. Only added for kinds listed in config.outline.show.
+                // Children are wired by step 3 (full rebuild from parent links).
+                let headings_end = items.len();
+                for target in &self.layout.targets {
+                    let (kind, label) = match outline_entry_from_target(target) {
+                        Some(pair) => pair,
+                        None => continue,
+                    };
+                    if !self.config.outline.show.iter().any(|s| s == kind.show_key()) {
+                        continue;
+                    }
+                    // Parent: the heading with the highest heading_line ≤ target.start
+                    let parent_idx = items[(i + 1)..headings_end]
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, it)| it.heading_line.is_some_and(|hl| hl <= target.start))
+                        .max_by_key(|(_, it)| it.heading_line)
+                        .map(|(j, _)| i + 1 + j)
+                        .unwrap_or(i);
+                    let depth = items[parent_idx].depth + 1;
+                    items.push(SidebarItem {
+                        depth,
+                        label,
+                        href: Some(c.href.clone()),
+                        anchor: None,
+                        heading_line: Some(target.start),
+                        kind,
+                        current: false,
+                        parent: Some(parent_idx),
                         children: vec![],
                         open: false,
                         reply_count: 0,
@@ -182,7 +214,7 @@ impl App {
                 // item at or before `at`.
                 let chapter_idx = (0..at)
                     .rev()
-                    .find(|&i| !items[i].is_comment && items[i].href.as_deref() == Some(href.as_str()))
+                    .find(|&i| !items[i].is_comment() && items[i].href.as_deref() == Some(href.as_str()))
                     .unwrap_or(0);
                 // Under "Comments (N)", the entry right before them (a
                 // heading of this page), else the page
@@ -236,8 +268,7 @@ impl App {
                 href: Some(self.page.href.clone()),
                 anchor: None,
                 heading_line: None,
-                is_part: false,
-                is_comment: false,
+                kind: OutlineKind::Chapter,
                 current: true,
                 parent: None,
                 children: vec![],
@@ -263,8 +294,7 @@ impl App {
                     href: Some(page_href.clone()),
                     anchor: None,
                     heading_line: Some(h.line),
-                    is_part: false,
-                    is_comment: false,
+                    kind: OutlineKind::Heading,
                     current: false,
                     parent: Some(orphan_idx),
                     children: vec![],
@@ -272,9 +302,48 @@ impl App {
                     reply_count: 0,
                 });
             }
-            // Wire children for orphan
-            let children: Vec<usize> = ((orphan_idx + 1)..items.len()).collect();
-            items[orphan_idx].children = children;
+            // Block entries for orphan page
+            let headings_end = items.len();
+            for target in &self.layout.targets {
+                let (kind, label) = match outline_entry_from_target(target) {
+                    Some(pair) => pair,
+                    None => continue,
+                };
+                if !self.config.outline.show.iter().any(|s| s == kind.show_key()) {
+                    continue;
+                }
+                let parent_idx = items[(orphan_idx + 1)..headings_end]
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, it)| it.heading_line.is_some_and(|hl| hl <= target.start))
+                    .max_by_key(|(_, it)| it.heading_line)
+                    .map(|(j, _)| orphan_idx + 1 + j)
+                    .unwrap_or(orphan_idx);
+                let depth = items[parent_idx].depth + 1;
+                items.push(SidebarItem {
+                    depth,
+                    label,
+                    href: Some(page_href.clone()),
+                    anchor: None,
+                    heading_line: Some(target.start),
+                    kind,
+                    current: false,
+                    parent: Some(parent_idx),
+                    children: vec![],
+                    open: false,
+                    reply_count: 0,
+                });
+            }
+            // Wire children for orphan (direct children: headings + pre-heading blocks)
+            let orphan_children: Vec<usize> =
+                ((orphan_idx + 1)..items.len()).filter(|&j| items[j].parent == Some(orphan_idx)).collect();
+            items[orphan_idx].children = orphan_children;
+            // Wire block entries under their heading parents
+            for h_idx in (orphan_idx + 1)..headings_end {
+                let blk_children: Vec<usize> =
+                    (headings_end..items.len()).filter(|&j| items[j].parent == Some(h_idx)).collect();
+                items[h_idx].children = blk_children;
+            }
         }
 
         // ── 6. Set open state for the current branch ────────────────────────
@@ -442,8 +511,7 @@ impl App {
                 label,
                 href: Some(href.to_string()),
                 heading_line: Some(h.line),
-                is_part: false,
-                is_comment: true,
+                kind: OutlineKind::Comment,
                 current: cur_comment_id.as_deref() == Some(id.as_str()),
                 parent: None, // wired by build_sidebar after the splice
                 children: vec![],
@@ -479,5 +547,89 @@ impl App {
         self.outline.set_all_open(!close);
         // Rebuild so comment reply loading reflects the new user_open state.
         self.rebuild_comment_sidebar_keep_selection();
+    }
+
+    /// Open the outline-kinds picker: a toggle menu showing all block entry
+    /// kinds that can appear in the outline.
+    pub(crate) fn open_outline_kinds_picker(&mut self) {
+        use crate::app::{Mode, PickAction, PickItem, Picker, PickerKind};
+        let all_kinds = [
+            (OutlineKind::Figure, "figures", "▣ Figures"),
+            (OutlineKind::Table, "tables", "▦ Tables"),
+            (OutlineKind::Code, "code", "❮ Code blocks"),
+            (OutlineKind::Callout, "callouts", "ⓘ Callouts"),
+            (OutlineKind::Equation, "equations", "∑ Equations"),
+        ];
+        let show = &self.config.outline.show;
+        let items: Vec<PickItem> = all_kinds
+            .iter()
+            .map(|(kind, _key, name)| {
+                let on = show.iter().any(|s| s == kind.show_key());
+                PickItem {
+                    icon: if on { "●".into() } else { "○".into() },
+                    text: (*name).into(),
+                    detail: if on { "shown".into() } else { "hidden".into() },
+                    action: PickAction::ToggleKind(*kind),
+                }
+            })
+            .collect();
+        let keep_sel = match &self.mode {
+            Mode::Picker(p) if p.kind == PickerKind::OutlineKinds => p.selected,
+            _ => 0,
+        };
+        self.mode = Mode::Picker(Picker {
+            kind: PickerKind::OutlineKinds,
+            title: " Outline kinds (Enter shows or hides) ".into(),
+            input: String::new(),
+            items,
+            selected: keep_sel,
+            scroll: 0,
+        });
+    }
+}
+
+// ── Free functions ────────────────────────────────────────────────────────────
+
+/// Map a `BlockTarget` to an `(OutlineKind, label)` pair for the sidebar.
+/// Returns `None` for target kinds that are not block entries (e.g. Heading).
+fn outline_entry_from_target(target: &crate::layout::BlockTarget) -> Option<(OutlineKind, String)> {
+    use crate::layout::TargetKind;
+    match &target.kind {
+        TargetKind::Figure { caption, .. } => {
+            Some((OutlineKind::Figure, if caption.is_empty() { "Figure".to_string() } else { caption.clone() }))
+        }
+        TargetKind::Table { caption, .. } => {
+            Some((OutlineKind::Table, if caption.is_empty() { "Table".to_string() } else { caption.clone() }))
+        }
+        TargetKind::Code { text, .. } => {
+            let first: String = text.lines().next().unwrap_or("").trim().chars().take(50).collect();
+            Some((OutlineKind::Code, if first.is_empty() { "Code".to_string() } else { first }))
+        }
+        TargetKind::Callout { title } => {
+            Some((OutlineKind::Callout, if title.is_empty() { "Callout".to_string() } else { title.clone() }))
+        }
+        TargetKind::Math { tex, .. } => Some((OutlineKind::Equation, outline_eq_label(tex))),
+        TargetKind::Heading | TargetKind::Term { .. } => None,
+    }
+}
+
+/// Extract a human-readable label from display-math TeX.
+/// Uses the `\tag{...}` number when present, otherwise the first 30 characters.
+fn outline_eq_label(tex: &str) -> String {
+    if let Some(pos) = tex.find(r"\tag{") {
+        let start = pos + 5;
+        if let Some(end) = tex[start..].find('}') {
+            let tag = tex[start..start + end].trim();
+            if !tag.is_empty() {
+                return format!("({})", tag);
+            }
+        }
+    }
+    let trimmed = tex.trim();
+    let chars: String = trimmed.chars().take(30).collect();
+    if chars.chars().count() < trimmed.chars().count() {
+        format!("{}…", chars)
+    } else {
+        chars
     }
 }

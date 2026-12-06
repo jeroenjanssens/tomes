@@ -11,6 +11,25 @@ Formats:
   definition list, and Examples with their R output. Try
   `tomes https://dplyr.tidyverse.org`.
 
+Outline kinds and icons:
+
+- **Figures, tables, code blocks, callouts, and equations in the outline**: the
+  outline can now show entries for block elements on the current page, each under
+  the heading it's in. Labels come from captions, the first line of code, callout
+  titles, or equation tags.
+- **`[outline] show`**: controls which kinds appear. Default is `["headings",
+  "comments"]`, the same as before. Add `"figures"`, `"tables"`, `"code"`,
+  `"callouts"`, or `"equations"` to include those.
+- **Icons** (`▣ ▦ ❮ ⓘ ∑ ✎`) before block entries, styled via
+  `[style.sidebar.icon_figure]` etc. Set `icons = false` under `[outline]` to
+  turn them off.
+- **Chips row** at the top of the outline (below the title) shows which block
+  entry kinds are on the page; click to open the toggle picker.
+- **`t` in the outline** opens a picker to toggle each kind on or off.
+- **`Space u o`** does the same from anywhere.
+- **`Space u`** is now the outline group in the leader menu.
+- Entering or clicking a block entry jumps to it; the scrollspy updates too.
+
 Directories:
 
 - **Downloads go to the data directory**: API docs (DevDocs), EPUBs from

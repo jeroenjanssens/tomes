@@ -132,7 +132,7 @@ impl App {
             return;
         }
         match self.target_at_cursor() {
-            Some(t) if !matches!(self.layout.targets[t].kind, TargetKind::Heading | TargetKind::Callout) => {
+            Some(t) if !matches!(self.layout.targets[t].kind, TargetKind::Heading | TargetKind::Callout { .. }) => {
                 let (text, what) = self.target_text(t, which);
                 self.copy(&text, what);
             }
