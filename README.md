@@ -38,17 +38,14 @@ offline once it has read a book, and also works over SSH.
   `config.toml`), or start from a preset like `minimal`, `classic`,
   `boxed`, or `ascii` (`Space S`). See
   [Styling](https://tomes.jeroenjanssens.com/user-guide/styling.html).
-- **A library.** `Space o` or `g 2` opens the library: your books with
-  how far you are, and [free
-  books](https://tomes.jeroenjanssens.com/books/) like *R for Data
+- **A library.** `Space o` shows your books, with how far you are, and
+  [free books](https://tomes.jeroenjanssens.com/books/) like *R for Data
   Science*, *Mastering Shiny*, *Think Python*, *The Rust Programming
-  Language*, and the Bash manual. A sidebar lists sections (Continue
-  reading; Yours: Books, Feeds, Reference, Web; Discover: Free books,
-  Ebook catalogs, API docs) with counts. `●`/`◐`/`○` marks show offline
-  availability; `o` filters to what’s offline; `s` sorts. `O` downloads
-  a web book for offline use; `D` removes a download. Every book
-  remembers where you were. `g 1` opens the welcome page; `g 4` the
-  Explore tab (new books and today’s stories); `g 5` the Help tab.
+  Language*, and the Bash manual, as a list or as covers (`v`). A
+  sidebar keeps books, feeds, reference, and the web apart; `●` says
+  what you can read offline, and `O` downloads a book to keep. Type a
+  URL or a path after `/` to open any other book. Every book remembers
+  where you were.
 - **More to read.** EPUBs (`tomes book.epub`), also from Project
   Gutenberg and Standard Ebooks, searched from the library. Package
   documentation made with pkgdown, Quarto websites, Great Docs, Sphinx,
@@ -69,13 +66,10 @@ offline once it has read a book, and also works over SSH.
   long output with `za`; jump back with `Ctrl-o`; set marks and
   bookmarks. The status line says how long the rest takes to read, and
   `Space a` reads it aloud.
-- **Focus and Zen mode.** `Space z` hides the tab bar, status line,
-  outline, and scrollbar and centers the text. Focus
-  (`focus = "paragraph"`) dims everything outside the cursor’s block so
-  the text you are reading stands out. Six cursor looks (`cursor = …`,
-  `Space u c`): a line, a whole block, a sentence, bold text, a margin
-  mark, or none. `(` and `)` move by sentence; `y p` and `y s` copy the
-  paragraph or sentence.
+- **Focus and Zen mode.** `Space z` leaves only the text, centered, and
+  dims everything but the paragraph you’re reading. Choose how you see
+  where you are (`cursor = …`): a line, the paragraph, the sentence, a
+  mark in the margin, or nothing, so `j` scrolls like a web page.
 - **Highlights and notes.** `v` selects lines, `h` highlights them, `n`
   adds a note; `tomes notes` gives them as Markdown, for Obsidian, or
   for Readwise, and `tomes review` brings a few back to read again.
