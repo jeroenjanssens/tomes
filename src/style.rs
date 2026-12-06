@@ -180,6 +180,7 @@ elements! {
     CursorLineCode => "cursor_line.code", Some(E::CursorLine), Around, "The cursor line in a code block";
     CursorBlock => "cursor_block", Some(E::CursorLine), Around, "The paragraph block the cursor is in (cursor = \"block\")";
     CursorSentence => "cursor_sentence", Some(E::CursorLine), Around, "The sentence the cursor is on (cursor = \"sentence\")";
+    CursorText => "cursor_text", None, Around, "The paragraph's text brighter or bolder (cursor = \"text\")";
     CursorMargin => "cursor_margin", None, Around, "The left-margin marker (cursor = \"margin\")";
     Selection => "selection", None, Around, "Lines selected with `V`";
     Highlight => "highlight", None, Around, "Passages you highlighted (`v`, then `h`)";

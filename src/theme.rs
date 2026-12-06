@@ -357,6 +357,11 @@ impl Theme {
         self.background(Element::CursorSentence)
     }
 
+    /// Style for the cursor's paragraph text (cursor = "text")
+    pub fn cursor_text_style(&self) -> TStyle {
+        self.el(Element::CursorText)
+    }
+
     /// Style for the margin cursor marker
     pub fn cursor_margin_style(&self) -> TStyle {
         self.el(Element::CursorMargin)

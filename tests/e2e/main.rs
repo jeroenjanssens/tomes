@@ -15,6 +15,7 @@
 
 mod harness;
 
+mod cursor;
 mod discussions;
 mod downloads;
 mod feeds;

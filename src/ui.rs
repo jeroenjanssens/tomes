@@ -61,6 +61,86 @@ pub fn code_border_chars(theme: &Theme) -> [&'static str; 6] {
     }
 }
 
+/// Given a layout line and a `SentenceSpan`, return the range of visual screen
+/// columns (0-based, relative to the `x` parameter of `draw_line`) where the
+/// sentence background should be applied.
+///
+/// Returns `None` when the whole line should be covered (middle lines of the
+/// sentence), or the column range is simply `prefix_w..width`.
+fn sentence_line_col_range(
+    line: &crate::layout::Line,
+    line_idx: usize,
+    ss: &crate::app::cursor::SentenceSpan,
+) -> Option<std::ops::Range<usize>> {
+    use unicode_width::UnicodeWidthChar;
+
+    let first = ss.lines.start;
+    let last = ss.lines.end.saturating_sub(1);
+
+    if line_idx < first || line_idx > last {
+        return None; // line outside sentence — caller shouldn't pass these in
+    }
+
+    // For middle lines, the full text width is covered; return None to signal
+    // "full text" so the outer loop uses the standard logic.
+    if line_idx > first && line_idx < last {
+        return None;
+    }
+
+    // Helper: convert a byte offset in the stripped text to a visual column
+    // relative to prefix_w.
+    let byte_to_vis_col = |byte_off: usize| -> usize {
+        // Reconstruct the stripped text the same way cursor.rs does
+        let text: String =
+            line.segs.iter().filter(|s| s.role != crate::theme::Role::Button).map(|s| s.text.as_str()).collect();
+        let pw = line.prefix_w;
+        // Skip prefix_w visual columns
+        let mut w = 0usize;
+        let mut byte_start = 0usize;
+        for (i, c) in text.char_indices() {
+            if w >= pw {
+                byte_start = i;
+                break;
+            }
+            w += c.width().unwrap_or(0);
+            byte_start = i + c.len_utf8();
+        }
+        // Now measure byte_off bytes into the stripped text
+        let stripped = &text[byte_start.min(text.len())..];
+        let mut vis = 0usize;
+        for (i, c) in stripped.char_indices() {
+            if i >= byte_off {
+                break;
+            }
+            vis += c.width().unwrap_or(0);
+        }
+        vis
+    };
+
+    let start_col;
+    let end_col;
+
+    if first == last {
+        // Single-line sentence
+        start_col = line.prefix_w + byte_to_vis_col(ss.col_start);
+        let text_w = line.width();
+        let raw_end = line.prefix_w + byte_to_vis_col(ss.col_end);
+        end_col = raw_end.min(text_w);
+    } else if line_idx == first {
+        // First line: from col_start to end of text
+        start_col = line.prefix_w + byte_to_vis_col(ss.col_start);
+        end_col = line.width();
+    } else {
+        // Last line (line_idx == last): from prefix_w to col_end
+        start_col = line.prefix_w;
+        let text_w = line.width();
+        let raw_end = line.prefix_w + byte_to_vis_col(ss.col_end);
+        end_col = raw_end.min(text_w);
+    }
+
+    Some(start_col..end_col)
+}
+
 pub struct LineDraw<'a> {
     pub theme: &'a Theme,
     pub hscroll: usize,
@@ -75,8 +155,17 @@ pub struct LineDraw<'a> {
     pub note: bool,
     /// Which cursor look is active
     pub cursor_kind: crate::config::CursorKind,
-    /// Whether this line is in the cursor's block/sentence span
+    /// Whether this line is in the cursor's block span (block look) or the
+    /// sentence span (sentence look).  For the cursor's own line `cursor`
+    /// is set instead of `in_cursor_span`.
     pub in_cursor_span: bool,
+    /// For the `sentence` look: the visual-column range (relative to x=0 of
+    /// the draw area) where the sentence background applies on this line.
+    /// `None` means "full text width" (middle lines of the sentence).
+    pub sentence_col_range: Option<std::ops::Range<usize>>,
+    /// For the `text` look: apply `cursor_text` style to text segments in
+    /// the cursor's paragraph block.
+    pub in_cursor_text: bool,
 }
 
 /// Draw one layout line; returns the links on it as (x0, x1, link)
@@ -95,18 +184,23 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
         line_bg = selection.bg.or(Some(theme.cursor_bg()));
     } else if d.cursor {
         match d.cursor_kind {
-            CursorKind::None | CursorKind::Text => {
-                // No cursor highlight for these modes
-            }
-            CursorKind::Margin => {
-                // No line bg; the margin marker is drawn separately
+            CursorKind::None | CursorKind::Text | CursorKind::Margin => {
+                // No line background for these modes
             }
             CursorKind::Line => {
                 line_bg = Some(if line.fill.is_some() { theme.cursor_code_bg() } else { theme.cursor_bg() });
             }
-            CursorKind::Block | CursorKind::Sentence => {
-                // The cursor line in these modes still shows the line highlight
+            CursorKind::Block => {
+                // Cursor line in block mode: use cursor_line style
                 line_bg = Some(if line.fill.is_some() { theme.cursor_code_bg() } else { theme.cursor_bg() });
+            }
+            CursorKind::Sentence => {
+                // Cursor line in sentence mode: sentence background, full width
+                // (sentence_col_range will trim it if needed)
+                let bg = theme.cursor_sentence_bg();
+                if bg != ratatui::style::Color::Reset {
+                    line_bg = Some(bg);
+                }
             }
         }
     } else if d.in_cursor_span {
@@ -141,7 +235,14 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
             }
         }
         if let Some(bg) = line_bg {
-            if (i as usize) >= line.prefix_w || line.fill.is_none() {
+            let in_range = if let Some(ref col_range) = d.sentence_col_range {
+                // Sentence look: apply bg only within the sentence's column range
+                col_range.contains(&(i as usize))
+            } else {
+                // All other looks: apply from prefix_w to end (or all for text paragraphs)
+                (i as usize) >= line.prefix_w || line.fill.is_none()
+            };
+            if in_range {
                 st = st.bg(bg);
             }
         }
@@ -192,8 +293,15 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
     let shift = if line.nowrap { d.hscroll } else { 0 };
     let mut col = 0usize;
     let mut overflow = false;
+    // cursor_text: style to add to text segments in the cursor's block
+    let cursor_text_style = if d.in_cursor_text { Some(theme.cursor_text_style()) } else { None };
     for seg in &line.segs {
         let mut st = theme.style(seg.role, &seg.style, seg.link.is_some());
+        if let Some(cts) = cursor_text_style {
+            if seg.role != crate::theme::Role::Button {
+                st = st.patch(cts);
+            }
+        }
         if seg.link.is_some_and(|l| d.visited.contains(&l)) && !seg.style.note {
             st = st.patch(theme.el(Element::LinkVisited));
         }
@@ -489,18 +597,24 @@ impl App {
             .filter(|(_, l)| matches!(&l.target, crate::model::Target::Internal { page, .. } if *page != self.page.href && read.contains(page)))
             .map(|(i, _)| i)
             .collect();
-        // Compute the cursor span once for the whole frame (block or sentence range)
+        // Compute the cursor span once for the whole frame
         let cursor_kind = self.config.cursor;
         use crate::app::cursor::CursorUnit;
+        use crate::config::CursorKind;
+
         let cursor_span = if show_cursor {
             match cursor_kind {
-                crate::config::CursorKind::Block => self.cursor_span(CursorUnit::Block),
-                crate::config::CursorKind::Sentence => self.cursor_span(CursorUnit::Sentence),
+                CursorKind::Block | CursorKind::Text | CursorKind::Margin => self.cursor_span(CursorUnit::Block),
+                CursorKind::Sentence => self.cursor_span(CursorUnit::Sentence),
                 _ => self.cursor..self.cursor + 1,
             }
         } else {
             0..0
         };
+
+        // For the sentence look, compute column ranges per line
+        let sentence_span =
+            if show_cursor && cursor_kind == CursorKind::Sentence { self.cursor_sentence() } else { None };
 
         for row in 0..h {
             let i = self.top + row;
@@ -508,6 +622,28 @@ impl App {
             let y = t.y + row as u16;
             let is_cursor_line = show_cursor && i == self.cursor && line.image.is_none();
             let in_cursor_span = show_cursor && !is_cursor_line && cursor_span.contains(&i);
+
+            // For the sentence look, compute which visual columns on this line
+            // are inside the sentence.  prefix_w is the leading indent; the
+            // stripped text starts there.  Byte offsets from SentenceSpan are
+            // converted to visual columns by iterating the stripped text.
+            let sentence_col_range: Option<std::ops::Range<usize>> =
+                if (is_cursor_line || in_cursor_span) && cursor_kind == CursorKind::Sentence {
+                    if let Some(ref ss) = sentence_span {
+                        sentence_line_col_range(line, i, ss)
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                };
+
+            // text look: highlight text in the cursor's block
+            let in_cursor_text = show_cursor && cursor_kind == CursorKind::Text && cursor_span.contains(&i);
+
+            // margin look: draw ▎ in the left margin for every line of the block
+            let show_margin = show_cursor && cursor_kind == CursorKind::Margin && cursor_span.contains(&i);
+
             let d = LineDraw {
                 theme: &self.theme,
                 hscroll: self.hscroll_of(i),
@@ -520,6 +656,8 @@ impl App {
                 note: noted.contains(&line.unit) && self.layout.units.get(&line.unit) == Some(&i),
                 cursor_kind,
                 in_cursor_span,
+                sentence_col_range,
+                in_cursor_text,
             };
             for (x0, x1, link) in draw_line(buf, line, t.x, y, t.width, &d) {
                 self.screen_links.push(ScreenLink { y, x0, x1, link, line: i });
@@ -532,10 +670,21 @@ impl App {
                     .patch(self.theme.el(Element::HighlightNote));
                 put(buf, t.x + t.width.saturating_sub(2), y, 2, " ✎", st);
             }
-            // Margin cursor: a ▌ in the first column of the cursor line
-            if is_cursor_line && cursor_kind == crate::config::CursorKind::Margin && t.x > 0 {
+            // Margin cursor: ▎ in the left margin for each line of the block
+            if show_margin {
                 let st = self.theme.base().patch(self.theme.cursor_margin_style());
-                put(buf, t.x, y, 1, "▌", st);
+                // The marker goes in the last column of the left margin:
+                // - If the text area starts after column 0 (centered text), use t.x - 1.
+                // - If the line has an indent (prefix_w > 0), use t.x + prefix_w - 1.
+                // - If neither margin is available, draw at t.x (first text column).
+                let marker_col = if line.prefix_w > 0 {
+                    t.x + line.prefix_w as u16 - 1
+                } else if t.x > 0 {
+                    t.x - 1
+                } else {
+                    t.x
+                };
+                put(buf, marker_col, y, 1, "▎", st);
             }
         }
         if self.layout.lines.is_empty() {
@@ -1326,6 +1475,8 @@ impl App {
                 note: false,
                 cursor_kind: crate::config::CursorKind::Line,
                 in_cursor_span: false,
+                sentence_col_range: None,
+                in_cursor_text: false,
             };
             let mut line = line.clone();
             if p.wide {
@@ -1907,7 +2058,13 @@ pub fn hyperlinks(
 
 #[cfg(test)]
 mod tests {
+    use ratatui::buffer::Buffer;
+    use ratatui::style::Color;
+
     use super::*;
+    use crate::config::CursorKind;
+    use crate::layout::{Line, Seg};
+    use crate::theme::{ColorMode, Role, Theme};
 
     #[test]
     fn outline_titles_wrap() {
@@ -1918,5 +2075,217 @@ mod tests {
         assert_eq!(leading_number_width("2.1 Building"), 4);
         assert_eq!(leading_number_width("12  Code"), 4);
         assert_eq!(leading_number_width("Preface"), 0);
+    }
+
+    // ── Cursor look drawing tests ────────────────────────────────────────────
+
+    fn test_theme() -> Theme {
+        Theme::new(ColorMode::Terminal, true, true, &[])
+    }
+
+    /// Build a text `Line` with the given content (no indent, `prefix_w = 0`).
+    fn text_line(text: &str) -> Line {
+        Line { segs: vec![Seg::new(text, Role::Text)], prefix_w: 0, ..Default::default() }
+    }
+
+    fn draw_line_to_buf(line: &Line, width: u16, d: &LineDraw) -> Buffer {
+        let mut buf = Buffer::empty(ratatui::layout::Rect::new(0, 0, width, 1));
+        draw_line(&mut buf, line, 0, 0, width, d);
+        buf
+    }
+
+    fn cell_bg(buf: &Buffer, x: u16) -> Color {
+        buf.cell((x, 0)).map(|c| c.style().bg.unwrap_or(Color::Reset)).unwrap_or(Color::Reset)
+    }
+
+    fn cursor_bg() -> Color {
+        test_theme().cursor_bg()
+    }
+
+    fn cursor_block_bg() -> Color {
+        test_theme().cursor_block_bg()
+    }
+
+    fn cursor_sentence_bg() -> Color {
+        test_theme().cursor_sentence_bg()
+    }
+
+    fn default_line_draw<'a>(theme: &'a Theme) -> LineDraw<'a> {
+        static EMPTY_HITS: &[(usize, usize)] = &[];
+        static EMPTY_VISITED: std::sync::OnceLock<HashSet<usize>> = std::sync::OnceLock::new();
+        let visited = EMPTY_VISITED.get_or_init(HashSet::new);
+        LineDraw {
+            theme,
+            hscroll: 0,
+            cursor: false,
+            selected: false,
+            selected_link: None,
+            hits: EMPTY_HITS,
+            visited,
+            highlight: false,
+            note: false,
+            cursor_kind: CursorKind::Line,
+            in_cursor_span: false,
+            sentence_col_range: None,
+            in_cursor_text: false,
+        }
+    }
+
+    /// `line` look: the cursor line gets the cursor background across the
+    /// full text width; non-cursor lines don't.
+    #[test]
+    fn line_look_cursor_line_has_bg() {
+        let theme = test_theme();
+        let line = text_line("Hello world");
+        let d = LineDraw { cursor: true, cursor_kind: CursorKind::Line, ..default_line_draw(&theme) };
+        let buf = draw_line_to_buf(&line, 20, &d);
+        // All columns get the cursor background (text paragraph has fill=None)
+        assert_eq!(cell_bg(&buf, 0), cursor_bg());
+        assert_eq!(cell_bg(&buf, 10), cursor_bg());
+    }
+
+    #[test]
+    fn line_look_non_cursor_line_has_no_cursor_bg() {
+        let theme = test_theme();
+        let line = text_line("Hello world");
+        let d = LineDraw { cursor: false, cursor_kind: CursorKind::Line, ..default_line_draw(&theme) };
+        let buf = draw_line_to_buf(&line, 20, &d);
+        assert_ne!(cell_bg(&buf, 0), cursor_bg());
+    }
+
+    /// `block` look: in-span lines get `cursor_block` background.
+    #[test]
+    fn block_look_in_span_has_cursor_block_bg() {
+        let theme = test_theme();
+        let bg = cursor_block_bg();
+        if bg == Color::Reset {
+            return; // style has no background — nothing to assert
+        }
+        let line = text_line("Paragraph text");
+        let d = LineDraw {
+            cursor: false,
+            in_cursor_span: true,
+            cursor_kind: CursorKind::Block,
+            ..default_line_draw(&theme)
+        };
+        let buf = draw_line_to_buf(&line, 20, &d);
+        assert_eq!(cell_bg(&buf, 0), bg);
+        assert_eq!(cell_bg(&buf, 13), bg);
+    }
+
+    /// `block` look: out-of-span lines don't get the block background.
+    #[test]
+    fn block_look_out_of_span_no_cursor_bg() {
+        let theme = test_theme();
+        let bg = cursor_block_bg();
+        if bg == Color::Reset {
+            return;
+        }
+        let line = text_line("Other text");
+        let d = LineDraw {
+            cursor: false,
+            in_cursor_span: false,
+            cursor_kind: CursorKind::Block,
+            ..default_line_draw(&theme)
+        };
+        let buf = draw_line_to_buf(&line, 20, &d);
+        assert_ne!(cell_bg(&buf, 0), bg);
+    }
+
+    /// `sentence` look: a column range restricts the background.
+    /// Columns inside the range get sentence bg; columns outside don't.
+    #[test]
+    fn sentence_look_col_range_applied() {
+        let theme = test_theme();
+        let bg = cursor_sentence_bg();
+        if bg == Color::Reset {
+            return;
+        }
+        let line = text_line("AAAA BBBB CCCC"); // 14 chars
+                                                // Suppose the sentence covers columns 5..9 ("BBBB")
+        let d = LineDraw {
+            cursor: true,
+            in_cursor_span: false,
+            cursor_kind: CursorKind::Sentence,
+            sentence_col_range: Some(5..9),
+            ..default_line_draw(&theme)
+        };
+        let buf = draw_line_to_buf(&line, 20, &d);
+        // Inside range: has sentence bg
+        assert_eq!(cell_bg(&buf, 5), bg, "col 5 should have sentence bg");
+        assert_eq!(cell_bg(&buf, 8), bg, "col 8 should have sentence bg");
+        // Outside range: no sentence bg
+        assert_ne!(cell_bg(&buf, 0), bg, "col 0 should not have sentence bg");
+        assert_ne!(cell_bg(&buf, 10), bg, "col 10 should not have sentence bg");
+    }
+
+    /// `sentence` look: a line with no col range (middle line) gets full bg.
+    #[test]
+    fn sentence_look_middle_line_full_bg() {
+        let theme = test_theme();
+        let bg = cursor_sentence_bg();
+        if bg == Color::Reset {
+            return;
+        }
+        let line = text_line("Middle line text");
+        let d = LineDraw {
+            cursor: false,
+            in_cursor_span: true,
+            cursor_kind: CursorKind::Sentence,
+            sentence_col_range: None, // middle line: full text covered
+            ..default_line_draw(&theme)
+        };
+        let buf = draw_line_to_buf(&line, 20, &d);
+        assert_eq!(cell_bg(&buf, 0), bg);
+        assert_eq!(cell_bg(&buf, 15), bg);
+    }
+
+    /// `margin` look: cursor line and in-span lines get no line background.
+    #[test]
+    fn margin_look_no_line_bg() {
+        let theme = test_theme();
+        let line = text_line("Some text");
+        let d = LineDraw { cursor: true, cursor_kind: CursorKind::Margin, ..default_line_draw(&theme) };
+        let buf = draw_line_to_buf(&line, 20, &d);
+        // No cursor background on the line itself (marker is drawn separately)
+        let cbg = cursor_bg();
+        assert_ne!(cell_bg(&buf, 0), cbg, "margin look should not set line bg");
+    }
+
+    /// `none` look: cursor line gets no background at all.
+    #[test]
+    fn none_look_no_cursor_bg() {
+        let theme = test_theme();
+        let line = text_line("Some text");
+        let d = LineDraw { cursor: true, cursor_kind: CursorKind::None, ..default_line_draw(&theme) };
+        let buf = draw_line_to_buf(&line, 20, &d);
+        assert_ne!(cell_bg(&buf, 0), cursor_bg(), "none look should not set cursor line bg");
+    }
+
+    /// `text` look: in_cursor_text causes text segments to get cursor_text modifier.
+    #[test]
+    fn text_look_bold_on_text_segments() {
+        let theme = test_theme();
+        let ct = theme.cursor_text_style();
+        // Only run this test if the style has a modifier (e.g. bold)
+        if ct.add_modifier.is_empty() && ct.fg.is_none() {
+            return;
+        }
+        let line = text_line("Paragraph text here");
+        let d = LineDraw { in_cursor_text: true, cursor_kind: CursorKind::Text, ..default_line_draw(&theme) };
+        let mut buf = Buffer::empty(ratatui::layout::Rect::new(0, 0, 25, 1));
+        draw_line(&mut buf, &line, 0, 0, 25, &d);
+        // The cell should have whatever the cursor_text_style adds
+        // We can't easily check the modifier via cell, but we can verify that
+        // setting in_cursor_text: false gives a different style on the same cell.
+        let mut buf2 = Buffer::empty(ratatui::layout::Rect::new(0, 0, 25, 1));
+        let d2 = LineDraw { in_cursor_text: false, cursor_kind: CursorKind::Text, ..default_line_draw(&theme) };
+        draw_line(&mut buf2, &line, 0, 0, 25, &d2);
+        // The two buffers should differ (cursor_text changes something)
+        assert_ne!(
+            buf.cell((0, 0)).map(|c| c.style()),
+            buf2.cell((0, 0)).map(|c| c.style()),
+            "text look with in_cursor_text should differ from without"
+        );
     }
 }

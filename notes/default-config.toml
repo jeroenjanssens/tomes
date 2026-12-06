@@ -263,7 +263,9 @@ background = "mix:10"
 background = "mix:6"
 [style.cursor_sentence]       # extra lines in the sentence (cursor = "sentence")
 background = "mix:8"
-[style.cursor_margin]         # the ▌ marker (cursor = "margin")
+[style.cursor_text]           # paragraph text brighter (cursor = "text")
+bold = true
+[style.cursor_margin]         # the ▎ marker (cursor = "margin")
 color = "blue"
 [style.selection]
 reverse = true                # background "blend:4:35" with the book's colors
