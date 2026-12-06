@@ -46,14 +46,21 @@ pub struct StickyLine {
 /// Returns `None` when nothing should be sticky (top == 0, no headings above
 /// the fold, etc.).  The function does **not** check the `sticky` config flag;
 /// the caller decides whether to show it.
-pub fn sticky_for(layout: &Layout, top: usize) -> Option<StickyLine> {
+pub fn sticky_for(layout: &Layout, top: usize, at: usize) -> Option<StickyLine> {
     if top == 0 || layout.lines.is_empty() {
         return None;
     }
 
-    // 1. Find the heading that "owns" the first visible line (last heading
-    //    whose line is strictly above top).
-    let heading_idx = layout.headings.iter().rposition(|h| h.line < top && matches!(h.kind, HeadingKind::Heading));
+    // 1. The section you're in, as the outline has it: the last heading at
+    //    or above where you are (`at`: the cursor, or the top when the
+    //    cursor is above it), so the breadcrumb ends where the outline is.
+    //    Only once its outermost heading has gone off the top.
+    let pos = at.max(top);
+    let heading_idx = layout
+        .headings
+        .iter()
+        .rposition(|h| h.line <= pos && matches!(h.kind, HeadingKind::Heading))
+        .filter(|&i| build_breadcrumb_first_line(layout, i) < top);
 
     // 2. When inside a table with headers, the table header sticks.
     if let Some(sl) = sticky_table(layout, top) {
@@ -93,6 +100,18 @@ pub fn render_sticky(sticky: &StickyLine, width: usize) -> (String, Vec<(usize, 
 }
 
 // ---------------------------------------------------------------- private helpers
+
+/// The line of the outermost heading in `hidx`'s breadcrumb
+fn build_breadcrumb_first_line(layout: &Layout, hidx: usize) -> usize {
+    let h = &layout.headings[hidx];
+    (1..h.level)
+        .filter_map(|l| {
+            layout.headings.iter().take(hidx + 1).rfind(|a| a.level == l && matches!(a.kind, HeadingKind::Heading))
+        })
+        .map(|a| a.line)
+        .min()
+        .unwrap_or(h.line)
+}
 
 fn build_breadcrumb(layout: &Layout, hidx: usize) -> Vec<StickyPart> {
     let h = &layout.headings[hidx];
@@ -327,20 +346,20 @@ mod tests {
     #[test]
     fn no_sticky_at_top() {
         let layout = make_layout_with_headings(vec![heading(0, 1, Some("1"), "Chapter", Some("ch1"))], 20);
-        assert!(sticky_for(&layout, 0).is_none());
+        assert!(sticky_for(&layout, 0, 0).is_none());
     }
 
     #[test]
     fn no_sticky_when_no_heading_above_fold() {
         // heading is at line 5, we scrolled to line 3 — heading is still visible
         let layout = make_layout_with_headings(vec![heading(5, 1, Some("1"), "Chapter", Some("ch1"))], 20);
-        assert!(sticky_for(&layout, 3).is_none());
+        assert!(sticky_for(&layout, 3, 3).is_none());
     }
 
     #[test]
     fn heading_sticks_when_above_fold() {
         let layout = make_layout_with_headings(vec![heading(0, 1, Some("1"), "Chapter", Some("ch1"))], 20);
-        let s = sticky_for(&layout, 5).unwrap();
+        let s = sticky_for(&layout, 5, 5).unwrap();
         match s.kind {
             StickyKind::Heading(parts) => {
                 assert_eq!(parts.len(), 1);
@@ -362,7 +381,7 @@ mod tests {
             ],
             20,
         );
-        let s = sticky_for(&layout, 6).unwrap();
+        let s = sticky_for(&layout, 6, 6).unwrap();
         match s.kind {
             StickyKind::Heading(parts) => {
                 assert_eq!(parts.len(), 3);
@@ -383,7 +402,7 @@ mod tests {
             20,
         );
         // top=6 means both h1(0) and h1(5) are above the fold
-        let s = sticky_for(&layout, 6).unwrap();
+        let s = sticky_for(&layout, 6, 6).unwrap();
         match s.kind {
             StickyKind::Heading(parts) => {
                 assert_eq!(parts.len(), 1);
@@ -391,14 +410,31 @@ mod tests {
             }
             _ => panic!("expected Heading"),
         }
-        // top=5: heading at line 5 has NOT yet scrolled off (5 < 5 is false)
-        let s = sticky_for(&layout, 5).unwrap();
-        match s.kind {
-            StickyKind::Heading(parts) => {
-                assert_eq!(parts[0].text, "1 First");
-            }
-            _ => panic!("expected Heading"),
-        }
+        // top=5: "Second" is on the first line itself, where you are as
+        // the outline has it: no breadcrumb over it
+        assert!(sticky_for(&layout, 5, 5).is_none());
+    }
+
+    /// The breadcrumb ends where the outline is: at the section the cursor
+    /// is in, also when that heading is still on the screen
+    #[test]
+    fn the_breadcrumb_follows_the_cursor_as_the_outline_does() {
+        let layout = make_layout_with_headings(
+            vec![
+                heading(0, 1, Some("1"), "Chapter", Some("c")),
+                heading(4, 2, Some("1.1"), "One", Some("a")),
+                heading(12, 2, Some("1.2"), "Two", Some("b")),
+            ],
+            30,
+        );
+        let texts = |top, at| match sticky_for(&layout, top, at).map(|s| s.kind) {
+            Some(StickyKind::Heading(parts)) => parts.into_iter().map(|p| p.text).collect::<Vec<_>>(),
+            _ => Vec::new(),
+        };
+        // The top is in 1.1, the cursor in 1.2: the outline is at 1.2, and so
+        // is the breadcrumb
+        assert_eq!(texts(6, 14), ["1 Chapter", "1.2 Two"]);
+        assert_eq!(texts(6, 8), ["1 Chapter", "1.1 One"]);
     }
 
     // ------------------------------------------------- breadcrumb rendering
@@ -460,7 +496,7 @@ mod tests {
     #[test]
     fn no_sticky_when_no_headings_at_all() {
         let layout = make_layout_with_headings(vec![], 20);
-        assert!(sticky_for(&layout, 5).is_none());
+        assert!(sticky_for(&layout, 5, 5).is_none());
     }
 
     // ------------------------------------------------- table header sticky (basic check)
@@ -490,7 +526,7 @@ mod tests {
             unit: 1,
         });
         // top=3: inside the table, past the header
-        let result = sticky_for(&layout, 3);
+        let result = sticky_for(&layout, 3, 3);
         assert!(result.is_some(), "should stick inside table");
     }
 }

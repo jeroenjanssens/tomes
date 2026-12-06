@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **The breadcrumb over the text ends where the outline is**: at the
+  section the cursor is in, not the one at the top of the screen, so the
+  two always agree. It has a background (`style.sticky`), as the outline's
+  pinned rows do.
+- **Nothing in the outline is dimmed** anymore: sections, parts, chapters
+  you've read, and the icons look like the chapters. Only the tree's lines
+  stay dim.
+
 - **The outline's lines have rounded corners** (`╰─`). `[outline] guides =
   "square"` gives the old ones (`└─`), and `"none"` only the indent;
   `:set guides …` tries one while you read.

@@ -793,7 +793,7 @@ impl App {
         if !self.sticky_enabled() {
             return;
         }
-        let Some(sl) = crate::app::sticky::sticky_for(&self.layout, self.top) else {
+        let Some(sl) = crate::app::sticky::sticky_for(&self.layout, self.top, self.cursor) else {
             return;
         };
 
@@ -1206,7 +1206,8 @@ impl App {
             self.outline.keep_scroll(scroll);
         }
         self.outline.sticky = sticky.iter().map(|&r| lines[r].item).collect();
-        let sticky_bg = theme.base().bg(theme.tint(0.06));
+        // As the breadcrumb over the text (`style.sticky`)
+        let sticky_bg = theme.base().patch(theme.el(Element::Sticky));
         // Scrollbar thumb
         if let Some((top, len)) = self.sidebar_thumb() {
             let st = bg.patch(TStyle::default().fg(self.theme.accent()));

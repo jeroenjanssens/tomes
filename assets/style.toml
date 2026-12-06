@@ -305,7 +305,6 @@ width = 34                    # columns (dragging its edge changes it too)
 bold = true
 
 [style.sidebar.part]
-dim = true
 bold = true
 
 [style.sidebar.chapter]
@@ -315,11 +314,9 @@ color = "blue"
 bold = true
 
 [style.sidebar.chapter_read]
-dim = true
 mark = "✓"
 
 [style.sidebar.section]
-dim = true
 
 [style.sidebar.section_current]
 color = "blue"
@@ -340,31 +337,24 @@ dim = true
 
 [style.sidebar.icon_figure]
 mark = "▣"
-dim = true
 
 [style.sidebar.icon_table]
 mark = "▦"
-dim = true
 
 [style.sidebar.icon_code]
 mark = "❮"
-dim = true
 
 [style.sidebar.icon_callout]
 mark = "ⓘ"
-dim = true
 
 [style.sidebar.icon_equation]
 mark = "∑"
-dim = true
 
 [style.sidebar.icon_comment]
 mark = "✎"
-dim = true
 
 [style.sidebar.icon_function]
 mark = "ƒ"
-dim = true
 
 # ── Around the text ─────────────────────────────────────────────────────
 
@@ -471,7 +461,7 @@ bold = true
 background = "mix:22"
 
 [style.sticky]
-dim = true
+background = "mix:6"          # as the outline's pinned rows
 
 [style.which_key]
 border = "rounded"

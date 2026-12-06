@@ -158,7 +158,7 @@ impl App {
         if !self.sticky_enabled() {
             return 0;
         }
-        if crate::app::sticky::sticky_for(&self.layout, self.top).is_some() {
+        if crate::app::sticky::sticky_for(&self.layout, self.top, self.cursor).is_some() {
             1
         } else {
             0

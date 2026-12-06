@@ -249,7 +249,6 @@ title = "Footnotes"           # drawn like an h3
 [style.sidebar.title]
 bold = true
 [style.sidebar.part]
-dim = true
 bold = true
 [style.sidebar.chapter]
 [style.sidebar.chapter_current]
@@ -259,7 +258,6 @@ bold = true
 mark = "✓"
 dim = true
 [style.sidebar.section]
-dim = true
 [style.sidebar.section_current]
 color = "blue"
 [style.sidebar.current_marker]
