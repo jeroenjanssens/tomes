@@ -889,10 +889,14 @@ fn greatdocs_outline_has_home_and_userguide() {
     let book = greatdocs_fixture();
     let titles: Vec<&str> = book.info.chapters.iter().map(|c| c.title.as_str()).collect();
     assert!(titles.contains(&"Home"), "Home in outline: {titles:?}");
-    // User guide section
+    // Section label must come from the navbar ("User guide"), not the sidebar aria-label ("Section")
     assert!(
-        titles.iter().any(|t| t.to_lowercase().contains("user guide") || t.to_lowercase().contains("section")),
-        "User guide section in outline: {titles:?}"
+        titles.iter().any(|t| t.to_lowercase().contains("user guide")),
+        "User guide section (from navbar) in outline: {titles:?}"
+    );
+    assert!(
+        !titles.iter().any(|t| t.to_lowercase() == "section"),
+        "aria-label 'Section' must not be the section title: {titles:?}"
     );
 }
 
@@ -911,6 +915,38 @@ fn greatdocs_deep_link_reroots() {
         site_root.canonicalize().unwrap(),
         "source key is the site root"
     );
+}
+
+#[test]
+fn greatdocs_outline_same_from_root_and_deep_page() {
+    // Opening from the root or from a deep user-guide page must yield the same outline.
+    let root_book = greatdocs_fixture();
+    let deep = root().join("tests/fixtures/greatdocs/site/user-guide/installation.html");
+    let deep_book =
+        crate::book::Book::open(std::sync::Arc::new(crate::source::DirSource::new(&deep).expect("open deep page")))
+            .expect("open great docs book from deep page");
+
+    let root_titles: Vec<&str> = root_book.info.chapters.iter().map(|c| c.title.as_str()).collect();
+    let deep_titles: Vec<&str> = deep_book.info.chapters.iter().map(|c| c.title.as_str()).collect();
+    assert_eq!(root_titles, deep_titles, "outline must be the same from root and from a deep page");
+
+    let root_hrefs: Vec<&str> = root_book.info.chapters.iter().map(|c| c.href.as_str()).collect();
+    let deep_hrefs: Vec<&str> = deep_book.info.chapters.iter().map(|c| c.href.as_str()).collect();
+    assert_eq!(root_hrefs, deep_hrefs, "chapter hrefs must be the same from root and from a deep page");
+}
+
+#[test]
+fn quartosite_outline_same_from_root_and_deep_page() {
+    // Opening from the root or from a deep guide page must yield the same outline.
+    let root_book = quartosite_fixture();
+    let deep = root().join("tests/fixtures/quartosite/site/guide/installation.html");
+    let deep_book =
+        crate::book::Book::open(std::sync::Arc::new(crate::source::DirSource::new(&deep).expect("open deep page")))
+            .expect("open quartosite book from deep page");
+
+    let root_titles: Vec<&str> = root_book.info.chapters.iter().map(|c| c.title.as_str()).collect();
+    let deep_titles: Vec<&str> = deep_book.info.chapters.iter().map(|c| c.title.as_str()).collect();
+    assert_eq!(root_titles, deep_titles, "outline must be the same from root and from a deep page");
 }
 
 // ─── pkgdown ─────────────────────────────────────────────────────────────────

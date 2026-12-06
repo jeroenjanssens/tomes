@@ -101,9 +101,12 @@ fn great_docs_book_info(doc: &Html, page_href: &str, source: &dyn Source) -> Boo
 
     let mut seen: HashSet<String> = HashSet::new();
 
+    // The site root prefix: "" at root, "sub/" one level deep, etc.
+    // Uses quarto:offset (e.g. "../" from user-guide/page.html → root_prefix = "").
+    let root_prefix = root_prefix_from_offset(doc, page_href);
+
     // 1. Home page
-    let root_href = site_root_href(page_href);
-    let home = resolve_path(&root_href, "index.html");
+    let home = format!("{root_prefix}index.html");
     seen.insert(home.clone());
     info.chapters.push(Chapter {
         href: home,
@@ -114,26 +117,9 @@ fn great_docs_book_info(doc: &Html, page_href: &str, source: &dyn Source) -> Boo
         anchor: None,
     });
 
-    // 2. The sidebar on the current page (usually the user guide sections)
-    if let Some(nav) = doc.select(&sel("#quarto-sidebar")).next() {
-        let sidebar = super::quartosite::sidebar_chapters_pub(*nav, page_href, 1, &mut seen);
-        if !sidebar.is_empty() {
-            // Find the section label from the sidebar's aria-label or title
-            let section_label = nav.value().attr("aria-label").unwrap_or("User guide");
-            info.chapters.push(Chapter {
-                href: sidebar[0].href.clone(),
-                number: None,
-                title: section_label.to_string(),
-                is_part: true,
-                depth: 0,
-                anchor: None,
-            });
-            info.chapters.extend(sidebar);
-        }
-    }
-
-    // 3. Navbar links: collect sections not yet in the outline
-    let mut navbar_sections: Vec<(String, String)> = Vec::new(); // (href, title)
+    // 2. Collect navbar links in order. The navbar is the same on every page, so this
+    //    gives a consistent outline regardless of which page is currently open.
+    let mut navbar_links: Vec<(String, String)> = Vec::new();
     for a in doc.select(&sel("nav.navbar a.nav-link")) {
         let href_str = a.value().attr("href").unwrap_or("");
         if href_str.contains("://") || href_str.starts_with('#') || href_str.is_empty() {
@@ -141,47 +127,81 @@ fn great_docs_book_info(doc: &Html, page_href: &str, source: &dyn Source) -> Boo
         }
         let resolved = resolve_path(page_href, href_str);
         let resolved = resolved.split('#').next().unwrap_or("").to_string();
-        if resolved.is_empty() || seen.contains(&resolved) {
+        if resolved.is_empty() {
             continue;
         }
         let title = squash(&text_of(*a));
         if !title.is_empty() {
-            navbar_sections.push((resolved, title));
+            navbar_links.push((resolved, title));
         }
     }
 
-    // 4. For each navbar section not yet seen, try to read its sidebar
-    for (section_href, section_title) in &navbar_sections {
+    // 3. For each navbar section: fetch its page and extract its sidebar.
+    //    Use the navbar link's title (not the sidebar's aria-label) as the section name.
+    //    This keeps the outline in navbar order and uses consistent labels from any page.
+    for (section_href, section_title) in &navbar_links {
         if seen.contains(section_href) {
             continue;
         }
-        let raw = source.read(section_href).or_else(|| {
-            // Try index.html under the section's directory
-            let dir =
-                section_href.rsplit('/').skip(1).collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join("/");
-            if !dir.is_empty() {
-                source.read(&format!("{dir}/index.html"))
-            } else {
-                None
-            }
-        });
-        if let Some(raw) = raw {
-            let section_doc = Html::parse_document(&String::from_utf8_lossy(&raw));
-            if let Some(nav) = section_doc.select(&sel("#quarto-sidebar")).next() {
-                let children = super::quartosite::sidebar_chapters_pub(*nav, section_href, 1, &mut seen);
-                if !children.is_empty() {
-                    seen.insert(section_href.clone());
+
+        // If the current page IS the section's landing page, reuse doc directly.
+        // Otherwise fetch from source.
+        let parsed_opt: Option<Html> = if section_href == page_href {
+            None
+        } else {
+            source
+                .read(section_href)
+                .or_else(|| {
+                    let dir = section_href
+                        .rsplit('/')
+                        .skip(1)
+                        .collect::<Vec<_>>()
+                        .into_iter()
+                        .rev()
+                        .collect::<Vec<_>>()
+                        .join("/");
+                    if !dir.is_empty() {
+                        source.read(&format!("{dir}/index.html"))
+                    } else {
+                        None
+                    }
+                })
+                .map(|r| Html::parse_document(&String::from_utf8_lossy(&r)))
+        };
+
+        let sdoc: &Html = match &parsed_opt {
+            Some(p) => p,
+            None if section_href == page_href => doc,
+            None => {
+                // Couldn't read the section page; add as a plain page
+                if seen.insert(section_href.clone()) {
                     info.chapters.push(Chapter {
                         href: section_href.clone(),
                         number: None,
                         title: section_title.clone(),
-                        is_part: true,
+                        is_part: false,
                         depth: 0,
                         anchor: None,
                     });
-                    info.chapters.extend(children);
-                    continue;
                 }
+                continue;
+            }
+        };
+
+        if let Some(nav) = sdoc.select(&sel("#quarto-sidebar")).next() {
+            let children = super::quartosite::sidebar_chapters_pub(*nav, section_href, 1, &mut seen);
+            if !children.is_empty() {
+                seen.insert(section_href.clone());
+                info.chapters.push(Chapter {
+                    href: section_href.clone(),
+                    number: None,
+                    title: section_title.clone(),
+                    is_part: false,
+                    depth: 0,
+                    anchor: None,
+                });
+                info.chapters.extend(children);
+                continue;
             }
         }
         // No sidebar: add as a plain page
@@ -197,8 +217,9 @@ fn great_docs_book_info(doc: &Html, page_href: &str, source: &dyn Source) -> Boo
         }
     }
 
-    // 5. quartodoc reference if any
-    let ref_index = resolve_path(&root_href, "reference/index.html");
+    // 4. quartodoc reference — fallback for sites where reference/index.html is not
+    //    a navbar link (e.g. a Quarto website with quartodoc embedded but no nav entry).
+    let ref_index = format!("{root_prefix}reference/index.html");
     if !seen.contains(&ref_index) {
         if let Some(raw) = source.read(&ref_index) {
             let ref_doc = Html::parse_document(&String::from_utf8_lossy(&raw));
@@ -209,7 +230,7 @@ fn great_docs_book_info(doc: &Html, page_href: &str, source: &dyn Source) -> Boo
                     href: ref_index,
                     number: None,
                     title: "Reference".to_string(),
-                    is_part: true,
+                    is_part: false,
                     depth: 0,
                     anchor: None,
                 });
@@ -218,8 +239,8 @@ fn great_docs_book_info(doc: &Html, page_href: &str, source: &dyn Source) -> Boo
         }
     }
 
-    // 6. Changelog
-    let changelog = resolve_path(&root_href, "changelog.html");
+    // 5. Changelog — fallback for sites where changelog.html is not a navbar link.
+    let changelog = format!("{root_prefix}changelog.html");
     if !seen.contains(&changelog) && source.read(&changelog).is_some() && seen.insert(changelog.clone()) {
         info.chapters.push(Chapter {
             href: changelog,
@@ -239,13 +260,31 @@ fn great_docs_book_info(doc: &Html, page_href: &str, source: &dyn Source) -> Boo
     info
 }
 
-/// The site root href: strip the last filename component from page_href
-/// to get the directory, then normalize.
-fn site_root_href(page_href: &str) -> String {
-    if let Some(pos) = page_href.rfind('/') {
-        format!("{}/", &page_href[..pos])
-    } else {
+/// The site root prefix: "" for a root-level page, "sub/" for one level deep, etc.
+/// Uses `quarto:offset` (the relative path from the current page to the site root).
+/// E.g. page `user-guide/page.html` with offset `"../"` → root prefix `""`.
+fn root_prefix_from_offset(doc: &Html, page_href: &str) -> String {
+    let offset = quarto_offset(doc).unwrap_or_default();
+    if offset.is_empty() {
+        return String::new();
+    }
+    // Apply the offset to the page's directory to get the root path.
+    let page_dir = if let Some(i) = page_href.rfind('/') { &page_href[..i + 1] } else { "" };
+    let combined = format!("{page_dir}{offset}");
+    let mut parts: Vec<&str> = Vec::new();
+    for seg in combined.split('/') {
+        match seg {
+            "" | "." => {}
+            ".." => {
+                parts.pop();
+            }
+            s => parts.push(s),
+        }
+    }
+    if parts.is_empty() {
         String::new()
+    } else {
+        format!("{}/", parts.join("/"))
     }
 }
 
