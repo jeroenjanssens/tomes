@@ -400,6 +400,31 @@ pub fn bidi_display_str(s: &str) -> String {
     reordered.iter().map(|s| s.text.as_str()).collect()
 }
 
+/// Like [`bidi_display_str`], but uses the page's base direction when choosing
+/// the paragraph level for reordering.
+///
+/// In an RTL page (Arabic, Hebrew, …) any string that contains at least one
+/// RTL strong character is treated as RTL, even when the string starts with a
+/// Latin character (e.g. "R لعلم البيانات").  In an LTR page the first-strong
+/// rule (P2/P3) is used as usual.
+///
+/// This avoids the common failure where a mixed title that starts with a Latin
+/// letter is displayed LTR with the Arabic portion reversed and the truncation
+/// ellipsis stranded at the wrong end.
+pub fn bidi_display_str_for_page(s: &str, page_dir: Direction) -> String {
+    if !has_rtl(s) {
+        return s.to_owned();
+    }
+    let dir = match page_dir {
+        Direction::Rtl => Direction::Rtl,
+        Direction::Ltr => first_strong_direction(s),
+    };
+    let seg = crate::layout::Seg::new(s, crate::theme::Role::Text);
+    let shaped = shape_runs(&[seg]);
+    let reordered = reorder_line(&shaped, dir);
+    reordered.iter().map(|s| s.text.as_str()).collect()
+}
+
 // ── Bidi mirroring ───────────────────────────────────────────────────────────
 
 /// Return the Unicode mirror glyph for characters with the Bidi_Mirrored

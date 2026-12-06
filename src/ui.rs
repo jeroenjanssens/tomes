@@ -907,7 +907,10 @@ impl App {
             };
             truncate(name, w as usize - 1)
         } else {
-            crate::bidi::bidi_display_str(&truncate(&crate::bidi::strip_harakat(&self.book.info.title), w as usize - 1))
+            crate::bidi::bidi_display_str_for_page(
+                &truncate(&crate::bidi::strip_harakat(&self.book.info.title), w as usize - 1),
+                self.page.dir,
+            )
         };
         put(buf, s.x + 1, s.y, w, &title_text, bg.patch(theme.el(Element::SidebarTitle)));
         let current = self.sidebar_current();
@@ -1115,7 +1118,7 @@ impl App {
                 let wrap_w = room.saturating_sub(n).max(4);
                 for (k, l) in wrap_words(title, wrap_w).into_iter().enumerate() {
                     if k == 0 {
-                        let text = crate::bidi::bidi_display_str(&format!("{number}{l}"));
+                        let text = crate::bidi::bidi_display_str_for_page(&format!("{number}{l}"), self.page.dir);
                         lines.push(Row {
                             item: i,
                             guide: guide.clone(),
@@ -1129,7 +1132,7 @@ impl App {
                         let (cont_guide, cont_fold) =
                             make_guide(&self.outline.items, &is_last_sibling, i, false, guides);
                         let num_indent = " ".repeat(n);
-                        let text = crate::bidi::bidi_display_str(&format!("{num_indent}{l}"));
+                        let text = crate::bidi::bidi_display_str_for_page(&format!("{num_indent}{l}"), self.page.dir);
                         lines.push(Row {
                             item: i,
                             guide: cont_guide,
@@ -1141,7 +1144,7 @@ impl App {
                     }
                 }
             } else {
-                let text = crate::bidi::bidi_display_str(&truncate(&label_stripped, room));
+                let text = crate::bidi::bidi_display_str_for_page(&truncate(&label_stripped, room), self.page.dir);
                 lines.push(Row { item: i, guide, fold, text, first: true, count });
             }
         }
@@ -1465,7 +1468,7 @@ impl App {
         // The Reading tab always shows the last real book title, never the welcome page.
         // When no real book has been opened yet, show "Reading" dimmed.
         let reading_stripped = crate::bidi::strip_harakat(&self.tab_reading_title);
-        let reading_title = crate::bidi::bidi_display_str(&truncate(&reading_stripped, 24));
+        let reading_title = crate::bidi::bidi_display_str_for_page(&truncate(&reading_stripped, 24), self.page.dir);
         let reading_has_title = !reading_title.is_empty();
         let book_label = if reading_has_title { reading_title } else { "Reading".to_string() };
 

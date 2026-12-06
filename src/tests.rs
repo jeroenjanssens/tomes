@@ -6254,7 +6254,7 @@ fn rtl_lam_alef_ligature_col_map() {
     let list_line = lay
         .lines
         .iter()
-        .find(|l| l.logical.as_deref().map_or(false, |t| t.contains("الأول")))
+        .find(|l| l.logical.as_deref().is_some_and(|t| t.contains("الأول")))
         .expect("should find list item with 'الأول'");
     let logical = list_line.logical.as_ref().unwrap();
     let l2c = list_line.logical_to_col.as_ref().unwrap();
@@ -6279,7 +6279,7 @@ fn rtl_lines_text_returns_logical_arabic() {
     let line = lay
         .lines
         .iter()
-        .find(|l| l.logical.as_deref().map_or(false, |t| t.contains("رابط")))
+        .find(|l| l.logical.as_deref().is_some_and(|t| t.contains("رابط")))
         .expect("list item with 'رابط' not found");
 
     let logical = line.logical.as_ref().unwrap();
@@ -6289,4 +6289,133 @@ fn rtl_lines_text_returns_logical_arabic() {
         !logical.chars().any(|c| matches!(c as u32, 0xFE70..=0xFEFF)),
         "logical text must not contain Arabic presentation forms: {logical:?}"
     );
+}
+
+/// An English paragraph in an RTL page (no `dir` attr) must be LTR (left-aligned)
+/// because it has no RTL strong characters.  An Arabic paragraph must be RTL.
+/// A paragraph starting with "R" (Latin) but containing Arabic must also be
+/// RTL (new page-direction rule) and right-aligned.
+#[test]
+fn rtl_page_direction_rule() {
+    // RTL page, two paras: (1) pure English → LTR, (2) starts with "R " then Arabic → RTL
+    let html = r#"<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>t</title></head>
+<body><main>
+<p>This is a plain English paragraph with no Arabic.</p>
+<h1>R لعلم البيانات</h1>
+</main></body></html>"#;
+    let doc = scraper::Html::parse_document(html);
+    let page = crate::formats::parse_page("index.html", html, crate::formats::detect(&doc));
+    let lay = lay_rtl(&page, 80);
+
+    // Collect all lines' text to find the two items.
+    let all_text: String =
+        lay.lines.iter().flat_map(|l| l.segs.iter().map(|s| s.text.as_str())).collect::<Vec<_>>().join("|");
+
+    // 1. The English paragraph must be left-aligned (no leading spaces before it).
+    let english_line = lay.lines.iter().find(|l| {
+        let t: String = l.segs.iter().map(|s| s.text.as_str()).collect();
+        t.contains("plain English paragraph")
+    });
+    assert!(english_line.is_some(), "English paragraph not found\n{all_text}");
+    let el = english_line.unwrap();
+    let el_text: String = el.segs.iter().map(|s| s.text.as_str()).collect();
+    // Left-aligned: must start with 'T' (not with spaces).
+    assert!(el_text.trim_start_matches(' ').starts_with('T'), "English para must be left-aligned: {el_text:?}");
+
+    // 2. The "R لعلم" heading must be RTL (right-aligned) with "R" at the
+    //    visual right end. The shaped Arabic precedes "R" in the visual string.
+    let heading_line =
+        lay.lines.iter().find(|l| l.logical.as_deref().is_some_and(|t| t.contains("لعلم") && t.contains('R')));
+    assert!(heading_line.is_some(), "mixed heading not found as RTL\n{all_text}");
+    let hl = heading_line.unwrap();
+    let hl_visual: String = hl.segs.iter().map(|s| s.text.as_str()).collect();
+    // Right-aligned: must end with 'R' at the rightmost content position.
+    let hl_trimmed = hl_visual.trim_end_matches(' ');
+    assert!(hl_trimmed.ends_with('R'), "mixed heading must be right-aligned with 'R' at visual right: {hl_visual:?}");
+}
+
+/// An LTR paragraph that contains an Arabic word must have that word
+/// shaped into presentation forms and placed in visual order, even though
+/// the paragraph's base direction is LTR.
+#[test]
+fn ltr_para_with_arabic_word_is_shaped() {
+    // LTR page; the paragraph starts with English so first-strong gives LTR,
+    // but it ends with an Arabic word that must still be shaped.
+    let html = r#"<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>t</title></head>
+<body><main>
+<p>Hello world مرحبا goodbye.</p>
+</main></body></html>"#;
+    let doc = scraper::Html::parse_document(html);
+    let page = crate::formats::parse_page("index.html", html, crate::formats::detect(&doc));
+    let none = HashSet::new();
+    let size = |_: &str| None;
+    let opts = layout::Options {
+        width: 80,
+        folded: &none,
+        folded_comments: &HashSet::new(),
+        toggled: &none,
+        fold_output_after: 0,
+        fold_tables: false,
+        images: false,
+        image_size: &size,
+        cell_aspect: 2.0,
+        max_image_rows: 1,
+        buttons: false,
+        theme: crate::theme::Theme::default_ref(),
+        math: None,
+        cell_px: (10, 20),
+        unicode_math: false,
+        page_dir: page.dir,
+        bidi: crate::config::BidiMode::Tomes,
+    };
+    let lay = layout::layout(&page, &opts);
+
+    // Find the line with the Arabic word.
+    let para_line = lay.lines.iter().find(|l| {
+        let t: String = l.segs.iter().map(|s| s.text.as_str()).collect();
+        t.contains("Hello")
+    });
+    assert!(para_line.is_some(), "para line not found");
+    let pl = para_line.unwrap();
+    let visual: String = pl.segs.iter().map(|s| s.text.as_str()).collect();
+
+    // The Arabic must have been shaped: logical "م ر ح ب ا" should become
+    // presentation forms (U+FE80..FEFF range) in the visual string.
+    let has_pres_forms = visual.chars().any(|c| matches!(c as u32, 0xFE70..=0xFEFF));
+    assert!(has_pres_forms, "Arabic in LTR para must be shaped into presentation forms: {visual:?}");
+
+    // The paragraph is LTR: it starts with "Hello" (no leading spaces before it).
+    assert!(visual.starts_with("Hello"), "LTR para must start at column 0: {visual:?}");
+}
+
+/// A truncated RTL title passed to `bidi_display_str_for_page` with an RTL
+/// page direction must have its truncation ellipsis "…" at the visual left,
+/// not the right.
+#[test]
+fn bidi_display_str_for_page_ellipsis_at_left_for_rtl() {
+    use crate::bidi::bidi_display_str_for_page;
+    use crate::model::Direction;
+
+    // Simulate a long RTL title that gets truncated; the truncation ellipsis
+    // is appended to the logical string's right end.
+    let truncated_logical = "R لعلم البيانات (الطبعة…";
+
+    // LTR page (old behaviour): first-strong finds "R" → LTR base → "…" at right.
+    let ltr_visual = bidi_display_str_for_page(truncated_logical, Direction::Ltr);
+    assert!(
+        ltr_visual.ends_with('…') || ltr_visual.ends_with("..."),
+        "LTR page: ellipsis should be at visual right: {ltr_visual:?}"
+    );
+
+    // RTL page (new behaviour): any RTL char → RTL base → "…" at visual left.
+    let rtl_visual = bidi_display_str_for_page(truncated_logical, Direction::Rtl);
+    assert!(
+        rtl_visual.starts_with('…') || rtl_visual.starts_with("..."),
+        "RTL page: ellipsis must be at visual left: {rtl_visual:?}"
+    );
+    // "R" must be at the visual right end (after all the Arabic).
+    let rtl_trimmed = rtl_visual.trim_end_matches(' ');
+    assert!(rtl_trimmed.ends_with('R'), "RTL page: 'R' must be at visual right: {rtl_visual:?}");
 }

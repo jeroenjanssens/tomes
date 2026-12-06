@@ -31,6 +31,10 @@ impl Seg {
     }
 }
 
+/// A right-to-left line's text in reading order, and each character's
+/// column on screen (for search and copying)
+type LogicalMap = (String, Vec<usize>);
+
 #[derive(Clone, Debug, Default)]
 pub struct Line {
     pub segs: Vec<Seg>,
@@ -582,19 +586,48 @@ impl<'a> Builder<'a> {
     /// Shape and reorder a line of segments when bidi is active.
     /// For `bidi = "terminal"` the text is passed through unchanged (the
     /// terminal handles both shaping and reordering itself).
-    /// For `bidi = "off"` or LTR blocks this is a no-op.
+    /// For `bidi = "off"` this is a no-op.
+    ///
+    /// For `bidi = "tomes"`, shape and reorder whenever the line contains RTL
+    /// characters, even in an LTR block.  An Arabic word inside an English
+    /// sentence must be shaped and placed in visual order just like it would be
+    /// in a pure RTL paragraph; only the paragraph base direction differs.
     fn bidi_line(&self, segs: Vec<Seg>) -> Vec<Seg> {
         use crate::config::BidiMode;
         match self.opts.bidi {
             BidiMode::Off | BidiMode::Terminal => segs,
             BidiMode::Tomes => {
-                if self.effective_dir() == crate::model::Direction::Rtl {
+                let has_rtl = segs.iter().any(|s| crate::bidi::has_rtl(&s.text));
+                if has_rtl || self.effective_dir() == crate::model::Direction::Rtl {
                     let shaped = crate::bidi::shape_runs(&segs);
                     crate::bidi::reorder_line(&shaped, self.effective_dir())
                 } else {
                     segs
                 }
             }
+        }
+    }
+
+    /// Determine the base direction for a block whose text has no explicit
+    /// `dir` attribute.
+    ///
+    /// - In an RTL page: the block is RTL when its text contains any RTL
+    ///   strong character, and LTR when it contains none (English paragraphs
+    ///   and code blocks stay LTR).
+    /// - In an LTR page: use first-strong (Unicode Bidi P2/P3), as before.
+    ///
+    /// A block that already has an explicit direction from an ancestor
+    /// `Block::Dir` or the HTML `dir` attribute is not passed to this
+    /// function; callers check `self.block_dir.is_none()` first.
+    fn detect_block_dir(&self, text: &str) -> crate::model::Direction {
+        if self.opts.page_dir == crate::model::Direction::Rtl {
+            if crate::bidi::has_rtl(text) {
+                crate::model::Direction::Rtl
+            } else {
+                crate::model::Direction::Ltr
+            }
+        } else {
+            crate::bidi::first_strong_direction(text)
         }
     }
 
@@ -631,8 +664,10 @@ impl<'a> Builder<'a> {
         let runs = decorate(runs, &p);
         let width = ctx.avail();
         let align = self.physical_align(p.align.unwrap_or(BlockAlign::Left));
-        let needs_map =
-            self.opts.bidi == crate::config::BidiMode::Tomes && self.effective_dir() == crate::model::Direction::Rtl;
+        // Always use bidi_line_with_map when bidi = "tomes": it short-circuits
+        // for lines with no RTL characters (returns segs unchanged with None),
+        // and correctly shapes + reorders LTR lines that contain Arabic words.
+        let needs_map = self.opts.bidi == crate::config::BidiMode::Tomes;
         for mut line in self.wrap(&runs, width) {
             for s in &mut line {
                 if s.role == Role::Text {
@@ -678,12 +713,14 @@ impl<'a> Builder<'a> {
                 self.last_autodoc_anchor = Some(id.clone());
             }
             Block::Heading { level, number, runs, id } => {
-                // Detect base direction from first strong character when no
-                // ancestor Block::Dir has set an explicit direction.
+                // Detect base direction when no ancestor Block::Dir has set an
+                // explicit one.  Uses the page-direction-aware rule so that a
+                // mixed "R لعلم البيانات" title in an RTL book is treated as
+                // RTL (right-aligned, "R" at visual right), not LTR.
                 let old_dir = self.block_dir;
                 if self.block_dir.is_none() {
                     let text: String = runs.iter().map(|r| r.text.as_str()).collect();
-                    self.block_dir = Some(crate::bidi::first_strong_direction(&text));
+                    self.block_dir = Some(self.detect_block_dir(&text));
                 }
                 let level = *level;
                 let hp = self.props(Element::heading(level));
@@ -763,9 +800,10 @@ impl<'a> Builder<'a> {
                         s.role = Role::Heading(level);
                     }
                 }
-                let needs_map = self.opts.bidi == crate::config::BidiMode::Tomes
-                    && self.effective_dir() == crate::model::Direction::Rtl;
-                let lines_and_maps: Vec<(Vec<Seg>, Option<(String, Vec<usize>)>)> = if needs_map {
+                // Same as para: always use bidi_line_with_map when Tomes so
+                // LTR headings with Arabic words are shaped and reordered.
+                let needs_map = self.opts.bidi == crate::config::BidiMode::Tomes;
+                let lines_and_maps: Vec<(Vec<Seg>, Option<LogicalMap>)> = if needs_map {
                     lines.into_iter().map(|l| crate::bidi::bidi_line_with_map(&l, self.effective_dir())).collect()
                 } else {
                     lines.into_iter().map(|l| (self.bidi_line(l), None)).collect()
@@ -849,14 +887,16 @@ impl<'a> Builder<'a> {
             }
             Block::Para(runs) => {
                 // When there is no ancestor Block::Dir, detect the base
-                // direction from the paragraph's first strong character
-                // (Unicode Bidi rules P2/P3).  This makes English paragraphs
-                // in Arabic books left-aligned, and Arabic paragraphs in
-                // English books right-aligned, without any HTML `dir` attr.
+                // direction using the page-direction-aware rule:
+                // - RTL page: RTL if any RTL strong character, else LTR.
+                // - LTR page: first-strong (P2/P3).
+                // This keeps English paragraphs in Arabic books left-aligned
+                // while giving a "R لعلم البيانات"-style title its correct
+                // RTL treatment.
                 let old_dir = self.block_dir;
                 if self.block_dir.is_none() {
                     let text: String = runs.iter().map(|r| r.text.as_str()).collect();
-                    self.block_dir = Some(crate::bidi::first_strong_direction(&text));
+                    self.block_dir = Some(self.detect_block_dir(&text));
                 }
                 let role = ctx.text_role;
                 self.para(runs, ctx, role, Element::Paragraph);
