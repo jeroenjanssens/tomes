@@ -114,7 +114,7 @@ fn library_o_key_downloads_book_and_shows_offline_mark() {
 
     // Navigate to the library. Default vim keymap: <Space> o (sent as one write).
     r.press(" o");
-    r.expect("Library", ACTION);
+    r.expect("/ filter or URL", ACTION);
 
     // The web book is the selected item in Books. Press O to start the download.
     r.press("O");

@@ -19,7 +19,7 @@ fn feeds_off_tab_gone() {
     );
 
     let mut r = Reader::start(&home.path, &[]);
-    r.first_frame("Library");
+    r.first_frame("/ filter or URL");
 
     // Press Tab many times; "Feeds" should never appear as a sidebar section.
     // In the two-column layout the sidebar shows section names without counts;

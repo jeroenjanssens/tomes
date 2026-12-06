@@ -51,7 +51,7 @@ fn esc_stops_loading() {
     let mut r = Reader::start(&home.path, &[&url]);
     r.first_frame("Loading");
     r.press(ESC);
-    r.expect("Library", ACTION);
+    r.expect("/ filter or URL", ACTION);
     // Don't release the server; the test is done
     r.quit();
 }
@@ -74,7 +74,7 @@ fn the_library_opens_at_once() {
     home.append_config("start = \"library\"\n");
     let mut r = Reader::start(&home.path, &[]);
     assert!(r.wait_for("Loading", FIRST_FRAME).is_none(), "got Loading popup for the library\n{}", r.screen());
-    r.first_frame("Library");
+    r.first_frame("/ filter or URL");
     r.quit_in_time();
 }
 
@@ -133,7 +133,7 @@ fn the_book_you_read_last_is_gone_shows_library() {
     let home = TestHome::new("gone");
     home.set_last_book("/tmp/this-book-does-not-exist-tomes-test");
     let mut r = Reader::start(&home.path, &[]);
-    r.first_frame("Library");
+    r.first_frame("/ filter or URL");
     r.quit_in_time();
 }
 
@@ -156,7 +156,7 @@ fn start_library_shows_the_library() {
     home.set_last_book(&book);
     home.append_config("start = \"library\"\n");
     let mut r = Reader::start(&home.path, &[]);
-    r.first_frame("Library");
+    r.first_frame("/ filter or URL");
     r.quit_in_time();
 }
 
@@ -268,7 +268,7 @@ fn esc_closes_the_connection() {
     r.first_frame("Loading 127.0.0.1:");
     // Press Esc to cancel loading
     r.press("\x1b");
-    assert!(r.wait_for("Library", Duration::from_secs(5)).is_some(), "{}", r.screen());
+    assert!(r.wait_for("/ filter or URL", Duration::from_secs(5)).is_some(), "{}", r.screen());
     // Give the server time to detect the connection close (the cancel token is
     // checked between 64 KiB chunks; with the partial body already sent the
     // BodyReader is dropped as soon as the cancel is detected)

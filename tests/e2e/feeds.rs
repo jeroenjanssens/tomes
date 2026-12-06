@@ -37,7 +37,7 @@ fn feeds_tab_shows_entries() {
 
     home.append_config("start = \"library\"\n");
     let mut r = Reader::start(&home.path, &[]);
-    r.first_frame("Library");
+    r.first_frame("/ filter or URL");
 
     // Tab cycles through library sections. We keep pressing Tab until "A Blog"
     // appears (the feed entry title in the Feeds section).
