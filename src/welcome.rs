@@ -184,21 +184,27 @@ impl WelcomeSource {
 
         // ── Keys to know ─────────────────────────────────────────────────────
         b = b.h(2, "Keys to know");
-        let key_entries: Vec<(Vec<Run>, Vec<Block>)> = vec![
-            (
-                vec![Run::plain(format!("{} (wait)", self.keys.which_key))],
-                vec![Block::Para(vec![dim("which-key: every prefix key explained")])],
-            ),
-            (vec![Run::plain(&self.keys.outline)], vec![Block::Para(vec![dim("the outline")])]),
-            (vec![Run::plain(&self.keys.library)], vec![Block::Para(vec![dim("the library: your books, free books")])]),
-            (
-                vec![Run::plain(&self.keys.search)],
-                vec![Block::Para(vec![dim("search the book, your library, or the web")])],
-            ),
-            (vec![Run::plain(&self.keys.all_keys)], vec![Block::Para(vec![dim("every key on one page")])]),
-            (vec![Run::plain(&self.keys.back)], vec![Block::Para(vec![dim("back")])]),
+        let keys = [
+            (format!("{} (wait)", self.keys.which_key), "every key that follows it, as you type"),
+            (self.keys.outline.clone(), "the outline"),
+            (self.keys.library.clone(), "the library: your books, free books"),
+            (self.keys.search.clone(), "search the book, your library, or the web"),
+            (self.keys.all_keys.clone(), "every key on one page"),
+            (self.keys.back.clone(), "back"),
         ];
-        b = b.push(Block::DefList(key_entries));
+        let cell =
+            |runs: Vec<Run>| crate::model::Cell { runs, align: crate::model::Align::Left, colspan: 1, header: false };
+        let rows = keys
+            .iter()
+            .map(|(k, what)| {
+                vec![
+                    cell(vec![Run::styled(k, Style { code: true, ..Style::default() })]),
+                    cell(vec![Run::plain(*what)]),
+                ]
+            })
+            .collect();
+        let table = crate::model::Table { caption: Vec::new(), header_rows: 0, rows, collapsed: false };
+        b = b.push(Block::Table(table));
 
         // ── Try ──────────────────────────────────────────────────────────────
         let links = try_links();
@@ -294,6 +300,9 @@ mod tests {
                             .collect::<Vec<_>>()
                     })
                     .collect::<Vec<_>>(),
+                Block::Table(t) => {
+                    t.rows.iter().flatten().flat_map(|c| c.runs.iter().map(|r| r.text.clone())).collect()
+                }
                 Block::DefList(entries) => entries
                     .iter()
                     .flat_map(|(term, body)| {
@@ -367,20 +376,19 @@ mod tests {
             let km = default_keymap();
             let src = WelcomeSource::new(&state, &km);
             let page = src.build_page();
-            let deflist_terms: Vec<String> = page
+            let keys: Vec<String> = page
                 .blocks
                 .iter()
                 .flat_map(|b| match b {
-                    Block::DefList(entries) => {
-                        entries.iter().flat_map(|(term, _)| term.iter().map(|r| r.text.clone())).collect::<Vec<_>>()
-                    }
+                    // The keys' column
+                    Block::Table(t) => t.rows.iter().flat_map(|r| r[0].runs.iter().map(|r| r.text.clone())).collect(),
                     _ => vec![],
                 })
                 .collect();
-            assert!(deflist_terms.iter().any(|k| k.contains("Space")), "Space leader missing; got: {deflist_terms:?}");
-            assert!(deflist_terms.iter().any(|k| k.contains("Ctrl-p")), "Ctrl-p missing; got: {deflist_terms:?}");
-            assert!(deflist_terms.iter().any(|k| k == "Backspace"), "Backspace missing; got: {deflist_terms:?}");
-            assert!(deflist_terms.iter().any(|k| k == "?"), "? missing; got: {deflist_terms:?}");
+            assert!(keys.iter().any(|k| k.contains("Space")), "Space leader missing; got: {keys:?}");
+            assert!(keys.iter().any(|k| k.contains("Ctrl-p")), "Ctrl-p missing; got: {keys:?}");
+            assert!(keys.iter().any(|k| k == "Backspace"), "Backspace missing; got: {keys:?}");
+            assert!(keys.iter().any(|k| k == "?"), "? missing; got: {keys:?}");
         });
     }
 
@@ -394,18 +402,17 @@ mod tests {
             let state = State::default();
             let src = WelcomeSource::new(&state, &km);
             let page = src.build_page();
-            let deflist_terms: Vec<String> = page
+            let keys: Vec<String> = page
                 .blocks
                 .iter()
                 .flat_map(|b| match b {
-                    Block::DefList(entries) => {
-                        entries.iter().flat_map(|(term, _)| term.iter().map(|r| r.text.clone())).collect::<Vec<_>>()
-                    }
+                    // The keys' column
+                    Block::Table(t) => t.rows.iter().flat_map(|r| r[0].runs.iter().map(|r| r.text.clone())).collect(),
                     _ => vec![],
                 })
                 .collect();
             // The first key for Back should now be Ctrl-b, not Backspace
-            assert!(deflist_terms.iter().any(|k| k.contains("Ctrl-b")), "remapped key missing; got: {deflist_terms:?}");
+            assert!(keys.iter().any(|k| k.contains("Ctrl-b")), "remapped key missing; got: {keys:?}");
         });
     }
 
