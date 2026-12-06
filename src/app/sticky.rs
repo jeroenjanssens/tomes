@@ -479,7 +479,12 @@ mod tests {
             layout.lines.push(empty_line(1 + i as u32));
         }
         layout.targets.push(crate::layout::BlockTarget {
-            kind: TargetKind::Table { tsv: String::new(), foldable: true, default_folded: false },
+            kind: TargetKind::Table {
+                tsv: String::new(),
+                foldable: true,
+                default_folded: false,
+                caption: String::new(),
+            },
             start: 0,
             end: 12,
             unit: 1,
