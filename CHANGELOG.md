@@ -7,6 +7,11 @@ The reader:
 - **Thicker scrollbars**: the text's scrollbar thumb and the outline's are
   now `█` (full block) instead of `┃`, making them easier to see and to
   grab. A click one column to the left of the text's scrollbar also counts.
+- **Shift-drag resizes the outline from anywhere on its edge**: a drag on
+  the outline's edge normally scrolls the outline when on the thumb and
+  resizes it elsewhere. With Shift held, a drag anywhere on the edge
+  (including the thumb) resizes. Note: some terminals intercept Shift-drag
+  for text selection; in those, tomes won't see it.
 
 - **Outline as a tree**: the outline sidebar now shows the chapter and
   section hierarchy as a file-explorer-style tree with guide lines

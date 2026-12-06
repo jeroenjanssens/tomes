@@ -161,14 +161,26 @@ impl App {
         }
         if let Some(s) = self.geo.sidebar {
             // The border: its scrollbar's thumb scrolls the outline, the
-            // rest of it changes the outline's width
+            // rest of it changes the outline's width.
+            // With Shift, a drag anywhere on the border (thumb included) resizes.
+            let shift = m.modifiers.contains(KeyModifiers::SHIFT);
             if x == s.x + s.width - 1 && matches!(m.kind, MouseEventKind::Down(MouseButton::Left)) {
-                if let Some((top, _)) = self.sidebar_thumb().filter(|&(top, len)| y >= top && y < top + len) {
-                    self.drag = Some(Drag::SidebarThumb { grab: y - top });
+                if !self.geo.sidebar_overlay {
+                    if shift {
+                        // Shift: resize regardless of whether we're on the thumb
+                        self.drag = Some(Drag::SidebarBorder);
+                        return;
+                    }
+                    if let Some((top, _)) = self.sidebar_thumb().filter(|&(top, len)| y >= top && y < top + len) {
+                        self.drag = Some(Drag::SidebarThumb { grab: y - top });
+                    } else {
+                        self.drag = Some(Drag::SidebarBorder);
+                    }
                     return;
                 }
-                if !self.geo.sidebar_overlay {
-                    self.drag = Some(Drag::SidebarBorder);
+                // Overlay mode: only thumb-scroll, no resize
+                if let Some((top, _)) = self.sidebar_thumb().filter(|&(top, len)| y >= top && y < top + len) {
+                    self.drag = Some(Drag::SidebarThumb { grab: y - top });
                     return;
                 }
             }

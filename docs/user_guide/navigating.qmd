@@ -206,7 +206,9 @@ and the `⧉ copy` and `▶ send` buttons. Drag to select lines and copy them.
 The text and the outline have scrollbars (a `█` thumb on a `│` track): drag
 them, or click the text's to jump. A click one column to the left of the
 text's scrollbar counts too. Drag the outline's edge to make it wider or
-narrower.
+narrower; on the scrollbar thumb, hold Shift to drag and resize rather than
+scroll. (Some terminals intercept Shift-drag for text selection; in those,
+the outline won't see it.)
 `Space m` turns the mouse off, so your terminal selects text as usual (with
 the mouse on, hold Shift).
 

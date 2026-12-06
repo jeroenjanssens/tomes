@@ -5005,3 +5005,52 @@ fn every_comment_has_an_id_of_its_own() {
     let unique: std::collections::HashSet<_> = all.iter().collect();
     assert_eq!(unique.len(), all.len(), "{all:?}");
 }
+
+/// A normal click on the sidebar's scrollbar thumb starts a thumb drag;
+/// Shift-click on the same position starts a border-resize drag instead.
+#[test]
+fn shift_click_on_sidebar_thumb_resizes() {
+    use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    use ratatui::layout::Rect;
+    crate::config::with_test_home(|_| {
+        let mut app = reader("tests/fixtures/mdbook/book", "intro.html", 60);
+        // Make the sidebar visible and populate enough rows to get a thumb.
+        app.outline.show();
+        app.outline.set_rows((0..50).collect());
+        // Wide terminal: sidebar is beside the text, not an overlay.
+        app.compute_geo(Rect::new(0, 0, 160, 40));
+
+        let s = app.geo.sidebar.expect("sidebar should be visible at 160 columns");
+        assert!(!app.geo.sidebar_overlay, "sidebar should not be an overlay at 160 columns");
+        let border_x = s.x + s.width - 1;
+
+        // With 50 rows and a sidebar height of 39, there is a thumb.
+        let (thumb_y, _) = app.sidebar_thumb().expect("50 rows at height 39 gives a thumb");
+
+        // Normal click on the thumb: thumb-scroll drag.
+        app.drag = None;
+        app.on_mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: border_x,
+            row: thumb_y,
+            modifiers: KeyModifiers::NONE,
+        });
+        assert!(
+            matches!(app.drag, Some(crate::app::Drag::SidebarThumb { .. })),
+            "normal click on thumb should start SidebarThumb drag"
+        );
+
+        // Shift-click on the same position: resize drag.
+        app.drag = None;
+        app.on_mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column: border_x,
+            row: thumb_y,
+            modifiers: KeyModifiers::SHIFT,
+        });
+        assert!(
+            matches!(app.drag, Some(crate::app::Drag::SidebarBorder)),
+            "Shift-click on thumb should start SidebarBorder (resize) drag"
+        );
+    });
+}
