@@ -7,13 +7,12 @@ Website: https://tomes.jeroenjanssens.com (Great Docs, in `docs/`).
 
 ## Current work
 
-**[PLAN.md](PLAN.md)** is the last plan (done, but its E.2): the shape of
-the code before the next features (end-to-end tests, no globals, addresses as a
-type, background tasks, `App` in parts, the state file, pages made as the
-model). The plan before it is `notes/plan-0.4-reader.md` (done, apart
-from the release), as `notes/plan-0.2-formats.md` and
-`notes/plan-0.3-library.md` are. `notes/architecture.md` is how the crate
-is organized, with two reviews.
+**[PLAN.md](PLAN.md)** is the current plan: the library in two columns,
+downloads apart from the cache, and a welcome page. Work through its steps
+in order (section "1. Steps"). The plans before it are in `notes/`
+(`plan-0.2-formats.md`, `plan-0.3-library.md`, `plan-0.4-reader.md`,
+`plan-0.5-architecture.md`); `notes/architecture.md` is how the crate is
+organized, with two reviews.
 
 - `notes/default-config.toml`: the complete default configuration with
   every planned style key; its `[style]` becomes `assets/style.toml`.
