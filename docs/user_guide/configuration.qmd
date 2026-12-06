@@ -32,11 +32,26 @@ terminal_position = "auto"  # bottom or right
 shell = "/bin/zsh"          # for the terminal in the reader
 scrolloff = 4
 sticky = true               # breadcrumb of the current heading at the top of the text column (false to hide)
+cursor = "line"             # "line", "block", "sentence", "text", "margin", or "none" (Space u c cycles)
+focus = "none"              # dim everything outside the cursor's block: "none", "paragraph", "sentence", or "line"
 smooth_scroll = false
 keys_preset = "vim"         # or "less"
 cache_size = "500 MB"       # maximum cache size; oldest files go first ("0": no cap)
 library_url = "https://tomes.jeroenjanssens.com/library.toml"  # the list of books ("": don't fetch it)
 cover_width = 20            # covers in the library's grid, in columns
+
+[zen]
+# enabled = true            # start in Zen mode on every launch
+cursor = "none"             # cursor look in Zen (default: "none")
+focus  = "paragraph"        # focus in Zen (default: "paragraph")
+# tabs = false              # keep these visible in Zen (all off by default)
+# status = false
+# outline = false
+# scrollbar = false
+
+[outline]
+show = ["headings", "comments", "functions"]  # add "figures", "tables", "code", "callouts", "equations"
+icons = true
 
 [keys]
 next-chapter = ["ctrl-n", "g t"]
@@ -145,6 +160,35 @@ only those lines and leaves the rest of the file as it is.
 | `:subscribe`, `:subscribe URL` | Add the feed on this page (or any URL) to your feeds |
 | `:settings` | Write the style settings you changed to `config.toml` |
 | `:fold`, `:unfold`, `:bookmarks`, `:web`, `:q` | And more |
+
+## Zen mode
+
+`Space z` toggles Zen mode. The `[zen]` section controls what stays visible
+and the cursor and focus to use inside Zen. See [Zen mode](zen.qmd).
+
+```toml
+[zen]
+enabled = true       # start in Zen mode on every launch (default: false)
+cursor = "none"      # cursor look in Zen (default: "none")
+focus  = "paragraph" # focus in Zen (default: "paragraph")
+tabs      = false    # keep the tab bar visible in Zen (default: false)
+status    = false    # keep the status line visible (default: false)
+outline   = false    # keep the outline visible (default: false)
+scrollbar = false    # keep the scrollbar visible (default: false)
+sticky    = true     # keep sticky headings in Zen (default: true)
+```
+
+## The outline's kinds
+
+`[outline] show` lists which kinds of entries appear in the outline. See
+[Kinds and icons](navigating.qmd#kinds-and-icons).
+
+```toml
+[outline]
+show = ["headings", "comments", "functions"]  # default
+# add "figures", "tables", "code", "callouts", "equations"
+icons = true    # show icons before block entries (default: true)
+```
 
 ## What tomes remembers
 

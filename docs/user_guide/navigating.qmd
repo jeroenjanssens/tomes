@@ -52,6 +52,48 @@ position on the welcome page.
 The bar shows when the terminal has at least 24 lines (`tabs = "auto"`,
 the default). Set `tabs = "always"` or `tabs = "never"` to override.
 
+### The welcome page
+
+The Start tab opens the welcome page: the keys to know, links to try, and
+where your config file is. `:welcome` or `g w` opens it any time. `start =
+"welcome"` in your config opens it on every launch (the default is `"last"`,
+which opens the book you read last).
+
+### Explore
+
+The Explore tab shows things to read that you haven't opened yet: a few free
+books from the curated list, today's top stories from Hacker News and
+Lobsters (fetched in the background), Wikipedia's random and featured article,
+and your feeds with unread items. Each is a link. Only sections for sources
+that are on appear; the tab opens at once and fills in as content arrives.
+
+### Help
+
+The Help tab shows every key binding, by group. The outline lists the groups
+(Moving, Searching, Links and references, …) so you can jump to one; search
+works on it. At the bottom is a link to the user guide at
+tomes.jeroenjanssens.com.
+
+```{term}
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" #! enter: false
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 3
+```
+
+```{term}
+#| fullscreen: true
+g #! enter: false
+1 #! enter: false, hold: 2
+```
+
+```{term}
+#| include: false
+q #! enter: false
+```
+
 ## Sticky headings
 
 When a section heading scrolls off the top of the text column, it stays on
@@ -68,6 +110,25 @@ as a new section begins.
 
 Set `sticky = false` in your config to turn it off. Style it with
 `[style.sticky]` (default: `dim = true`).
+
+```{term}
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/dsatcl" -c chapter-1-introduction.html #! enter: false
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 3
+```
+
+```{term}
+#| fullscreen: true
+ctrl-d #! literal: false, hold: 1
+```
+
+```{term}
+#| include: false
+q #! enter: false
+```
 
 ## Scrolling
 
@@ -132,6 +193,63 @@ open by default; the choices you make stay while the book is open.
 Long titles are cut off with `…`; to see them in full, let them wrap
 (`sidebar_wrap = true`, or in `Space T`). The `✓` marks can go too
 (`sidebar_marks = false`).
+
+### Kinds and icons
+
+Besides chapters and headings, the outline can show block elements from the
+current page — figures, tables, code blocks, callouts, and equations — each
+under the heading it's in. Each kind has an icon:
+
+| Kind | Icon |
+|---|---|
+| Figure | `▣` |
+| Table | `▦` |
+| Code | `❮` |
+| Callout | `ⓘ` |
+| Equation | `∑` |
+| Comment | `✎` |
+| Function | `ƒ` |
+
+The row of chips just below the outline title shows which kinds are on the
+current page. Click a chip to open the toggle picker.
+
+`t` in the outline opens a picker to toggle each kind on or off. `Space u o`
+does the same from anywhere.
+
+`T` in the outline filters to one kind: press `T`, then pick a kind, to show
+only those entries for the current page. `Esc` clears the filter.
+
+Control which kinds appear with `[outline] show` in your config:
+
+```toml
+[outline]
+show = ["headings", "comments", "functions"]  # default
+# add "figures", "tables", "code", "callouts", "equations"
+icons = true
+```
+
+```{term}
+#| include: false
+echo '[outline]' >> "$TOMES_HOME/config.toml"
+echo 'show = ["headings", "comments", "figures", "code"]' >> "$TOMES_HOME/config.toml"
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/dsatcl" -c chapter-1-introduction.html #! enter: false
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 3
+```
+
+```{term}
+#| fullscreen: true
+space #! literal: false
+e #! enter: false, hold: 1
+```
+
+```{term}
+#| include: false
+q #! enter: false
+```
 
 ## Reading aloud
 

@@ -2,6 +2,32 @@
 title: "Zen mode and focus"
 description: "Hide the chrome and dim what you're not reading"
 engine: markdown
+filters:
+  - ../_extensions/jeroenjanssens/term/term.lua
+extensions:
+  term:
+    shell: bash
+    timeout: 30
+    # Run again when the version (or a dependency) changes
+    cache-depends:
+      - ../../../../Cargo.toml
+    env:
+      TOMES_NO_QUERY: "1"
+      COLORTERM: truecolor
+    init:
+      # Inline code, so Pandoc doesn't read the dollar signs as math.
+      # TOMES_DOCS_BIN: where docs/build.sh built tomes
+      - '`export PATH="$TOMES_DOCS_BIN:$PATH" HOME="$(mktemp -d)" TOMES_HOME="$(mktemp -d)" SHELL="$(command -v bash)"`'
+      - '`unset TMUX TMUX_PANE`'
+      # Copies go to the (emulated) terminal, not to your clipboard
+      - '`echo clipboard = \"osc52\" > "$TOMES_HOME/config.toml"`'
+      - clear
+    style:
+      cols: 110
+      rows: 30
+      # 110 columns fit the text column
+      font-size: 0.6em
+      chrome: tomes
 ---
 
 ## Zen mode
@@ -12,7 +38,7 @@ stays at its configured width and is centered in the terminal.
 Press `Space z` to enter. Press `Space z` again to leave. `Esc` does not
 exit Zen mode.
 
-```
+```toml
 [zen]
 enabled = true       # start in Zen mode on every launch
 ```
@@ -47,6 +73,27 @@ focus  = "paragraph" # default: dims everything outside the paragraph
 
 These only take effect while Zen is on. When you leave with `Space z`, the
 cursor and focus return to what they were before.
+
+```{term}
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" -c code.html #! enter: false
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 3
+```
+
+```{term}
+#| fullscreen: true
+ctrl-d #! literal: false
+space #! literal: false
+z #! enter: false, hold: 2
+```
+
+```{term}
+#| include: false
+q #! enter: false
+```
 
 ---
 
@@ -96,3 +143,84 @@ A lower number is lighter dimming; a higher number is heavier. See
 ### Images
 
 Images cannot be dimmed. They are left as-is even when focus is on.
+
+---
+
+## The cursor's look
+
+Six cursor looks control how the reader shows where you are. Set `cursor` in
+your config, or cycle with `Space u c`:
+
+| Value | What you see |
+|---|---|
+| `"line"` | The cursor line's background (default) |
+| `"block"` | The whole paragraph or list item shaded |
+| `"sentence"` | Only the words of the cursor's sentence shaded |
+| `"text"` | The paragraph's text made bold; no background |
+| `"margin"` | A `▎` mark in the left margin beside the paragraph |
+| `"none"` | No cursor; `j`/`k` scroll the page like a web page |
+
+```toml
+cursor = "line"      # default
+```
+
+`:set cursor block` tries one; `:settings` saves the choice.
+
+With `cursor = "none"`, the reader scrolls the view rather than moving a
+cursor line. Links, `f` hints, and copy commands use the top of the screen
+as the cursor position.
+
+```{term}
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" -c code.html #! enter: false
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 3
+```
+
+```{term}
+#| fullscreen: true
+:set cursor block #! hold: 1
+```
+
+```{term}
+#| include: false
+q #! enter: false
+```
+
+```{term}
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" -c code.html #! enter: false
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 3
+```
+
+```{term}
+#| fullscreen: true
+:set cursor margin #! hold: 1
+```
+
+```{term}
+#| include: false
+q #! enter: false
+```
+
+---
+
+## Sentences
+
+tomes splits paragraphs into sentences (English rules: ends at `.`, `!`, or
+`?` followed by a space and an uppercase letter, skipping abbreviations,
+initials, numbers, and inline code).
+
+| Key | What |
+|---|---|
+| `(` | Go to the previous sentence |
+| `)` | Go to the next sentence |
+| `y p` | Copy the paragraph at the cursor |
+| `y s` | Copy the sentence at the cursor |
+
+`(` and `)` work like in Vim: they cross paragraph boundaries.

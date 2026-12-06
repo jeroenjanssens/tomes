@@ -1,6 +1,33 @@
 ---
 title: "Supported formats"
 description: "Quarto books and websites, Great Docs, quartodoc, bookdown, Jupyter Book, mdBook, pkgdown, Sphinx, MkDocs, EPUB, Texinfo, and man pages, and how to make a book read well"
+engine: markdown
+filters:
+  - ../_extensions/jeroenjanssens/term/term.lua
+extensions:
+  term:
+    shell: bash
+    timeout: 30
+    # Run again when the version (or a dependency) changes
+    cache-depends:
+      - ../../../../Cargo.toml
+    env:
+      TOMES_NO_QUERY: "1"
+      COLORTERM: truecolor
+    init:
+      # Inline code, so Pandoc doesn't read the dollar signs as math.
+      # TOMES_DOCS_BIN: where docs/build.sh built tomes
+      - '`export PATH="$TOMES_DOCS_BIN:$PATH" HOME="$(mktemp -d)" TOMES_HOME="$(mktemp -d)" SHELL="$(command -v bash)"`'
+      - '`unset TMUX TMUX_PANE`'
+      # Copies go to the (emulated) terminal, not to your clipboard
+      - '`echo clipboard = \"osc52\" > "$TOMES_HOME/config.toml"`'
+      - clear
+    style:
+      cols: 110
+      rows: 30
+      # 110 columns fit the text column
+      font-size: 0.6em
+      chrome: tomes
 ---
 
 tomes reads the HTML that these tools make for books, so books work as they
@@ -77,6 +104,32 @@ tomes https://tidyr.tidyverse.org
 
 In `library.toml`, the format is `pkgdown`.
 
+The outline of a pkgdown site, using the small fixture included with tomes:
+
+```{term}
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/pkgdown/site" #! enter: false
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 3
+```
+
+```{term}
+#| fullscreen: true
+space #! literal: false
+e #! enter: false, hold: 1
+```
+
+```{term}
+#| include: false
+q #! enter: false
+```
+
+Package docs you open land in **Yours → Reference** in the library, with
+their kind label (e.g. `pkgdown`). Discover → API docs has a curated list of
+R and Python package documentation sites. See [Other books](other-books.qmd#api-docs).
+
 ## Sphinx and MkDocs
 
 Documentation sites made with Sphinx (Python's documentation, pytest,
@@ -91,6 +144,19 @@ tomes https://typer.tiangolo.com/
 ```
 
 In `library.toml`, their formats are `sphinx` and `mkdocs`.
+
+### Functions and classes in the outline
+
+Sphinx autodoc pages (pandas, NumPy, FastAPI, and similar) show each
+function, class, and method as a named outline entry (`ƒ` icon) under the
+heading it's in. The entry shows the short name: `run`, `Fixture`,
+`Fixture.execute`. Clicking or pressing Enter jumps to the definition.
+
+Enabled by default (`"functions"` in `[outline] show`). It only appears on
+pages that have autodoc entries; other books are unaffected.
+
+The search scope `ƒ:` finds function names across all parsed pages of the
+current book. Type `ƒ:merge` to find `DataFrame.merge` and similar.
 
 ## A command's help
 

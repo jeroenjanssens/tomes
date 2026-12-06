@@ -41,6 +41,14 @@ tomes page.html                   # a single page
 tomes ~/Books/frankenstein.epub   # an EPUB
 ```
 
+## The welcome page
+
+The first time you start tomes, a welcome page opens with the keys to know,
+links to try, and the path to your config file. `:welcome` or `g w` opens
+it any time. `start = "welcome"` in your config shows it on every launch.
+
+---
+
 `Space o` opens the library, also while you read (and `tomes library`
 from the command line, and always with `start = "library"` in the
 configuration).
