@@ -86,6 +86,8 @@ actions! {
     YankOutput => "yank-output", "Copy the output of the block at the cursor";
     YankBlock => "yank-block", "Copy the block at the cursor as it looks";
     YankLine => "yank-line", "Copy the cursor line";
+    YankPara => "yank-para", "Copy the paragraph (block) at the cursor";
+    YankSentence => "yank-sentence", "Copy the sentence at the cursor";
     Send => "send", "Send commands to the target (tmux, the terminal, or the clipboard)";
     SendRun => "send-run", "Send commands to the target and run them";
     Open => "open", "Follow the link / open the figure / toggle the fold at the cursor";
@@ -301,6 +303,8 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::YankOutput,
                 Action::YankBlock,
                 Action::YankLine,
+                Action::YankPara,
+                Action::YankSentence,
                 Action::CopyHints,
                 Action::Visual,
                 Action::Highlights,
@@ -416,6 +420,8 @@ const VIM: &[(&str, Action)] = &[
     ("y b", Action::YankBlock),
     ("y t", Action::YankBlock),
     ("y y", Action::YankLine),
+    ("y p", Action::YankPara),
+    ("y s", Action::YankSentence),
     ("s", Action::Send),
     ("S", Action::SendRun),
     ("enter", Action::Open),
@@ -717,6 +723,8 @@ impl Action {
             Action::YankOutput => "copy the output",
             Action::YankBlock => "copy the block",
             Action::YankLine => "copy the line",
+            Action::YankPara => "copy the paragraph",
+            Action::YankSentence => "copy the sentence",
             Action::CopyHints => "copy (pick a block)",
             Action::CopyUrlHints => "copy a link",
             Action::LinkHints => "open a link",

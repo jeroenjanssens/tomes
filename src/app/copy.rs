@@ -72,6 +72,20 @@ impl App {
             self.copy(t.trim(), "line");
             return;
         }
+        // `y p`: copy the paragraph (block) at the cursor regardless of kind
+        if which == 'p' {
+            let span = self.cursor_span(crate::app::cursor::CursorUnit::Block);
+            let text = self.lines_text(span.start, span.end.saturating_sub(1));
+            self.copy(text.trim(), "paragraph");
+            return;
+        }
+        // `y s`: copy the sentence at the cursor (R.3 makes this more precise)
+        if which == 's' {
+            let span = self.cursor_span(crate::app::cursor::CursorUnit::Sentence);
+            let text = self.lines_text(span.start, span.end.saturating_sub(1));
+            self.copy(text.trim(), "sentence");
+            return;
+        }
         match self.target_at_cursor() {
             Some(t) if !matches!(self.layout.targets[t].kind, TargetKind::Heading | TargetKind::Callout) => {
                 let (text, what) = self.target_text(t, which);

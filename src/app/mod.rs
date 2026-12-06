@@ -631,6 +631,7 @@ mod books;
 mod colors;
 mod commands;
 mod copy;
+pub mod cursor;
 pub(crate) mod feeds;
 mod folding;
 mod geometry;

@@ -626,6 +626,8 @@ impl App {
             Action::YankOutput => self.yank_cursor('o'),
             Action::YankBlock => self.yank_cursor('b'),
             Action::YankLine => self.yank_cursor('y'),
+            Action::YankPara => self.yank_cursor('p'),
+            Action::YankSentence => self.yank_cursor('s'),
             Action::Send | Action::SendRun => {
                 let run = a == Action::SendRun;
                 match self.target_at_cursor().filter(|t| self.command_text(*t).is_some()) {
