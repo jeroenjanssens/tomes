@@ -562,6 +562,16 @@ impl App {
                 self.cursor = self.layout.lines.len().saturating_sub(1) * p / 100;
                 self.clamp();
             }
+            Action::NextSentenceNav => {
+                for _ in 0..n {
+                    self.next_sentence();
+                }
+            }
+            Action::PrevSentenceNav => {
+                for _ in 0..n {
+                    self.prev_sentence();
+                }
+            }
             Action::NextPara | Action::PrevPara => {
                 let fwd = a == Action::NextPara;
                 for _ in 0..n {

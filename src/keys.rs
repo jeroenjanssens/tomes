@@ -50,6 +50,8 @@ actions! {
     PrevSection => "prev-section", "Previous section";
     NextBlock => "next-block", "Next code block";
     PrevBlock => "prev-block", "Previous code block";
+    NextSentenceNav => "next-sentence", "Next sentence";
+    PrevSentenceNav => "prev-sentence", "Previous sentence";
     NextFigure => "next-figure", "Next figure or table";
     PrevFigure => "prev-figure", "Previous figure or table";
     NextChapter => "next-chapter", "Next chapter";
@@ -241,6 +243,8 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::CursorBottom,
                 Action::NextPara,
                 Action::PrevPara,
+                Action::NextSentenceNav,
+                Action::PrevSentenceNav,
                 Action::NextSection,
                 Action::PrevSection,
                 Action::NextBlock,
@@ -391,6 +395,8 @@ const VIM: &[(&str, Action)] = &[
     ("%", Action::Percent),
     ("}", Action::NextPara),
     ("{", Action::PrevPara),
+    (")", Action::NextSentenceNav),
+    ("(", Action::PrevSentenceNav),
     ("] ]", Action::NextSection),
     ("[ [", Action::PrevSection),
     ("] c", Action::NextBlock),
@@ -725,6 +731,8 @@ impl Action {
             Action::YankLine => "copy the line",
             Action::YankPara => "copy the paragraph",
             Action::YankSentence => "copy the sentence",
+            Action::NextSentenceNav => "next sentence",
+            Action::PrevSentenceNav => "previous sentence",
             Action::CopyHints => "copy (pick a block)",
             Action::CopyUrlHints => "copy a link",
             Action::LinkHints => "open a link",

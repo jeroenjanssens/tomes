@@ -62,6 +62,7 @@ mod save;
 mod schemes;
 mod scopes;
 mod search;
+pub(crate) mod sentences;
 mod source;
 mod style;
 pub(crate) mod tasks;
