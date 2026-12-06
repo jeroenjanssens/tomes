@@ -656,7 +656,8 @@ impl App {
             | OutlineKind::Table
             | OutlineKind::Code
             | OutlineKind::Callout
-            | OutlineKind::Equation => Some(it.kind),
+            | OutlineKind::Equation
+            | OutlineKind::Function => Some(it.kind),
             _ => None,
         });
         if let Some(kind) = selected_kind {
@@ -669,6 +670,7 @@ impl App {
                 (OutlineKind::Code, "❮ Code blocks"),
                 (OutlineKind::Callout, "ⓘ Callouts"),
                 (OutlineKind::Equation, "∑ Equations"),
+                (OutlineKind::Function, "ƒ Functions"),
             ];
             let items: Vec<PickItem> = all_kinds
                 .iter()
