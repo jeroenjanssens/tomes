@@ -907,7 +907,7 @@ impl App {
             };
             truncate(name, w as usize - 1)
         } else {
-            truncate(&self.book.info.title, w as usize - 1)
+            truncate(&crate::bidi::shape_str(&crate::bidi::strip_harakat(&self.book.info.title)), w as usize - 1)
         };
         put(buf, s.x + 1, s.y, w, &title_text, bg.patch(theme.el(Element::SidebarTitle)));
         let current = self.sidebar_current();
@@ -1101,7 +1101,9 @@ impl App {
             let icon_reserve = if has_icon { 1 } else { 0 };
             let room =
                 (w as usize).saturating_sub(prefix_w + count_w + icon_reserve + if read_of(it) { 2 } else { 0 }).max(4);
-            let label = it.label.clone();
+            // Shape Arabic letters and strip harakat so the display width matches
+            // what the terminal renders (some terminals count harakat as 1 column).
+            let label = crate::bidi::shape_str(&crate::bidi::strip_harakat(&it.label));
             let guides = self.config.outline.guides;
             let (guide, fold) = make_guide(&self.outline.items, &is_last_sibling, i, true, guides);
             if self.outline.wrap && label.width() > room {
@@ -1456,7 +1458,7 @@ impl App {
 
         // The Reading tab always shows the last real book title, never the welcome page.
         // When no real book has been opened yet, show "Reading" dimmed.
-        let reading_title = self.tab_reading_title.clone();
+        let reading_title = crate::bidi::shape_str(&crate::bidi::strip_harakat(&self.tab_reading_title));
         let reading_has_title = !reading_title.is_empty();
         let book_label = if reading_has_title { truncate(&reading_title, 24) } else { "Reading".to_string() };
 

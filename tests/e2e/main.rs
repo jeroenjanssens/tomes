@@ -27,6 +27,7 @@ mod feeds;
 mod navigation;
 mod opening;
 mod outline;
+mod rtl;
 mod search;
 mod sentinel;
 mod sources;

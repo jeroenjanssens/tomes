@@ -552,21 +552,13 @@ impl<'a> Builder<'a> {
     }
 
     /// Shape and reorder a line of segments when bidi is active.
-    /// For `bidi = "terminal"` only shaping is applied (terminals handle
-    /// reordering themselves).  For `bidi = "off"` or LTR pages this is a
-    /// no-op.
+    /// For `bidi = "terminal"` the text is passed through unchanged (the
+    /// terminal handles both shaping and reordering itself).
+    /// For `bidi = "off"` or LTR pages this is a no-op.
     fn bidi_line(&self, segs: Vec<Seg>) -> Vec<Seg> {
         use crate::config::BidiMode;
         match self.opts.bidi {
-            BidiMode::Off => segs,
-            BidiMode::Terminal => {
-                // Shape only; leave reordering to the terminal
-                if self.is_rtl() {
-                    crate::bidi::shape_runs(&segs)
-                } else {
-                    segs
-                }
-            }
+            BidiMode::Off | BidiMode::Terminal => segs,
             BidiMode::Tomes => {
                 if self.is_rtl() {
                     let shaped = crate::bidi::shape_runs(&segs);
@@ -578,12 +570,20 @@ impl<'a> Builder<'a> {
         }
     }
 
-    /// Default text alignment: Right for RTL pages, Left otherwise.
-    fn default_align(&self) -> BlockAlign {
+    /// Convert a "logical" alignment (from style properties) to a physical
+    /// screen alignment, flipping Left↔Right for RTL pages.
+    ///
+    /// Style properties use logical start/end: `align = "left"` means "align
+    /// to the start of the line".  For RTL pages, the start is on the right.
+    fn physical_align(&self, logical: BlockAlign) -> BlockAlign {
         if self.is_rtl() {
-            BlockAlign::Right
+            match logical {
+                BlockAlign::Left => BlockAlign::Right,
+                BlockAlign::Right => BlockAlign::Left,
+                BlockAlign::Center => BlockAlign::Center,
+            }
         } else {
-            BlockAlign::Left
+            logical
         }
     }
 
@@ -602,7 +602,7 @@ impl<'a> Builder<'a> {
         };
         let runs = decorate(runs, &p);
         let width = ctx.avail();
-        let align = p.align.unwrap_or(self.default_align());
+        let align = self.physical_align(p.align.unwrap_or(BlockAlign::Left));
         for mut line in self.wrap(&runs, width) {
             for s in &mut line {
                 if s.role == Role::Text {
@@ -693,7 +693,7 @@ impl<'a> Builder<'a> {
                     ctx
                 };
                 let width = ctx.avail();
-                let align = hp.align.unwrap_or(self.default_align());
+                let align = self.physical_align(hp.align.unwrap_or(BlockAlign::Left));
                 let chars = hp.border.and_then(box_chars);
                 let (pad_lines, pad_cols) = hp.padding.unwrap_or((0, if chars.is_some() { 1 } else { 0 }));
                 let (pad_lines, pad_cols) = (pad_lines as usize, pad_cols as usize);
@@ -777,18 +777,47 @@ impl<'a> Builder<'a> {
                     if i > 0 && !tight {
                         self.blank(ctx);
                     }
-                    let label = format!("{:>w$} ", labels[i], w = mw - 1);
                     let role = match (markers.is_some(), *ordered) {
                         (true, _) => Role::Marker,
                         (false, true) => Role::ListNumber,
                         (false, false) => Role::ListMarker,
                     };
-                    let mut child = ctx.child(vec![Seg::new(label, role)], vec![Seg::new(" ".repeat(mw), Role::Text)]);
-                    child.list_depth += 1;
-                    if item.iter().all(|b| matches!(b, Block::Anchor(_))) {
-                        self.emit(&mut child, Vec::new(), LineOpts::default());
+                    if self.is_rtl() {
+                        // RTL: bullet on the right, just past the text.
+                        // The bullet takes `mw` columns from the right edge.
+                        // Mirror the LTR layout: use an indent prefix on the
+                        // left for continuation lines, but reduce the content
+                        // width by `mw` so the bullet suffix fits.
+                        let indent = Seg::new(" ".repeat(mw), Role::Text);
+                        let mut child = ctx.child(vec![indent.clone()], vec![indent]);
+                        // Reserve mw columns on the right for the bullet
+                        child.width = child.width.saturating_sub(mw);
+                        child.list_depth += 1;
+                        let item_start = self.out.lines.len();
+                        if item.iter().all(|b| matches!(b, Block::Anchor(_))) {
+                            self.emit(&mut child, Vec::new(), LineOpts::default());
+                        }
+                        self.blocks(item, &mut child, false, false);
+                        // Append bullet as a right-side suffix to the first
+                        // content line of the item
+                        let bullet_str = format!(" {}", labels[i].trim());
+                        let mut appended = false;
+                        for line in &mut self.out.lines[item_start..] {
+                            if !appended && line.segs.iter().any(|s| !s.text.trim().is_empty()) {
+                                line.segs.push(Seg::new(bullet_str.clone(), role));
+                                appended = true;
+                            }
+                        }
+                    } else {
+                        let label = format!("{:>w$} ", labels[i], w = mw - 1);
+                        let mut child =
+                            ctx.child(vec![Seg::new(label, role)], vec![Seg::new(" ".repeat(mw), Role::Text)]);
+                        child.list_depth += 1;
+                        if item.iter().all(|b| matches!(b, Block::Anchor(_))) {
+                            self.emit(&mut child, Vec::new(), LineOpts::default());
+                        }
+                        self.blocks(item, &mut child, false, false);
                     }
-                    self.blocks(item, &mut child, false, false);
                 }
             }
             Block::DefList(items) => {

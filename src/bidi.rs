@@ -322,6 +322,63 @@ fn needs_arabic_shaping(c: char) -> bool {
     )
 }
 
+// ── Harakat stripping ────────────────────────────────────────────────────────
+
+/// Strip Arabic diacritical marks (harakat) from a string.
+///
+/// Harakat are zero-width in Unicode but some terminal emulators (tmux) render
+/// them as taking one column, causing the layout and display to disagree.
+/// Strip them from text that will be displayed in contexts where the column
+/// position matters (outline labels, status line, pickers).
+pub fn strip_harakat(s: &str) -> String {
+    s.chars().filter(|&c| joining_type(c) != Jt::Transparent).collect()
+}
+
+/// Apply Arabic shaping to a plain string and return the shaped version.
+/// Used for UI strings (outline labels, tab bar titles, pickers) that are not
+/// part of the paragraph layout pipeline.
+pub fn shape_str(s: &str) -> String {
+    if !s.chars().any(needs_arabic_shaping) {
+        return s.to_owned();
+    }
+    let seg = crate::layout::Seg::new(s, crate::theme::Role::Text);
+    let shaped = shape_runs(&[seg]);
+    shaped.iter().map(|s| s.text.as_str()).collect()
+}
+
+// ── Bidi mirroring ───────────────────────────────────────────────────────────
+
+/// Return the Unicode mirror glyph for characters with the Bidi_Mirrored
+/// property (Unicode BidiMirroring.txt).  Characters without a mirror return
+/// themselves unchanged.  Applied to characters in RTL bidi runs.
+fn bidi_mirror(c: char) -> char {
+    match c {
+        '(' => ')',
+        ')' => '(',
+        '[' => ']',
+        ']' => '[',
+        '{' => '}',
+        '}' => '{',
+        '<' => '>',
+        '>' => '<',
+        '«' => '»',
+        '»' => '«',
+        '‹' => '›',
+        '›' => '‹',
+        '⌈' => '⌉',
+        '⌉' => '⌈',
+        '⌊' => '⌋',
+        '⌋' => '⌊',
+        '⟨' => '⟩',
+        '⟩' => '⟨',
+        '⟪' => '⟫',
+        '⟫' => '⟪',
+        '⟦' => '⟧',
+        '⟧' => '⟦',
+        _ => c,
+    }
+}
+
 // ── Bidi reordering ──────────────────────────────────────────────────────────
 
 /// Reorder a line's segments from logical to visual (screen) order using the
@@ -375,7 +432,9 @@ pub fn reorder_line(segs: &[Seg], page_dir: Direction) -> Vec<Seg> {
         let run_chars: Vec<(char, usize)> =
             text[range.clone()].char_indices().map(|(off, ch)| (ch, byte_to_seg[range.start + off])).collect();
         if level.is_rtl() {
-            out_chars.extend(run_chars.into_iter().rev());
+            // Reverse the run and apply bidi mirroring to Bidi_Mirrored chars
+            // (Unicode BidiMirroring.txt rule L4).
+            out_chars.extend(run_chars.into_iter().rev().map(|(c, i)| (bidi_mirror(c), i)));
         } else {
             out_chars.extend(run_chars);
         }
@@ -614,5 +673,73 @@ mod tests {
         let original = "بيت";
         // No shaping or reordering applied
         assert_eq!(original, "بيت");
+    }
+
+    // ── Bidi mirroring ───────────────────────────────────────────────────────
+
+    #[test]
+    fn parens_in_ltr_run_stay_as_is() {
+        // "ggplot2()" is an LTR run inside an RTL paragraph.
+        // The brackets are in the LTR run → not mirrored, still read as "()".
+        let segs = vec![plain_seg("ggplot2()")];
+        let shaped = shape_runs(&segs);
+        let visual = reorder_line(&shaped, Direction::Rtl);
+        // The LTR "ggplot2()" should still contain '(' then ')' in that order
+        let text = segs_text(&visual);
+        let pos_open = text.find('(').unwrap();
+        let pos_close = text.find(')').unwrap();
+        assert!(pos_open < pos_close, "( must come before ) in visual order: {text:?}");
+    }
+
+    #[test]
+    fn parens_in_rtl_run_are_mirrored() {
+        // A standalone '(' inside a full RTL string gets into an RTL run,
+        // is reversed in position, and mirrored to ')'.
+        // Input: Arabic text + "(" + Arabic text
+        // Expected: mirrored ')' in the visual output.
+        let segs = vec![plain_seg("مرحبا(بك")];
+        let shaped = shape_runs(&segs);
+        let visual = reorder_line(&shaped, Direction::Rtl);
+        let text = segs_text(&visual);
+        // The '(' was in an RTL run → mirrored to ')'
+        assert!(text.contains(')'), "mirrored paren must appear: {text:?}");
+        assert!(!text.contains('('), "original paren must not appear: {text:?}");
+    }
+
+    #[test]
+    fn mixed_arabic_ggplot_sentence() {
+        // "مثل R و ggplot2()." — the sentence from the fixture.
+        // After bidi reordering with RTL base, the visual order (left to right
+        // on screen) puts the paragraph-final neutrals ("()", ".") at the
+        // visual left (they are in an RTL run).  With bidi mirroring applied,
+        // "(" and ")" swap positions but also swap glyphs, so the net display
+        // is "(" before ")" regardless of their visual screen position.
+        let segs = vec![plain_seg("مثل R و ggplot2().")];
+        let shaped = shape_runs(&segs);
+        let visual = reorder_line(&shaped, Direction::Rtl);
+        let text = segs_text(&visual);
+        // "ggplot2" must be present in the visual output
+        assert!(text.contains("ggplot2"), "ggplot2 must be present in visual output: {text:?}");
+        // The brackets must appear as "(" before ")" somewhere in the output
+        // (mirroring ensures that reversed RTL brackets look correct)
+        let pos_open = text.find('(').expect("( must be present");
+        let pos_close = text.find(')').expect(") must be present");
+        assert!(pos_open < pos_close, "( must come before ) in visual output: {text:?}");
+    }
+
+    // ── Harakat stripping ────────────────────────────────────────────────────
+
+    #[test]
+    fn strip_harakat_removes_diacritics() {
+        // "مرحباً" = مرحبا + fathatan (U+064B)
+        let s = "مرحباً";
+        let stripped = strip_harakat(s);
+        assert!(!stripped.contains('\u{064B}'), "fathatan must be stripped");
+        assert!(stripped.contains('م'), "letters must remain");
+    }
+
+    #[test]
+    fn strip_harakat_keeps_ltr_text() {
+        assert_eq!(strip_harakat("hello world"), "hello world");
     }
 }
