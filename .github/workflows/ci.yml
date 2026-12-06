@@ -26,6 +26,10 @@ jobs:
         if: runner.os == 'Linux'
       - run: cargo clippy --all-targets --locked
       - run: cargo test --locked
+        env:
+          # The shared runners are slower than a laptop now and then; the
+          # e2e tests' time limits are 3 times as long there
+          TOMES_E2E_SLOW: "3"
       - name: Smoke test
         shell: bash
         run: |

@@ -33,6 +33,13 @@ pub const OPEN: Duration = Duration::from_secs(20);
 /// How long for a UI action to take effect.
 pub const ACTION: Duration = Duration::from_secs(5);
 
+/// Time limits times `TOMES_E2E_SLOW` (e.g. `3` on CI's shared machines,
+/// which are slower than a laptop now and then); 1 when it isn't set
+pub fn slow(d: Duration) -> Duration {
+    let f: f64 = std::env::var("TOMES_E2E_SLOW").ok().and_then(|v| v.parse().ok()).unwrap_or(1.0);
+    d.mul_f64(f.max(1.0))
+}
+
 // ------------------------------------------------------------------ Reader
 
 /// The program running in a pty.
@@ -122,6 +129,7 @@ impl Reader {
     /// Wait until `text` appears on the screen, returning elapsed time since
     /// the program started, or `None` on timeout.
     pub fn wait_for(&mut self, text: &str, within: Duration) -> Option<Duration> {
+        let within = slow(within);
         let deadline = Instant::now() + within;
         loop {
             if self.screen().contains(text) {
@@ -147,6 +155,7 @@ impl Reader {
 
     /// Wait for `text` to disappear from the screen.
     pub fn wait_gone(&mut self, text: &str, within: Duration) {
+        let within = slow(within);
         let deadline = Instant::now() + within;
         loop {
             if !self.screen().contains(text) {
@@ -184,6 +193,7 @@ impl Reader {
 
     /// Wait for the program to exit, returning its exit code or `None` on timeout.
     pub fn exit_code(&mut self, within: Duration) -> Option<u32> {
+        let within = slow(within);
         let deadline = Instant::now() + within;
         while Instant::now() < deadline {
             while let Ok(b) = self.output.try_recv() {
@@ -216,6 +226,7 @@ impl Reader {
     /// Use a larger value for books that are big enough that parsing takes
     /// noticeably longer when many tests run in parallel.
     pub fn quit_in_time_limit(&mut self, limit: Duration) {
+        let limit = slow(limit);
         self.press("q");
         assert_eq!(self.exit_code(Duration::from_secs(10)), Some(0), "{}", self.screen());
         let raw = String::from_utf8_lossy(&self.raw).to_string();
