@@ -92,8 +92,11 @@ impl App {
     }
 
     /// Restore a parked book. Returns true if a book was unparked.
-    fn unpark_book(&mut self) -> bool {
+    pub(crate) fn unpark_book(&mut self) -> bool {
         let Some(parked) = self.parked.take() else { return false };
+        // A page still on its way (the welcome page) mustn't land on the book
+        self.loader.cancel();
+        self.loader.cancel_page();
         let gen = parked.book_gen;
         self.images.reset(parked.book.source.clone(), gen);
         self.theme.set_palettes(&parked.book.info.palettes);
@@ -116,7 +119,14 @@ impl App {
         self.image_spots = parked.image_spots;
         self.book_gen = gen;
         self.needs_clear = true;
+        // Not the other tab's message
+        self.toast = None;
         true
+    }
+
+    /// The parked book's key, if a book is parked
+    pub(crate) fn parked_key(&self) -> Option<String> {
+        self.parked.as_ref().map(|p| p.book.source.key())
     }
 
     fn goto_tab_start(&mut self) {

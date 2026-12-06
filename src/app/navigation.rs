@@ -276,6 +276,11 @@ impl App {
     /// restoring `loc` once it's open. `OpenedFrom::History` suppresses a new
     /// history entry; `AfterOpen::GoTo` with jump=false restores the position.
     pub(crate) fn open_book_from_history(&mut self, key: &str, loc: crate::config::Location) {
+        // The book you left for another tab is still in memory
+        if self.parked_key().as_deref() == Some(key) && self.unpark_book() {
+            self.goto_location(&loc, false);
+            return;
+        }
         let location = self.state.books.get(key).and_then(|b| b.location.clone()).unwrap_or_else(|| key.to_string());
         let location = location.trim().to_string();
         let read = self.read_state(&location);

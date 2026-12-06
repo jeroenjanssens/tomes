@@ -177,3 +177,23 @@ fn g5_opens_help() {
     r.wait_gone("j/k scroll", ACTION);
     r.quit();
 }
+
+/// Backspace right after `g 1` goes back to the book, even before the
+/// welcome page is drawn, and the welcome page's hint doesn't stay
+#[test]
+fn backspace_on_start_goes_back_to_the_book() {
+    let home = TestHome::new("tabs-back");
+    let book = fixture("tests/fixtures/mdbook/book");
+    let mut r = Reader::start(&home.path, &[&book]);
+    r.expect("This is a fixture with a footnote", OPEN);
+    r.press(":2\r");
+    r.expect("Code", ACTION);
+    r.press("g1\x7f");
+    r.expect("Code", ACTION);
+    // Nothing comes after it to cover the book
+    std::thread::sleep(std::time::Duration::from_millis(500));
+    let s = r.screen();
+    assert!(s.contains("Code") && !s.contains("read books in your terminal"), "{s}");
+    assert!(!s.contains("Space o opens the library"), "the welcome page's hint stayed\n{s}");
+    r.quit();
+}
