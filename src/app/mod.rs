@@ -114,6 +114,9 @@ pub enum PickAction {
     },
     /// Remove all downloaded versions of a DevDocs family (after confirm)
     DocRemoveFamily(String),
+    /// Remove the download of a web book (key, title); called from the
+    /// confirm dialog shown by `D` in the library.
+    RemoveDownload(String, String),
 }
 
 #[derive(Clone, Debug)]

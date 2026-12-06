@@ -40,6 +40,18 @@ Downloading books:
 - **`:download` on other source types**: API docs and EPUBs show "already
   downloaded"; feeds show "Feeds keep their items already"; local books
   show "Can't download this kind of book".
+- **`O` in the library starts a download**: press `O` on a web book in the
+  library list to download it in the background without leaving the library.
+  The row shows live progress ("12/29") while the download runs. `O` on a
+  non-web book shows the same message as `:download`.
+- **`D` in the library removes a download**: press `D` on a fully downloaded
+  book to remove its download. A confirmation prompt shows the size ("Remove
+  the download of R for Data Science (26 MB)?"). The book stays in the
+  library; only the offline copy is removed.
+- **Offline marks reflect downloads**: a web book with a complete download
+  shows ● (fully offline); a partial download shows ◐. Feeds with an archive
+  show ◐; built-in news sites show ○. The `o` filter in the library keeps
+  only books showing ●.
 
 The reader:
 

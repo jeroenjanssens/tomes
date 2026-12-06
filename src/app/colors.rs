@@ -825,6 +825,18 @@ impl App {
                     },
                 );
             }
+            PickAction::RemoveDownload(key, title) => {
+                match crate::downloads::remove(&key) {
+                    Ok(()) => {
+                        self.toast(format!("Removed the download of {title}"));
+                    }
+                    Err(e) => {
+                        self.toast(format!("Can't remove download of {title}: {e}"));
+                    }
+                }
+                // Return to the library so the marks update
+                self.open_library();
+            }
             PickAction::DocRemoveFamily(family) => {
                 let cache = crate::config::data_dir().map(|d| d.join("devdocs"));
                 let catalog = crate::devdocs::catalog_cached();

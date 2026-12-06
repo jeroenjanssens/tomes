@@ -260,8 +260,6 @@ pub fn item_kind(item: &Item) -> ItemKind {
 }
 
 /// Determine whether an item works without a network connection.
-///
-/// See the `Offline` doc comment for where downloads (A.1/A.2) will plug in.
 pub fn offline(item: &Item) -> Offline {
     use crate::address::Address;
 
@@ -283,13 +281,35 @@ pub fn offline(item: &Item) -> Offline {
             // A downloaded DevDocs doc
             Address::Docs(_) if item.cached => return Offline::Yes,
 
+            // A feed: news aggregators (HN, Lobsters, Slashdot) are live web,
+            // others are Partly if an archive exists.
+            Address::Feed(ref url) => {
+                if crate::news::site_of(url).is_some() {
+                    return Offline::No;
+                }
+                if crate::feed::has_archive(url) {
+                    return Offline::Partly;
+                }
+                return Offline::No;
+            }
+            Address::River(_) | Address::Starred => return Offline::Partly,
+
+            // Web book: check for an explicit download in data_dir
+            Address::Web(ref url) | Address::WebEpub(ref url) => {
+                let key = url.as_str();
+                if crate::downloads::is_complete(key) {
+                    return Offline::Yes;
+                }
+                if crate::downloads::download_dir_if_exists(key).is_some() {
+                    return Offline::Partly;
+                }
+            }
+
             _ => {}
         }
     }
 
     // Web content: Partly if there is a cache directory, No otherwise.
-    // Once A.1 adds data_dir() for explicit downloads, check
-    // `source::download_dir_of(&item.entry.url)` here and return `Yes`.
     if item.cached {
         Offline::Partly
     } else {

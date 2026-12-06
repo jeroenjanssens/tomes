@@ -197,6 +197,18 @@ pub enum Outcome {
         /// (slug, bytes) for each downloaded version
         versions: Vec<(String, u64)>,
     },
+    /// `O` on a web book: start a background download of the whole book.
+    /// The App loads the book to get its page order, then starts the download.
+    Download {
+        key: String,
+        title: String,
+        location: String,
+    },
+    /// `D` on a fully-downloaded book: ask the user to confirm removal.
+    RemoveDownload {
+        key: String,
+        title: String,
+    },
     /// Search all your books (`Ctrl-p`)
     FindAll,
     /// Search the ebook catalogs for these words
@@ -1200,6 +1212,15 @@ impl Library {
                     }
                 }
             }
+            // `O` starts (or reports on) a download for the selected item
+            KeyCode::Char('O') if self.focus == LibraryFocus::List => {
+                if let Some(it) = self.selected_item() {
+                    let key = it.key.clone().unwrap_or_else(|| it.location.clone());
+                    let title = it.entry.title.clone();
+                    let location = it.location.clone();
+                    return Outcome::Download { key, title, location };
+                }
+            }
             // `o` toggles offline filter (B.3)
             KeyCode::Char('o') => {
                 self.offline_only = !self.offline_only;
@@ -1363,6 +1384,14 @@ impl Library {
                 if let Some(it) = self.selected_item() {
                     if it.built_in && !it.in_state {
                         return Outcome::Stay;
+                    }
+                    // D on a fully-downloaded web book: ask to remove the download
+                    if c == 'D' {
+                        if let Some(key) = &it.key {
+                            if crate::downloads::is_complete(key) {
+                                return Outcome::RemoveDownload { key: key.clone(), title: it.entry.title.clone() };
+                            }
+                        }
                     }
                     let out = Outcome::Remove { key: it.key.clone(), location: it.location.clone(), cache: c == 'D' };
                     // Remove from backing vec

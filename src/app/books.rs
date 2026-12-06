@@ -141,11 +141,26 @@ impl App {
                         self.loader.set_fatal(e);
                         self.quit = true;
                     }
+                    AfterOpen::Download => {
+                        self.toast(format!("Can't load {name} to start download: {e}"));
+                    }
                     _ => self.toast(format!("Can't open {name}: {e}")),
                 }
                 return;
             }
         };
+        // Download: extract page order and start, don't switch to the book
+        if let AfterOpen::Download = then {
+            let key = book.source.key();
+            if !self.download_handles.contains_key(&key) && !crate::downloads::is_complete(&key) {
+                let pages = book.order.clone();
+                let title = book.info.title.clone();
+                self.start_download_with_pages(key, title.clone(), pages);
+                self.toast(format!("Downloading {title}…"));
+            }
+            // Stay in current mode (the library, which was kept visible)
+            return;
+        }
         // The book you're reading: the page asked for (not relevant for startup)
         if !matches!(then, AfterOpen::Startup(_)) && book.source.key() == self.book.source.key() {
             match book.source.wanted() {
@@ -188,9 +203,9 @@ impl App {
         }
         let first_time = self.state.books.get(&book.source.key()).is_none_or(|b| b.visited.len() <= 1);
         self.switch_book(*book, &location, from_history);
-        // Act on AfterOpen
+        // Act on AfterOpen (AfterOpen::Download returns early above)
         match then {
-            AfterOpen::Nothing => {}
+            AfterOpen::Nothing | AfterOpen::Download => {}
             AfterOpen::GoTo(goto) => {
                 self.ensure_layout();
                 // Restoring a history position: use jump=false so the jump list
@@ -341,45 +356,29 @@ impl App {
         let title = self.book.info.title.clone();
 
         // Already in flight: say how far it is
-        if self.download_handles.contains_key(&key) {
-            if let Some(s) = crate::downloads::status(&key).filter(|s| !s.complete) {
-                self.toast(format!("Downloading {title} · {} of {} pages", s.done, s.total));
-                return;
-            }
+        if let Some(s) = crate::downloads::status(&key).filter(|s| !s.complete) {
+            self.toast(format!("Downloading {title} · {} of {} pages", s.done, s.total));
+            return;
         }
-        if crate::downloads::is_complete(&key) && !self.download_handles.contains_key(&key) {
+        if crate::downloads::is_complete(&key) {
             self.toast(format!("{title} is downloaded; it's kept up to date"));
             return;
         }
 
         // Web books: download all pages + images
         if key.starts_with("http://") || key.starts_with("https://") {
-            if self.download_handles.contains_key(&key) {
-                self.toast(format!("Downloading {title} (already in progress)"));
-                return;
-            }
             let pages = self.book.order.clone();
-            let base_url = key.clone();
-            let handle = crate::downloads::start(key.clone(), title.clone(), pages, base_url, self.tx.clone());
-            self.download_handles.insert(key, handle);
+            self.start_download_with_pages(key, title.clone(), pages);
             self.toast(format!("Downloading {title}…"));
             return;
         }
 
-        // Other source kinds
-        if key.starts_with("devdocs:") {
-            self.toast("API docs are already downloaded");
-            return;
-        }
+        // Other source kinds (share messages with the library path)
         if self.book.source.is_epub() {
             self.toast("EPUBs are already a complete local file");
             return;
         }
-        if key.starts_with(crate::feed::PREFIX) {
-            self.toast("Feeds keep their items already");
-            return;
-        }
-        self.toast("Can't download this kind of book");
+        self.toast_if_undownloadable(&key);
     }
 
     /// Open the welcome page, capturing state and keymap at this instant.
@@ -432,6 +431,35 @@ impl App {
                 .collect();
             let _ = crate::app::feeds::spawn_feed_refreshes(urls, self.tx.clone());
         }
+    }
+
+    /// If `key` is a kind that can't be downloaded, show a toast and return
+    /// `true`.  Returns `false` for a downloadable web book.
+    fn toast_if_undownloadable(&mut self, key: &str) -> bool {
+        if key.starts_with("devdocs:") {
+            self.toast("API docs are already downloaded");
+            return true;
+        }
+        if key.starts_with(crate::feed::PREFIX) || key.starts_with("feeds:") {
+            self.toast("Feeds keep their items already");
+            return true;
+        }
+        if matches!(crate::address::Address::parse(key).ok(), Some(crate::address::Address::WebEpub(_))) {
+            self.toast("EPUBs are already a complete local file");
+            return true;
+        }
+        if !key.starts_with("http://") && !key.starts_with("https://") {
+            self.toast("Can't download this kind of book");
+            return true;
+        }
+        false
+    }
+
+    /// Start the download of a web book whose pages are already known.
+    fn start_download_with_pages(&mut self, key: String, title: String, pages: Vec<String>) {
+        let base_url = key.clone();
+        let handle = crate::downloads::start(key.clone(), title, pages, base_url, self.tx.clone());
+        self.download_handles.insert(key, handle);
     }
 
     pub(crate) fn library_outcome(&mut self, mut lib: Box<crate::libpage::Library>, out: crate::libpage::Outcome) {
@@ -588,6 +616,49 @@ impl App {
                     lines: Vec::new(),
                     options: vec![
                         ("Remove all".into(), PickAction::DocRemoveFamily(family)),
+                        ("Cancel".into(), PickAction::Exec(String::new())),
+                    ],
+                    selected: 1,
+                });
+            }
+            Outcome::Download { key, title, location } => {
+                // Already in flight?
+                if let Some(s) = crate::downloads::status(&key).filter(|s| !s.complete) {
+                    self.toast(format!("Downloading {title} · {} of {} pages", s.done, s.total));
+                    self.mode = Mode::Library(lib);
+                    return;
+                }
+                // Already complete?
+                if crate::downloads::is_complete(&key) {
+                    self.toast(format!("{title} is downloaded; it's kept up to date"));
+                    self.mode = Mode::Library(lib);
+                    return;
+                }
+                // Unsupported kinds?
+                if self.toast_if_undownloadable(&key) {
+                    self.mode = Mode::Library(lib);
+                    return;
+                }
+                // Keep the library visible while loading the book
+                self.mode = Mode::Library(lib);
+                let l = location.clone();
+                self.load_book(
+                    OpenRequest { location, from: OpenedFrom::Command, then: AfterOpen::Download },
+                    move || crate::source::open_location(&l),
+                );
+                self.toast(format!("Loading {title}…"));
+            }
+            Outcome::RemoveDownload { key, title } => {
+                let bytes = crate::downloads::size(&key);
+                let mb = bytes as f64 / 1_000_000.0;
+                let size_str = if mb >= 1.0 { format!("{mb:.0} MB") } else { "< 1 MB".into() };
+                let desc = format!("Remove the download of {title} ({size_str})?");
+                self.mode = Mode::Library(lib);
+                self.mode = Mode::Dialog(crate::app::Dialog {
+                    title: desc,
+                    lines: Vec::new(),
+                    options: vec![
+                        ("Remove".into(), PickAction::RemoveDownload(key, title)),
                         ("Cancel".into(), PickAction::Exec(String::new())),
                     ],
                     selected: 1,

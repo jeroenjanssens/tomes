@@ -352,11 +352,33 @@ impl Library {
                 if let Some(q) = &self.searching {
                     format!("Searching Gutenberg and Standard Ebooks for {q:?} …")
                 } else {
+                    // Context-sensitive keys for the selected item
+                    let download_key = self.selected_item().and_then(|it| it.key).unwrap_or_default();
+                    let is_complete = !download_key.is_empty() && crate::downloads::is_complete(&download_key);
+                    let is_downloading = !download_key.is_empty()
+                        && crate::downloads::status(&download_key).is_some_and(|s| !s.complete);
+                    let is_web = download_key.starts_with("http://") || download_key.starts_with("https://");
                     let more = match self.section {
-                        ModelSection::YourFeeds => " · d drop",
-                        ModelSection::YourBooks | ModelSection::ContinueReading => " · d remove",
-                        ModelSection::ApiDocs => " · D remove",
-                        _ => "",
+                        ModelSection::YourFeeds => " · d drop".to_string(),
+                        ModelSection::YourBooks | ModelSection::ContinueReading | ModelSection::YourWeb => {
+                            let mut s = " · d remove".to_string();
+                            if is_complete {
+                                s.push_str(" · D remove download");
+                            } else if is_web && !is_downloading {
+                                s.push_str(" · O download");
+                            }
+                            s
+                        }
+                        ModelSection::YourReference => {
+                            let mut s = " · d remove".to_string();
+                            if is_complete {
+                                s.push_str(" · D remove download");
+                            }
+                            s
+                        }
+                        ModelSection::ApiDocs => " · D remove".to_string(),
+                        _ if is_web && !is_complete && !is_downloading => " · O download".to_string(),
+                        _ => String::new(),
                     };
                     format!("Enter open · Tab section · o offline · s sort · x browser · {view}{more} · {close}")
                 }
@@ -545,8 +567,17 @@ impl Library {
                 "◇"
             };
             x = put(buf, x, y, 2, icon, accent_st);
+            // If a download is in progress, show its progress (e.g. "12/29")
+            let dl_progress = it
+                .key
+                .as_deref()
+                .and_then(crate::downloads::status)
+                .filter(|s| !s.complete)
+                .map(|s| format!("{}/{}", s.done, s.total));
             let right = if it.built_in {
                 "in this program".to_string()
+            } else if let Some(p) = dl_progress {
+                p
             } else if let Some(p) = &it.progress {
                 p.clone()
             } else {

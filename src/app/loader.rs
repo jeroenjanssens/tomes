@@ -36,6 +36,9 @@ pub enum AfterOpen {
     Picker(Picker),
     /// Act on command-line instructions (chapter, tool, library, toast).
     Startup(Startup),
+    /// Extract the page order and start a background download; don't switch to
+    /// the book. Used by `O` in the library.
+    Download,
 }
 
 /// A request to open a book, passed to `App::load_book`.

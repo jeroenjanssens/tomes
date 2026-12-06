@@ -108,8 +108,6 @@ pub fn status(key: &str) -> Option<Status> {
 }
 
 /// Remove the download for `key` (the whole directory).
-// Used by the library page (src/libpage/); not yet wired up.
-#[allow(dead_code)]
 pub fn remove(key: &str) -> std::io::Result<()> {
     let dir =
         download_dir(key).ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "no data directory"))?;
@@ -124,8 +122,6 @@ pub fn remove(key: &str) -> std::io::Result<()> {
 }
 
 /// Disk size of the download for `key` (0 when there is no download).
-// Used by the library page (src/libpage/); not yet wired up.
-#[allow(dead_code)]
 pub fn size(key: &str) -> u64 {
     let Some(dir) = download_dir(key).filter(|d| d.exists()) else { return 0 };
     dir_size(&dir)

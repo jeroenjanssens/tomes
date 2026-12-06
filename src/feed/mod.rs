@@ -441,6 +441,11 @@ pub fn is_stale(url: &str) -> bool {
     !file.exists() || !fresh(&file, FRESH)
 }
 
+/// Whether a feed has a local archive (even if stale).
+pub fn has_archive(url: &str) -> bool {
+    cache_dir(url).is_some_and(|d| d.join("feed.json").exists())
+}
+
 /// Refresh a feed now (fetch it again, update the archive). Used by the
 /// background refresh. Silently does nothing on error.
 pub fn refresh_feed(url: &str) {
