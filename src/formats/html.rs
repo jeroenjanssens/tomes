@@ -21,6 +21,16 @@ pub fn has_class(el: &Element, c: &str) -> bool {
     el.has_class(c, CaseSensitivity::CaseSensitive)
 }
 
+/// Return the explicit text direction from a `dir` attribute, if present.
+/// Only `"ltr"` and `"rtl"` (case-insensitive) are recognised.
+pub fn element_dir(el: &Element) -> Option<Direction> {
+    match el.attr("dir") {
+        Some(d) if d.eq_ignore_ascii_case("ltr") => Some(Direction::Ltr),
+        Some(d) if d.eq_ignore_ascii_case("rtl") => Some(Direction::Rtl),
+        _ => None,
+    }
+}
+
 pub fn text_of(node: NodeRef<Node>) -> String {
     let mut s = String::new();
     for d in node.descendants() {
@@ -390,11 +400,27 @@ impl<'f> Conv<'f> {
             }
             "p" | "center" | "address" | "hgroup" | "main" | "article" | "section" | "aside" | "header" | "footer"
             | "fieldset" | "summary" | "figcaption" | "li" | "dt" | "dd" => {
-                out.extend(self.blocks(node));
+                let inner = self.blocks(node);
+                if let Some(dir) = element_dir(el) {
+                    out.push(Block::Dir(dir, inner));
+                } else {
+                    out.extend(inner);
+                }
             }
             // bookdown, Sphinx: `div.figure` with a `p.caption`
             "div" if has_class(el, "figure") => self.figure(node, out),
-            "div" => self.div(node, el, out),
+            "div" => {
+                let inner_start = out.len();
+                self.div(node, el, out);
+                // Wrap `div` output in Block::Dir when the div has an explicit
+                // `dir` attribute (e.g. `<div dir="ltr">`).
+                if let Some(dir) = element_dir(el) {
+                    let inner: Vec<Block> = out.drain(inner_start..).collect();
+                    if !inner.is_empty() {
+                        out.push(Block::Dir(dir, inner));
+                    }
+                }
+            }
             "pre" => out.push(self.pre(node, el)),
             "ul" | "ol" => out.push(self.list(node, el, None)),
             "dl" => out.push(self.deflist(node)),

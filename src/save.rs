@@ -167,6 +167,11 @@ fn block_to_md(block: &Block, out: &mut String, list_depth: usize, links: &[Link
             }
         }
         Block::Unsupported(_) => {}
+        Block::Dir(_, blocks) => {
+            for b in blocks {
+                block_to_md(b, out, list_depth, links);
+            }
+        }
     }
 }
 

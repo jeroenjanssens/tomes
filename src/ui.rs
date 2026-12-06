@@ -907,7 +907,7 @@ impl App {
             };
             truncate(name, w as usize - 1)
         } else {
-            truncate(&crate::bidi::shape_str(&crate::bidi::strip_harakat(&self.book.info.title)), w as usize - 1)
+            crate::bidi::bidi_display_str(&truncate(&crate::bidi::strip_harakat(&self.book.info.title), w as usize - 1))
         };
         put(buf, s.x + 1, s.y, w, &title_text, bg.patch(theme.el(Element::SidebarTitle)));
         let current = self.sidebar_current();
@@ -1103,20 +1103,24 @@ impl App {
                 (w as usize).saturating_sub(prefix_w + count_w + icon_reserve + if read_of(it) { 2 } else { 0 }).max(4);
             // Shape Arabic letters and strip harakat so the display width matches
             // what the terminal renders (some terminals count harakat as 1 column).
-            let label = crate::bidi::shape_str(&crate::bidi::strip_harakat(&it.label));
+            // Strip harakat first (may affect display width), then apply the
+            // full bidi pipeline (shape + reorder) after truncation so the
+            // logical string is truncated, not the already-reordered one.
+            let label_stripped = crate::bidi::strip_harakat(&it.label);
             let guides = self.config.outline.guides;
             let (guide, fold) = make_guide(&self.outline.items, &is_last_sibling, i, true, guides);
-            if self.outline.wrap && label.width() > room {
-                let n = leading_number_width(&label);
-                let (number, title) = label.split_at(n.min(label.len()));
+            if self.outline.wrap && label_stripped.width() > room {
+                let n = leading_number_width(&label_stripped);
+                let (number, title) = label_stripped.split_at(n.min(label_stripped.len()));
                 let wrap_w = room.saturating_sub(n).max(4);
                 for (k, l) in wrap_words(title, wrap_w).into_iter().enumerate() {
                     if k == 0 {
+                        let text = crate::bidi::bidi_display_str(&format!("{number}{l}"));
                         lines.push(Row {
                             item: i,
                             guide: guide.clone(),
                             fold: fold.clone(),
-                            text: format!("{number}{l}"),
+                            text,
                             first: true,
                             count: count.clone(),
                         });
@@ -1125,18 +1129,20 @@ impl App {
                         let (cont_guide, cont_fold) =
                             make_guide(&self.outline.items, &is_last_sibling, i, false, guides);
                         let num_indent = " ".repeat(n);
+                        let text = crate::bidi::bidi_display_str(&format!("{num_indent}{l}"));
                         lines.push(Row {
                             item: i,
                             guide: cont_guide,
                             fold: cont_fold,
-                            text: format!("{num_indent}{l}"),
+                            text,
                             first: false,
                             count: None,
                         });
                     }
                 }
             } else {
-                lines.push(Row { item: i, guide, fold, text: truncate(&label, room), first: true, count });
+                let text = crate::bidi::bidi_display_str(&truncate(&label_stripped, room));
+                lines.push(Row { item: i, guide, fold, text, first: true, count });
             }
         }
         self.outline.set_rows(lines.iter().map(|r| r.item).collect());
@@ -1458,9 +1464,10 @@ impl App {
 
         // The Reading tab always shows the last real book title, never the welcome page.
         // When no real book has been opened yet, show "Reading" dimmed.
-        let reading_title = crate::bidi::shape_str(&crate::bidi::strip_harakat(&self.tab_reading_title));
+        let reading_stripped = crate::bidi::strip_harakat(&self.tab_reading_title);
+        let reading_title = crate::bidi::bidi_display_str(&truncate(&reading_stripped, 24));
         let reading_has_title = !reading_title.is_empty();
-        let book_label = if reading_has_title { truncate(&reading_title, 24) } else { "Reading".to_string() };
+        let book_label = if reading_has_title { reading_title } else { "Reading".to_string() };
 
         // Tab definitions: (index, icon, label)
         let tabs: [(usize, &str, String); 5] = [

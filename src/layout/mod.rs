@@ -271,6 +271,11 @@ struct Builder<'a> {
     /// signature code block; taken and cleared at the start of every
     /// subsequent `block()` call.
     last_autodoc_anchor: Option<String>,
+    /// Per-block direction override: set while processing a `Block::Dir(dir, …)`
+    /// or while processing a `Block::Para` / `Block::Heading` whose first
+    /// strong character determines an explicit direction.  `None` means fall
+    /// back to `opts.page_dir`.
+    block_dir: Option<crate::model::Direction>,
 }
 
 /// Display name for an autodoc id: drop the leading lowercase module
@@ -293,6 +298,7 @@ pub fn layout(page: &Page, opts: &Options) -> Layout {
         cur_target: None,
         macros: &page.macros,
         last_autodoc_anchor: None,
+        block_dir: None,
     };
     let mut ctx = Ctx { first: None, rest: Vec::new(), width: opts.width, text_role: Role::Text, list_depth: 0 };
     b.blank(&ctx);
@@ -341,6 +347,10 @@ struct LineOpts {
 fn count_units(b: &Block) -> u32 {
     if let Block::Anchor(_) = b {
         return 0;
+    }
+    // Dir is a transparent wrapper: its unit count is the sum of its children.
+    if let Block::Dir(_, blocks) = b {
+        return blocks.iter().map(count_units).sum();
     }
     1 + match b {
         Block::List { items, .. } => items.iter().flatten().map(count_units).sum(),
@@ -547,22 +557,29 @@ impl<'a> Builder<'a> {
     }
 
     /// Whether the page uses RTL bidi processing.
+    /// The effective text direction for the block currently being laid out.
+    /// Respects the block-level override (`Block::Dir` or first-strong
+    /// detection), falling back to the page direction.
+    fn effective_dir(&self) -> crate::model::Direction {
+        self.block_dir.unwrap_or(self.opts.page_dir)
+    }
+
     fn is_rtl(&self) -> bool {
-        self.opts.page_dir == crate::model::Direction::Rtl && self.opts.bidi != crate::config::BidiMode::Off
+        self.effective_dir() == crate::model::Direction::Rtl && self.opts.bidi != crate::config::BidiMode::Off
     }
 
     /// Shape and reorder a line of segments when bidi is active.
     /// For `bidi = "terminal"` the text is passed through unchanged (the
     /// terminal handles both shaping and reordering itself).
-    /// For `bidi = "off"` or LTR pages this is a no-op.
+    /// For `bidi = "off"` or LTR blocks this is a no-op.
     fn bidi_line(&self, segs: Vec<Seg>) -> Vec<Seg> {
         use crate::config::BidiMode;
         match self.opts.bidi {
             BidiMode::Off | BidiMode::Terminal => segs,
             BidiMode::Tomes => {
-                if self.is_rtl() {
+                if self.effective_dir() == crate::model::Direction::Rtl {
                     let shaped = crate::bidi::shape_runs(&segs);
-                    crate::bidi::reorder_line(&shaped, self.opts.page_dir)
+                    crate::bidi::reorder_line(&shaped, self.effective_dir())
                 } else {
                     segs
                 }
@@ -626,6 +643,13 @@ impl<'a> Builder<'a> {
                 self.last_autodoc_anchor = Some(id.clone());
             }
             Block::Heading { level, number, runs, id } => {
+                // Detect base direction from first strong character when no
+                // ancestor Block::Dir has set an explicit direction.
+                let old_dir = self.block_dir;
+                if self.block_dir.is_none() {
+                    let text: String = runs.iter().map(|r| r.text.as_str()).collect();
+                    self.block_dir = Some(crate::bidi::first_strong_direction(&text));
+                }
                 let level = *level;
                 let hp = self.props(Element::heading(level));
                 let np = self.props(Element::heading_number(level));
@@ -754,10 +778,22 @@ impl<'a> Builder<'a> {
                     self.emit(ctx, aligned(segs, width, align), LineOpts::default());
                 }
                 self.close_target(t);
+                self.block_dir = old_dir;
             }
             Block::Para(runs) => {
+                // When there is no ancestor Block::Dir, detect the base
+                // direction from the paragraph's first strong character
+                // (Unicode Bidi rules P2/P3).  This makes English paragraphs
+                // in Arabic books left-aligned, and Arabic paragraphs in
+                // English books right-aligned, without any HTML `dir` attr.
+                let old_dir = self.block_dir;
+                if self.block_dir.is_none() {
+                    let text: String = runs.iter().map(|r| r.text.as_str()).collect();
+                    self.block_dir = Some(crate::bidi::first_strong_direction(&text));
+                }
                 let role = ctx.text_role;
                 self.para(runs, ctx, role, Element::Paragraph);
+                self.block_dir = old_dir;
             }
             Block::List { ordered, start, markers, items } => {
                 let n = items.len();
@@ -1115,6 +1151,15 @@ impl<'a> Builder<'a> {
             Block::Comment { .. } => {
                 self.comment(b, 0, ctx);
             }
+            // Direction override: process inner blocks with the given base direction.
+            // The Dir wrapper itself has no visual output; it only changes what
+            // `is_rtl()` returns while its inner blocks are laid out.
+            Block::Dir(dir, blocks) => {
+                let old = self.block_dir;
+                self.block_dir = Some(*dir);
+                self.blocks(blocks, ctx, false, false);
+                self.block_dir = old;
+            }
         }
     }
 }
@@ -1436,6 +1481,7 @@ pub fn plain_text(blocks: &[Block]) -> String {
                 out.push(plain_text(body));
                 out.push(plain_text(replies));
             }
+            Block::Dir(_, inner) => out.push(plain_text(inner)),
             _ => {}
         }
     }

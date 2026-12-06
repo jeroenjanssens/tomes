@@ -209,6 +209,11 @@ impl Table {
 pub enum Block {
     /// A target for links (`id="…"`); takes no space
     Anchor(String),
+    /// Override the base text direction for a subtree of blocks.
+    /// Produced when an HTML element carries an explicit `dir` attribute
+    /// (`dir="ltr"` or `dir="rtl"`).  The direction applies to all contained
+    /// blocks; blocks inside without their own `Dir` wrapper inherit it.
+    Dir(Direction, Vec<Block>),
     Heading {
         level: u8,
         number: Option<String>,

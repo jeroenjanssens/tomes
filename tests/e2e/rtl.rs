@@ -47,7 +47,9 @@ fn rtl_list_bullets_on_right() {
     for _ in 0..8 {
         r.press("j");
     }
-    r.expect("ﻝﻮﻷﺍ", ACTION);
+    // Wait for the full first list item "العنصر الأول" (shaped: ﻝﻮﻷﺍ ﺮﺼﻨﻌﻟﺍ) so the
+    // complete frame — including the bullet — has been flushed to the terminal.
+    r.expect("ﻝﻮﻷﺍ ﺮﺼﻨﻌﻟﺍ", ACTION);
     let screen = r.screen();
     // The first list item "العنصر الأول" shaped is "ﻝﻮﻷﺍ ﺮﺼﻨﻌﻟﺍ".
     // The bullet "•" must appear AFTER (to the right of) the Arabic text.

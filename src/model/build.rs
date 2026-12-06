@@ -245,6 +245,7 @@ fn remap_block(block: Block, offset: usize) -> Block {
             let panes = panes.into_iter().map(|p| p.into_iter().map(|b| remap_block(b, offset)).collect()).collect();
             Block::Tabset { titles, panes }
         }
+        Block::Dir(dir, blocks) => Block::Dir(dir, blocks.into_iter().map(|b| remap_block(b, offset)).collect()),
         // Blocks without runs: pass through unchanged
         other => other,
     }

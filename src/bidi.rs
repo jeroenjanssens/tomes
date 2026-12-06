@@ -335,8 +335,9 @@ pub fn strip_harakat(s: &str) -> String {
 }
 
 /// Apply Arabic shaping to a plain string and return the shaped version.
-/// Used for UI strings (outline labels, tab bar titles, pickers) that are not
-/// part of the paragraph layout pipeline.
+/// A lower-level building block; prefer [`bidi_display_str`] for UI strings
+/// that also need Unicode bidi reordering.
+#[allow(dead_code)]
 pub fn shape_str(s: &str) -> String {
     if !s.chars().any(needs_arabic_shaping) {
         return s.to_owned();
@@ -344,6 +345,26 @@ pub fn shape_str(s: &str) -> String {
     let seg = crate::layout::Seg::new(s, crate::theme::Role::Text);
     let shaped = shape_runs(&[seg]);
     shaped.iter().map(|s| s.text.as_str()).collect()
+}
+
+/// Apply the full bidi display pipeline to a UI string: shape, reorder, mirror.
+///
+/// Use this for any string drawn with `put()` in a UI context (outline labels,
+/// tab bar titles, sidebar titles, picker rows, etc.).  The input should
+/// already be truncated to the target display width, and harakat should be
+/// stripped beforehand with [`strip_harakat`].
+///
+/// The base direction is detected from the string's first strong character
+/// (Unicode Bidi rules P2/P3).  Pure LTR strings are returned unchanged.
+pub fn bidi_display_str(s: &str) -> String {
+    if !has_rtl(s) {
+        return s.to_owned();
+    }
+    let dir = first_strong_direction(s);
+    let seg = crate::layout::Seg::new(s, crate::theme::Role::Text);
+    let shaped = shape_runs(&[seg]);
+    let reordered = reorder_line(&shaped, dir);
+    reordered.iter().map(|s| s.text.as_str()).collect()
 }
 
 // ── Bidi mirroring ───────────────────────────────────────────────────────────
@@ -741,5 +762,35 @@ mod tests {
     #[test]
     fn strip_harakat_keeps_ltr_text() {
         assert_eq!(strip_harakat("hello world"), "hello world");
+    }
+
+    // ── bidi_display_str ─────────────────────────────────────────────────────
+
+    #[test]
+    fn bidi_display_str_ltr_unchanged() {
+        assert_eq!(bidi_display_str("hello world"), "hello world");
+    }
+
+    #[test]
+    fn bidi_display_str_arabic_heading_matches_text_pipeline() {
+        // "مرحبا" shaped + reordered should equal the same string put through
+        // the text layout pipeline (shape_runs + reorder_line with Rtl base).
+        let heading = "مرحبا";
+        let via_display = bidi_display_str(heading);
+        // Via text pipeline
+        let seg = plain_seg(heading);
+        let shaped = shape_runs(&[seg]);
+        let reordered = reorder_line(&shaped, Direction::Rtl);
+        let via_text: String = reordered.iter().map(|s| s.text.as_str()).collect();
+        assert_eq!(via_display, via_text, "bidi_display_str must equal text pipeline for pure Arabic");
+    }
+
+    #[test]
+    fn bidi_display_str_hebrew_word() {
+        // Hebrew word should come out shaped-and-reversed like text pipeline
+        let word = "שלום";
+        let result = bidi_display_str(word);
+        // Must not be empty and must still contain all chars (no loss)
+        assert_eq!(result.chars().count(), word.chars().count());
     }
 }
