@@ -383,7 +383,7 @@ mod tests {
     fn docs_lib(state: &State, current: &str) -> Library {
         let mut lib = Library::new(state, current, false);
         lib.docs = fixture_docs(state, current);
-        lib.section = Section::Docs;
+        lib.section = ModelSection::ApiDocs;
         lib
     }
 

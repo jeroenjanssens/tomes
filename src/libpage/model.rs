@@ -1,14 +1,8 @@
 //! The library page's data model: sections and items as data.
 //!
 //! This module holds the types that describe what the library contains,
-//! independent of drawing. B.2 wires the sidebar to these sections and
-//! changes the UI; B.3 adds marks, the offline filter, and sorting in the
-//! list. The tabs (Yours, Feeds, Computer, Docs, Discover) don't use it
-//! yet; B.2 replaces them with the sections here.
-
-// The public API here is used by B.2 and B.3; not yet called from non-test
-// production code.
-#![allow(dead_code)]
+//! independent of drawing. The two-column library sidebar and list (B.2/B.3)
+//! are built on these types.
 
 use crate::library::Kind;
 
@@ -96,6 +90,71 @@ pub enum ModelSection {
     EbookCatalogs,
     /// DevDocs API doc families that have not been downloaded yet.
     ApiDocs,
+}
+
+impl ModelSection {
+    pub const ALL: [ModelSection; 8] = [
+        ModelSection::ContinueReading,
+        ModelSection::YourBooks,
+        ModelSection::YourFeeds,
+        ModelSection::YourReference,
+        ModelSection::YourWeb,
+        ModelSection::FreeBooks,
+        ModelSection::EbookCatalogs,
+        ModelSection::ApiDocs,
+    ];
+
+    /// Short label shown in the sidebar
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::ContinueReading => "Continue reading",
+            Self::YourBooks => "Books",
+            Self::YourFeeds => "Feeds",
+            Self::YourReference => "Reference",
+            Self::YourWeb => "Web",
+            Self::FreeBooks => "Free books",
+            Self::EbookCatalogs => "Ebook catalogs",
+            Self::ApiDocs => "API docs",
+        }
+    }
+
+    /// Group label in the sidebar ("Yours", "Discover"), or `None` for
+    /// standalone (Continue reading).
+    pub fn group(self) -> Option<&'static str> {
+        match self {
+            Self::YourBooks | Self::YourFeeds | Self::YourReference | Self::YourWeb => Some("Yours"),
+            Self::FreeBooks | Self::EbookCatalogs | Self::ApiDocs => Some("Discover"),
+            Self::ContinueReading => None,
+        }
+    }
+
+    /// Whether the services that feed this section are enabled in config.
+    pub fn service_enabled(self) -> bool {
+        use crate::config::{enabled, Service};
+        match self {
+            Self::ContinueReading | Self::YourBooks => true,
+            Self::YourFeeds => {
+                enabled(Service::Feeds)
+                    || enabled(Service::HackerNews)
+                    || enabled(Service::Lobsters)
+                    || enabled(Service::Slashdot)
+            }
+            Self::YourReference => {
+                enabled(Service::Man) || enabled(Service::Tldr) || enabled(Service::Info) || enabled(Service::Devdocs)
+            }
+            Self::YourWeb => {
+                enabled(Service::Wikipedia)
+                    || enabled(Service::Arxiv)
+                    || enabled(Service::Github)
+                    || enabled(Service::HackerNews)
+                    || enabled(Service::Lobsters)
+                    || enabled(Service::Slashdot)
+            }
+            Self::FreeBooks => enabled(Service::Books),
+            Self::EbookCatalogs => enabled(Service::Gutenberg) || enabled(Service::StandardEbooks),
+            Self::ApiDocs => enabled(Service::Devdocs),
+        }
+    }
 }
 
 // ── SortBy ───────────────────────────────────────────────────────────────────
@@ -242,6 +301,7 @@ pub fn offline(item: &Item) -> Offline {
 ///
 /// The kind must come from `item_kind(item)` (passed in to avoid calling it
 /// twice when the caller already has it).
+#[allow(dead_code)]
 pub fn model_section(item: &Item, kind: ItemKind) -> ModelSection {
     match kind {
         ItemKind::Feed => ModelSection::YourFeeds,
@@ -320,6 +380,7 @@ fn progress_fraction(item: &Item) -> f64 {
 /// Return `true` if `item` matches the query words (case-insensitive,
 /// all words must appear in the title/authors/publisher/topics/format).
 /// An empty query matches everything.
+#[allow(dead_code)]
 pub fn filter_matches(item: &Item, query: &str) -> bool {
     let q = query.trim().to_lowercase();
     if q.is_empty() {
@@ -345,6 +406,7 @@ pub fn filter_matches(item: &Item, query: &str) -> bool {
 ///
 /// A feed with unread items is NOT "in the middle" — it stays in
 /// `YourFeeds`, not here.
+#[allow(dead_code)]
 pub fn continue_reading<'a>(items: impl IntoIterator<Item = &'a Item>) -> Vec<&'a Item> {
     let mut result: Vec<&Item> = items
         .into_iter()

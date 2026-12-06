@@ -8,12 +8,12 @@ fn fixture(rel: &str) -> String {
     Path::new(env!("CARGO_MANIFEST_DIR")).join(rel).canonicalize().unwrap().display().to_string()
 }
 
-/// When feeds (and all other Feeds-tab sources) are disabled, the Feeds
-/// section is not shown in the library.
+/// When feeds (and all other Feeds-section sources) are disabled, the Feeds
+/// section is not shown in the library sidebar.
 #[test]
 fn feeds_off_tab_gone() {
     let home = TestHome::new("src-off-feeds");
-    // Disable every source that contributes to the Feeds tab
+    // Disable every source that contributes to the Feeds section
     home.append_config(
         "start = \"library\"\n[sources]\nexclude = [\"feeds\", \"hacker-news\", \"lobsters\", \"slashdot\"]\n",
     );
@@ -21,15 +21,20 @@ fn feeds_off_tab_gone() {
     let mut r = Reader::start(&home.path, &[]);
     r.first_frame("Library");
 
-    // Press Tab many times; "Feeds" should never appear as the SECTION HEADER
-    // (it may still appear in other contexts, but not as "Feeds (N)" tab)
+    // Press Tab many times; "Feeds" should never appear as a sidebar section.
+    // In the two-column layout the sidebar shows section names without counts;
+    // when feeds are off "Feeds" is hidden from the sidebar entirely.
     for _ in 0..8 {
         r.press(TAB);
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
-    // After cycling through all sections, "Feeds" section should not be active
-    // Check the status bar: "Feeds" section shows "Feeds (N)" in the header
-    assert!(!r.screen().contains("Feeds ("), "Feeds section appeared but feeds are off\n{}", r.screen());
+    // The sidebar should not contain "Feeds" when all feed sources are off.
+    // We check for the sidebar entry label — if "Feeds" appears anywhere on
+    // screen it means the section leaked through.
+    // Note: in the new layout counts appear right-aligned on the sidebar row,
+    // but Tab-navigating with no feeds means "Feeds" is never the active section.
+    // The screen should not contain the sidebar row "Feeds" at all.
+    assert!(!r.screen().contains("Feeds"), "Feeds section appeared but feeds are off\n{}", r.screen());
 
     r.quit();
 }

@@ -411,6 +411,14 @@ bold = true
 border = "rounded"
 border_color = "blue"
 
+[style.library.offline_yes]
+color = "green"
+
+[style.library.offline_partly]
+color = "yellow"
+
+[style.library.offline_no]
+
 [style.which_key]
 border = "rounded"
 border_color = "blue"

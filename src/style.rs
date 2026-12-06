@@ -199,6 +199,9 @@ elements! {
     LibraryCover => "library.cover", Some(E::Library), Around, "A generated cover";
     LibraryTitle => "library.title", Some(E::Library), Around, "A title under a cover";
     LibrarySelected => "library.selected", Some(E::Library), Around, "The selected book";
+    LibraryOfflineYes => "library.offline_yes", Some(E::Library), Around, "Offline mark ● (fully available offline)";
+    LibraryOfflinePartly => "library.offline_partly", Some(E::Library), Around, "Offline mark ◐ (partly available offline)";
+    LibraryOfflineNo => "library.offline_no", Some(E::Library), Around, "Offline mark ○ (not available offline)";
 
     CommentBlock => "comment", None, Comments, "A discussion comment (Hacker News, Lobsters, Slashdot)";
     CommentAuthor => "comment.author", Some(E::CommentBlock), Comments, "The author of a comment";

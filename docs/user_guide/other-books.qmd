@@ -42,30 +42,46 @@ tomes ~/Books/frankenstein.epub   # an EPUB
 ```
 
 `Space o` opens the library, also while you read (and `tomes library`
-from the command line; always with `start = "library"` in the configuration). It has
-five parts. `Tab` goes to the next one (`Shift-Tab` back), and so do `→`
-and `l`; `←` and `h` go back. In the Docs tab, `→` and `l` expand a family
-header first; `←` and `h` collapse an expanded family (or close its version
-row to the family header); on a family that's already closed, they go to the
-previous tab.
+from the command line, and always with `start = "library"` in the
+configuration).
 
-- **Your books**: the ones you've read, newest first, with how far you are
+The library has two columns. The left sidebar lists sections with their
+counts; the right shows the books for the selected section. `←`/`h` and
+`→`/`l` move focus between sidebar and list; `↑`/`↓` and `j`/`k` move
+within the focused column. `Tab` goes to the next section (`Shift-Tab`
+back); `Enter` in the sidebar moves focus to the list. On a narrow
+terminal (below 80 columns) the sidebar is hidden; press `h` or `←` to
+show it as an overlay.
+
+The sections under **Yours**:
+
+- **Books**: the ones you've read, newest first, with how far you are
   (`ch. 5 of 29`, and `✓` when you've reached the last chapter), and the
-  ones in your own list and in the cache.
+  ones in your own list and in the cache. When you're in the middle of one
+  or more, **Continue reading** appears above Books.
 - **Feeds**: the feeds in your list and the ones you opened, with how many
   items you haven't read (see [Feeds](#feeds)).
-- **On this computer**: the man pages, the tldr pages, and the info
-  manuals, each one book, with the page you were on (`at jq(1)`).
-- **Docs**: the API docs you downloaded, then all of DevDocs (see [API
-  docs](#api-docs)).
-- **Discover**: the list of free books. Type a title or an author after
-  `/` and press `Enter` when nothing in the list matches (or `S` when
-  something does) to also search [Project
-  Gutenberg](https://www.gutenberg.org) and [Standard
-  Ebooks](https://standardebooks.org); `Enter` on one of their books
-  downloads its EPUB into the cache and opens it.
+- **Reference**: the man pages, the tldr pages, and the info manuals (each
+  one a book, with the page you were on, `at jq(1)`), and the API docs you
+  downloaded from DevDocs (see [API docs](#api-docs)).
+- **Web**: Wikipedia articles, arXiv papers, GitHub pages you've opened.
 
-`j` and `k` move, `Enter` opens a book, and `o` opens it in the browser.
+Under **Discover**:
+
+- **Free books**: the list of free books. Type a title or author after `/`
+  and press `Enter` when nothing in the list matches (or `S` when something
+  does) to also search [Project Gutenberg](https://www.gutenberg.org) and
+  [Standard Ebooks](https://standardebooks.org); `Enter` on one of their
+  books downloads its EPUB into the cache and opens it.
+- **Ebook catalogs**: search results from Project Gutenberg and Standard Ebooks.
+- **API docs**: all of DevDocs (see [API docs](#api-docs)).
+
+`j` and `k` move, `Enter` opens a book, and `x` opens it in the browser.
+
+Before each item, a mark says whether you can read it offline: `●` yes
+(it's on your disk, or downloaded), `◐` partly (some pages are in the
+cache), `○` no. `o` shows only what you can read offline; `s` sorts by
+when you last read it, by title, or by how far you are.
 `/` filters by title, author, publisher, and topic as you type; `t` picks a
 topic, `F` a format, and `L` a language; `Esc` clears the filters. Type a
 URL or a path after `/` and press `Enter` to open any other book. `d`

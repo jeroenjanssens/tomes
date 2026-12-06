@@ -2008,9 +2008,13 @@ fn ebook_catalogs() {
     let mut lib = crate::libpage::Library::new(&crate::config::State::default(), "", true);
     lib.query = "frankenstein".into();
     lib.add_catalog("frankenstein", se);
-    assert!(lib.visible().iter().any(|i| lib.items()[*i].catalog));
+    // After adding catalog results, they should appear in the EbookCatalogs section
+    lib.section = crate::libpage::ModelSection::EbookCatalogs;
+    let items = lib.section_items_vec(lib.section);
+    assert!(lib.visible_in(&items).iter().any(|&i| items[i].catalog));
     lib.query = "other".into();
-    assert!(lib.visible().iter().all(|i| !lib.items()[*i].catalog));
+    let items = lib.section_items_vec(lib.section);
+    assert!(lib.visible_in(&items).iter().all(|&i| !items[i].catalog));
 }
 
 // ---------------------------------------------------------------- highlights
@@ -3297,7 +3301,7 @@ mod opening {
 mod sources {
     use crate::config::State;
     use crate::config::{enabled, Service, Sources};
-    use crate::libpage::{Library, Section};
+    use crate::libpage::{Library, ModelSection};
 
     fn all_on() -> Sources {
         Sources::default()
@@ -3389,9 +3393,12 @@ mod sources {
     #[test]
     fn library_without_devdocs_has_no_docs_tab() {
         let _env = apply(&exclude_these(&["devdocs"]));
-        assert!(!Section::Docs.is_visible(), "Docs tab should be hidden when devdocs is off");
-        assert!(!Section::visible().contains(&Section::Docs));
-        // Restore
+        // With devdocs off, ApiDocs section's service is not enabled
+        assert!(!ModelSection::ApiDocs.service_enabled(), "ApiDocs should be hidden when devdocs is off");
+        // The library sidebar should not list ApiDocs
+        let lib = Library::new(&State::default(), "", false);
+        let sections: Vec<ModelSection> = lib.sidebar_sections().into_iter().map(|(s, _)| s).collect();
+        assert!(!sections.contains(&ModelSection::ApiDocs), "ApiDocs should not appear in sidebar");
     }
 
     #[test]
@@ -3410,9 +3417,17 @@ mod sources {
 
     #[test]
     fn library_without_computer_sources_has_no_computer_tab() {
-        let _env = apply(&exclude_these(&["man", "info", "tldr"]));
-        assert!(!Section::Computer.is_visible(), "Computer tab hidden when man/info/tldr are all off");
-        assert!(!Section::visible().contains(&Section::Computer));
+        // Turn off all sources that contribute to the YourReference section
+        let _env = apply(&exclude_these(&["man", "info", "tldr", "devdocs"]));
+        // With all reference sources off, YourReference service is not enabled
+        assert!(
+            !ModelSection::YourReference.service_enabled(),
+            "YourReference should be hidden when man/info/tldr/devdocs are all off"
+        );
+        // The library sidebar should not list YourReference
+        let lib = Library::new(&State::default(), "", false);
+        let sections: Vec<ModelSection> = lib.sidebar_sections().into_iter().map(|(s, _)| s).collect();
+        assert!(!sections.contains(&ModelSection::YourReference), "YourReference should not appear in sidebar");
     }
 
     #[test]

@@ -56,11 +56,18 @@ The reader:
   resizes it elsewhere. With Shift held, a drag anywhere on the edge
   (including the thumb) resizes. Note: some terminals intercept Shift-drag
   for text selection; in those, tomes won't see it.
-- **Arrow keys between library tabs**: on the library page, `←`/`→` (and
-  `h`/`l`) move between tabs, as Tab/Shift-Tab do. In the Docs tab, `→`
-  still expands a family header and `←` still collapses an expanded family
-  or its version row; `←` on a family that is already closed goes to the
-  previous tab.
+- **Library two-column layout**: the library page now shows a sidebar on
+  the left (sections with counts) and a list on the right, replacing the
+  old five tabs. The sections are: Continue reading, Books, Feeds,
+  Reference, Web (group Yours); Free books, Ebook catalogs, API docs
+  (group Discover). `←`/`→` and `h`/`l` move focus between sidebar and
+  list; `↑`/`↓` and `j`/`k` move within the focused column; Tab/Shift-Tab
+  go to the next/previous section; Enter in the sidebar moves to the list.
+  `o` toggles an "offline only" filter (shows books with ● cached); `s`
+  cycles the sort order (recent/title/progress). The offline availability
+  of each book is shown as ●/◐/○ before the icon. Below 80 columns the
+  sidebar is hidden; `h`/`←` or mouse click on the sidebar area shows it
+  as an overlay.
 
 - **Outline as a tree**: the outline sidebar now shows the chapter and
   section hierarchy as a file-explorer-style tree with guide lines

@@ -597,7 +597,7 @@ impl App {
     }
 
     /// Open the library restored to a specific position (used by back/forward)
-    pub(crate) fn open_library_at(&mut self, section: crate::libpage::Section, selected: usize, query: String) {
+    pub(crate) fn open_library_at(&mut self, section: crate::libpage::ModelSection, selected: usize, query: String) {
         let key = self.book.source.key();
         if key != crate::source::NO_BOOK {
             self.save_state();

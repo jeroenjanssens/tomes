@@ -218,7 +218,7 @@ pub enum HistoryEntry {
     /// A specific position in a book
     Book { key: String, loc: Location },
     /// The library page at a given position
-    Library { section: crate::libpage::Section, selected: usize, query: String },
+    Library { section: crate::libpage::ModelSection, selected: usize, query: String },
 }
 
 #[derive(Clone, Debug, Default)]

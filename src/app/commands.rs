@@ -107,7 +107,7 @@ impl App {
             "doc" | "docs" => {
                 self.open_library();
                 if let Mode::Library(lib) = &mut self.mode {
-                    lib.section = crate::libpage::Section::Docs;
+                    lib.section = crate::libpage::ModelSection::ApiDocs;
                 }
             }
             "tldr" if !arg.is_empty() => {
