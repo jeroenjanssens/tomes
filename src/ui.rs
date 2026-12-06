@@ -718,6 +718,8 @@ impl App {
             fold: String,  // fold indicator (drawn with item style)
             text: String,  // label portion
             first: bool,
+            /// A closed group's count, drawn at the right edge
+            count: Option<String>,
         }
         let marks = self.outline.marks;
         let read_of = |it: &crate::app::SidebarItem| {
@@ -732,16 +734,13 @@ impl App {
             let d = it.depth as usize;
             // guide prefix width = 2*d, fold+space = 2 → prefix before label = 2*d + 2
             let prefix_w = 2 * d + 2;
-            let room = (w as usize).saturating_sub(prefix_w + if read_of(it) { 2 } else { 0 }).max(4);
-            // Build label (may include child/reply count for closed groups).
-            // For comment groups use reply_count (total descendants from the
-            // layout); for tree groups use children.len() (direct children).
-            let label = if it.is_group() && !it.open {
-                let n = if it.reply_count > 0 { it.reply_count } else { it.children.len() };
-                format!("{} {n}", it.label)
-            } else {
-                it.label.clone()
-            };
+            // A closed group's count goes at the right edge: for comments their
+            // replies (from the layout), for other groups their children
+            let count = (it.is_group() && !it.open)
+                .then(|| if it.reply_count > 0 { it.reply_count } else { it.children.len() }.to_string());
+            let count_w = count.as_ref().map_or(0, |c| c.width() + 1);
+            let room = (w as usize).saturating_sub(prefix_w + count_w + if read_of(it) { 2 } else { 0 }).max(4);
+            let label = it.label.clone();
             let (guide, fold) = make_guide(&self.outline.items, &is_last_sibling, i, true);
             if self.outline.wrap && label.width() > room {
                 let n = leading_number_width(&label);
@@ -755,6 +754,7 @@ impl App {
                             fold: fold.clone(),
                             text: format!("{number}{l}"),
                             first: true,
+                            count: count.clone(),
                         });
                     } else {
                         // Continuation: guide with blanks at item level, fold=space, number indent
@@ -766,11 +766,12 @@ impl App {
                             fold: " ".to_string(),
                             text: format!("{num_indent}{l}"),
                             first: false,
+                            count: None,
                         });
                     }
                 }
             } else {
-                lines.push(Row { item: i, guide, fold, text: truncate(&label, room), first: true });
+                lines.push(Row { item: i, guide, fold, text: truncate(&label, room), first: true, count });
             }
         }
         self.outline.set_rows(lines.iter().map(|r| r.item).collect());
@@ -843,6 +844,14 @@ impl App {
                 if total_w > text_w {
                     let pad = total_w - text_w;
                     put(buf, x0 + text_w as u16, y, pad as u16, &" ".repeat(pad), st);
+                }
+            }
+            // A closed group's count, right-aligned (as the library's)
+            if let Some(c) = &line.count {
+                let cw = c.width() as u16;
+                let cx = (x0 + w + 1).saturating_sub(cw + 1);
+                if cx > x0 + text_w as u16 {
+                    put(buf, cx, y, cw, c, st.patch(theme.dim()));
                 }
             }
         }
