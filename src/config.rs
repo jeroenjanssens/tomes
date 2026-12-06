@@ -444,11 +444,48 @@ pub struct OutlineConfig {
     pub show: Vec<String>,
     /// Show an icon before non-heading entries
     pub icons: bool,
+    /// The tree's guide lines: `"rounded"` (`╰─`), `"square"` (`└─`), or
+    /// `"none"` (only the indent)
+    pub guides: Guides,
 }
 
 impl Default for OutlineConfig {
     fn default() -> Self {
-        OutlineConfig { show: vec!["headings".into(), "comments".into(), "functions".into()], icons: true }
+        OutlineConfig {
+            show: vec!["headings".into(), "comments".into(), "functions".into()],
+            icons: true,
+            guides: Guides::Rounded,
+        }
+    }
+}
+
+/// How the outline draws its tree: `[outline] guides`
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Guides {
+    #[default]
+    Rounded,
+    Square,
+    None,
+}
+
+impl Guides {
+    pub fn name(self) -> &'static str {
+        match self {
+            Guides::Rounded => "rounded",
+            Guides::Square => "square",
+            Guides::None => "none",
+        }
+    }
+
+    /// The four pieces: a later sibling's branch, the last one's, a line
+    /// going on down, and nothing
+    pub fn pieces(self) -> (&'static str, &'static str, &'static str) {
+        match self {
+            Guides::Rounded => ("├─", "╰─", "│ "),
+            Guides::Square => ("├─", "└─", "│ "),
+            Guides::None => ("  ", "  ", "  "),
+        }
     }
 }
 

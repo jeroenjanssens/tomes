@@ -59,7 +59,9 @@ cache_size = "500 MB"         # maximum cache size; oldest files go first ("0": 
 # Which kinds of entries to show in the outline besides chapters and headings.
 # "headings" and "comments" are always there; add "figures", "tables", "code",
 # "callouts", "equations" to show those block entry types.
-show = ["headings", "comments"]
+show = ["headings", "comments", "functions"]
+icons = true
+guides = "rounded"            # the tree's lines: "rounded", "square", or "none"
 # Show kind icons (▣ ▦ ❮ ⓘ ∑ ✎) before block entries.
 icons = true
 

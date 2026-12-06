@@ -231,6 +231,14 @@ impl App {
                             }
                         }
                     }
+                    "guides" => {
+                        match serde_json::from_value::<crate::config::Guides>(serde_json::Value::String(
+                            v.trim().into(),
+                        )) {
+                            Ok(g) => self.config.outline.guides = g,
+                            Err(_) => self.toast("The outline's guides: rounded, square, or none"),
+                        }
+                    }
                     other => self.toast(format!("Unknown setting {other}")),
                 }
             }

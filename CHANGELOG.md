@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The outline's lines have rounded corners** (`╰─`). `[outline] guides =
+  "square"` gives the old ones (`└─`), and `"none"` only the indent;
+  `:set guides …` tries one while you read.
+- **A title that wraps in the outline keeps its lines**: its second line
+  carries the line down to its children (for an open group), and an
+  entry's icon keeps its column there, so the text lines up.
+
 Tabs:
 
 - **Explore tab** (`g 4`, `:explore`): a page of things to read that you

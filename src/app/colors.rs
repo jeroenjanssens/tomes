@@ -164,6 +164,11 @@ impl App {
             ("clipboard", S(clip(self.config.clipboard)), Some(S(clip(c.clipboard)))),
             ("keys_preset", S(self.config.keys_preset.clone()), Some(S(c.keys_preset.clone()))),
             (
+                "outline.guides",
+                S(self.config.outline.guides.name().into()),
+                Some(S(self.loaded.outline.guides.name().into())),
+            ),
+            (
                 "outline.show",
                 toml::Value::Array(self.config.outline.show.iter().map(|s| toml::Value::String(s.clone())).collect()),
                 Some(toml::Value::Array(

@@ -1058,7 +1058,10 @@ impl App {
             is_last: &HM<usize, bool>,
             i: usize,
             first_line: bool,
+            style: crate::config::Guides,
         ) -> (String, String) {
+            let (tee, corner, line) = style.pieces();
+            let blank = "  ";
             let d = items[i].depth as usize;
             let mut guide = String::new();
             for l in 0..d {
@@ -1066,27 +1069,34 @@ impl App {
                 let anc = ancestor_at_depth(items, i, target).unwrap_or(i);
                 let last = is_last.get(&anc).copied().unwrap_or(true);
                 if l + 1 < d {
-                    // Vertical connector for ancestor
-                    guide.push_str(if last { "  " } else { "│ " });
+                    // An ancestor with siblings after it: its line goes on
+                    guide.push_str(if last { blank } else { line });
+                } else if first_line {
+                    // The item's own branch
+                    guide.push_str(if last { corner } else { tee });
                 } else {
-                    // Item's own connector
-                    if first_line {
-                        guide.push_str(if last { "└─" } else { "├─" });
-                    } else {
-                        // Continuation: blank at the item's column
-                        guide.push_str(if last { "  " } else { "│ " });
-                    }
+                    // A second line: the line goes on to the next sibling
+                    guide.push_str(if last { blank } else { line });
                 }
             }
-            // Fold char: ▸ (closed group), ▾ (open group), or space (leaf)
-            let fold = if !items[i].is_group() {
-                " ".to_string()
-            } else if items[i].open {
-                "▾".to_string()
+            // Fold char: ▸ (closed group), ▾ (open group), or space (leaf).
+            // On a second line of an open group with children, the line
+            // down to its first child (which branches off below the ▾)
+            let it = &items[i];
+            let fold = if first_line {
+                if !it.is_group() {
+                    " "
+                } else if it.open {
+                    "▾"
+                } else {
+                    "▸"
+                }
+            } else if it.is_group() && it.open && !it.children.is_empty() && style != crate::config::Guides::None {
+                "│"
             } else {
-                "▸".to_string()
+                " "
             };
-            (guide, fold)
+            (guide, fold.to_string())
         }
 
         // Build the row list, respecting wrap
@@ -1133,7 +1143,8 @@ impl App {
             let room =
                 (w as usize).saturating_sub(prefix_w + count_w + icon_reserve + if read_of(it) { 2 } else { 0 }).max(4);
             let label = it.label.clone();
-            let (guide, fold) = make_guide(&self.outline.items, &is_last_sibling, i, true);
+            let guides = self.config.outline.guides;
+            let (guide, fold) = make_guide(&self.outline.items, &is_last_sibling, i, true, guides);
             if self.outline.wrap && label.width() > room {
                 let n = leading_number_width(&label);
                 let (number, title) = label.split_at(n.min(label.len()));
@@ -1150,12 +1161,13 @@ impl App {
                         });
                     } else {
                         // Continuation: guide with blanks at item level, fold=space, number indent
-                        let (cont_guide, _) = make_guide(&self.outline.items, &is_last_sibling, i, false);
+                        let (cont_guide, cont_fold) =
+                            make_guide(&self.outline.items, &is_last_sibling, i, false, guides);
                         let num_indent = " ".repeat(n);
                         lines.push(Row {
                             item: i,
                             guide: cont_guide,
-                            fold: " ".to_string(),
+                            fold: cont_fold,
                             text: format!("{num_indent}{l}"),
                             first: false,
                             count: None,
@@ -1224,7 +1236,8 @@ impl App {
             let label_x = x0 + guide_w;
             let label_max = (w + 1).saturating_sub(guide_w); // +1 matches old w+1
                                                              // Icon for block entry kinds (figure, table, code, callout, equation, comment)
-            let icon_w = if self.config.outline.icons && line.first {
+                                                             // (A second line keeps the icon's column, so its text lines up)
+            let icon_w = if self.config.outline.icons {
                 let icon_opt: Option<(Element, &str)> = match it.kind {
                     OutlineKind::Function => Some((Element::SidebarIconFunction, "ƒ")),
                     OutlineKind::Figure => Some((Element::SidebarIconFigure, "▣")),
@@ -1239,7 +1252,9 @@ impl App {
                     let p = theme.props(el);
                     let g = p.mark.as_deref().unwrap_or(dflt);
                     let gw = g.width() as u16;
-                    put(buf, label_x, y, gw, g, st.patch(theme.text_style(p)));
+                    if line.first {
+                        put(buf, label_x, y, gw, g, st.patch(theme.text_style(p)));
+                    }
                     gw
                 } else {
                     0
@@ -1250,6 +1265,10 @@ impl App {
             let label_x = label_x + icon_w;
             let label_max = label_max.saturating_sub(icon_w);
             put(buf, label_x, y, label_max, &fold_label, st);
+            // On a second line, the line down to the children is a guide
+            if !line.first && line.fold == "│" {
+                put(buf, label_x, y, 1, "│", guide_st);
+            }
             let text_w = guide_w as usize + icon_w as usize + fold_label_w;
             if read {
                 let p = theme.props(Element::SidebarChapterRead);

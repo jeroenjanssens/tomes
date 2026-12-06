@@ -5925,3 +5925,52 @@ mod library_download_keys {
         });
     }
 }
+
+/// The outline's guide lines as drawn, in each style: a wrapped title's
+/// second line carries its parent's line on, and an open group's second
+/// line carries the line down to its first child
+#[test]
+fn the_outline_draws_its_guides_also_on_a_second_line() {
+    let Some(_) = dsatcl() else { return };
+    let rows_for = |guides: crate::config::Guides| -> Vec<String> {
+        let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+        app.config.outline.show = vec!["headings".into(), "callouts".into()];
+        app.config.outline.guides = guides;
+        app.config.tabs = "never".into();
+        app.outline.wrap = true;
+        app.outline.show();
+        app.outline.width = 32;
+        app.build_sidebar();
+        let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(100, 60)).unwrap();
+        term.draw(|f| app.draw(f)).unwrap();
+        let buf = term.backend().buffer().clone();
+        (0..buf.area.height)
+            .map(|y| (0..30).map(|x| buf.cell((x, y)).map_or(" ", |c| c.symbol())).collect::<String>())
+            .map(|l| l.trim_end().to_string())
+            .collect()
+    };
+    let row_after = |rows: &[String], start: &str| -> (String, String) {
+        let i = rows.iter().position(|r| r.starts_with(start)).unwrap_or_else(|| panic!("no {start:?} in\n{rows:#?}"));
+        (rows[i].clone(), rows[i + 1].clone())
+    };
+
+    let rounded = rows_for(crate::config::Guides::Rounded);
+    // 2.2 is an open group (its callouts), not the last of 2's sections
+    let (first, second) = row_after(&rounded, "├─▾ 2.2 Installing the Docker");
+    assert!(first.ends_with("Docker"), "{first:?}");
+    assert_eq!(second, "│ │     Image");
+    // 2.3.2 isn't the last under 2.3: its line goes on beside the second line
+    let (_, second) = row_after(&rounded, "│ ├─  2.3.2 Executing a");
+    assert_eq!(second, "│ │         Command-line Tool");
+    // The last one has a rounded corner
+    assert!(rounded.iter().any(|r| r == "│ ╰─  2.3.8 Help!"), "{rounded:#?}");
+    assert!(!rounded.iter().any(|r| r.contains('└')));
+
+    let square = rows_for(crate::config::Guides::Square);
+    assert!(square.iter().any(|r| r == "│ └─  2.3.8 Help!"), "{square:#?}");
+    assert!(!square.iter().any(|r| r.contains('╰')));
+
+    let none = rows_for(crate::config::Guides::None);
+    assert!(none.iter().any(|r| r == "      2.3.8 Help!"), "{none:#?}");
+    assert!(!none.iter().take(58).any(|r| r.contains(['│', '├', '└', '╰'])), "{none:#?}");
+}

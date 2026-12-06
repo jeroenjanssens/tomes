@@ -194,6 +194,17 @@ Long titles are cut off with `…`; to see them in full, let them wrap
 (`sidebar_wrap = true`, or in `Space T`). The `✓` marks can go too
 (`sidebar_marks = false`).
 
+Lines show how the outline's entries hang together, with rounded corners
+(`╰─`). For square ones (`└─`), or none at all (only the indent), set
+`guides` in `[outline]`:
+
+```toml
+[outline]
+guides = "square"   # "rounded" (the default), "square", or "none"
+```
+
+`:set guides none` tries one while you read; `:settings` keeps it.
+
 ### Kinds and icons
 
 Besides chapters and headings, the outline can show block elements from the
