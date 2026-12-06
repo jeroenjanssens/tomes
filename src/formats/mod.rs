@@ -148,6 +148,15 @@ pub trait Format: Sync {
     fn highlighting(&self) -> Highlighting {
         Highlighting::Pandoc
     }
+
+    /// The relative path from `page` to the site root, when `page` is not at
+    /// the root (e.g. `"../"` for a page one directory deep). Return `None`
+    /// when already at the root or when this format doesn't have a known root.
+    /// Used by `Book::open` to re-root a source opened on a deep page so that
+    /// the whole site's outline is available.
+    fn site_root(&self, _doc: &Html, _page: &str) -> Option<String> {
+        None
+    }
 }
 
 /// Every format, most specific first

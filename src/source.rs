@@ -325,6 +325,12 @@ pub fn dir_root(dir: &Path) -> PathBuf {
 }
 
 impl DirSource {
+    /// A book rooted at `root`, opened at `start` (relative to root).
+    /// Used when a deep-link to a local file is re-rooted to the site root.
+    pub fn rooted(root: PathBuf, start: String) -> Self {
+        DirSource { root, start }
+    }
+
     pub fn new(path: &Path) -> anyhow::Result<Self> {
         let path = path.canonicalize()?;
         if path.is_file() {
@@ -399,6 +405,20 @@ impl UrlSource {
                 fetched_at(c).and_then(|t| t.elapsed().ok()).is_some_and(|age| age < Duration::from_secs(days * 86400))
             });
         UrlSource { base, start, cache, download, fresh, offline: false }
+    }
+
+    /// A book rooted at `base`, opened at `start` (relative to base).
+    /// Used when a deep-link URL is re-rooted to the site root; `base` and
+    /// `start` are already split and the cache key follows `base`.
+    pub fn rooted(base: &str, start: &str) -> Self {
+        let cache = online_cache_dir().map(|d| d.join(cache_name(base)));
+        let download = crate::downloads::download_dir_if_exists(base);
+        let days = cache_days();
+        let fresh = days > 0
+            && cache.as_ref().is_some_and(|c| {
+                fetched_at(c).and_then(|t| t.elapsed().ok()).is_some_and(|age| age < Duration::from_secs(days * 86400))
+            });
+        UrlSource { base: base.to_string(), start: start.to_string(), cache, download, fresh, offline: false }
     }
 
     /// A book from the cache only (nothing is downloaded), if it's there

@@ -43,7 +43,11 @@ impl Format for Pkgdown {
     }
 
     fn book_info(&self, doc: &Html, href: &str, source: &dyn Source) -> BookInfo {
-        pkgdown_book_info(doc, href, source)
+        // Find the site root: pkgdown.js is always there. Use its path to
+        // compute the root-relative href so book_info works from any page.
+        let prefix = pkgdown_js_prefix(doc);
+        let root_href = resolve_path(href, &format!("{prefix}index.html"));
+        pkgdown_book_info(doc, &root_href, source)
     }
 
     fn content<'a>(&self, doc: &'a Html) -> Option<NodeRef<'a, Node>> {
@@ -133,9 +137,33 @@ impl Format for Pkgdown {
     fn highlighting(&self) -> super::highlight::Highlighting {
         super::highlight::Highlighting::Pandoc
     }
+
+    fn site_root(&self, doc: &Html, _page: &str) -> Option<String> {
+        // pkgdown.js is always in the site root. Its path relative to the page
+        // gives us the directory offset; a non-empty prefix means we're not at
+        // the root.
+        let prefix = pkgdown_js_prefix(doc);
+        if prefix.is_empty() || prefix == "./" {
+            None
+        } else {
+            Some(prefix)
+        }
+    }
 }
 
 // ─── book_info ──────────────────────────────────────────────────────────────
+
+/// The directory prefix to the site root, taken from the pkgdown.js script
+/// src. E.g. for `reference/filter.html` with `src="../pkgdown.js"`, returns
+/// `"../"`. Returns `""` when the page is at the site root.
+fn pkgdown_js_prefix(doc: &Html) -> String {
+    doc.select(&sel("script[src]"))
+        .filter_map(|e| e.value().attr("src"))
+        .find(|s| s.ends_with("pkgdown.js"))
+        .and_then(|s| s.strip_suffix("pkgdown.js"))
+        .unwrap_or("")
+        .to_string()
+}
 
 /// Build the book outline from the site's start page and pkgdown.yml.
 fn pkgdown_book_info(doc: &Html, href: &str, source: &dyn Source) -> BookInfo {

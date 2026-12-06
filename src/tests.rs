@@ -691,6 +691,33 @@ fn pkgdown_news_versions() {
 }
 
 #[test]
+fn pkgdown_deep_link_gives_full_outline() {
+    // Opening a deep page (reference/add.html) should give the full outline,
+    // not just "Home" and that one page. The source gets re-rooted to the
+    // site root automatically.
+    let deep_path = root().join("tests/fixtures/pkgdown/site/reference/add.html");
+    let book = crate::book::Book::open(std::sync::Arc::new(
+        crate::source::DirSource::new(&deep_path).expect("open reference/add.html"),
+    ))
+    .expect("open book");
+    // After re-rooting, we get the full outline
+    let titles: Vec<&str> = book.info.chapters.iter().map(|c| c.title.as_str()).collect();
+    assert!(titles.contains(&"Reference"), "Reference part in outline: {titles:?}");
+    assert!(titles.contains(&"News"), "News in outline: {titles:?}");
+    // The book starts on the requested page
+    assert!(book.start().ends_with("add.html"), "starts on add.html: {}", book.start());
+    // The key equals the site root directory, not the reference/ subdirectory
+    let key = book.source.key();
+    assert!(!key.ends_with("reference"), "key is not the reference/ subdir: {key}");
+    let root_dir = root().join("tests/fixtures/pkgdown/site");
+    assert_eq!(
+        std::path::PathBuf::from(&key).canonicalize().unwrap(),
+        root_dir.canonicalize().unwrap(),
+        "key is the site root"
+    );
+}
+
+#[test]
 fn pkgdown_formats_are_not_confused() {
     // Run every format's detect() against each other's start pages
     let fixtures = [

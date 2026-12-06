@@ -774,8 +774,12 @@ impl<'f> Conv<'f> {
                         return;
                     }
                     "img" => {
+                        // `alt=""` marks a decorative image; skip it silently.
+                        // A meaningful alt text is shown as `[text]`.
                         let alt = el.attr("alt").unwrap_or("image");
-                        out.push(Run { text: format!("[{alt}]"), style: Style { dim: true, ..style }, link });
+                        if !alt.is_empty() {
+                            out.push(Run { text: format!("[{alt}]"), style: Style { dim: true, ..style }, link });
+                        }
                         return;
                     }
                     "q" => {
@@ -1010,9 +1014,14 @@ pub fn split_lines(runs: Vec<Run>) -> Vec<Vec<Run>> {
 
 /// HTML whitespace rules for flowing text: runs of whitespace become one
 /// space, no space at the start or end. `<br>` (U+2028) becomes `\n`.
+/// A space that would immediately follow `(`, `[`, or `{`, or precede `)`,
+/// `]`, or `}`, is dropped: HTML source lines often break after `(`, which
+/// would otherwise produce `(for` → `( for`.
 pub fn normalize(runs: Vec<Run>) -> Vec<Run> {
     let mut out: Vec<Run> = Vec::new();
     let mut prev_space = true;
+    // The last non-space character seen across all runs (for the bracket rule)
+    let mut prev_char: char = ' ';
     for r in runs {
         let mut text = String::with_capacity(r.text.len());
         for ch in r.text.chars() {
@@ -1030,12 +1039,27 @@ pub fn normalize(runs: Vec<Run>) -> Vec<Run> {
                 text.push('\n');
                 prev_space = true;
             } else if ch.is_whitespace() && ch != '\u{a0}' {
-                if !prev_space {
+                // Don't add a space right after an opening bracket — HTML
+                // source lines break there, producing `( word` from `(\nword`.
+                if !prev_space && !matches!(prev_char, '(' | '[' | '{') {
                     text.push(' ');
                     prev_space = true;
                 }
             } else {
+                // Drop a pending space right before a closing bracket.
+                if matches!(ch, ')' | ']' | '}') {
+                    if text.ends_with(' ') {
+                        text.pop();
+                    } else if text.is_empty() {
+                        if let Some(last) = out.last_mut() {
+                            if last.text.ends_with(' ') {
+                                last.text.pop();
+                            }
+                        }
+                    }
+                }
                 text.push(ch);
+                prev_char = ch;
                 prev_space = false;
             }
         }

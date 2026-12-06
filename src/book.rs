@@ -77,6 +77,59 @@ impl Book {
         } else {
             formats::detect(&doc)
         };
+        // A site format may know the site root; if the source was opened on a
+        // deep page (e.g. `https://pkg.r-lib.org/reference/fun.html`), re-open
+        // from the root so the whole outline is available.
+        if hops < 5 && !source.is_epub() {
+            if let Some(rel) = format.site_root(&doc, &start) {
+                let new_source: Option<Arc<dyn Source>> = if let Some(web_url) = source.web_url(&start) {
+                    // Web: resolve the relative offset to get the new base URL
+                    let new_base = url_join(&web_url, &rel);
+                    let new_base = if new_base.ends_with('/') { new_base.clone() } else { new_base + "/" };
+                    if new_base != source.key() {
+                        // Start page relative to new root (strip new_base from full URL)
+                        let new_start = web_url.strip_prefix(&new_base).unwrap_or(&start).to_string();
+                        Some(Arc::new(crate::source::UrlSource::rooted(&new_base, &new_start)))
+                    } else {
+                        None
+                    }
+                } else if let Some(page_path) = source.local_path(&start) {
+                    // Local dir: resolve the filesystem path
+                    let page_dir = page_path.parent().unwrap_or(&page_path);
+                    let new_root = {
+                        let mut p = page_dir.to_path_buf();
+                        for seg in rel.split('/') {
+                            match seg {
+                                "" | "." => {}
+                                ".." => {
+                                    p.pop();
+                                }
+                                s => p.push(s),
+                            }
+                        }
+                        p
+                    };
+                    let old_root = std::path::PathBuf::from(source.key());
+                    let new_root_canon = new_root.canonicalize().unwrap_or(new_root);
+                    let old_root_canon = old_root.canonicalize().unwrap_or(old_root);
+                    if new_root_canon != old_root_canon {
+                        let new_start = page_path
+                            .strip_prefix(&new_root_canon)
+                            .ok()
+                            .map(|p| p.to_string_lossy().to_string())
+                            .unwrap_or(start.clone());
+                        Some(Arc::new(crate::source::DirSource::rooted(new_root_canon, new_start)))
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                };
+                if let Some(ns) = new_source {
+                    return Self::open_following(ns, hops + 1);
+                }
+            }
+        }
         let mut info = format.book_info(&doc, &start, source.as_ref());
         // Detect a feed linked from this page (only for web pages, not EPUBs)
         if !source.is_epub() && info.site_feed.is_none() {
