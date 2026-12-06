@@ -11,6 +11,7 @@ configuration, if anything. How the text looks (`[style]`) is on
 
 ```toml
 start = "last"              # without a book: "last", "library", or "welcome"
+tabs = "auto"               # tab bar: "auto" (≥ 24 lines), "always", or "never"
 colors = "book"             # "terminal": yours; "scheme": a color scheme
 dark_scheme = "nord"        # the schemes for dark and light (tomes schemes)
 light_scheme = "github-light"

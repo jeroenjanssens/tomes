@@ -8,6 +8,7 @@
 
 # ── Reading ─────────────────────────────────────────────────────────────
 start = "last"                # `tomes` without a book: "last" (the book you read last), "library", or "welcome"
+tabs = "auto"                 # tab bar: "auto" (shown when the terminal has ≥ 24 lines), "always", or "never"
 width = 82                    # maximum width of the text
 sidebar = true                # show the outline when there's room (saved when you toggle it)
 sidebar_width = 34            # also changes when you drag its edge
@@ -269,6 +270,12 @@ color = "black"
 background = "yellow"
 color = "black"
 bold = true
+[style.tabs]                   # the tab bar at the top
+color = "text"
+background = "mix:14"
+[style.tabs.current]           # the active tab
+bold = true
+background = "mix:22"
 [style.status]
 background = "mix:14"
 [style.status.target]         # ▶ tmux

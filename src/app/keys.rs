@@ -815,6 +815,11 @@ impl App {
                 self.compute_geo(self.geo.frame);
                 self.toast(format!("Width {}", self.config.width));
             }
+            Action::GotoTab1 => self.goto_tab(0),
+            Action::GotoTab2 => self.goto_tab(1),
+            Action::GotoTab3 => self.goto_tab(2),
+            Action::GotoTab4 => self.goto_tab(3),
+            Action::GotoTab5 => self.goto_tab(4),
         }
     }
 

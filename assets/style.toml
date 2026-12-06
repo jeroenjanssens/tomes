@@ -419,6 +419,14 @@ color = "yellow"
 
 [style.library.offline_no]
 
+[style.tabs]
+color = "text"
+background = "mix:14"
+
+[style.tabs.current]
+bold = true
+background = "mix:22"
+
 [style.which_key]
 border = "rounded"
 border_color = "blue"

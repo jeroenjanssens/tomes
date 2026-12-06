@@ -136,6 +136,11 @@ actions! {
     CommentNext => "comment-next", "Next comment at the same level";
     CommentPrev => "comment-prev", "Previous comment at the same level";
     CommentRoot => "comment-root", "Go to the start of this thread";
+    GotoTab1 => "goto-tab-1", "Go to the Start tab";
+    GotoTab2 => "goto-tab-2", "Go to the Library tab";
+    GotoTab3 => "goto-tab-3", "Go to the Reading tab";
+    GotoTab4 => "goto-tab-4", "Go to the Explore tab";
+    GotoTab5 => "goto-tab-5", "Go to the Help tab";
 }
 
 pub fn key_token(k: &KeyEvent) -> String {
@@ -335,7 +340,20 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::NarrowerText,
             ],
         ),
-        ("Other", &[Action::Command, Action::Help, Action::Quit, Action::OpenWelcome]),
+        (
+            "Other",
+            &[
+                Action::Command,
+                Action::Help,
+                Action::Quit,
+                Action::OpenWelcome,
+                Action::GotoTab1,
+                Action::GotoTab2,
+                Action::GotoTab3,
+                Action::GotoTab4,
+                Action::GotoTab5,
+            ],
+        ),
     ]
 }
 
@@ -467,6 +485,16 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> s", Action::ChooseTarget),
     ("g x", Action::OpenWeb),
     ("g w", Action::OpenWelcome),
+    ("g 1", Action::GotoTab1),
+    ("g 2", Action::GotoTab2),
+    ("g 3", Action::GotoTab3),
+    ("g 4", Action::GotoTab4),
+    ("g 5", Action::GotoTab5),
+    ("alt-1", Action::GotoTab1),
+    ("alt-2", Action::GotoTab2),
+    ("alt-3", Action::GotoTab3),
+    ("alt-4", Action::GotoTab4),
+    ("alt-5", Action::GotoTab5),
     ("<leader> +", Action::WiderText),
     ("<leader> =", Action::WiderText),
     ("<leader> -", Action::NarrowerText),

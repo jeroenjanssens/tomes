@@ -32,6 +32,26 @@ extensions:
 
 tomes uses Vim's keys, and counts work too (`5j`, `50%`).
 
+## The tab bar
+
+A one-line bar at the top shows five tabs:
+
+| Tab | What |
+|---|---|
+| `⌂ Start` | The welcome page |
+| `▤ Library` | Your books, feeds, and reference docs |
+| `● <title>` | The book you are reading |
+| `✦ Explore` | Free books and ebook catalogs |
+| `? Help` | Key bindings and commands |
+
+Click a tab to switch, or press `g 1`–`g 5` or `Alt-1`–`Alt-5`.
+Each tab remembers where you were: Library remembers its section and selection;
+the reading tab remembers your page and position; Start remembers your scroll
+position on the welcome page.
+
+The bar shows when the terminal has at least 24 lines (`tabs = "auto"`,
+the default). Set `tabs = "always"` or `tabs = "never"` to override.
+
 ## Scrolling
 
 | Key | What |

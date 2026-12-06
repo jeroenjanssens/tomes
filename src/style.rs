@@ -213,6 +213,9 @@ elements! {
     WhichKey => "which_key", None, Around, "The which-key panel (prefix key hints)";
     WhichKeyKey => "which_key.key", Some(E::WhichKey), Around, "A key in the which-key panel";
     WhichKeyGroup => "which_key.group", Some(E::WhichKey), Around, "A group key (itself a prefix) in the which-key panel";
+
+    Tabs => "tabs", None, Around, "The tab bar at the top";
+    TabsCurrent => "tabs.current", Some(E::Tabs), Around, "The active tab in the tab bar";
 }
 
 impl Element {

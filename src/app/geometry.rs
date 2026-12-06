@@ -1,13 +1,37 @@
 use super::*;
 
 impl App {
+    // ---------------------------------------------------------------- tab bar
+
+    /// Whether the tab bar should be shown for the given frame height.
+    /// Used by `compute_geo` (before `self.geo` is updated) and by callers
+    /// that already have the current frame (which is `self.geo.frame` at draw time).
+    pub fn tab_bar_visible_for(&self, frame: Rect) -> bool {
+        match self.config.tabs.as_str() {
+            "always" => true,
+            "never" => false,
+            _ => frame.height >= 24, // "auto"
+        }
+    }
+
+    /// Whether the tab bar is visible right now (uses the current geometry).
+    /// Zen mode (T.2) will use this to hide the bar.
+    #[allow(dead_code)]
+    pub fn tab_bar_visible(&self) -> bool {
+        self.geo.tab_bar.is_some()
+    }
+
     // ---------------------------------------------------------------- geometry
 
     pub fn compute_geo(&mut self, frame: Rect) {
+        let tab_h = if self.tab_bar_visible_for(frame) { 1u16 } else { 0 };
         let mut g = Geo { frame, ..Default::default() };
+        if tab_h > 0 {
+            g.tab_bar = Some(Rect { x: frame.x, y: frame.y, width: frame.width, height: 1 });
+        }
         let status = Rect { x: frame.x, y: frame.y + frame.height.saturating_sub(1), width: frame.width, height: 1 };
         g.status = status;
-        let mut body = Rect { height: frame.height.saturating_sub(1), ..frame };
+        let mut body = Rect { y: frame.y + tab_h, height: frame.height.saturating_sub(1 + tab_h), ..frame };
         // Sidebar: beside the text if there's room, otherwise on top of it
         if self.outline.is_visible() {
             let w = self.outline.width.min(frame.width.saturating_sub(20)).max(16);

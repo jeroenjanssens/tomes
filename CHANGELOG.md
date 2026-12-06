@@ -64,6 +64,16 @@ Downloading books:
 
 The reader:
 
+- **Tab bar**: a one-line bar at the top shows five tabs — `⌂ Start`,
+  `▤ Library`, `● <book title>`, `✦ Explore`, `? Help`. The active tab
+  is highlighted. Click a tab to switch, or press `g 1`–`g 5` or `Alt-1`–`Alt-5`.
+  Each tab remembers where you were: Library remembers its section and
+  selection; the reading tab remembers your page and position; the Start tab
+  remembers your scroll position on the welcome page. `tabs = "auto"` (default)
+  shows the bar when the terminal has at least 24 lines; `"always"` and
+  `"never"` override this. The `[style.tabs]` and `[style.tabs.current]` keys
+  control the appearance.
+
 - **Welcome page**: the first time you start tomes (and any time with
   `start = "welcome"` in your config), a welcome page opens with the keys
   to know, links to try, and the path to your config file. `:welcome` or

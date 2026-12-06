@@ -7,6 +7,19 @@ impl App {
         let (x, y) = (m.column, m.row);
         let inside =
             |r: Option<Rect>| r.is_some_and(|r| x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height);
+        // Tab bar clicks (before popups, so you can always navigate tabs)
+        if let MouseEventKind::Down(MouseButton::Left) = m.kind {
+            if let Some(tab_r) = self.geo.tab_bar {
+                if y == tab_r.y {
+                    for &(x0, x1, tab) in &self.geo.tab_hits.clone() {
+                        if x >= x0 && x < x1 {
+                            self.goto_tab(tab);
+                            return;
+                        }
+                    }
+                }
+            }
+        }
         // Popups and pickers first
         if matches!(self.mode, Mode::Library(_)) {
             if let Mode::Library(mut lib) = std::mem::replace(&mut self.mode, Mode::Normal) {

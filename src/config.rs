@@ -292,6 +292,9 @@ pub struct Config {
     pub which_key_delay: u32,
     /// Global feed filters: items matching any pattern are hidden everywhere
     pub feeds: FeedsConfig,
+    /// The tab bar: `"auto"` (shown when the terminal has at least 24 lines),
+    /// `"always"`, or `"never"`
+    pub tabs: String,
 }
 
 /// `[feeds]` in `config.toml`
@@ -342,6 +345,7 @@ impl Default for Config {
             which_key: true,
             which_key_delay: 300,
             feeds: FeedsConfig::default(),
+            tabs: "auto".into(),
         }
     }
 }

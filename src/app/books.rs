@@ -664,6 +664,11 @@ impl App {
                     selected: 1,
                 });
             }
+            Outcome::GotoTab(n) => {
+                // Put the library back so goto_tab can save it
+                self.mode = Mode::Library(lib);
+                self.goto_tab(n);
+            }
         }
     }
 

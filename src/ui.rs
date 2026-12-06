@@ -325,6 +325,12 @@ impl App {
         }
         let buf = f.buffer_mut();
         fill(buf, area, self.theme.base());
+        // The area available below the tab bar
+        let body_area = if let Some(tb) = self.geo.tab_bar {
+            Rect { y: tb.y + 1, height: area.height.saturating_sub(1), ..area }
+        } else {
+            area
+        };
         if let Mode::Library(lib) = &mut self.mode {
             let toast = match &self.toast {
                 Some((t, at)) if at.elapsed() < Duration::from_millis(3500) => Some(t.as_str()),
@@ -337,8 +343,11 @@ impl App {
                 cover_width: self.config.cover_width,
                 tx: self.tx.clone(),
             };
-            lib.draw(buf, area, &self.theme, toast, Some(grid));
+            lib.draw(buf, body_area, &self.theme, toast, Some(grid));
             let moved = std::mem::take(&mut lib.moved);
+            if self.geo.tab_bar.is_some() {
+                self.draw_tab_bar(buf);
+            }
             self.draw_opening(buf, area);
             if moved {
                 let pixels = self.images.picker.as_ref().is_some_and(|p| {
@@ -367,6 +376,9 @@ impl App {
             self.draw_terminal(buf, t);
         }
         self.draw_status(buf);
+        if self.geo.tab_bar.is_some() {
+            self.draw_tab_bar(buf);
+        }
         self.draw_which_key(buf);
         // Overlays
         match &self.mode {
@@ -1012,6 +1024,49 @@ impl App {
             &right,
             st.patch(self.theme.dim()).bg(self.theme.tint(0.14)),
         );
+    }
+
+    fn draw_tab_bar(&mut self, buf: &mut Buffer) {
+        let Some(r) = self.geo.tab_bar else { return };
+        let active = crate::app::tabs::active_tab(self);
+        let base_st = self.theme.el(crate::style::Element::Tabs);
+        let active_st = self.theme.el(crate::style::Element::TabsCurrent);
+
+        // Fill the whole bar with the base style
+        fill(buf, r, base_st);
+
+        // Build the tab labels: (icon, label)
+        let book_title = {
+            let t = &self.book.info.title;
+            if t.is_empty() {
+                "Reading".to_string()
+            } else {
+                truncate(t, 24)
+            }
+        };
+        let tabs: [(usize, &str, String); 5] = [
+            (0, "⌂", "Start".to_string()),
+            (1, "▤", "Library".to_string()),
+            (2, "●", book_title.clone()),
+            (3, "✦", "Explore".to_string()),
+            (4, "?", "Help".to_string()),
+        ];
+
+        let mut x = r.x + 1;
+        let mut hits = Vec::new();
+        for (i, icon, label) in &tabs {
+            let st = if *i == active { active_st } else { base_st };
+            let tab_text = format!(" {icon} {label} ");
+            let w = tab_text.width() as u16;
+            if x + w > r.x + r.width {
+                break;
+            }
+            let x0 = x;
+            let (nx, _) = buf.set_stringn(x, r.y, &tab_text, w as usize, st);
+            x = nx + 1; // +1 for a small gap between tabs
+            hits.push((x0, x0 + w, *i));
+        }
+        self.geo.tab_hits = hits;
     }
 
     /// Whether the which-key panel should be shown right now

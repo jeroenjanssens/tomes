@@ -234,6 +234,10 @@ pub struct Geo {
     pub term: Option<Rect>,
     pub status: Rect,
     pub scrollbar: Option<Rect>,
+    /// The tab bar at the top (None when hidden)
+    pub tab_bar: Option<Rect>,
+    /// Hit areas for each of the 5 tab labels: (x0, x1, tab_index)
+    pub tab_hits: Vec<(u16, u16, usize)>,
 }
 
 /// A link on screen (for the mouse, hints, and OSC 8)
@@ -413,6 +417,13 @@ pub struct App {
     pub(crate) asked_feeds: bool,
     /// Handles for in-flight downloads (key → handle); dropping cancels
     pub(crate) download_handles: HashMap<String, crate::tasks::TaskHandle>,
+    /// Library state saved when switching away from the Library tab
+    pub(crate) saved_library: Option<Box<crate::libpage::Library>>,
+    /// Welcome-page location saved when switching away from the Start tab
+    pub(crate) tab_welcome_loc: Option<crate::config::Location>,
+    /// Book key + location saved when on the Start tab (to return to Reading)
+    pub(crate) tab_reading_key: Option<String>,
+    pub(crate) tab_reading_loc: Option<crate::config::Location>,
 }
 
 /// What the command line asked for, done once the book is open
@@ -571,6 +582,10 @@ impl App {
             asked_docs: false,
             asked_feeds: false,
             download_handles: HashMap::new(),
+            saved_library: None,
+            tab_welcome_loc: None,
+            tab_reading_key: None,
+            tab_reading_loc: None,
         };
         let chapter = app.book.label(&app.page.href);
         let p = app.page.clone();
@@ -608,6 +623,7 @@ mod popups;
 mod search;
 pub mod search_picker;
 mod sidebar;
+pub(crate) mod tabs;
 
 pub fn picker_rect(geo: &Geo, p: &Picker) -> Rect {
     let f = geo.frame;

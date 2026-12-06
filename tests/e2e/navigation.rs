@@ -23,24 +23,25 @@ fn back_and_forward() {
 
     // The library, and book B from it (a path after / opens it)
     r.press(" o");
-    r.expect("Library", ACTION);
+    // "Yours" is a section header visible only when the library mode is open
+    r.expect("Yours", ACTION);
     r.press(&format!("/{book_b}\r"));
     // (its first page; the library lists it as "… (2e)")
     r.expect("Command Line, 2e", OPEN);
 
     // Back: the library; back again: book A
     r.press(BACKSPACE);
-    r.expect("Library", ACTION);
+    r.expect("Yours", ACTION);
     r.press(BACKSPACE);
     r.expect("This is a fixture with a footnote", ACTION);
-    r.wait_gone("Library", ACTION);
+    r.wait_gone("Yours", ACTION);
 
     // Forward: the library; forward again: book B
     r.press_raw(b"\x1b[1;3C");
-    r.expect("Library", ACTION);
+    r.expect("Yours", ACTION);
     r.press_raw(b"\x1b[1;3C");
     r.expect("Command Line, 2e", OPEN);
-    r.wait_gone("Library", ACTION);
+    r.wait_gone("Yours", ACTION);
 
     r.press("q");
     assert_eq!(r.exit_code(ACTION * 2), Some(0), "quit failed\n{}", r.screen());
@@ -54,9 +55,9 @@ fn backspace_closes_the_library_over_a_book() {
     let mut r = Reader::start(&home.path, &[&book]);
     r.expect("This is a fixture with a footnote", OPEN);
     r.press(" o");
-    r.expect("Library", ACTION);
+    r.expect("Yours", ACTION);
     r.press(BACKSPACE);
-    r.wait_gone("Library", ACTION);
+    r.wait_gone("Yours", ACTION);
     r.expect("This is a fixture with a footnote", ACTION);
     r.press("q");
     assert_eq!(r.exit_code(ACTION * 2), Some(0), "quit failed\n{}", r.screen());

@@ -231,6 +231,8 @@ pub enum Outcome {
     },
     Close,
     Quit,
+    /// Go to tab N (0=Start, 1=Library, 2=Reading, 3=Explore, 4=Help)
+    GotoTab(usize),
 }
 
 // ── helpers (private to mod.rs) ───────────────────────────────────────────────
@@ -1191,6 +1193,12 @@ impl Library {
             return Outcome::Stay;
         }
         let g = std::mem::take(&mut self.pending_g);
+        // g 1..5: go to a tab
+        if g {
+            if let KeyCode::Char(c @ '1'..='5') = k.code {
+                return Outcome::GotoTab((c as usize) - ('1' as usize));
+            }
+        }
         // `Space o` is how the page was opened: pressed again, it does nothing
         let space = std::mem::take(&mut self.pending_space);
         if k.code == KeyCode::Char(' ') {
