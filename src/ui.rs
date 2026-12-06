@@ -1035,19 +1035,17 @@ impl App {
         // Fill the whole bar with the base style
         fill(buf, r, base_st);
 
-        // Build the tab labels: (icon, label)
-        let book_title = {
-            let t = &self.book.info.title;
-            if t.is_empty() {
-                "Reading".to_string()
-            } else {
-                truncate(t, 24)
-            }
-        };
+        // The Reading tab always shows the last real book title, never the welcome page.
+        // When no real book has been opened yet, show "Reading" dimmed.
+        let reading_title = self.tab_reading_title.clone();
+        let reading_has_title = !reading_title.is_empty();
+        let book_label = if reading_has_title { truncate(&reading_title, 24) } else { "Reading".to_string() };
+
+        // Tab definitions: (index, icon, label)
         let tabs: [(usize, &str, String); 5] = [
             (0, "⌂", "Start".to_string()),
             (1, "▤", "Library".to_string()),
-            (2, "●", book_title.clone()),
+            (2, "●", book_label),
             (3, "✦", "Explore".to_string()),
             (4, "?", "Help".to_string()),
         ];
@@ -1055,7 +1053,14 @@ impl App {
         let mut x = r.x + 1;
         let mut hits = Vec::new();
         for (i, icon, label) in &tabs {
-            let st = if *i == active { active_st } else { base_st };
+            // The Reading tab is dimmed when no real book has been opened
+            let st = if *i == active {
+                active_st
+            } else if *i == 2 && !reading_has_title {
+                base_st.patch(self.theme.dim())
+            } else {
+                base_st
+            };
             let tab_text = format!(" {icon} {label} ");
             let w = tab_text.width() as u16;
             if x + w > r.x + r.width {

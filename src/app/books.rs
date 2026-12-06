@@ -270,6 +270,10 @@ impl App {
             st.title = Some(book.info.title.clone());
             // A page of a collection (`tldr:tar`): the collection
             st.location = Some(if book.source.wanted().is_some() { key.clone() } else { location.to_string() });
+            // Track the title for the tab bar's Reading tab
+            self.tab_reading_title = book.info.title.clone();
+            // A real book opening (e.g. via Backspace) replaces any parked book
+            self.parked = None;
         }
         self.images.reset(book.source.clone(), gen);
         self.theme.set_palettes(&book.info.palettes);
@@ -398,7 +402,10 @@ impl App {
         if key != crate::source::NO_BOOK {
             self.save_state();
         }
-        let lib = crate::libpage::Library::new(&self.state, &key, key == crate::source::NO_BOOK);
+        // `no_book` = there is genuinely nothing to return to (the placeholder
+        // after parking doesn't count — the parked book is still there)
+        let no_book = key == crate::source::NO_BOOK && self.parked.is_none();
+        let lib = crate::libpage::Library::new(&self.state, &key, no_book);
         self.mode = Mode::Library(Box::new(lib));
         self.needs_clear = true;
         // The Docs tab shows the list of DevDocs in the cache; a newer one
@@ -678,7 +685,8 @@ impl App {
         if key != crate::source::NO_BOOK {
             self.save_state();
         }
-        let mut lib = crate::libpage::Library::new(&self.state, &key, key == crate::source::NO_BOOK);
+        let no_book = key == crate::source::NO_BOOK && self.parked.is_none();
+        let mut lib = crate::libpage::Library::new(&self.state, &key, no_book);
         lib.section = section;
         lib.query = query;
         lib.set_selected(selected);

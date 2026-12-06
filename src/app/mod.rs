@@ -421,9 +421,33 @@ pub struct App {
     pub(crate) saved_library: Option<Box<crate::libpage::Library>>,
     /// Welcome-page location saved when switching away from the Start tab
     pub(crate) tab_welcome_loc: Option<crate::config::Location>,
-    /// Book key + location saved when on the Start tab (to return to Reading)
-    pub(crate) tab_reading_key: Option<String>,
-    pub(crate) tab_reading_loc: Option<crate::config::Location>,
+    /// The whole book state parked when the user switches to Start or Library
+    pub(crate) parked: Option<Box<Parked>>,
+    /// Title of the last real book opened (shown in the third tab label)
+    pub(crate) tab_reading_title: String,
+}
+
+/// The full reading state saved when switching to the Start tab, so returning
+/// costs nothing: no reload, no I/O.
+pub(crate) struct Parked {
+    pub book: Book,
+    pub page: Arc<Page>,
+    pub layout: Layout,
+    pub layout_dirty: bool,
+    pub folded: HashMap<String, HashSet<u32>>,
+    pub folded_comments: HashMap<String, HashSet<String>>,
+    pub toggled: HashMap<String, HashSet<u32>>,
+    pub hscroll: HashMap<u32, usize>,
+    pub top: usize,
+    pub cursor: usize,
+    pub width: usize,
+    pub index: Index,
+    pub outline: Outline,
+    pub search: Option<SearchState>,
+    pub page_words: HashMap<String, usize>,
+    pub total_pages_loaded: usize,
+    pub image_spots: Vec<(String, i16)>,
+    pub book_gen: u64,
 }
 
 /// What the command line asked for, done once the book is open
@@ -584,8 +608,8 @@ impl App {
             download_handles: HashMap::new(),
             saved_library: None,
             tab_welcome_loc: None,
-            tab_reading_key: None,
-            tab_reading_loc: None,
+            parked: None,
+            tab_reading_title: String::new(),
         };
         let chapter = app.book.label(&app.page.href);
         let p = app.page.clone();

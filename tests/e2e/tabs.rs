@@ -75,6 +75,73 @@ fn g1_goes_to_start() {
     r.quit();
 }
 
+/// The third tab always shows the last real book title, never the welcome page title.
+#[test]
+fn tab_bar_reading_title_on_start_tab() {
+    let home = TestHome::new("tabs-title");
+    let book = fixture("tests/fixtures/mdbook/book");
+    let mut r = Reader::start(&home.path, &[&book]);
+    r.expect("This is a fixture with a footnote", OPEN);
+
+    // The Reading tab should show the book's real title
+    let s = r.screen();
+    assert!(s.contains("Fixture Book"), "book title not in tab bar on reading tab\n{s}");
+
+    // Switch to Start; the third tab should still show the book title, not "tomes"
+    r.press("g1");
+    r.expect("Keys to know", OPEN);
+    let s = r.screen();
+    assert!(s.contains("Fixture Book"), "book title disappeared from tab bar on start tab\n{s}");
+    assert!(!s.starts_with(" ⌂ Start   ▤ Library   ● tomes"), "tab bar shows welcome title\n{s}");
+
+    r.quit();
+}
+
+/// `g 1` then `g 3`: the book is restored from memory — no reload, same position.
+#[test]
+fn g1_g3_parks_and_restores_book() {
+    let home = TestHome::new("tabs-park");
+    let book = fixture("tests/fixtures/mdbook/book");
+    let mut r = Reader::start(&home.path, &[&book]);
+    r.expect("This is a fixture with a footnote", OPEN);
+
+    // Navigate to chapter 2
+    r.press(":2\r");
+    r.expect("Code", ACTION);
+
+    // g 1 → Start tab
+    r.press("g1");
+    r.expect("Keys to know", OPEN);
+
+    // g 3 → back to the reading tab: book should be right there, no Loading popup
+    r.press("g3");
+    r.expect("Code", ACTION);
+    // No Loading popup should appear (book is in memory)
+    let s = r.screen();
+    assert!(!s.contains("Loading"), "unexpected Loading popup after g3\n{s}");
+
+    r.quit();
+}
+
+/// Backspace on the Start tab goes back to the book (history navigation still works).
+#[test]
+fn backspace_from_start_tab() {
+    let home = TestHome::new("tabs-back");
+    let book = fixture("tests/fixtures/mdbook/book");
+    let mut r = Reader::start(&home.path, &[&book]);
+    r.expect("This is a fixture with a footnote", OPEN);
+
+    // g 1 → Start tab
+    r.press("g1");
+    r.expect("Keys to know", OPEN);
+
+    // Backspace → back to the book
+    r.press(BACKSPACE);
+    r.expect("This is a fixture with a footnote", ACTION);
+
+    r.quit();
+}
+
 /// `g 4` opens Explore (the library at the Discover/Free books section).
 #[test]
 fn g4_opens_explore() {
