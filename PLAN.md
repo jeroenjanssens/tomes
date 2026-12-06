@@ -1,247 +1,380 @@
-# Plan: the library, downloads, and a welcome page
+# Plan: Zen mode, the cursor, tabs, sticky headings, a richer outline, package docs
 
-Status: **agreed** (2026-12-06); nothing is built yet. The previous plan
-(the shape of the code) is in
-[notes/plan-0.5-architecture.md](notes/plan-0.5-architecture.md).
+Status: **agreed** (2026-12-06), with every recommendation in section 9.
+The previous plan (the library, downloads, the welcome page) is in
+[notes/plan-0.6-library.md](notes/plan-0.6-library.md); its last step,
+the website, is part of step 15 here.
 
-Decisions (from going over the proposal with Jeroen):
+Decisions (section 9):
 
-- The library gets **two columns**: a sidebar (Continue reading; Yours:
-  Books, Feeds, Reference, Web; Discover: Free books, Ebook catalogs, API
-  docs) and a list, as Spotify's Your Library has its filters beside it.
-- "On this computer" is **Reference**: man pages, tldr pages, info
-  manuals, and the API docs you downloaded. Wikipedia, arXiv, GitHub, and
-  the news sites are **Web**, not "Your books".
-- **Downloads apart from the cache**: what you choose to keep (`O` in the
-  library, `:download` in the reader) is downloaded whole and kept until
-  you remove it, in the data directory; the cache is automatic, may go,
-  and has a cap (`cache_size = "500 MB"`). API docs, EPUBs from the
-  catalogs, and feeds' archives are downloads.
-- Marks: `●` works offline (downloaded, or on your disk), `◐` partly
-  (cached), `○` needs the web. A filter shows only what works offline.
-- A **welcome page**: `:welcome` and `g w`; the page the first time tomes
-  starts.
-- Counts right-aligned, in the library and the outline (the outline's
-  are, since b535525).
+- The third tab is the book's title, with `●`; one Reading tab (the last
+  book), not a tab per open book.
+- Explore is a tab of its own.
+- Help's user guide is the website, as a book, downloaded (A.2) with the
+  release's version.
+- The default cursor stays `line`; in Zen mode `focus = "paragraph"` and
+  `cursor = "none"`.
+- The outline shows headings and comments by default; the other kinds
+  are a choice.
+- `:pkg` comes later, after P.1–P.3.
 
 ## 0. What this plan covers
 
 | | What | Why |
 |---|---|---|
-| A | **Downloads and the cache** apart: two directories, a download of a whole book, the cache's cap | A download you chose shouldn't go when macOS empties the cache; a cache should have a cap |
-| B | **The library in two columns** | Your books, feeds, references, and the web are different things; what you have and what you don't are too |
-| C | **The welcome page** | A place to start, and to come back to: what you were reading, the keys to know, things to try |
+| Z | **Zen mode**: only the text; optionally the rest dimmed except where you are | Reading without anything around it |
+| R | **How you see where you are**: the cursor as a line, a block, a sentence, a mark in the margin, or none (the page scrolls, like a web page) | A full-width background bar is one way; it isn't the best one for everyone |
+| T | **Tabs at the top**: Start, Library, Reading, Explore, Help | The places tomes has are hidden behind keys; tabs show them and can be clicked |
+| S | **Sticky headings** (and a long table's header, a long code block's label) | You always see which section you're in |
+| O | **More in the outline**: figures, tables, code blocks, callouts, equations, comments, each with an icon; which ones is up to you | Find "that figure" or "that code" without scrolling |
+| P | **Package documentation**: pkgdown, Quarto websites, Great Docs, MkDocs (Material), Sphinx; the function reference as its own part | R and Python packages are documented this way, and they're read like books |
 
 ## 1. Steps
 
 Each step ends as usual: `cargo test` (all, incl. tests/e2e), `cargo fmt`,
 `cargo clippy --all-targets` without warnings, snapshots identical unless
-the step changes what pages look like (then only that), CHANGELOG,
-the user guide, a commit. Startup stays instant (the library's first
-frame too).
+the step changes what pages look like (then only that, said in the
+commit), CHANGELOG, the user guide, a commit. Startup stays instant.
 
-1. **A.1** Two directories: `data_dir` beside `cache_dir`; API docs,
-   EPUBs from catalogs, feeds' archives move there (once, on start-up,
-   from the cache).
-2. **A.2** Downloading a book: a download task, with progress; what
-   "whole" means per kind of source; kept up to date.
-3. **A.3** The cache's cap, and `tomes cache`.
-4. **B.1** The library's model: sections and items as data (what's
-   yours, of which kind, offline or not), apart from drawing.
-5. **B.2** The two columns: the sidebar, the list, the keys and mouse.
-6. **B.3** Marks, the offline filter, sorting, Continue reading.
-7. **C** The welcome page.
-8. The website (the user guide's library and getting-started pages, new
-   captures).
+1. **R.1** The cursor's model: what "where you are" is (a line, a block,
+   a sentence), apart from how it's drawn. Refactor; snapshots identical.
+2. **R.2** The cursor's looks: `line` (now), `block`, `sentence`, `text`,
+   `margin`, `none`; `cursor = "…"` and `:set cursor …`.
+3. **R.3** Sentences: finding them, `(` and `)` to move by one.
+4. **Z.1** Zen mode: `Space z`, `:zen`, `zen = true`; what it hides.
+5. **Z.2** Focus: dim everything but the paragraph / sentence / line.
+6. **S** Sticky headings, table headers, code labels.
+7. **O.1** The outline's entries as kinds (heading, comment, figure,
+   table, code, callout, equation) from the model; icons.
+8. **O.2** Showing and hiding kinds: in the outline and in the config.
+9. **T.1** The tab bar: drawing, keys, clicks; `tabs = "auto"`.
+10. **T.2** Explore and Help as pages of their own.
+11. **P.1** pkgdown.
+12. **P.2** Quarto websites and Great Docs (not books).
+13. **P.3** MkDocs Material and Sphinx, checked against real sites;
+    the reference (functions) as its own part of the outline and search.
+14. **P.4** Package docs in the library (Reference) and in Discover.
+15. The website: the library's pages from the previous plan (two columns,
+    downloads, the welcome page) and a page per part here (Zen mode and the
+    cursor, the tabs, the outline, package docs), with captures.
 
-In parallel: A.1–A.3 with B.1 (B.1 needs only "is it offline", which
-A.1 can answer with a function stubbed until then); C with B.2.
+In parallel: R/Z/S (the text column) with O (the outline) with P (formats)
+with T (the frame). R.1 comes before Z.2 and S; O.1 before T.2 (the Help
+page's outline).
 
 ---
 
-## A. Downloads and the cache
+## R. How you see where you are
 
 ### What's there now
 
-Everything tomes keeps from the web is in `cache_dir()`
-(`~/Library/Caches/tomes`, or `$XDG_CACHE_HOME/tomes`, or `TOMES_HOME/cache`):
-books on the web (each page as it was read, `cache_days` fresh), Wikipedia
-articles, Hacker News discussions, covers, search results, DevDocs docs
-(downloaded on purpose, up to 70 MB), EPUBs from the catalogs, feeds'
-archives (the items that dropped off a feed). macOS may empty Caches when
-the disk is full; `tomes cache --clear` empties it all. There's no cap.
+The cursor is a line (`App::cursor`, an index into the laid-out lines). Its
+line gets `style.cursor_line`'s background (`mix:10`), across the text's
+width; `scrolloff` lines stay above and below it. `j`/`k` move it, and
+the page scrolls when it reaches the edge.
 
-### A.1 Two directories
+### R.1 The model
 
-- `data_dir()`: `~/Library/Application Support/tomes`
-  (`$XDG_DATA_HOME/tomes`, `~/.local/share/tomes`; `TOMES_HOME/data`).
-  Tests: their own (as config's test home does).
-- Downloads live there: `downloads/<cache-name>/` for books (the same
-  names as the cache's), `devdocs/`, `epubs/`, `feeds/` (archives).
-- On start-up, once: what's in the cache's `devdocs/`, `epubs/`, and the
-  feeds' archives moves to `data_dir` (a rename; a marker file says it's
-  done). It must not slow the first frame: on a thread, and sources look
-  in both places until it's done.
-- A source reads a page from its download first, then the cache, then
-  the web.
+- The cursor stays a line (everything that uses it keeps working), and
+  gets two things it can tell: **the block** it's in (the paragraph, list
+  item, code block, table, …: the laid-out lines' block ids, which the
+  folding code has) and **the sentence** it's in (R.3).
+- `fn cursor_span(&self, unit) -> Range<usize>` (lines) and, for a
+  sentence, the columns on its first and last line. Drawing (R.2), focus
+  (Z.2), and copying use it: new `y p` copies the paragraph, `y s` the
+  sentence (both free; `y y`, `y b`, `y c`, `y o` exist).
 
-### A.2 Downloading a book
+### R.2 The looks
 
-- `O` in the library (on an item), `:download` in the reader (this book):
-  a task (src/tasks.rs) that fetches every page of the book and its images
-  into `downloads/`, with progress in the status line ("Downloading R for
-  Data Science · 12 of 29 pages") and in the library (on the item); Esc in
-  the popup is not needed (it's in the background); `:download` again
-  while it runs says how far it is. A failed page is tried again later;
-  the book is "downloaded" when every page is there.
-- What "whole" means:
-  - a book on the web (UrlSource): every page in its order, its images;
-  - a feed: already kept (its archive); `O` on a feed downloads its
-    items' full articles (`gf`'s pages) — or not offered; decide;
-  - Wikipedia: the article and its images (not the articles it links to);
-  - an arXiv paper: the abstract, the HTML version, its images;
-  - a GitHub repo: its README and docs;
-  - API docs: already a download (Enter downloads, as now);
-  - EPUB: already whole.
-- Kept up to date: a download older than `cache_days`, when online, is
-  refreshed page by page in the background (the old copy stays until the
-  new one is whole).
-- `D` on a download in the library: remove it (asks first, with its size).
-  The book stays in Your books (as a book on the web).
+`cursor = "line"` (default, as now), and:
 
-### A.3 The cache's cap
+| | What you see |
+|---|---|
+| `line` | the line's background, as now |
+| `block` | the background of the whole paragraph (list item, code block, …) |
+| `sentence` | the sentence's background, only behind its text |
+| `text` | no background; the paragraph's text brighter (or bold), the rest as is |
+| `margin` | a mark `▎` in the left margin, as tall as the paragraph |
+| `none` | no cursor: `j`/`k` scroll the page a line, as in a web page or `less`; links and `f` hints work on what's on screen |
 
-- `cache_size = "500 MB"` (default; `0`: no cap). When the cache is over
-  it, the oldest files (by last use) go, on a thread, at start-up and
-  after a download.
-- `tomes cache`: the cache's size, the downloads' size, the biggest
-  books; `--clear` empties the cache (not the downloads).
+- `:set cursor block` tries one; `Space u c` cycles it. `Space u` is a new
+  which-key group of toggles (free; `Space t` is the terminal), and
+  `:settings` saves what you chose, as it does for styles.
+- Styles: `style.cursor_line` (exists), `style.cursor_block`,
+  `style.cursor_sentence`, `style.cursor_margin` (its color and glyph).
+- `none`: where "the cursor" is used (copy, notes, `▶ send`, search
+  from here), the top line of the screen counts. `scrolloff` doesn't
+  apply. The status line's position is the screen's.
 
-### A.4 Tests
+### R.3 Sentences
 
-A source reads download → cache → web; the move of docs/epubs/archives
-(and that it runs once); a download completes, with progress messages,
-and a page that failed comes again; the cap removes the oldest first;
-`D` removes a download. Startup e2e still under its limit.
+- Split a paragraph's text into sentences: ends at `.`, `!`, `?`, `…`
+  (and a closing quote or bracket after it) followed by a space and a
+  capital, a digit, or an opening quote; not after the usual
+  abbreviations (e.g., i.e., etc., Dr., Fig., vs., a list), initials
+  ("J. Janssens"), numbers ("3.14"), or inside inline code and math.
+  Per language later; English rules for now.
+- `(` and `)` go to the previous and next sentence (as in vim); in the
+  `sentence` look the page follows.
+- Tests: a set of hard sentences (abbreviations, quotes, code, math,
+  numbered lists, a sentence across lines).
 
 ---
 
-## B. The library in two columns
+## Z. Zen mode
+
+### Z.1 Only the text
+
+- `Space z` (free; `z` alone is folding and scrolling), `:zen`, and
+  `zen = true` in the configuration (start in it). Esc doesn't leave it
+  (Esc is too common); `Space z` again does.
+- Hides: the outline, the tab bar (T), the status line, the scrollbar.
+  The text keeps its width (`width`) and is centered; in a narrow
+  terminal it's the whole width.
+- What still shows up: the which-key panel, pickers, the command line,
+  messages (as a short toast at the bottom, then gone), search's matches.
+- When something needs the status line (a search, `:`), it comes for as
+  long as it's needed.
+- `[zen]` settings: `outline = false`, `status = false`, `tabs = false`,
+  `scrollbar = false`, so you can keep one (e.g. the status line). And
+  the focus (Z.2) and cursor (R.2) to use in Zen mode, which may differ
+  from outside it:
+
+```toml
+[zen]
+focus = "paragraph"     # none, paragraph, sentence, line
+cursor = "none"         # as `cursor`; "none" reads like a web page
+status = false
+```
+
+### Z.2 Focus
+
+- `focus = "paragraph"`: everything but the cursor's paragraph (R.1's
+  block) is dimmed (`style.unfocused`: `dim = true`, or a color mixed
+  toward the background, e.g. `color = "mix:40"`, so it works in every
+  color scheme). `"sentence"`, `"line"` likewise.
+- Code blocks, tables, and figures are a block each: one is in focus as
+  a whole.
+- Works outside Zen mode too (`focus = …` at the top level); `Space u f`
+  cycles none → paragraph → sentence → line.
+- With `cursor = "none"`, the focus is the block at the middle of the
+  screen (the reading line), and it moves as you scroll.
+- Images (kitty/sixel) can't be dimmed; they stay as they are.
+
+### Tests (R and Z)
+
+Unit: block and sentence spans for paragraphs, lists, code, tables; each
+cursor look's cells (background where, mark where); `none` scrolls a line
+per `j`; focus dims the right lines; Zen hides what `[zen]` says.
+E2e: `Space z` and back; `cursor = "none"` and `j` scrolls; `(`/`)`.
+
+---
+
+## S. Sticky headings
+
+- When a section's heading has scrolled off the top, it stays on the
+  first line of the text (dim, with its number), and its parents before it
+  if there's room: `3 Data transformation › 3.2 Rows › 3.2.1 filter()`,
+  one line, cut in the middle when too long. The next heading pushes it
+  away as it comes up (as in a browser).
+- A click on it goes to the heading; it has its own style
+  (`style.sticky`).
+- Inside a long table: its header row sticks under the heading line. Inside
+  a long code block: its label (`r`, `bash`) and buttons (⧉ ▶) stick.
+- `sticky = true` (default) / `false`; in Zen mode on as well, unless
+  `[zen] sticky = false`.
+- Scrolling counts the sticky line: the cursor is never under it.
+- Tests: which heading sticks at a given scroll; the breadcrumb's cut;
+  the push; a table's header; clicking.
+
+---
+
+## O. More in the outline
 
 ### What's there now
 
-The library page (src/libpage/) has tabs: Your books, Feeds, On this
-computer, Docs, Discover; Tab and `←`/`→` move between them; a list or a
-grid of covers. Your books mixes books, Wikipedia, and downloaded docs;
-nothing says what works offline.
+The outline is a tree of `SidebarItem`s: a book's chapters and the current
+page's headings, and on discussion pages the comments. Closed groups show
+their count at the right.
 
-### B.1 The model
+### O.1 Kinds and icons
 
-- Items as data, by kind: `Book` (on disk, EPUB, on the web), `Feed`
-  (incl. All unread, Starred), `Reference` (man, tldr, info, an API doc
-  you have), `Web` (Wikipedia, arXiv, GitHub, Hacker News, Lobsters,
-  Slashdot), `Catalog` (a free book, an ebook from a catalog, a DevDocs
-  doc you don't have).
-- Each item: title, kind, where you are (progress), offline state
-  (`●`/`◐`/`○` from A), last opened, and what Enter does.
-- Sections: Continue reading (items in progress, any kind, newest first),
-  Yours/Books, Yours/Feeds, Yours/Reference, Yours/Web,
-  Discover/Free books, Discover/Ebook catalogs, Discover/API docs.
-  `[sources]` hides what's off.
-- libpage/ splits into the model (sections, items, filtering, sorting)
-  and drawing.
+- `SidebarItem` gets `kind: OutlineKind`: `Chapter`, `Heading`, `Comment`,
+  `Figure`, `Table`, `Code`, `Callout`, `Equation` (and `Part` as now).
+- From the model, for the current page: a `Block::Figure` with its caption
+  (or alt text, or "Figure 3"), a `Block::Table` with its caption, a
+  `Block::Code` with its label/caption (Quarto's `lst-` captions, else
+  the language and the first line), a `Block::Callout` with its title, a
+  `Block::Math` (display) with its number (`(3.2)`) or the first 30
+  characters of its TeX. Each under the heading it's in.
+- Icons, one column wide, in `style.outline.icon.*` (glyph and color),
+  and none for headings by default:
 
-### B.2 The two columns
+  | heading | figure | table | code | callout | equation | comment |
+  |---|---|---|---|---|---|---|
+  | (none) | `▣` | `▦` | `‹›` → `❮` | `ⓘ` | `∑` | `✎` |
 
-```
- Library                                          / filter    ⊙ offline   ↕ recent
- ─────────────────────────┬──────────────────────────────────────────────────────────
- ▸ Continue reading     4 │ ● Data Science at the Command Line     ch. 5 of 11  Quarto
-                          │ ● R for Data Science (2e)              ch. 2 of 29  Quarto
-   Yours                  │ ○ Python for Data Analysis             not started  Quarto
-   ▸ Books             12 │ ● The Rust Book                        ✓            mdBook
-     Feeds              5 │
-     Reference          6 │
-     Web                3 │
-                          │
-   Discover               │
-     Free books        46 │
-     Ebook catalogs       │
-     API docs         247 │
- ─────────────────────────┴──────────────────────────────────────────────────────────
- ← → sidebar and list · ↑↓ move · Enter open · O download · o offline · s sort · v grid
-```
+  (Final glyphs after trying them in the 29 color schemes and a few
+  terminal fonts; Nerd Font icons as an option, `icons = "nerd"`.)
+- Enter or a click goes there (as headings do); the outline's current
+  entry follows the cursor among them too.
 
-- `←`/`→` (and `h`/`l`) move between the sidebar and the list; `↑`/`↓`
-  within; Tab still goes to the next section. In the list, `→` on an
-  API doc family opens its versions (as now), `←` closes it or goes to
-  the sidebar.
-- Mouse: a click on a section shows it; on an item opens it; the wheel
-  scrolls the column it's over.
-- The sidebar's counts right-aligned; it's as wide as its longest name.
-- The grid of covers (`v`) stays, in the list's column.
-- A narrow terminal (under ~80 columns): the sidebar over the list (as
-  the outline does), `←` shows it.
+### O.2 Which ones
 
-### B.3 Marks, filter, sort, Continue reading
-
-- `●`/`◐`/`○` before each item (style keys, like the other marks).
-- `o`: only what works offline (`●`, and books on disk); shown as a chip
-  in the header (`⊙ offline`), clickable.
-- `s`: sort — recent (default), title, progress; the header says which.
-- `/` filters the current section (as now); a URL or an address after `/`
-  opens it (as now).
-- Continue reading: what you're in the middle of, newest first (a book
-  started and not finished; a feed with unread items isn't "in the
-  middle" — it's in Feeds).
-
-### B.4 Tests
-
-The model (which section an item is in; offline state from A's
-directories; sorting; the filter; Continue reading); keys between the
-columns; clicks; the narrow layout; e2e: the library opens at once, a
-section, Enter on a book, `O` starts a download (local server).
+- `[outline] show = ["headings", "comments"]` (default: as now); add
+  `"figures"`, `"tables"`, `"code"`, `"callouts"`, `"equations"`;
+  `icons = true`.
+- In the outline: a line at the top with the kinds as chips
+  (`§ ▣ ▦ ❮ ⓘ ∑`), clickable; `t` in the outline opens a small menu
+  (which-key style) to toggle each; `:settings` saves what you chose. The
+  same toggles are in `Space u o`.
+- A filter by kind: `T` in the outline shows only one kind (all figures of
+  the page, or of the whole book when it's loaded: "every figure in R4DS"),
+  Esc back. (The whole book: the pages that are already laid out, plus the
+  rest in the background, as search does.)
+- Tests: entries per kind from the fixture pages (DSatCL has figures, code,
+  callouts; quarto-book has equations and tables); labels; toggling;
+  `show` from the config; the whole-book list.
 
 ---
 
-## C. The welcome page
+## T. Tabs at the top
 
 ### What it is
 
-A page of its own (`tomes:welcome`, a source that builds its page as the
-model: `Source::page`), so links, search, and Backspace work as anywhere:
+One line at the top of the screen:
 
 ```
-  tomes · read books in your terminal
-
-  Continue                     Try
-  ● Data Science at the…       Space o   the library: your books, free books
-  ● R for Data Science         Ctrl-p    search the book, your library, or the web
-                               :hn       Hacker News, with the comments
-  Keys to know                 :wikipedia Tilburg
-  Space (wait)  every key      :man ls · :tldr tar · :doc python
-  Space E       the outline
-  ?             all keys       Your settings: ~/.config/tomes/config.toml
-  Backspace     back           (tomes config shows them)
+ ⌂ Start   ▤ Library   ● R for Data Science   ✦ Explore   ? Help                     g1–g5
 ```
 
-- Continue: the last 3–5 books, links (Enter or a click).
-- Keys to know: the six that matter on the first day (the keymap's real
-  keys, so changed ones show as changed).
-- Try: links that open things (Hacker News, a Wikipedia article, `man
-  ls`, a free book from the list); only sources that are on.
-- Opens with `:welcome` and `g w`; the first time tomes starts (no book
-  read yet) it's the start page (instead of the library); afterwards
-  `start = "welcome"` is a choice besides `"last"` and `"library"`.
-- In dsatcl: its own book first in Continue, and its name in the title.
+- **Start**: the welcome page (`tomes:welcome`).
+- **Library**: the library page.
+- **Reading**: the book you're reading, by its title; with several open
+  books (see section 9, Q3) a tab each, up to a limit, `×` to close.
+- **Explore**: things to read that you haven't (T.2).
+- **Help**: the keys and the user guide, as a page with an outline (T.2).
+- Keys: `g 1` … `g 5` (and `Alt-1` … `Alt-5`, where the terminal sends
+  them); `g w` (Start) and `Space o` (Library) as now. (`g t`/`g T` are
+  next/previous chapter, so tabs don't cycle with them.) A click goes there.
+- Each tab keeps where you were (the library's section and selection,
+  the reading position, Help's page), so going back and forth costs
+  nothing. History (Backspace) stays per tab.
+- `tabs = "auto"` (shown when the terminal has ≥ 24 lines), `"always"`,
+  `"never"`. Hidden in Zen mode.
+- The book's title line (now at the top of the outline) stays; the tab
+  bar is above everything.
+
+### T.2 Explore and Help
+
+- **Explore**: a page (like the welcome page, built as the model) with
+  what's there to read: a few free books from the list you haven't opened,
+  today's top stories (HN/Lobsters, when online and on), a random
+  Wikipedia article and the featured one, API docs and package docs
+  you might want (P.4), new items in your feeds. Each a link. It refreshes
+  when you open it (in the background; the page first, then what comes).
+  The library's Discover sections stay; Explore is the short version.
+- **Help**: every key, by group (the which-key groups), and the commands,
+  as a page: its outline lists the groups ("Moving", "The outline",
+  "Search", "Copy and send", …), so you jump to one; search works on it.
+  Made from the keymap (so your own keys show), like `?` now, but as a
+  page. Below it, the user guide's pages (from the website, as a book,
+  cached; or built in?) — see section 9, Q4.
 
 ### Tests
 
-The page's content (Continue from the state; keys from the keymap; Try
-without sources that are off); `:welcome`, `g w`; the first start; e2e:
-start with an empty home → the welcome page → Enter on a Try link opens it.
+The bar's cells and clicks; `g 1`–`g 5`; each tab keeps its place;
+`tabs = "never"`; Zen hides it; Help's outline has the groups; Explore
+with sources off; e2e: start → `g 2` library → `g 3` back to the book,
+same place.
 
-## 2. Not in this plan
+---
 
-- Syncing downloads between computers.
-- Pinning items in the library (Spotify has it; maybe later).
+## P. Package documentation
+
+### What's there now
+
+Formats: Quarto (books), bookdown, Jupyter Book, mdBook, Sphinx, MkDocs,
+man, texinfo, Markdown, Wikipedia, arXiv, feeds, and the generic one. API
+docs come from DevDocs. A pkgdown site, a Quarto *website* (not a book),
+or a Great Docs site opens with the generic format or the Quarto one,
+with a poor outline (no chapters) and the navbar's links as text.
+
+### P.1 pkgdown
+
+- Detect: `pkgdown.yml` next to the site's root (it lists the articles),
+  or `<script src="…pkgdown.js">`; `<main id="main">` is the content.
+- The book: Home (the README), **Get started** (the vignette named like
+  the package), **Reference** (`reference/index.html`: the functions in
+  their sections, as in the site's index), **Articles** (from
+  `pkgdown.yml`'s `articles`, in their order and groups), **News**
+  (`news/index.html`, a section per version).
+- A reference page (`reference/filter.html`): usage as a code block,
+  Arguments as a definition list, Value, Details, Examples (code with its
+  output), See also (links). The outline shows these.
+- Search: the function names first (`:fn filter` or the `f:` scope?), then
+  the text.
+- Fixture: a small pkgdown site, rendered by `render.sh` (R with pkgdown).
+  Real ones to try: dplyr, ggplot2, tidyr, usethis.
+
+### P.2 Quarto websites and Great Docs
+
+- A Quarto website: `quarto-` classes without a book's chapter list; the
+  sidebar (`#quarto-sidebar`) or the navbar gives the order; sections from
+  the sidebar's groups.
+- Great Docs (as this project's own site): a Quarto website with `gd-`
+  assets; its reference (`reference/`), user guide, changelog. Detect it
+  ahead of the plain Quarto website. Fixture: a small one (or a copy of a
+  few pages of `docs/_site`).
+- quartodoc (Python packages on Quarto): its `reference/index.html` table.
+
+### P.3 MkDocs Material, Sphinx
+
+- Check the existing MkDocs and Sphinx formats against real sites:
+  Material for MkDocs (FastAPI, Pydantic, Typer), mkdocstrings' API pages;
+  Read the Docs' theme, Furo, pydata-sphinx-theme (pandas, NumPy),
+  autodoc's API pages (signatures, parameters). Fix what's wrong.
+- The reference as its own part: for every format here, an API page's
+  functions/classes are entries in the outline (kind `Function`, icon
+  `ƒ`), and a search scope finds them by name.
+
+### P.4 In the library
+
+- A package's docs you've opened are under Yours → **Reference**, beside
+  man pages and DevDocs, with a kind label (`pkgdown`, `Great Docs`, …).
+- Discover → API docs: DevDocs as now, plus a short list of package
+  sites (in the curated list, `books.toml`-like: tidyverse, Posit's
+  packages, popular Python packages) with their format.
+- Later (not in this plan): `:pkg dplyr` (R: `https://dplyr.tidyverse.org` via CRAN's URL field;
+  Python: PyPI's "Documentation" link) opens a package's site. Needs the
+  network; asks nothing when it's in your library already.
+
+### Tests
+
+Detection per format (and not of the others); the book's parts and
+order; a reference page's blocks; the function entries; `:pkg` URL
+lookup against a fixture CRAN/PyPI JSON; e2e: open the pkgdown fixture,
+the outline has Reference and Articles, Enter on a function.
+
+---
+
+## 9. Questions
+
+1. **Tabs, the name of the third one**: "Reading" or the book's title
+   (recommended: the title, with `●`)?
+2. **Explore**: its own tab (recommended), or the library's Discover
+   sections are enough (then four tabs)?
+3. **Several books open at once**, a tab each (like a browser)? It's a
+   big change (App holds one book now; each tab would hold its own book,
+   page, history). Recommended: not now; one Reading tab, the last book;
+   later if wanted.
+4. **Help's user guide**: built in (the docs' Markdown in the binary,
+   ~200 KB, works offline) or the website as a cached book (smaller binary,
+   needs the web once)? Recommended: the website as a book, downloaded
+   with the release's version (A.2's downloads).
+5. **The default cursor**: stay `line` (recommended), or `margin`?
+6. **Zen's defaults**: `focus = "paragraph"` and `cursor = "none"` in
+   Zen mode (recommended), or as outside it?
+7. **Outline kinds on by default**: only headings and comments as now
+   (recommended), or also figures and tables?
+8. **`:pkg`**: worth it now, or later (recommended: later, after P.1–P.3)?

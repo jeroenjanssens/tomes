@@ -7,11 +7,11 @@ Website: https://tomes.jeroenjanssens.com (Great Docs, in `docs/`).
 
 ## Current work
 
-**[PLAN.md](PLAN.md)** is the current plan: the library in two columns,
-downloads apart from the cache, and a welcome page. Work through its steps
+**[PLAN.md](PLAN.md)** is the current plan: Zen mode and the cursor, tabs
+at the top, sticky headings, more in the outline, and package docs. Work through its steps
 in order (section "1. Steps"). The plans before it are in `notes/`
 (`plan-0.2-formats.md`, `plan-0.3-library.md`, `plan-0.4-reader.md`,
-`plan-0.5-architecture.md`); `notes/architecture.md` is how the crate is
+`plan-0.5-architecture.md`, `plan-0.6-library.md`); `notes/architecture.md` is how the crate is
 organized, with two reviews.
 
 - `notes/default-config.toml`: the complete default configuration with
