@@ -206,11 +206,19 @@ when it can't reach it.
 - `tomes cache` lists the cached books with their size and when they were
   downloaded; `tomes cache --clear` removes them.
 
+## Downloads
+
+API docs (from DevDocs), EPUBs from catalogs, and feed archives are downloads
+you chose to keep. They go in your data folder (`~/Library/Application
+Support/tomes` on macOS, `~/.local/share/tomes` on Linux), not the cache.
+The OS won't clear them when the disk is full. `tomes cache --clear` leaves
+them alone.
+
 ## Environment variables
 
 | Variable | What |
 |---|---|
-| `TOMES_HOME` | Directory for the configuration and the state |
+| `TOMES_HOME` | Directory for the configuration, state, cache, and downloads |
 | `TOMES_NO_QUERY=1` | Ask the terminal nothing at startup (for terminals that don't answer) |
 | `TOMES_TIMING=1` | Print how long the first frame took, and when the book was open |
 | `NO_COLOR` | `cat` prints without colors |

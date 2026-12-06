@@ -398,10 +398,32 @@ fn xdg(var: &str, default: &str) -> Option<PathBuf> {
     dirs::home_dir().map(|h| h.join(default))
 }
 
-/// Where downloaded and unpacked books go: `TOMES_HOME/cache`, or the
-/// system's cache folder
+/// Where automatically cached pages go: `TOMES_HOME/cache`, or the
+/// system's cache folder. The OS may empty this when the disk is full.
 pub fn cache_dir() -> Option<PathBuf> {
     home_override().map(|h| h.join("cache")).or_else(|| dirs::cache_dir().map(|d| d.join(app_name())))
+}
+
+/// Where downloads you chose to keep go: `TOMES_HOME/data`, or the
+/// system's data directory (`~/Library/Application Support/tomes` on macOS,
+/// `~/.local/share/tomes` on Linux). These are yours and won't be cleared
+/// automatically.
+pub fn data_dir() -> Option<PathBuf> {
+    home_override().map(|h| h.join("data")).or_else(|| dirs::data_dir().map(|d| d.join(app_name())))
+}
+
+/// Return the path under `data_dir` if it exists there; otherwise the
+/// equivalent path under `cache_dir`. Used during migration, so code that
+/// reads downloads finds them in either location.
+#[allow(dead_code)]
+pub fn kept_path(rel: &std::path::Path) -> Option<PathBuf> {
+    if let Some(data) = data_dir() {
+        let p = data.join(rel);
+        if p.exists() {
+            return Some(p);
+        }
+    }
+    cache_dir().map(|c| c.join(rel))
 }
 
 pub fn config_path() -> Option<PathBuf> {

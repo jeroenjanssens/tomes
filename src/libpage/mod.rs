@@ -1149,7 +1149,7 @@ impl Library {
                             catalog.iter().find(|d| d.slug == *slug).is_some_and(|d| d.family() == family_name)
                         })
                         .map(|(slug, _)| {
-                            let size = crate::config::cache_dir()
+                            let size = crate::config::data_dir()
                                 .map(|d| d.join("devdocs").join(&slug))
                                 .and_then(|dir| dir_size(&dir))
                                 .unwrap_or(0);

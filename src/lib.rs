@@ -50,6 +50,7 @@ mod libsearch;
 mod man;
 #[cfg(feature = "math")]
 mod mathjax;
+pub(crate) mod migration;
 mod model;
 pub(crate) mod net;
 mod news;

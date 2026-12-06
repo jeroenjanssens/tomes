@@ -4374,7 +4374,7 @@ mod state_file {
                 .chars()
                 .map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' })
                 .collect();
-            let feed_dir = home.join("cache").join("feeds").join(&dir_name);
+            let feed_dir = home.join("data").join("feeds").join(&dir_name);
             std::fs::create_dir_all(&feed_dir).unwrap();
             std::fs::write(feed_dir.join("feed.json"), serde_json::to_string(&feed).unwrap()).unwrap();
 

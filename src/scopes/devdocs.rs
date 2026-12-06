@@ -79,9 +79,9 @@ pub fn search(query: &str) -> Vec<PickItem> {
     items
 }
 
-/// Load a doc's `index.json` from the cache.
+/// Load a doc's `index.json` from the data directory.
 fn load_index(slug: &str) -> Option<devdocs::Index> {
-    let dir = crate::config::cache_dir()?.join("devdocs").join(slug);
+    let dir = crate::config::data_dir()?.join("devdocs").join(slug);
     let data = std::fs::read(dir.join("index.json")).ok()?;
     serde_json::from_slice(&data).ok()
 }

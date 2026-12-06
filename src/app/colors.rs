@@ -825,7 +825,7 @@ impl App {
                 );
             }
             PickAction::DocRemoveFamily(family) => {
-                let cache = crate::config::cache_dir().map(|d| d.join("devdocs"));
+                let cache = crate::config::data_dir().map(|d| d.join("devdocs"));
                 let catalog = crate::devdocs::catalog_cached();
                 let have = crate::devdocs::downloaded();
                 let mut removed = 0usize;

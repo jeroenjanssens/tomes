@@ -109,8 +109,13 @@ pub struct Index {
     pub types: Vec<serde_json::Value>,
 }
 
+/// Where DevDocs downloads go (a download you chose to keep)
+pub fn devdocs_dir() -> Option<PathBuf> {
+    crate::config::data_dir().map(|d| d.join("devdocs"))
+}
+
 fn cache() -> Option<PathBuf> {
-    crate::config::cache_dir().map(|d| d.join("devdocs"))
+    devdocs_dir()
 }
 
 /// A download that gives up when there's no connection (and has time for

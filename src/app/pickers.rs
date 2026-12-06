@@ -203,7 +203,7 @@ impl App {
             });
             return;
         };
-        let Some(dir) = crate::config::cache_dir().map(|c| c.join("devdocs").join(&slug)) else { return };
+        let Some(dir) = crate::config::data_dir().map(|c| c.join("devdocs").join(&slug)) else { return };
         let doc = match crate::devdocs::DocSource::from_dir(&dir) {
             Ok(d) => d,
             Err(e) => {

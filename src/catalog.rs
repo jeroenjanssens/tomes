@@ -153,7 +153,7 @@ pub fn epub_file(url: &str) -> Option<std::path::PathBuf> {
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' })
         .collect();
-    let dir = crate::config::cache_dir()?.join("epubs");
+    let dir = crate::config::data_dir()?.join("epubs");
     Some(dir.join(format!("{}.epub", name.trim_end_matches(".epub"))))
 }
 

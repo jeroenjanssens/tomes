@@ -581,6 +581,9 @@ fn run(profile: &Profile) -> Result<()> {
                     std::fs::remove_dir_all(&dir)?;
                 }
                 say!("Cleared {}", dir.display());
+                if let Some(data) = crate::config::data_dir() {
+                    say!("Downloads (API docs, EPUBs, feeds) are in {} and are not cleared.", data.display());
+                }
                 return Ok(());
             }
             say!("Books from the web are cached in {}", dir.display());
@@ -1270,6 +1273,7 @@ fn run(profile: &Profile) -> Result<()> {
     // Skip fetching the curated list when `books` is off (library_url="" also skips it)
     let library_url = if config::enabled(config::Service::Books) { config.library_url.as_str() } else { "" };
     library::refresh_in_background(library_url, config.cache_days);
+    crate::migration::migrate_downloads_to_data_dir_in_background();
     let config_style_warning =
         config.style_sheet_with(cli.style.as_deref(), state.style.as_deref()).1.first().map(|w| w.to_string());
     let (keymap, key_errors) = keys::Keymap::new(&config.keys_preset, &config.keys);

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+Directories:
+
+- **Downloads go to the data directory**: API docs (DevDocs), EPUBs from
+  catalogs, and feed archives are things you chose to keep. They now live in
+  `~/Library/Application Support/tomes` on macOS and `~/.local/share/tomes`
+  on Linux (or `TOMES_HOME/data`), not in the cache. The cache is for pages
+  tomes fetches automatically; the OS may empty it when the disk is full.
+  Your downloads won't be cleared.
+- **`tomes cache --clear` leaves downloads alone**: it empties the web cache
+  as before, and prints where your downloads are.
+- **Existing downloads are moved automatically**: on first start after the
+  upgrade, any `devdocs/`, `epubs/`, and `feeds/` in the cache are moved
+  to the data directory on a background thread. The first frame isn't delayed.
+
 The reader:
 
 - **Thicker scrollbars**: the text's scrollbar thumb and the outline's are

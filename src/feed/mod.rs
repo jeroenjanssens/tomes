@@ -375,7 +375,7 @@ pub fn is_ignored(item: &Item, patterns: &[String]) -> bool {
 
 // ---------------------------------------------------------------- the source
 
-/// Where a feed's files are: `cache/feeds/jvns.ca_atom.xml/`
+/// Where a feed's files are: `data/feeds/jvns.ca_atom.xml/`
 fn cache_dir(url: &str) -> Option<PathBuf> {
     let name: String = url
         .split("://")
@@ -384,7 +384,7 @@ fn cache_dir(url: &str) -> Option<PathBuf> {
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' })
         .collect();
-    crate::config::cache_dir().map(|d| d.join("feeds").join(name))
+    crate::config::data_dir().map(|d| d.join("feeds").join(name))
 }
 
 fn fresh(file: &Path, max: Duration) -> bool {
@@ -1258,7 +1258,7 @@ mod tests {
         crate::config::with_test_home(f)
     }
 
-    /// Write a feed.json for `url` into the TOMES_HOME cache
+    /// Write a feed.json for `url` into the TOMES_HOME data directory
     fn write_archive(home: &std::path::Path, url: &str, feed: &Feed) {
         let name: String = url
             .split("://")
@@ -1267,7 +1267,7 @@ mod tests {
             .chars()
             .map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' })
             .collect();
-        let dir = home.join("cache").join("feeds").join(name);
+        let dir = home.join("data").join("feeds").join(name);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("feed.json"), serde_json::to_vec(feed).unwrap()).unwrap();
     }
