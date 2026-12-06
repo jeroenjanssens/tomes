@@ -179,6 +179,7 @@ pub enum HeaderChip {
 // ── Outcome ───────────────────────────────────────────────────────────────────
 
 /// What the app should do after a key or a click
+#[derive(Debug)]
 pub enum Outcome {
     Stay,
     /// Backspace: back to what you looked at before (the book behind the
@@ -1240,13 +1241,16 @@ impl Library {
                     }
                 }
             }
-            // `O` starts (or reports on) a download for the selected item
+            // `O` starts (or reports on) a download for the selected web item
             KeyCode::Char('O') if self.focus == LibraryFocus::List => {
                 if let Some(it) = self.selected_item() {
                     let key = it.key.clone().unwrap_or_else(|| it.location.clone());
-                    let title = it.entry.title.clone();
-                    let location = it.location.clone();
-                    return Outcome::Download { key, title, location };
+                    // Only web books (http/https) can be downloaded via O
+                    if key.starts_with("http://") || key.starts_with("https://") {
+                        let title = it.entry.title.clone();
+                        let location = it.location.clone();
+                        return Outcome::Download { key, title, location };
+                    }
                 }
             }
             // `o` toggles offline filter (B.3)
@@ -1798,5 +1802,147 @@ mod tests {
             lib.mouse(click);
             assert_eq!(lib.section, target, "clicking a sidebar section switches to it");
         }
+    }
+
+    // ── O key: download outcome ───────────────────────────────────────────────
+
+    #[test]
+    fn o_on_web_book_returns_download_outcome() {
+        let mut state = State::default();
+        let url = "https://r4ds.hadley.nz/";
+        let st = state.books.entry(url.into()).or_default();
+        st.location = Some(url.into());
+        st.title = Some("R for Data Science".into());
+        st.opened = 10;
+        let mut lib = Library::new(&state, "", false);
+        lib.section = ModelSection::YourBooks;
+        lib.focus = LibraryFocus::List;
+        // Press O on the first item in the list
+        let out = key(&mut lib, KeyCode::Char('O'));
+        match out {
+            Outcome::Download { key: k, .. } => assert_eq!(k, url, "key should be the book URL"),
+            other => panic!("expected Outcome::Download, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn o_on_local_book_does_not_return_download_outcome() {
+        use std::path::Path;
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mdbook/book");
+        let path = dir.to_string_lossy().to_string();
+        let mut state = State::default();
+        let st = state.books.entry(path.clone()).or_default();
+        st.location = Some(path.clone());
+        st.title = Some("Fixture Book".into());
+        st.opened = 5;
+        let mut lib = Library::new(&state, "", false);
+        lib.section = ModelSection::YourBooks;
+        lib.focus = LibraryFocus::List;
+        // O on a local dir book should NOT return Outcome::Download (key is a path)
+        let out = key(&mut lib, KeyCode::Char('O'));
+        assert!(!matches!(out, Outcome::Download { .. }), "O on a local book should not return Download, got {out:?}");
+    }
+
+    // ── D key: remove-download outcome ───────────────────────────────────────
+
+    #[test]
+    fn d_on_downloaded_book_returns_remove_download_outcome() {
+        crate::config::with_test_home(|home| {
+            let url = "https://r4ds.hadley.nz/";
+            // Write the download directory and manifest
+            let name = crate::source::cache_name(url);
+            let dir = home.join("data/downloads").join(&name);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("index.html"), b"<html></html>").unwrap();
+            std::fs::write(dir.join(".manifest"), b"").unwrap();
+
+            let mut state = State::default();
+            let st = state.books.entry(url.into()).or_default();
+            st.location = Some(url.into());
+            st.title = Some("R for Data Science".into());
+            st.opened = 10;
+
+            let mut lib = Library::new(&state, "", false);
+            lib.section = ModelSection::YourBooks;
+            lib.focus = LibraryFocus::List;
+            let out = key(&mut lib, KeyCode::Char('D'));
+            match out {
+                Outcome::RemoveDownload { key: k, title: t } => {
+                    assert_eq!(k, url);
+                    assert!(t.contains("R for Data Science"), "title: {t}");
+                }
+                other => panic!("expected Outcome::RemoveDownload, got {other:?}"),
+            }
+        });
+    }
+
+    // ── Footer hint text ──────────────────────────────────────────────────────
+
+    fn footer_text(lib: &mut Library, width: u16) -> String {
+        let theme = Theme::new(crate::theme::ColorMode::Terminal, true, true, &[]);
+        let area = Rect::new(0, 0, width, 20);
+        let mut buf = Buffer::empty(area);
+        lib.draw(&mut buf, area, &theme, None, None);
+        (0..20).flat_map(|y| (0..width).map(move |x| (x, y))).map(|p| buf[p].symbol().to_string()).collect()
+    }
+
+    #[test]
+    fn footer_shows_o_download_for_web_book() {
+        let mut state = State::default();
+        let url = "https://r4ds.hadley.nz/";
+        let st = state.books.entry(url.into()).or_default();
+        st.location = Some(url.into());
+        st.title = Some("R for Data Science".into());
+        st.opened = 10;
+        let mut lib = Library::new(&state, "", false);
+        lib.section = ModelSection::YourBooks;
+        lib.focus = LibraryFocus::List;
+        let text = footer_text(&mut lib, 120);
+        assert!(text.contains("O download"), "footer should show O download for web book\n{text}");
+        assert!(!text.contains("D remove download"), "footer should not show D for a non-downloaded book");
+    }
+
+    #[test]
+    fn footer_shows_d_remove_download_for_downloaded_book() {
+        crate::config::with_test_home(|home| {
+            let url = "https://r4ds.hadley.nz/";
+            let name = crate::source::cache_name(url);
+            let dir = home.join("data/downloads").join(&name);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("index.html"), b"<html></html>").unwrap();
+            std::fs::write(dir.join(".manifest"), b"").unwrap();
+
+            let mut state = State::default();
+            let st = state.books.entry(url.into()).or_default();
+            st.location = Some(url.into());
+            st.title = Some("R for Data Science".into());
+            st.opened = 10;
+            let mut lib = Library::new(&state, "", false);
+            lib.section = ModelSection::YourBooks;
+            lib.focus = LibraryFocus::List;
+            let text = footer_text(&mut lib, 120);
+            assert!(
+                text.contains("D remove download"),
+                "footer should show D remove download for downloaded book\n{text}"
+            );
+            assert!(!text.contains("O download"), "footer should not show O for an already-downloaded book");
+        });
+    }
+
+    #[test]
+    fn footer_does_not_show_o_for_local_book() {
+        use std::path::Path;
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mdbook/book");
+        let path = dir.to_string_lossy().to_string();
+        let mut state = State::default();
+        let st = state.books.entry(path.clone()).or_default();
+        st.location = Some(path.clone());
+        st.title = Some("Fixture Book".into());
+        st.opened = 5;
+        let mut lib = Library::new(&state, "", false);
+        lib.section = ModelSection::YourBooks;
+        lib.focus = LibraryFocus::List;
+        let text = footer_text(&mut lib, 120);
+        assert!(!text.contains("O download"), "footer should not show O download for local book\n{text}");
     }
 }

@@ -5090,3 +5090,148 @@ fn shift_click_on_sidebar_thumb_resizes() {
         );
     });
 }
+
+// ── App-level: D key dialog for removing a download ──────────────────────────
+
+mod library_download_keys {
+    use std::path::{Path, PathBuf};
+
+    use crate::app::{App, Mode, Msg, PickAction};
+    use crate::config::Config;
+    use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+
+    fn root() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
+    }
+
+    fn key_event(c: char) -> KeyEvent {
+        KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE)
+    }
+
+    fn enter_event() -> KeyEvent {
+        KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)
+    }
+
+    fn app_with_downloaded_book(home: &std::path::Path) -> (App, std::sync::mpsc::Receiver<Msg>, std::path::PathBuf) {
+        let url = "https://r4ds.hadley.nz/";
+        let name = crate::source::cache_name(url);
+        let dl_dir = home.join("data/downloads").join(&name);
+        std::fs::create_dir_all(&dl_dir).unwrap();
+        std::fs::write(dl_dir.join("index.html"), b"<html></html>").unwrap();
+        std::fs::write(dl_dir.join(".manifest"), b"").unwrap();
+
+        let mut state = crate::config::State::default();
+        let st = state.books.entry(url.into()).or_default();
+        st.location = Some(url.into());
+        st.title = Some("R for Data Science".into());
+        st.opened = 10;
+
+        let dir = root().join("tests/fixtures/mdbook/book");
+        let source = std::sync::Arc::new(crate::source::DirSource::new(&dir).unwrap());
+        let b = crate::book::Book::open(source.clone()).unwrap();
+        let images = crate::images::Images::new(None, source);
+        let (keymap, _) = crate::keys::Keymap::new("vim", &Default::default());
+        let (tx, rx) = std::sync::mpsc::channel();
+        let theme = crate::theme::Theme::new(crate::theme::ColorMode::Terminal, true, true, &[]);
+        let mut app = App::new(b, Config::default(), state, theme, keymap, images, tx, None);
+        app.compute_geo(ratatui::layout::Rect::new(0, 0, 120, 40));
+        app.ensure_layout();
+        app.open_library();
+        (app, rx, dl_dir)
+    }
+
+    /// Dispatch Outcome::RemoveDownload to the app (simulates D on a downloaded book).
+    fn dispatch_remove_download(app: &mut App, key: &str, title: &str) -> Option<crate::app::Dialog> {
+        let Mode::Library(lib) = std::mem::replace(&mut app.mode, Mode::Normal) else {
+            panic!("expected Library mode");
+        };
+        let out = crate::libpage::Outcome::RemoveDownload { key: key.into(), title: title.into() };
+        app.library_outcome(lib, out);
+        if let Mode::Dialog(d) = std::mem::replace(&mut app.mode, Mode::Normal) {
+            Some(d)
+        } else {
+            None
+        }
+    }
+
+    #[test]
+    fn d_on_downloaded_book_opens_confirm_dialog() {
+        crate::config::with_test_home(|home| {
+            let (mut app, _rx, _dl_dir) = app_with_downloaded_book(home);
+            let url = "https://r4ds.hadley.nz/";
+            let dialog = dispatch_remove_download(&mut app, url, "R for Data Science");
+            assert!(dialog.is_some(), "expected Dialog mode after Outcome::RemoveDownload");
+            let d = dialog.unwrap();
+            assert!(d.title.contains("Remove the download"), "dialog title: {}", d.title);
+            assert!(d.title.contains("R for Data Science"), "dialog title: {}", d.title);
+            assert_eq!(d.options.len(), 2);
+            assert!(d.options[0].0.contains("Remove"), "first option: {}", d.options[0].0);
+            assert!(d.options[1].0.contains("Cancel"), "second option: {}", d.options[1].0);
+            assert_eq!(d.selected, 1, "Cancel should be selected by default");
+        });
+    }
+
+    #[test]
+    fn d_confirm_cancel_keeps_download() {
+        crate::config::with_test_home(|home| {
+            let (mut app, _rx, dl_dir) = app_with_downloaded_book(home);
+            app.mode = Mode::Dialog(crate::app::Dialog {
+                title: "Remove the download of R for Data Science (< 1 MB)?".into(),
+                lines: vec![],
+                options: vec![
+                    (
+                        "Remove".into(),
+                        PickAction::RemoveDownload("https://r4ds.hadley.nz/".into(), "R for Data Science".into()),
+                    ),
+                    ("Cancel".into(), PickAction::Exec(String::new())),
+                ],
+                selected: 1, // Cancel
+            });
+            app.on_key(enter_event());
+            assert!(dl_dir.join(".manifest").exists(), "download should remain after Cancel");
+        });
+    }
+
+    #[test]
+    fn d_confirm_remove_deletes_download() {
+        crate::config::with_test_home(|home| {
+            let (mut app, _rx, dl_dir) = app_with_downloaded_book(home);
+            app.mode = Mode::Dialog(crate::app::Dialog {
+                title: "Remove the download of R for Data Science (< 1 MB)?".into(),
+                lines: vec![],
+                options: vec![
+                    (
+                        "Remove".into(),
+                        PickAction::RemoveDownload("https://r4ds.hadley.nz/".into(), "R for Data Science".into()),
+                    ),
+                    ("Cancel".into(), PickAction::Exec(String::new())),
+                ],
+                selected: 0, // Remove
+            });
+            app.on_key(enter_event());
+            assert!(!dl_dir.exists(), "download dir should be gone after Remove + Enter");
+        });
+    }
+
+    #[test]
+    fn d_confirm_remove_via_k_then_enter() {
+        crate::config::with_test_home(|home| {
+            let (mut app, _rx, dl_dir) = app_with_downloaded_book(home);
+            app.mode = Mode::Dialog(crate::app::Dialog {
+                title: "Remove the download of R for Data Science (< 1 MB)?".into(),
+                lines: vec![],
+                options: vec![
+                    (
+                        "Remove".into(),
+                        PickAction::RemoveDownload("https://r4ds.hadley.nz/".into(), "R for Data Science".into()),
+                    ),
+                    ("Cancel".into(), PickAction::Exec(String::new())),
+                ],
+                selected: 1, // Cancel by default
+            });
+            app.on_key(key_event('k')); // move to Remove
+            app.on_key(enter_event()); // confirm
+            assert!(!dl_dir.exists(), "download dir should be gone after k+Enter");
+        });
+    }
+}

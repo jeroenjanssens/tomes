@@ -95,3 +95,40 @@ fn download_on_local_book_says_cant_download() {
 
     r.quit();
 }
+
+/// Library `O` key starts a download in the background and the row gets ● when done.
+///
+/// Open a web book first so it becomes the current book, then navigate to the
+/// library. The library selects the current book in the Books section. Press O
+/// and wait for the download to finish and the ● mark to appear.
+#[test]
+fn library_o_key_downloads_book_and_shows_offline_mark() {
+    let home = TestHome::new("lib-o-dl");
+    let srv = FixtureServer::start("tests/fixtures");
+    let url = format!("{}/mdbook/book/", srv.url);
+
+    // Open the web book in reader mode — this makes it the current book so the
+    // library will open with it selected in the Books section.
+    let mut r = Reader::start(&home.path, &[&url]);
+    r.expect("This is a fixture with a footnote", OPEN);
+
+    // Navigate to the library. Default vim keymap: <Space> o (sent as one write).
+    r.press(" o");
+    r.expect("Library", ACTION);
+
+    // The web book is the selected item in Books. Press O to start the download.
+    r.press("O");
+
+    // Wait for the download to progress or complete (up to 30 s for slow CI)
+    let got = r
+        .wait_for("Downloading", std::time::Duration::from_secs(30))
+        .or_else(|| r.wait_for("Downloaded", std::time::Duration::from_secs(1)));
+    assert!(got.is_some(), "no download progress after O\n{}", r.screen());
+
+    // Wait for the ● offline mark to appear on the book row
+    r.expect("●", std::time::Duration::from_secs(30));
+
+    // 'q' in the library goes back to the reader; 'q' again quits.
+    r.press("q");
+    r.quit();
+}

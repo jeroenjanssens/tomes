@@ -630,6 +630,72 @@ mod tests {
         assert_eq!(offline(&it), Offline::No);
     }
 
+    #[test]
+    fn complete_download_is_offline_yes() {
+        crate::config::with_test_home(|home| {
+            let url = "https://r4ds.hadley.nz/";
+            let name = crate::source::cache_name(url);
+            let dir = home.join("data/downloads").join(&name);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("index.html"), b"<html></html>").unwrap();
+            std::fs::write(dir.join(".manifest"), b"").unwrap();
+            let it = bare_item(url);
+            assert_eq!(offline(&it), Offline::Yes, "complete download should be Yes");
+        });
+    }
+
+    #[test]
+    fn partial_download_is_offline_partly() {
+        crate::config::with_test_home(|home| {
+            let url = "https://r4ds.hadley.nz/";
+            let name = crate::source::cache_name(url);
+            let dir = home.join("data/downloads").join(&name);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("index.html"), b"<html></html>").unwrap();
+            // No .manifest: download is partial
+            let it = bare_item(url);
+            assert_eq!(offline(&it), Offline::Partly, "partial download (no manifest) should be Partly");
+        });
+    }
+
+    #[test]
+    fn feed_with_archive_is_offline_partly() {
+        crate::config::with_test_home(|home| {
+            let url = "https://example.com/rss.xml";
+            // Feed archives live at data/feeds/<url-encoded-name>/feed.json
+            let name: String = url
+                .split("://")
+                .nth(1)
+                .unwrap_or(url)
+                .chars()
+                .map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '-' { c } else { '_' })
+                .collect();
+            let dir = home.join("data/feeds").join(&name);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("feed.json"), b"{}").unwrap();
+            let it = feed_item(url);
+            assert_eq!(offline(&it), Offline::Partly, "feed with archive should be Partly");
+        });
+    }
+
+    #[test]
+    fn hacker_news_is_offline_no() {
+        let it = item_at("https://news.ycombinator.com/", "feed:https://news.ycombinator.com/");
+        assert_eq!(offline(&it), Offline::No, "HN (news site) should be No");
+    }
+
+    #[test]
+    fn lobsters_is_offline_no() {
+        let it = item_at("https://lobste.rs/", "feed:https://lobste.rs/");
+        assert_eq!(offline(&it), Offline::No, "Lobsters (news site) should be No");
+    }
+
+    #[test]
+    fn slashdot_is_offline_no() {
+        let it = item_at("https://slashdot.org/", "feed:https://slashdot.org/");
+        assert_eq!(offline(&it), Offline::No, "Slashdot (news site) should be No");
+    }
+
     // ── model_section tests ──────────────────────────────────────────────────
 
     #[test]
