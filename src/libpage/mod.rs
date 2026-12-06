@@ -4,8 +4,15 @@
 mod docs;
 use docs::{devdocs_your_items, docs_items};
 mod draw;
+pub mod model;
 mod mouse;
 pub use draw::Grid;
+// Re-exported for B.2/B.3; not yet called from non-test code.
+#[allow(unused_imports)]
+pub use model::{
+    continue_reading, filter_matches, item_kind, model_section, offline, sort_items, ItemKind, ModelSection, Offline,
+    SortBy,
+};
 
 use std::time::Instant;
 
