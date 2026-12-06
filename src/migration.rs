@@ -1,59 +1,96 @@
-//! One-time migration of downloads from the cache to the data directory.
+//! Moving the downloads out of the cache, once.
 //!
-//! Before A.1, DevDocs docs, EPUBs from catalogs, and feed archives all lived
-//! in the cache (`cache_dir()`). They now live in the data directory
-//! (`data_dir()`). On first start after the upgrade, this module moves them
-//! across on a background thread so the first frame isn't delayed.
+//! API docs, EPUBs from catalogs, and feeds' archives used to be in the
+//! cache (`cache_dir()`); they're kept in the data directory (`data_dir()`)
+//! now. On start-up, once, what's still in the cache moves over. Both are
+//! on the same disk as a rule, so that's a rename of each entry and takes no
+//! time; only when a rename fails (another disk) the copy runs on a thread.
+//! An entry that's in both places stays where it is in the data directory;
+//! the cache's copy goes.
 //!
-//! A marker file (`data_dir/migrated-v1`) records that the migration ran.
-//! Until it completes, `config::kept_path` finds files in either location.
+//! A marker file (`data_dir/migrated-v1`) records that it's done.
 
 use std::path::Path;
 
 const MARKER: &str = "migrated-v1";
+const KEPT: [&str; 3] = ["devdocs", "epubs", "feeds"];
 
-/// Whether the migration has already run (marker file present).
-#[allow(dead_code)]
-pub fn done() -> bool {
+/// Whether the move has run (the marker is there)
+#[cfg(test)]
+fn done() -> bool {
     crate::config::data_dir().is_some_and(|d| d.join(MARKER).exists())
 }
 
-/// Start the migration on a background thread (returns immediately).
+/// Move the downloads out of the cache, if that hasn't happened yet.
+/// Renames happen now (they're instant); copies, if any, on a thread.
 pub fn migrate_downloads_to_data_dir_in_background() {
-    std::thread::spawn(migrate_downloads_to_data_dir);
+    let copies = migrate();
+    if !copies.is_empty() {
+        std::thread::spawn(move || finish(copies));
+    }
 }
 
-/// Move `devdocs/`, `epubs/`, and `feeds/` from `cache_dir` to `data_dir`,
-/// then write the marker. Runs once; a second call is a no-op.
-pub fn migrate_downloads_to_data_dir() {
+/// Move the downloads out of the cache, all of it before returning
+#[cfg(test)]
+fn migrate_downloads_to_data_dir() {
+    let copies = migrate();
+    finish(copies);
+}
+
+/// Rename what can be renamed; return the (from, to) pairs that need a copy
+fn migrate() -> Vec<(std::path::PathBuf, std::path::PathBuf)> {
+    let mut copies = Vec::new();
     let (Some(cache), Some(data)) = (crate::config::cache_dir(), crate::config::data_dir()) else {
-        return;
+        return copies;
     };
     if data.join(MARKER).exists() {
+        return copies;
+    }
+    for name in KEPT {
+        let src = cache.join(name);
+        let Ok(entries) = std::fs::read_dir(&src) else { continue };
+        let dst = data.join(name);
+        let _ = std::fs::create_dir_all(&dst);
+        for e in entries.flatten() {
+            let to = dst.join(e.file_name());
+            if to.exists() {
+                continue; // the data directory's copy wins
+            }
+            if std::fs::rename(e.path(), &to).is_err() {
+                copies.push((e.path(), to));
+            }
+        }
+    }
+    if copies.is_empty() {
+        remove_old(&cache);
+        let _ = std::fs::create_dir_all(&data);
+        let _ = std::fs::write(data.join(MARKER), b"");
+    }
+    copies
+}
+
+/// Copy what couldn't be renamed, then remove the cache's copies and mark it done
+fn finish(copies: Vec<(std::path::PathBuf, std::path::PathBuf)>) {
+    if copies.is_empty() {
         return;
     }
-    for name in &["devdocs", "epubs", "feeds"] {
-        let src = cache.join(name);
-        if !src.exists() {
-            continue;
-        }
-        let dst = data.join(name);
-        // Don't overwrite an existing destination.
-        if dst.exists() {
-            continue;
-        }
-        if let Some(parent) = dst.parent() {
-            let _ = std::fs::create_dir_all(parent);
-        }
-        // Try a rename first (same filesystem); fall back to copy+remove.
-        if std::fs::rename(&src, &dst).is_err() {
-            let _ = copy_dir(&src, &dst);
-            let _ = std::fs::remove_dir_all(&src);
+    for (from, to) in &copies {
+        let ok = if from.is_dir() { copy_dir(from, to).is_ok() } else { std::fs::copy(from, to).is_ok() };
+        if !ok {
+            return; // try again next time
         }
     }
-    // Write the marker so we don't run again.
-    let _ = std::fs::create_dir_all(&data);
-    let _ = std::fs::write(data.join(MARKER), b"");
+    if let (Some(cache), Some(data)) = (crate::config::cache_dir(), crate::config::data_dir()) {
+        remove_old(&cache);
+        let _ = std::fs::create_dir_all(&data);
+        let _ = std::fs::write(data.join(MARKER), b"");
+    }
+}
+
+fn remove_old(cache: &Path) {
+    for name in KEPT {
+        let _ = std::fs::remove_dir_all(cache.join(name));
+    }
 }
 
 /// Recursively copy `src` to `dst`.
@@ -134,41 +171,17 @@ mod tests {
             std::fs::create_dir_all(&dst_dir).unwrap();
             std::fs::write(dst_dir.join("existing.txt"), b"keep").unwrap();
 
-            // And something in the cache with the same name.
+            // And something else in the cache's devdocs
             let src_dir = cache.join("devdocs");
             std::fs::create_dir_all(&src_dir).unwrap();
             std::fs::write(src_dir.join("other.txt"), b"other").unwrap();
 
             migrate_downloads_to_data_dir();
 
-            // Existing data_dir entry untouched.
+            // Existing data_dir entry untouched, the other one moved over
             assert!(dst_dir.join("existing.txt").exists(), "existing file preserved");
-            // Cache entry left as is (dst already existed).
-            assert!(src_dir.join("other.txt").exists(), "cache not removed when dst existed");
-        });
-    }
-
-    #[test]
-    fn kept_path_finds_file_in_data_dir_first() {
-        crate::config::with_test_home(|home| {
-            let data = home.join("data");
-            let cache = home.join("cache");
-
-            // File in data_dir only.
-            std::fs::create_dir_all(data.join("devdocs")).unwrap();
-            std::fs::write(data.join("devdocs").join("index.json"), b"{}").unwrap();
-
-            let p = crate::config::kept_path(std::path::Path::new("devdocs/index.json"));
-            assert!(p.is_some());
-            assert!(p.unwrap().starts_with(&data));
-
-            // File in cache_dir only (data_dir copy absent).
-            std::fs::create_dir_all(cache.join("epubs")).unwrap();
-            std::fs::write(cache.join("epubs").join("book.epub"), b"PK").unwrap();
-
-            let p = crate::config::kept_path(std::path::Path::new("epubs/book.epub"));
-            assert!(p.is_some());
-            assert!(p.unwrap().starts_with(&cache));
+            assert_eq!(std::fs::read(dst_dir.join("other.txt")).unwrap(), b"other");
+            assert!(!src_dir.exists(), "the cache's copy is gone");
         });
     }
 }

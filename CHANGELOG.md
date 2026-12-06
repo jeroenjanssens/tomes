@@ -12,9 +12,9 @@ Directories:
   Your downloads won't be cleared.
 - **`tomes cache --clear` leaves downloads alone**: it empties the web cache
   as before, and prints where your downloads are.
-- **Existing downloads are moved automatically**: on first start after the
-  upgrade, any `devdocs/`, `epubs/`, and `feeds/` in the cache are moved
-  to the data directory on a background thread. The first frame isn't delayed.
+- **Existing downloads move over by themselves**: the first time the new
+  version starts, the `devdocs/`, `epubs/`, and `feeds/` in the cache move
+  to the data directory.
 
 The reader:
 
