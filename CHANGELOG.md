@@ -4,8 +4,10 @@
 
 - **Links open in tomes when tomes reads what they point to**: on Start,
   Explore, and Help every link does (books, stories, Wikipedia, `man ls`,
-  API docs); in a book, a link to Wikipedia, arXiv, a news site, or
-  `devdocs:` does too, and only other web pages go to the browser.
+  API docs); in a book, a link to another book (a Quarto, bookdown, or
+  mdBook book, package docs, …: tomes looks at the page first), Wikipedia,
+  arXiv, a news site, or `devdocs:` does too, and only other web pages go
+  to the browser.
   Backspace comes back to Start, Explore, or Help.
 
 - **Nothing in the outline is dimmed** anymore: sections, parts, chapters

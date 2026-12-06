@@ -6032,3 +6032,30 @@ fn links_open_in_tomes_when_tomes_reads_them() {
     app.book = Book::open(std::sync::Arc::new(explore)).unwrap();
     assert!(app.opens_here("https://example.com/a/page.html"), "on Explore, every link opens in tomes");
 }
+
+/// A link to a web page: a book (here bookdown) opens in tomes, any other
+/// page goes to the browser and the book you're in stays
+#[test]
+fn a_link_to_a_book_opens_in_tomes_and_to_a_page_in_the_browser() {
+    use crate::app::{AfterOpen, OpenRequest, OpenedFrom};
+    let open_as = |app: &mut crate::app::App, dir: &'static str| {
+        let path = root().join(dir).display().to_string();
+        let then = AfterOpen::BookOrBrowser("https://example.com/link".into());
+        let p = path.clone();
+        app.load_book(OpenRequest { location: path, from: OpenedFrom::Link, then }, move || {
+            crate::source::open_location(&p)
+        });
+    };
+    let (mut app, rx) = reader_with_messages("tests/fixtures/mdbook/book", "intro.html", 82);
+    let before = app.book.source.key();
+
+    open_as(&mut app, "tests/fixtures/article");
+    pump(&mut app, &rx);
+    assert_eq!(app.book.source.key(), before, "a plain page doesn't replace the book");
+    assert_eq!(app.toast.as_ref().map(|(t, _)| t.as_str()), Some("Opened https://example.com/link"));
+
+    open_as(&mut app, "tests/fixtures/bookdown/_book-gitbook");
+    pump(&mut app, &rx);
+    assert_ne!(app.book.source.key(), before, "a book opens in tomes");
+    assert_eq!(app.book.format.name(), "bookdown (GitBook)");
+}

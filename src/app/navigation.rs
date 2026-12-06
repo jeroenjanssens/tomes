@@ -350,10 +350,12 @@ impl App {
         match &link.target {
             // (Opening it puts where you are in the history)
             Target::External(url) if self.opens_here(url) => self.open_book(url),
-            Target::External(url) => match open::that_detached(url) {
-                Ok(_) => self.toast(format!("Opened {url}")),
-                Err(e) => self.toast(format!("Can't open {url}: {e}")),
-            },
+            // A web page: tomes reads it when it's a book (another Quarto or
+            // bookdown book, docs), the browser gets any other
+            Target::External(url) if url.starts_with("http://") || url.starts_with("https://") => {
+                self.open_book_or_browser(url)
+            }
+            Target::External(url) => self.open_in_browser(url),
             Target::File(path) => match self.book.source.local_path(path) {
                 Some(p) => {
                     let _ = open::that_detached(&p);

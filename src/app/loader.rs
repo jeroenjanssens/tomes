@@ -39,6 +39,10 @@ pub enum AfterOpen {
     /// Extract the page order and start a background download; don't switch to
     /// the book. Used by `O` in the library.
     Download,
+    /// A link to a web page: if it's a book tomes reads (Quarto, bookdown,
+    /// …), read it here; if it's any other page (or can't be read), open
+    /// this URL in the browser instead.
+    BookOrBrowser(String),
 }
 
 /// A request to open a book, passed to `App::load_book`.

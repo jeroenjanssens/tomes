@@ -30,6 +30,32 @@ impl App {
         });
     }
 
+    /// A link to a web page: read it here when it's a book tomes reads,
+    /// else open it in the browser (see `AfterOpen::BookOrBrowser`)
+    pub fn open_book_or_browser(&mut self, url: &str) {
+        let location = url.trim().to_string();
+        let read = self.read_state(&location);
+        let l = location.clone();
+        let then = AfterOpen::BookOrBrowser(location.clone());
+        self.load_book(OpenRequest { location, from: OpenedFrom::Link, then }, move || {
+            let source = crate::source::open_location(&l)?;
+            source.set_read_state(read);
+            Ok(source)
+        });
+    }
+
+    pub(crate) fn open_in_browser(&mut self, url: &str) {
+        // (The tests don't open a browser; they see the message)
+        if cfg!(test) {
+            self.toast(format!("Opened {url}"));
+            return;
+        }
+        match open::that_detached(url) {
+            Ok(_) => self.toast(format!("Opened {url}")),
+            Err(e) => self.toast(format!("Can't open {url}: {e}")),
+        }
+    }
+
     /// Open a book on a thread (finding it too: that can mean downloading
     /// it); `Msg::BookOpened` switches to it. A popup says what's loading.
     /// Dropping the returned handle (or Esc while loading) cancels the task.
@@ -144,11 +170,19 @@ impl App {
                     AfterOpen::Download => {
                         self.toast(format!("Can't load {name} to start download: {e}"));
                     }
+                    AfterOpen::BookOrBrowser(url) => self.open_in_browser(&url),
                     _ => self.toast(format!("Can't open {name}: {e}")),
                 }
                 return;
             }
         };
+        // A web page that isn't a book: the browser, as links to websites go
+        if let AfterOpen::BookOrBrowser(url) = &then {
+            if book.format.name() == "HTML" {
+                self.open_in_browser(url);
+                return;
+            }
+        }
         // Download: extract page order and start, don't switch to the book
         if let AfterOpen::Download = then {
             let key = book.source.key();
@@ -205,7 +239,7 @@ impl App {
         self.switch_book(*book, &location, from_history);
         // Act on AfterOpen (AfterOpen::Download returns early above)
         match then {
-            AfterOpen::Nothing | AfterOpen::Download => {}
+            AfterOpen::Nothing | AfterOpen::Download | AfterOpen::BookOrBrowser(_) => {}
             AfterOpen::GoTo(goto) => {
                 self.ensure_layout();
                 // Restoring a history position: use jump=false so the jump list
