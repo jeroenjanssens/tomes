@@ -56,21 +56,15 @@ fn esc_stops_loading() {
     r.quit();
 }
 
-/// A large book on disk opens promptly (no prolonged wait).
-///
-/// When run in isolation this book opens in < 500 ms without a Loading popup.
-/// When run alongside 42 other e2e tests, heavy I/O contention can slow disk
-/// reads enough that the app briefly shows Loading — that is correct program
-/// behaviour, not a bug.  What we verify is that the book *opens* (the title
-/// appears) within OPEN, and that the first-frame time is under 2 s (5× the
-/// normal limit, to tolerate parallel-test load).
+/// A large book on disk opens at once (no "Loading" popup).
 #[test]
 fn a_big_book_on_disk_opens_at_once() {
     let home = TestHome::new("disk");
     let book = fixture("tests/fixtures/dsatcl");
     let mut r = Reader::start(&home.path, &[&book]);
+    assert!(r.wait_for("Loading", FIRST_FRAME).is_none(), "got Loading popup for a local book\n{}", r.screen());
     r.expect("Data Science at the Command Line", OPEN);
-    r.quit_in_time_limit(std::time::Duration::from_millis(2000));
+    r.quit_in_time();
 }
 
 /// The library opens at once (no "Loading" popup).

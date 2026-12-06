@@ -392,6 +392,9 @@ fn fill(buf: &mut Buffer, area: Rect, style: TStyle) {
 /// The spinner's frames, one every 80 ms
 const SPINNER: [&str; 10] = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
+/// How long something has to be loading before the popup shows
+pub(crate) const OPENING_POPUP_AFTER: std::time::Duration = std::time::Duration::from_millis(150);
+
 /// What the loading popup says after this long: "⠹ Loading Hacker News …",
 /// and its footer (the seconds, once there are a few)
 pub fn opening_text(name: &str, elapsed: Duration) -> (String, String) {
@@ -540,6 +543,10 @@ impl App {
     /// The book that's loading: a popup with a spinner
     fn draw_opening(&self, buf: &mut Buffer, area: Rect) {
         let Some((name, elapsed)) = self.loader.opening_display() else { return };
+        // Not for what opens in a moment (a book on disk): it would only flash
+        if elapsed < OPENING_POPUP_AFTER {
+            return;
+        }
         let (text, footer) = opening_text(name, elapsed);
         let w = (text.width() as u16 + 6).max(footer.width() as u16 + 4).min(area.width.saturating_sub(4)).max(10);
         let r = Rect {
