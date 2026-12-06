@@ -269,6 +269,9 @@ pub struct Config {
     /// Read a book from the web from the cache for this many days after
     /// downloading it, then check the web again (0: always check)
     pub cache_days: u64,
+    /// Maximum size of the cache (`cache_dir()`): "500 MB", "1 GB", a number
+    /// of bytes, or "0" (no cap). Oldest files are removed first.
+    pub cache_size: String,
     /// Where the list of books in the library comes from (`""`: only the
     /// copy built into the program, and yours)
     pub library_url: String,
@@ -328,6 +331,7 @@ impl Default for Config {
             keys_preset: "vim".into(),
             keys: HashMap::new(),
             cache_days: 7,
+            cache_size: crate::cache::DEFAULT_CACHE_SIZE.into(),
             library_url: crate::library::DEFAULT_URL.into(),
             cover_width: 20,
             style: toml::Table::new(),
@@ -700,6 +704,7 @@ pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are
 # which_key = true           # show available keys after a prefix (Space, g, z, …)
 # which_key_delay = 300      # milliseconds to wait before the panel opens
 # cache_days = 7             # read books from the web from the cache for 7 days (0: always check the web)
+# cache_size = "500 MB"      # maximum cache size; oldest files go first ("0": no cap)
 # library_url = "https://tomes.jeroenjanssens.com/library.toml"  # the list of books ("": don't fetch it)
 # cover_width = 20           # covers in the library's grid (v), in columns
 # clipboard = "auto"         # system, tmux, or osc52

@@ -347,6 +347,22 @@ impl Wanted {
     }
 }
 
+/// Parse `cache_size` from the configuration; return `(bytes, warning)`.
+/// `bytes = 0` means no cap. A bad value returns the default and a warning.
+fn parse_cache_size(s: &str) -> (u64, Option<String>) {
+    match crate::cache::parse_size(s) {
+        Some(n) => (n, None),
+        None => (
+            crate::cache::DEFAULT_CACHE_SIZE_BYTES,
+            Some(format!(
+                "cache_size {:?} isn't a valid size (e.g. \"500 MB\", \"1 GB\", \"0\"); using {}",
+                s,
+                crate::cache::DEFAULT_CACHE_SIZE
+            )),
+        ),
+    }
+}
+
 fn wanted_for(cli: &Cli, profile: &Profile, state: &State) -> Result<Wanted> {
     let man;
     let location = match &cli.command {
@@ -575,32 +591,45 @@ fn run(profile: &Profile) -> Result<()> {
 
     match &cli.command {
         Some(Cmd::Cache { clear }) => {
-            let dir = source::online_cache_dir().context("no cache directory")?;
+            let cache = config::cache_dir().context("no cache directory")?;
             if *clear {
-                if dir.exists() {
-                    std::fs::remove_dir_all(&dir)?;
+                // Clear the online cache (not the whole cache_dir: other
+                // subdirectories like `embedded` are built-in books)
+                let online = source::online_cache_dir().context("no cache directory")?;
+                if online.exists() {
+                    std::fs::remove_dir_all(&online)?;
                 }
-                say!("Cleared {}", dir.display());
+                say!("Cleared {}", online.display());
                 if let Some(data) = crate::config::data_dir() {
                     say!("Downloads (API docs, EPUBs, feeds) are in {} and are not cleared.", data.display());
                 }
                 return Ok(());
             }
-            say!("Books from the web are cached in {}", dir.display());
-            let mut entries: Vec<_> = std::fs::read_dir(&dir).map(|r| r.flatten().collect()).unwrap_or_default();
-            entries.sort_by_key(|e| e.file_name());
-            for e in entries {
-                let path = e.path();
-                if !path.is_dir() {
-                    continue;
+            // Cache
+            let cache_bytes = crate::cache::size(&cache);
+            let (cap, _) = parse_cache_size(&config.cache_size);
+            let cap_text =
+                if cap == 0 { "no cap".to_string() } else { format!("cap: {}", crate::cache::format_size(cap)) };
+            say!("Cache: {} in {} ({})", crate::cache::format_size(cache_bytes), cache.display(), cap_text);
+            let top = crate::cache::top_entries(&cache, 5);
+            if !top.is_empty() {
+                say!("");
+                for (name, bytes) in &top {
+                    say!("  {:>9}  {}", crate::cache::format_size(*bytes), name);
                 }
-                let size: u64 = walk_size(&path);
-                let age = match source::fetched_at(&path).and_then(|t| t.elapsed().ok()) {
-                    Some(a) if a.as_secs() < 86400 => "today".to_string(),
-                    Some(a) => format!("{} days ago", a.as_secs() / 86400),
-                    None => "-".to_string(),
-                };
-                say!("{:>8.1} MB  {:<14} {}", size as f64 / 1e6, age, e.file_name().to_string_lossy());
+            }
+            // Downloads
+            if let Some(data) = crate::config::data_dir() {
+                say!("");
+                let data_bytes = crate::cache::size(&data);
+                say!("Downloads: {} in {}", crate::cache::format_size(data_bytes), data.display());
+                let top = crate::cache::top_entries(&data, 5);
+                if !top.is_empty() {
+                    say!("");
+                    for (name, bytes) in &top {
+                        say!("  {:>9}  {}", crate::cache::format_size(*bytes), name);
+                    }
+                }
             }
             return Ok(());
         }
@@ -1274,6 +1303,8 @@ fn run(profile: &Profile) -> Result<()> {
     let library_url = if config::enabled(config::Service::Books) { config.library_url.as_str() } else { "" };
     library::refresh_in_background(library_url, config.cache_days);
     crate::migration::migrate_downloads_to_data_dir_in_background();
+    let (cache_cap, cache_size_warning) = parse_cache_size(&config.cache_size);
+    crate::cache::trim_in_background(config::cache_dir(), cache_cap);
     let config_style_warning =
         config.style_sheet_with(cli.style.as_deref(), state.style.as_deref()).1.first().map(|w| w.to_string());
     let (keymap, key_errors) = keys::Keymap::new(&config.keys_preset, &config.keys);
@@ -1339,6 +1370,8 @@ fn run(profile: &Profile) -> Result<()> {
         Some(format!("Config: {e}"))
     } else if let Some(w) = config_style_warning {
         Some(format!("Style: {w}"))
+    } else if let Some(w) = cache_size_warning {
+        Some(format!("Config: {w}"))
     } else {
         library::books().1.first().cloned()
     };
@@ -1402,21 +1435,6 @@ fn run(profile: &Profile) -> Result<()> {
     }
     crate::reader::restore_terminal();
     result
-}
-
-/// The size of the files in a directory, recursively
-fn walk_size(dir: &std::path::Path) -> u64 {
-    std::fs::read_dir(dir)
-        .map(|r| {
-            r.flatten()
-                .map(|e| match e.metadata() {
-                    Ok(m) if m.is_dir() => walk_size(&e.path()),
-                    Ok(m) => m.len(),
-                    Err(_) => 0,
-                })
-                .sum()
-        })
-        .unwrap_or(0)
 }
 
 #[cfg(test)]

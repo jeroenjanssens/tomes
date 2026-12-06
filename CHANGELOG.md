@@ -15,6 +15,12 @@ Directories:
 - **Existing downloads move over by themselves**: the first time the new
   version starts, the `devdocs/`, `epubs/`, and `feeds/` in the cache move
   to the data directory.
+- **The cache has a cap**: `cache_size = "500 MB"` (default) keeps the cache
+  from growing without bound. At start-up, the oldest files go first until
+  the cache is under the cap. Set `"0"` to remove the cap. The downloads
+  folder is never touched.
+- **`tomes cache` shows sizes**: it now prints the cache size and the
+  downloads size, the cap, and the five biggest entries in each.
 
 The reader:
 

@@ -32,6 +32,7 @@ shell = "/bin/zsh"          # for the terminal in the reader
 scrolloff = 4
 smooth_scroll = false
 keys_preset = "vim"         # or "less"
+cache_size = "500 MB"       # maximum cache size; oldest files go first ("0": no cap)
 library_url = "https://tomes.jeroenjanssens.com/library.toml"  # the list of books ("": don't fetch it)
 cover_width = 20            # covers in the library's grid, in columns
 
@@ -201,10 +202,13 @@ when it can't reach it.
 
 - `cache_days = 30` in the configuration changes the week; `cache_days = 0`
   always checks the web.
+- `cache_size = "500 MB"` sets the maximum size of the cache; when the cache
+  is over it, the oldest files go first at start-up. Use `"1 GB"`, `"200 MB"`,
+  or a number of bytes; `"0"` removes the cap.
 - `:refresh` in the reader, or `--refresh` on the command line, downloads the
   book again now.
-- `tomes cache` lists the cached books with their size and when they were
-  downloaded; `tomes cache --clear` removes them.
+- `tomes cache` shows the cache size, the downloads size, and the biggest
+  entries in each; `tomes cache --clear` removes the cache.
 
 ## Downloads
 
