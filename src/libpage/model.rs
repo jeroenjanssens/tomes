@@ -3,8 +3,8 @@
 //! This module holds the types that describe what the library contains,
 //! independent of drawing. B.2 wires the sidebar to these sections and
 //! changes the UI; B.3 adds marks, the offline filter, and sorting in the
-//! list. For now the existing tabs (Yours, Feeds, Computer, Docs, Discover)
-//! are built on top of this model.
+//! list. The tabs (Yours, Feeds, Computer, Docs, Discover) don't use it
+//! yet; B.2 replaces them with the sections here.
 
 // The public API here is used by B.2 and B.3; not yet called from non-test
 // production code.
