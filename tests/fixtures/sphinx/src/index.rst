@@ -9,3 +9,4 @@ A small Sphinx project for the tests of tomes.
 
    intro
    usage
+   api

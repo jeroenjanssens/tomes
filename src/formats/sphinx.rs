@@ -9,7 +9,7 @@ use scraper::{ElementRef, Html, Node};
 
 use super::html::*;
 use super::{BookInfo, Format};
-use crate::model::Chapter;
+use crate::model::{Block, Chapter, Run};
 use crate::source::Source;
 
 pub struct Sphinx;
@@ -25,9 +25,9 @@ fn numbered(text: &str) -> (Option<String>, String) {
     }
 }
 
-/// A heading's text without Sphinx's `¶`
+/// A heading's text without Sphinx's `¶` or mkdocstrings' `¤`
 fn clean(t: &str) -> String {
-    squash(t).trim_end_matches(['¶', '#', '\u{f0c1}']).trim().to_string()
+    squash(t).trim_end_matches(['¶', '#', '\u{f0c1}', '¤']).trim().to_string()
 }
 
 /// The site's title: the start page's heading, or the `<title>` without
@@ -88,10 +88,11 @@ fn toctree(doc: &Html, href: &str, info: &mut BookInfo, seen: &mut std::collecti
     }
 }
 
-/// What isn't the page's text, in both
+/// What isn't the page's text, in both formats
 fn clutter(el: &Element) -> bool {
     [
         "headerlink",
+        "viewcode-link",
         "sphinxsidebar",
         "related",
         "footer",
@@ -112,6 +113,25 @@ fn clutter(el: &Element) -> bool {
     .iter()
     .any(|c| has_class(el, c))
         || el.attr("role") == Some("navigation")
+}
+
+/// Extract the text of a Sphinx `dt.sig` element, skipping `a.headerlink`
+/// and `a.viewcode-link` subtrees (which would add `¶` and `[source]`).
+fn autodoc_sig(node: NodeRef<Node>) -> String {
+    let mut parts = Vec::new();
+    for d in node.descendants() {
+        if let Node::Text(t) = d.value() {
+            let skip = d.ancestors().any(|a| {
+                a.value()
+                    .as_element()
+                    .is_some_and(|e| e.name() == "a" && (has_class(e, "headerlink") || has_class(e, "viewcode-link")))
+            });
+            if !skip {
+                parts.push(t.to_string());
+            }
+        }
+    }
+    squash(&parts.join(""))
 }
 
 fn first<'a>(doc: &'a Html, selectors: &[&str]) -> Option<NodeRef<'a, Node>> {
@@ -142,6 +162,15 @@ impl Format for Sphinx {
         let title = info.title.clone();
         add_entry(&mut info, &mut seen, href, href, &title, 0);
         toctree(doc, href, &mut info, &mut seen);
+        // pydata-sphinx-theme: the root page has an empty toctree-wrapper and
+        // the navigation is in a horizontal top bar.  When no toctree items
+        // were found, fall back to those links as top-level chapters.
+        if info.chapters.len() <= 1 {
+            for a in doc.select(&sel("ul.bd-navbar-elements a.nav-link.nav-internal")) {
+                let link = a.value().attr("href").unwrap_or("");
+                add_entry(&mut info, &mut seen, href, link, &text_of(*a), 0);
+            }
+        }
         info
     }
 
@@ -168,8 +197,53 @@ impl Format for Sphinx {
         clutter(el)
     }
 
+    fn block(&self, conv: &mut Conv, node: NodeRef<Node>, el: &Element, out: &mut Vec<Block>) -> bool {
+        // Sphinx autodoc `dl.py.*`, `dl.c.*`, `dl.js.*`: format each
+        // `dt.sig` as a code block (the signature) preceded by an
+        // `Anchor` for in-page navigation, then the `dd` as normal.
+        if el.name() == "dl" && (has_class(el, "py") || has_class(el, "c") || has_class(el, "js")) {
+            for child in node.children() {
+                let Some(ce) = child.value().as_element() else { continue };
+                if ce.name() == "dt" && has_class(ce, "sig") {
+                    if let Some(id) = ce.attr("id") {
+                        out.push(Block::Anchor(id.to_string()));
+                    }
+                    let sig = autodoc_sig(child);
+                    if !sig.is_empty() {
+                        out.push(Block::Code {
+                            lang: Some("python".to_string()),
+                            lines: vec![vec![Run::plain(sig)]],
+                            hidden: vec![],
+                        });
+                    }
+                } else if ce.name() == "dd" {
+                    for b in conv.blocks(child) {
+                        out.push(b);
+                    }
+                }
+            }
+            return true;
+        }
+        false
+    }
+
     fn highlighting(&self) -> super::highlight::Highlighting {
         super::highlight::Highlighting::Pygments
+    }
+
+    fn site_root(&self, doc: &Html, _page: &str) -> Option<String> {
+        // `_static/documentation_options.js` is at the Sphinx root; its
+        // relative path from the page tells us how many levels up the root is.
+        // E.g. `../../_static/documentation_options.js` → root is `../../`.
+        doc.select(&sel("script[src]"))
+            .filter_map(|s| s.value().attr("src"))
+            .find(|s| s.contains("documentation_options.js"))
+            .and_then(|s| {
+                let s = s.split('?').next().unwrap_or(s);
+                s.strip_suffix("_static/documentation_options.js")
+            })
+            .filter(|p| !p.is_empty() && *p != "./")
+            .map(str::to_string)
     }
 }
 
@@ -280,5 +354,32 @@ impl Format for MkDocs {
 
     fn highlighting(&self) -> super::highlight::Highlighting {
         super::highlight::Highlighting::Pygments
+    }
+
+    fn site_root(&self, doc: &Html, _page: &str) -> Option<String> {
+        // Material for MkDocs: `a.md-logo` href is the path back to the site
+        // root, empty when the page is already at the root.
+        if let Some(href) = doc
+            .select(&sel("a.md-logo"))
+            .find_map(|a| a.value().attr("href").filter(|h| !h.is_empty() && *h != "." && *h != "./"))
+        {
+            let mut s = href.to_string();
+            if !s.ends_with('/') {
+                s.push('/');
+            }
+            return Some(s);
+        }
+        // Default MkDocs theme: `a.navbar-brand` href is the site root.
+        if let Some(href) = doc
+            .select(&sel("a.navbar-brand"))
+            .find_map(|a| a.value().attr("href").filter(|h| *h != "." && *h != "./" && !h.is_empty()))
+        {
+            let mut s = href.to_string();
+            if !s.ends_with('/') {
+                s.push('/');
+            }
+            return Some(s);
+        }
+        None
     }
 }

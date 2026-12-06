@@ -16,6 +16,20 @@ Formats:
   quartodoc (on top of Quarto) now shows the reference index as grouped
   entries under a Reference section. Function pages show Usage as a code
   block.
+- **Sphinx and MkDocs improvements**:
+  - Autodoc API pages (`dl.py.function`, `dl.py.class`, `dl.py.method`) render
+    each signature as a Python code block, preceded by an anchor for the
+    definition id. The docstring and parameter descriptions follow as plain text.
+  - `¶`, `#`, and `¤` permalink glyphs no longer appear in headings or text.
+  - `[source]` viewcode links are hidden, as are other Sphinx UI elements.
+  - **Deep links re-root to the site**: opening a URL that points to a page deep
+    inside a Sphinx site (e.g. a pandas or NumPy API page) now redirects to the
+    site's root so the full table of contents is loaded. Sphinx uses
+    `_static/documentation_options.js` as the anchor; Material for MkDocs uses
+    the `a.md-logo` href.
+  - **pydata-sphinx-theme** (pandas, NumPy): the root page's toctree is often
+    empty; tomes now falls back to the top nav bar (`ul.bd-navbar-elements`) to
+    build the outline.
 - **pkgdown sites**: R package documentation built with pkgdown now reads as a
   book. The outline has Home, Get started (the vignette named after the
   package), Reference (each function page under its group heading), Articles,

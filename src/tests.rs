@@ -3341,12 +3341,28 @@ fn sphinx_and_mkdocs_sites() {
             (None, "Fixture Docs".into(), 0, false),
             (Some("1".into()), "Introduction".into(), 0, false),
             (Some("2".into()), "Usage".into(), 0, false),
+            (Some("3".into()), "API Reference".into(), 0, false),
         ]
     );
     sphinx.load_all_now();
     let text = book_text(&sphinx);
     assert!(!text.contains('¶'), "no heading links: {text}");
     assert!(text.contains("pip install fixture") && text.contains("fixture.run(42)"));
+    // autodoc: signatures rendered as code, anchors emitted before each
+    let api_blocks = blocks_of(&sphinx, "api.html");
+    let anchor_run = api_blocks.iter().position(|b| matches!(b, Block::Anchor(id) if id == "fixture.run"));
+    assert!(anchor_run.is_some(), "Block::Anchor(fixture.run) missing in api.html");
+    let after_anchor = &api_blocks[anchor_run.unwrap() + 1];
+    assert!(
+        matches!(after_anchor, Block::Code { lang: Some(l), lines, .. } if l == "python" && !lines.is_empty()),
+        "Block::Code(python) not after fixture.run anchor; got {after_anchor:?}"
+    );
+    // class and method anchors are also present
+    assert!(api_blocks.iter().any(|b| matches!(b, Block::Anchor(id) if id == "fixture.Fixture")));
+    assert!(api_blocks.iter().any(|b| matches!(b, Block::Anchor(id) if id == "fixture.Fixture.execute")));
+    // no [source] links leak into the api page text
+    let api_text = crate::layout::plain_text(&sphinx.parsed["api.html"].blocks);
+    assert!(!api_text.contains("[source]"), "no [source] in api page: {api_text}");
     for site in ["site", "site-material"] {
         let mut b = open(&root().join("tests/fixtures/mkdocs").join(site));
         assert_eq!(b.format.name(), "MkDocs", "{site}");
