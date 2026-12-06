@@ -797,6 +797,11 @@ impl App {
                 self.config.cursor = self.config.cursor.next();
                 self.toast(format!("Cursor: {}", self.config.cursor.name()));
             }
+            Action::ToggleZen => self.toggle_zen(),
+            Action::CycleFocus => {
+                self.config.focus = self.config.focus.next();
+                self.toast(format!("Focus: {}", self.config.focus.name()));
+            }
             Action::ChooseTarget => self.open_targets(),
             Action::OpenBook => self.open_library(),
             Action::OpenWelcome => self.open_welcome_page(),

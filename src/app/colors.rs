@@ -155,6 +155,7 @@ impl App {
                 c.code_blocks.clone().map(S),
             ),
             ("cursor", S(self.config.cursor.name().into()), Some(S(c.cursor.name().into()))),
+            ("focus", S(self.config.focus.name().into()), Some(S(c.focus.name().into()))),
             ("smooth_scroll", B(self.config.smooth_scroll), Some(B(c.smooth_scroll))),
             ("scrolloff", I(self.config.scrolloff as i64), Some(I(c.scrolloff as i64))),
             ("fold_output_after", I(self.config.fold_output_after as i64), Some(I(c.fold_output_after as i64))),

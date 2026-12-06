@@ -216,6 +216,78 @@ pub enum RunIn {
     Local,
 }
 
+/// What to focus (dim everything else): `none`, `paragraph`, `sentence`, `line`.
+/// Used at the top level and inside `[zen]`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FocusKind {
+    #[default]
+    None,
+    Paragraph,
+    Sentence,
+    Line,
+}
+
+impl FocusKind {
+    /// Cycle none → paragraph → sentence → line → none.
+    pub fn next(self) -> Self {
+        match self {
+            FocusKind::None => FocusKind::Paragraph,
+            FocusKind::Paragraph => FocusKind::Sentence,
+            FocusKind::Sentence => FocusKind::Line,
+            FocusKind::Line => FocusKind::None,
+        }
+    }
+
+    /// The name shown in status/toast messages.
+    pub fn name(self) -> &'static str {
+        match self {
+            FocusKind::None => "none",
+            FocusKind::Paragraph => "paragraph",
+            FocusKind::Sentence => "sentence",
+            FocusKind::Line => "line",
+        }
+    }
+}
+
+/// Settings for Zen mode (`[zen]` in `config.toml`).
+/// Set `enabled = true` under `[zen]` to start in Zen mode.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ZenConfig {
+    /// Start in Zen mode (default: false)
+    pub enabled: bool,
+    /// Show the outline in Zen mode (default: false)
+    pub outline: bool,
+    /// Show the status line in Zen mode (default: false; shown when needed)
+    pub status: bool,
+    /// Show the tab bar in Zen mode (default: false)
+    pub tabs: bool,
+    /// Show the scrollbar in Zen mode (default: false)
+    pub scrollbar: bool,
+    /// Focus kind in Zen mode (default: "paragraph")
+    pub focus: FocusKind,
+    /// Cursor kind in Zen mode (default: "none")
+    pub cursor: CursorKind,
+    /// Show sticky headings in Zen mode (default: true)
+    pub sticky: bool,
+}
+
+impl Default for ZenConfig {
+    fn default() -> Self {
+        ZenConfig {
+            enabled: false,
+            outline: false,
+            status: false,
+            tabs: false,
+            scrollbar: false,
+            focus: FocusKind::Paragraph,
+            cursor: CursorKind::None,
+            sticky: true,
+        }
+    }
+}
+
 /// Which visual cursor look is active.
 ///
 /// - `line`: highlight the cursor line (default, same as before)
@@ -345,6 +417,10 @@ pub struct Config {
     pub tabs: String,
     /// Outline (sidebar) display options
     pub outline: OutlineConfig,
+    /// What to focus (dim everything else): `"none"`, `"paragraph"`, `"sentence"`, `"line"`
+    pub focus: FocusKind,
+    /// Settings for Zen mode (`[zen]` in config.toml; `[zen] enabled = true` starts in Zen mode)
+    pub zen: ZenConfig,
 }
 
 /// `[feeds]` in `config.toml`
@@ -415,6 +491,8 @@ impl Default for Config {
             feeds: FeedsConfig::default(),
             tabs: "auto".into(),
             outline: OutlineConfig::default(),
+            focus: FocusKind::None,
+            zen: ZenConfig::default(),
         }
     }
 }

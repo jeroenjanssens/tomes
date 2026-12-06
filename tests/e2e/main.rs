@@ -27,3 +27,4 @@ mod sentinel;
 mod sources;
 mod tabs;
 mod which_key;
+mod zen;

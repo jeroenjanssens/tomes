@@ -104,6 +104,20 @@ The reader:
 - **`y p` copies the paragraph** and **`y s` copies the sentence** at the
   cursor (English-aware sentence splitting: abbreviations, initials, numbers,
   inline code, and closing quotes are not sentence boundaries).
+- **Zen mode** (`Space z`): hides the tab bar, status line, outline, and
+  scrollbar, and centers the text at its configured width. Press `Space z`
+  again to leave. Set `[zen] enabled = true` to start in Zen. The `[zen]`
+  section controls which elements remain visible (`tabs`, `status`, `outline`,
+  `scrollbar`), and the default cursor and focus inside Zen
+  (`cursor = "none"`, `focus = "paragraph"`). `:zen` toggles from the
+  command line. While in Zen, the status line reappears for search, command
+  input, and toasts.
+- **Focus** (`focus = "paragraph"` default in Zen): dims everything outside
+  the focused block so the text you're reading stands out. Options: `"none"`,
+  `"paragraph"`, `"sentence"`, `"line"`. With `cursor = "none"`, the focus
+  anchor is the reading line (middle of the screen). Cycle with `Space u f`.
+  The `[style.unfocused]` key controls the dimming color (default
+  `color = "mix:40"`).
 
 - **Welcome page**: the first time you start tomes (and any time with
   `start = "welcome"` in your config), a welcome page opens with the keys

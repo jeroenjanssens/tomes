@@ -182,6 +182,7 @@ elements! {
     SidebarIconEquation => "sidebar.icon_equation", Some(E::Sidebar), Outline, "Icon for an equation in the outline (∑)";
     SidebarIconComment => "sidebar.icon_comment", Some(E::Sidebar), Outline, "Icon for a comment thread in the outline (✎)";
 
+    Unfocused => "unfocused", None, Around, "Lines outside the focus (focus = \"paragraph\" / \"sentence\" / \"line\")";
     CursorLine => "cursor_line", None, Around, "The line with the cursor";
     CursorLineCode => "cursor_line.code", Some(E::CursorLine), Around, "The cursor line in a code block";
     CursorBlock => "cursor_block", Some(E::CursorLine), Around, "The paragraph block the cursor is in (cursor = \"block\")";

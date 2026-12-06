@@ -134,6 +134,8 @@ actions! {
     ToggleSmoothScroll => "toggle-smooth-scroll", "Smooth scrolling on or off";
     ToggleCodeStyle => "toggle-code-style", "Code blocks with a background or a border";
     CycleCursor => "cycle-cursor", "Cycle the cursor look: line → block → sentence → text → margin → none → …";
+    ToggleZen => "toggle-zen", "Zen mode: only the text (Space z again leaves)";
+    CycleFocus => "cycle-focus", "Cycle focus: none → paragraph → sentence → line → …";
     ChooseTarget => "choose-target", "Choose where commands are sent";
     OpenWeb => "open-web", "Open this section in the browser";
     WiderText => "wider", "Wider text";
@@ -350,6 +352,8 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::WiderText,
                 Action::NarrowerText,
                 Action::CycleCursor,
+                Action::ToggleZen,
+                Action::CycleFocus,
             ],
         ),
         (
@@ -518,6 +522,8 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> T", Action::Toggles),
     ("<leader> u c", Action::CycleCursor),
     ("<leader> u o", Action::OutlineKinds),
+    ("<leader> u f", Action::CycleFocus),
+    ("<leader> z", Action::ToggleZen),
     ("<leader> h", Action::Highlights),
     ("<leader> p", Action::Commands),
     ("<leader> a", Action::ReadAloud),
@@ -741,6 +747,8 @@ impl Action {
             Action::NextSentenceNav => "next sentence",
             Action::PrevSentenceNav => "previous sentence",
             Action::CycleCursor => "cycle cursor look",
+            Action::ToggleZen => "zen mode",
+            Action::CycleFocus => "cycle focus",
             Action::CopyHints => "copy (pick a block)",
             Action::CopyUrlHints => "copy a link",
             Action::LinkHints => "open a link",

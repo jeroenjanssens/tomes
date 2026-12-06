@@ -364,6 +364,9 @@ dim = true
 
 # ── Around the text ─────────────────────────────────────────────────────
 
+[style.unfocused]
+color = "mix:40"              # lines outside the focus (focus = "paragraph" / "sentence" / "line")
+
 [style.cursor_line]
 background = "mix:10"
 

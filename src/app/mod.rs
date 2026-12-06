@@ -491,6 +491,12 @@ pub struct App {
     pub(crate) parked: Option<Box<Parked>>,
     /// Title of the last real book opened (shown in the third tab label)
     pub(crate) tab_reading_title: String,
+    /// Whether Zen mode is active
+    pub zen: bool,
+    /// The cursor kind before entering Zen mode (restored on exit)
+    pub(crate) zen_saved_cursor: Option<crate::config::CursorKind>,
+    /// The focus kind before entering Zen mode (restored on exit)
+    pub(crate) zen_saved_focus: Option<crate::config::FocusKind>,
 }
 
 /// The full reading state saved when switching to the Start tab, so returning
@@ -602,6 +608,7 @@ impl App {
                 Scope::from_name(&config.search_scope).unwrap_or(Scope::Book)
             }
         };
+        let zen_start = config.zen.enabled;
         let mut app = App {
             loaded: Box::new(config.clone()),
             book,
@@ -677,6 +684,9 @@ impl App {
             tab_welcome_loc: None,
             parked: None,
             tab_reading_title: String::new(),
+            zen: zen_start,
+            zen_saved_cursor: None,
+            zen_saved_focus: None,
         };
         let chapter = app.book.label(&app.page.href);
         let p = app.page.clone();

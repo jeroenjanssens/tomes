@@ -283,6 +283,20 @@ impl App {
                 _ => self.yank_cursor('c'),
             },
             "download" => self.start_download(),
+            "zen" => self.toggle_zen(),
+            "focus" => {
+                use crate::config::FocusKind;
+                match arg {
+                    "none" => self.config.focus = FocusKind::None,
+                    "paragraph" | "para" => self.config.focus = FocusKind::Paragraph,
+                    "sentence" => self.config.focus = FocusKind::Sentence,
+                    "line" => self.config.focus = FocusKind::Line,
+                    _ => {
+                        self.config.focus = self.config.focus.next();
+                    }
+                }
+                self.toast(format!("Focus: {}", self.config.focus.name()));
+            }
             "" => {}
             other => {
                 if let Some(h) = self.book.find(input) {
@@ -322,6 +336,32 @@ impl App {
                 self.toast(format!("Already subscribed to {url}"));
             }
             Err(e) => self.toast(format!("Can't subscribe: {e}")),
+        }
+    }
+
+    /// Toggle Zen mode: `Space z` or `:zen`.
+    /// Entering saves the current cursor and focus kind; leaving restores them.
+    pub(crate) fn toggle_zen(&mut self) {
+        if self.zen {
+            // Leaving Zen mode: restore saved cursor and focus
+            if let Some(c) = self.zen_saved_cursor.take() {
+                self.config.cursor = c;
+            }
+            if let Some(f) = self.zen_saved_focus.take() {
+                self.config.focus = f;
+            }
+            self.zen = false;
+            self.compute_geo(self.geo.frame);
+            self.layout_dirty = true;
+            self.toast("Zen mode off");
+        } else {
+            // Entering Zen mode: save current cursor and focus, apply zen overrides
+            self.zen_saved_cursor = Some(self.config.cursor);
+            self.zen_saved_focus = Some(self.config.focus);
+            self.zen = true;
+            self.compute_geo(self.geo.frame);
+            self.layout_dirty = true;
+            self.toast("Zen mode · Space z exits");
         }
     }
 
@@ -407,6 +447,8 @@ const ALL_COMMANDS: &[&str] = &[
     "settings",
     "subscribe",
     "download",
+    "zen",
+    "focus",
 ];
 
 /// Commands that require a service; filtered out when it's off

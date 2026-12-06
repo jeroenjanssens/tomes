@@ -58,6 +58,7 @@ user_guide:
       - links-and-footnotes.qmd
       - colors.qmd
       - styling.qmd
+      - zen.qmd
       - images.qmd
       - tables.qmd
   - section: Code

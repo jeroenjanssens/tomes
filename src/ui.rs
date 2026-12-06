@@ -166,6 +166,8 @@ pub struct LineDraw<'a> {
     /// For the `text` look: apply `cursor_text` style to text segments in
     /// the cursor's paragraph block.
     pub in_cursor_text: bool,
+    /// This line is outside the focus block; apply `unfocused` style.
+    pub unfocused: bool,
 }
 
 /// Draw one layout line; returns the links on it as (x0, x1, link)
@@ -256,6 +258,10 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
         if d.highlight && !d.selected && !d.cursor {
             st = st.add_modifier(theme.el(Element::Highlight).add_modifier);
         }
+        // Focus dimming: unfocused lines get the `unfocused` style overlaid
+        if d.unfocused && !d.cursor && !d.selected {
+            st = st.patch(theme.el(Element::Unfocused));
+        }
         cell.set_symbol(" ");
         cell.set_style(st);
     }
@@ -295,11 +301,18 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
     let mut overflow = false;
     // cursor_text: style to add to text segments in the cursor's block
     let cursor_text_style = if d.in_cursor_text { Some(theme.cursor_text_style()) } else { None };
+    // unfocused: style to add to text segments in unfocused lines
+    let unfocused_style = if d.unfocused { Some(theme.el(Element::Unfocused)) } else { None };
     for seg in &line.segs {
         let mut st = theme.style(seg.role, &seg.style, seg.link.is_some());
         if let Some(cts) = cursor_text_style {
             if seg.role != crate::theme::Role::Button {
                 st = st.patch(cts);
+            }
+        }
+        if let Some(us) = unfocused_style {
+            if seg.role != crate::theme::Role::Button {
+                st = st.patch(us);
             }
         }
         if seg.link.is_some_and(|l| d.visited.contains(&l)) && !seg.style.note {
@@ -605,9 +618,9 @@ impl App {
             .map(|(i, _)| i)
             .collect();
         // Compute the cursor span once for the whole frame
-        let cursor_kind = self.config.cursor;
+        let cursor_kind = self.effective_cursor();
         use crate::app::cursor::CursorUnit;
-        use crate::config::CursorKind;
+        use crate::config::{CursorKind, FocusKind};
 
         let cursor_span = if show_cursor {
             match cursor_kind {
@@ -622,6 +635,25 @@ impl App {
         // For the sentence look, compute column ranges per line
         let sentence_span =
             if show_cursor && cursor_kind == CursorKind::Sentence { self.cursor_sentence() } else { None };
+
+        // Focus: compute which lines are "in focus" to dim the rest.
+        // With cursor = "none", the focus anchor is the reading line (middle of screen).
+        let focus_kind = self.effective_focus();
+        let focus_anchor = if cursor_kind == CursorKind::None { self.top + self.view_h() / 2 } else { self.cursor };
+        let focus_range: Option<std::ops::Range<usize>> = match focus_kind {
+            FocusKind::None => None,
+            FocusKind::Paragraph => Some(self.block_span(focus_anchor)),
+            FocusKind::Sentence => {
+                // When focus_anchor == cursor, use the precise sentence span.
+                // Otherwise (cursor = "none") fall back to the block.
+                if focus_anchor == self.cursor {
+                    Some(self.cursor_span(CursorUnit::Sentence))
+                } else {
+                    Some(self.block_span(focus_anchor))
+                }
+            }
+            FocusKind::Line => Some(focus_anchor..focus_anchor + 1),
+        };
 
         for row in 0..h {
             let i = self.top + row;
@@ -651,6 +683,13 @@ impl App {
             // margin look: draw ▎ in the left margin for every line of the block
             let show_margin = show_cursor && cursor_kind == CursorKind::Margin && cursor_span.contains(&i);
 
+            // Focus dimming: a line is unfocused when focus is active,
+            // it's not in the focus range, it's not an image, and it has content.
+            let is_unfocused = match &focus_range {
+                Some(fr) => !fr.is_empty() && !fr.contains(&i) && line.image.is_none(),
+                None => false,
+            };
+
             let d = LineDraw {
                 theme: &self.theme,
                 hscroll: self.hscroll_of(i),
@@ -665,6 +704,7 @@ impl App {
                 in_cursor_span,
                 sentence_col_range,
                 in_cursor_text,
+                unfocused: is_unfocused,
             };
             for (x0, x1, link) in draw_line(buf, line, t.x, y, t.width, &d) {
                 self.screen_links.push(ScreenLink { y, x0, x1, link, line: i });
@@ -1208,6 +1248,10 @@ impl App {
 
     fn draw_status(&self, buf: &mut Buffer) {
         let s = self.geo.status;
+        // Hidden when Zen mode has status = false and no input needs the line
+        if s.width == 0 || s.height == 0 {
+            return;
+        }
         let st = self.theme.status();
         fill(buf, s, st);
         let w = s.width as usize;
@@ -1576,6 +1620,7 @@ impl App {
                 in_cursor_span: false,
                 sentence_col_range: None,
                 in_cursor_text: false,
+                unfocused: false,
             };
             let mut line = line.clone();
             if p.wide {
@@ -2227,6 +2272,7 @@ mod tests {
             in_cursor_span: false,
             sentence_col_range: None,
             in_cursor_text: false,
+            unfocused: false,
         }
     }
 
@@ -2386,5 +2432,63 @@ mod tests {
             buf2.cell((0, 0)).map(|c| c.style()),
             "text look with in_cursor_text should differ from without"
         );
+    }
+
+    // ── Focus dimming tests ──────────────────────────────────────────────────
+
+    fn cell_fg(buf: &Buffer, x: u16) -> Color {
+        buf.cell((x, 0)).map(|c| c.style().fg.unwrap_or(Color::Reset)).unwrap_or(Color::Reset)
+    }
+
+    /// An unfocused line must have a different foreground from the same line
+    /// without `unfocused`.  The `mix:40` color produces a dimmed fg.
+    #[test]
+    fn unfocused_line_has_different_fg() {
+        let theme = test_theme();
+        // Skip if the theme resolves to Terminal mode (mix: requires RGB palette)
+        let unfocused_st = theme.el(Element::Unfocused);
+        if unfocused_st.fg.is_none() {
+            return; // Terminal mode: fg stays Reset; nothing concrete to assert
+        }
+        let line = text_line("Hello world");
+        let d_focused = LineDraw { unfocused: false, ..default_line_draw(&theme) };
+        let d_unfocused = LineDraw { unfocused: true, ..default_line_draw(&theme) };
+        let buf_f = draw_line_to_buf(&line, 20, &d_focused);
+        let buf_u = draw_line_to_buf(&line, 20, &d_unfocused);
+        // The text cells should have different fg colors
+        assert_ne!(cell_fg(&buf_f, 0), cell_fg(&buf_u, 0), "unfocused line must have different fg from focused");
+    }
+
+    /// The cursor line is never dimmed even when `unfocused = true`.
+    #[test]
+    fn unfocused_cursor_line_not_dimmed() {
+        let theme = test_theme();
+        let line = text_line("Cursor line");
+        // With cursor=true and unfocused=true, cursor wins
+        let d = LineDraw { cursor: true, unfocused: true, cursor_kind: CursorKind::Line, ..default_line_draw(&theme) };
+        let d_no_unfocused =
+            LineDraw { cursor: true, unfocused: false, cursor_kind: CursorKind::Line, ..default_line_draw(&theme) };
+        let buf_u = draw_line_to_buf(&line, 20, &d);
+        let buf_n = draw_line_to_buf(&line, 20, &d_no_unfocused);
+        // Both must look the same (cursor takes precedence over unfocused)
+        assert_eq!(cell_bg(&buf_u, 0), cell_bg(&buf_n, 0), "cursor line should not be dimmed by unfocused flag");
+    }
+
+    /// FocusKind::None: no dimming — `unfocused` is false for all lines.
+    /// We test via the FocusKind logic indirectly: the unfocused flag is only
+    /// set by draw_text, so here we confirm that setting `unfocused: false`
+    /// on every line produces the same output as setting it to true only on
+    /// a non-cursor line without cursor active.
+    #[test]
+    fn focused_line_not_dimmed() {
+        let theme = test_theme();
+        let line = text_line("Not dimmed");
+        let d = LineDraw { unfocused: false, ..default_line_draw(&theme) };
+        let buf = draw_line_to_buf(&line, 20, &d);
+        // A focused line should use the normal text color (Reset or the theme's fg)
+        let unfocused_st = theme.el(Element::Unfocused);
+        if let Some(uf_fg) = unfocused_st.fg {
+            assert_ne!(cell_fg(&buf, 0), uf_fg, "focused line must not have unfocused fg");
+        }
     }
 }

@@ -23,17 +23,76 @@ impl App {
 
     // ---------------------------------------------------------------- geometry
 
+    /// Whether Zen mode needs the status line right now (search/command input is
+    /// active, or there is an active toast).
+    pub fn zen_needs_status(&self) -> bool {
+        if matches!(self.mode, Mode::Search { .. } | Mode::Command { .. } | Mode::Hints(_) | Mode::Mark { .. }) {
+            return true;
+        }
+        // Show for active toasts
+        if let Some((_, at)) = &self.toast {
+            if at.elapsed() < std::time::Duration::from_millis(3500) {
+                return true;
+            }
+        }
+        false
+    }
+
+    /// The effective cursor kind: in Zen mode, uses `config.zen.cursor`.
+    pub fn effective_cursor(&self) -> crate::config::CursorKind {
+        if self.zen {
+            self.config.zen.cursor
+        } else {
+            self.config.cursor
+        }
+    }
+
+    /// The effective focus kind: in Zen mode, uses `config.zen.focus`.
+    pub fn effective_focus(&self) -> crate::config::FocusKind {
+        if self.zen {
+            self.config.zen.focus
+        } else {
+            self.config.focus
+        }
+    }
+
+    /// The sticky-headings setting for the current mode.
+    /// Used by the sticky-headings feature (S).
+    #[allow(dead_code)]
+    pub fn sticky_headings(&self) -> bool {
+        if self.zen {
+            self.config.zen.sticky
+        } else {
+            true // default on outside zen
+        }
+    }
+
     pub fn compute_geo(&mut self, frame: Rect) {
-        let tab_h = if self.tab_bar_visible_for(frame) { 1u16 } else { 0 };
+        let zen = self.zen;
+        let zen_cfg_tabs = self.config.zen.tabs;
+        let zen_cfg_status = self.config.zen.status;
+        let zen_cfg_outline = self.config.zen.outline;
+        let zen_cfg_scrollbar = self.config.zen.scrollbar;
+        // Zen mode hides the tab bar unless [zen] tabs = true.
+        let show_tabs = if zen { zen_cfg_tabs } else { self.tab_bar_visible_for(frame) };
+        // Zen mode hides the status line unless [zen] status = true or input needs it.
+        let needs_status = self.zen_needs_status();
+        let show_status = if zen { zen_cfg_status || needs_status } else { true };
+        let tab_h = if show_tabs { 1u16 } else { 0 };
+        let status_h = if show_status { 1u16 } else { 0 };
         let mut g = Geo { frame, ..Default::default() };
-        if tab_h > 0 {
+        if show_tabs {
             g.tab_bar = Some(Rect { x: frame.x, y: frame.y, width: frame.width, height: 1 });
         }
-        let status = Rect { x: frame.x, y: frame.y + frame.height.saturating_sub(1), width: frame.width, height: 1 };
-        g.status = status;
-        let mut body = Rect { y: frame.y + tab_h, height: frame.height.saturating_sub(1 + tab_h), ..frame };
-        // Sidebar: beside the text if there's room, otherwise on top of it
-        if self.outline.is_visible() {
+        if show_status {
+            let status =
+                Rect { x: frame.x, y: frame.y + frame.height.saturating_sub(1), width: frame.width, height: 1 };
+            g.status = status;
+        }
+        let mut body = Rect { y: frame.y + tab_h, height: frame.height.saturating_sub(status_h + tab_h), ..frame };
+        // Sidebar: beside the text if there's room, unless Zen hides it.
+        let show_sidebar = if zen { zen_cfg_outline } else { true };
+        if show_sidebar && self.outline.is_visible() {
             let w = self.outline.width.min(frame.width.saturating_sub(20)).max(16);
             if frame.width >= 100 {
                 g.sidebar = Some(Rect { x: body.x, y: body.y, width: w, height: body.height });
@@ -63,11 +122,15 @@ impl App {
             }
         }
         g.main = body;
+        // Text uses `config.width` (centered), or the full body width when
+        // the terminal is too narrow.  Zen mode keeps the same logic.
         let avail = body.width.saturating_sub(4) as usize;
         let text_w = self.config.width.min(avail).max(20.min(avail)) as u16;
         let x = body.x + (body.width.saturating_sub(text_w + 1)) / 2;
         g.text = Rect { x, y: body.y, width: text_w, height: body.height };
-        if body.width > 2 {
+        // Scrollbar: hidden in Zen unless [zen] scrollbar = true.
+        let show_scrollbar = if zen { zen_cfg_scrollbar } else { true };
+        if show_scrollbar && body.width > 2 {
             g.scrollbar = Some(Rect { x: body.x + body.width - 1, y: body.y, width: 1, height: body.height });
         }
         if text_w as usize != self.width {
