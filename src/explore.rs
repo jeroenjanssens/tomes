@@ -121,6 +121,25 @@ pub fn fetch_stories(limit: usize) -> Vec<StoryLink> {
     out
 }
 
+/// Popular API docs (DevDocs slugs) you haven't downloaded, at most `n`
+fn docs_to_try(downloaded: &[(String, String)], n: usize) -> Vec<(String, String)> {
+    const POPULAR: [(&str, &str); 10] = [
+        ("python", "Python"),
+        ("javascript", "JavaScript"),
+        ("rust", "Rust"),
+        ("bash", "Bash"),
+        ("git", "Git"),
+        ("pandas", "pandas"),
+        ("numpy", "NumPy"),
+        ("node", "Node.js"),
+        ("postgresql", "PostgreSQL"),
+        ("css", "CSS"),
+    ];
+    // A downloaded `python~3.14` counts for `python`
+    let have = |slug: &str| downloaded.iter().any(|(s, _)| s == slug || s.split('~').next() == Some(slug));
+    POPULAR.iter().filter(|(slug, _)| !have(slug)).take(n).map(|(s, t)| (s.to_string(), t.to_string())).collect()
+}
+
 // ─────────────────────────────────────────────── source
 
 /// Captures everything available at open time; `stories` are added when
@@ -128,6 +147,8 @@ pub fn fetch_stories(limit: usize) -> Vec<StoryLink> {
 pub struct ExploreSource {
     books: Vec<BookLink>,
     feeds: Vec<FeedLink>,
+    /// API docs you might want: (DevDocs slug, name), not downloaded yet
+    docs: Vec<(String, String)>,
     pub(crate) stories: Vec<StoryLink>,
 }
 
@@ -136,7 +157,8 @@ impl ExploreSource {
     pub fn new(state: &State, stories: Vec<StoryLink>) -> Self {
         let books = if enabled(Service::Books) { unoopened_books(state, 5) } else { Vec::new() };
         let feeds = if enabled(Service::Feeds) { feeds_with_unread(state) } else { Vec::new() };
-        ExploreSource { books, feeds, stories }
+        let docs = if enabled(Service::Devdocs) { docs_to_try(&crate::devdocs::downloaded(), 5) } else { Vec::new() };
+        ExploreSource { books, feeds, docs, stories }
     }
 
     pub(crate) fn build_page(&self) -> crate::model::Page {
@@ -199,6 +221,17 @@ impl ExploreSource {
             b = b.list(false, items);
         }
 
+        // ── API docs ──────────────────────────────────────────────────────────
+        if !self.docs.is_empty() {
+            b = b.h(2, "API docs");
+            let mut items: Vec<Vec<Block>> = Vec::new();
+            for (slug, name) in &self.docs {
+                let idx = b.external(format!("{}{slug}", crate::devdocs::PREFIX));
+                items.push(vec![Block::Para(vec![linked(name, idx), dim("  — from DevDocs, to read offline")])]);
+            }
+            b = b.list(false, items);
+        }
+
         // ── Your feeds ────────────────────────────────────────────────────────
         if !self.feeds.is_empty() {
             b = b.h(2, "Your feeds");
@@ -243,6 +276,15 @@ impl Source for ExploreSource {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn api_docs_to_try_leave_out_what_you_have() {
+        let have =
+            vec![("python~3.14".to_string(), "Python 3.14".to_string()), ("bash".to_string(), "Bash".to_string())];
+        let got: Vec<String> = docs_to_try(&have, 3).into_iter().map(|(s, _)| s).collect();
+        assert_eq!(got, ["javascript", "rust", "git"]);
+    }
+
     use super::*;
     use crate::config::{Sources, State};
     use crate::env;
