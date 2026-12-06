@@ -213,7 +213,7 @@ fn pkgdown_book_info(doc: &Html, href: &str, source: &dyn Source) -> BookInfo {
                 href: ref_index.clone(),
                 number: None,
                 title: "Reference".to_string(),
-                is_part: true,
+                is_part: false,
                 depth: 0,
                 anchor: None,
             });
@@ -228,11 +228,14 @@ fn pkgdown_book_info(doc: &Html, href: &str, source: &dyn Source) -> BookInfo {
     // 4. Articles
     let articles_to_add = collect_articles(href, source, &yml_articles, &mut seen);
     if !articles_to_add.is_empty() {
+        // An entry of its own: the articles' index, or else the first one
+        let index = resolve_path(href, "articles/index.html");
+        let at = if seen.contains(&index) { index } else { articles_to_add[0].href.clone() };
         chapters.push(Chapter {
-            href: String::new(),
+            href: at,
             number: None,
             title: "Articles".to_string(),
-            is_part: true,
+            is_part: false,
             depth: 0,
             anchor: None,
         });
@@ -330,6 +333,10 @@ fn pkgdown_yml_articles(href: &str, source: &dyn Source) -> Vec<(String, String)
 fn reference_chapters(doc: &Html, ref_index: &str) -> Vec<Chapter> {
     let mut chapters = Vec::new();
     let mut seen_hrefs = std::collections::HashSet::new();
+    // pkgdown's sections are siblings, also an h3's under an h2's, and the
+    // entries often come in a section of their own without a heading: they
+    // belong to the last heading
+    let mut fn_depth = 1;
 
     // The reference index has `div.section.level2` groups, each with an `h2`
     // and then `dl` with `dt > a[href]` entries.
@@ -339,21 +346,36 @@ fn reference_chapters(doc: &Html, ref_index: &str) -> Vec<Chapter> {
         let heading = section
             .children()
             .find_map(|c| c.value().as_element().filter(|e| e.name() == "h2" || e.name() == "h3").map(|_| c));
+        // A group: an entry of its own (h2 one level in, h3 two), going to
+        // its place on the index; its functions one level further in
         if let Some(h) = heading {
             let title = squash(&text_of(h));
             if !title.is_empty() && !has_class(el, "ref-description") {
+                let depth = match h.value().as_element().map(|e| e.name()) {
+                    Some("h3") => 2,
+                    _ => 1,
+                };
+                fn_depth = depth + 1;
+                let anchor = el.attr("id").or_else(|| h.value().as_element().and_then(|e| e.attr("id")));
                 chapters.push(Chapter {
-                    href: String::new(),
+                    href: ref_index.to_string(),
                     number: None,
                     title,
-                    is_part: true,
-                    depth: 1,
-                    anchor: None,
+                    is_part: false,
+                    depth,
+                    anchor: anchor.map(str::to_string),
                 });
             }
         }
         // Every `dt > code > a` or `dt > a` is a function link.
-        for dt in section.select(&sel("dl > dt")) {
+        // Only this section's own entries, not a nested section's
+        let own = |dt: &scraper::ElementRef| {
+            dt.ancestors()
+                .find(|a| a.value().as_element().is_some_and(|e| e.name() == "div" && has_class(e, "section")))
+                .map(|a| a.id())
+                == Some(section.id())
+        };
+        for dt in section.select(&sel("dl > dt")).filter(|dt| own(dt)) {
             // A single dt may have multiple aliases; take the first linked one.
             let Some(a) = dt.select(&sel("a[href]")).next() else { continue };
             let link = a.value().attr("href").unwrap_or("");
@@ -375,7 +397,7 @@ fn reference_chapters(doc: &Html, ref_index: &str) -> Vec<Chapter> {
                 dt.select(&sel("code")).map(|c| squash(&text_of(*c))).filter(|t| !t.is_empty()).collect();
             let title = if fn_names.is_empty() { squash(&text_of(*dt)) } else { fn_names.join(", ") };
             let title = if title.is_empty() { desc.clone() } else { title };
-            chapters.push(Chapter { href: page, number: None, title, is_part: false, depth: 2, anchor: None });
+            chapters.push(Chapter { href: page, number: None, title, is_part: false, depth: fn_depth, anchor: None });
         }
     }
     chapters
@@ -390,25 +412,31 @@ fn collect_articles(
 ) -> Vec<Chapter> {
     let mut articles: Vec<Chapter> = Vec::new();
 
-    // Prefer the order from pkgdown.yml when present.
-    if !yml_articles.is_empty() {
-        for (_slug, filename) in yml_articles {
+    // Fall back to articles/index.html.
+    let articles_index = resolve_path(href, "articles/index.html");
+    let Some(raw) = source.read(&articles_index) else {
+        // No index: pkgdown.yml's list, titled from their names (reading
+        // every article to get its title would make opening the book slow)
+        for (slug, filename) in yml_articles {
             let page = resolve_path(href, &format!("articles/{filename}"));
-            if source.read(&page).is_some() && seen.insert(page.clone()) {
-                // Get the title from the article page itself.
-                let title = article_title(source, &page);
-                articles.push(Chapter { href: page, number: None, title, is_part: false, depth: 1, anchor: None });
+            if seen.insert(page.clone()) {
+                articles.push(Chapter {
+                    href: page,
+                    number: None,
+                    title: humanize(slug),
+                    is_part: false,
+                    depth: 1,
+                    anchor: None,
+                });
             }
         }
         return articles;
-    }
-
-    // Fall back to articles/index.html.
-    let articles_index = resolve_path(href, "articles/index.html");
-    let Some(raw) = source.read(&articles_index) else { return articles };
+    };
+    seen.insert(articles_index.clone());
     let doc = Html::parse_document(&String::from_utf8_lossy(&raw));
 
     for section in doc.select(&sel("div.section")) {
+        let mut in_group = 1;
         // Group heading
         let heading = section
             .children()
@@ -416,14 +444,16 @@ fn collect_articles(
         if let Some(h) = heading {
             let title = squash(&text_of(h));
             if !title.is_empty() {
+                let anchor = section.value().attr("id").map(str::to_string);
                 articles.push(Chapter {
-                    href: String::new(),
+                    href: articles_index.clone(),
                     number: None,
                     title,
-                    is_part: true,
+                    is_part: false,
                     depth: 1,
-                    anchor: None,
+                    anchor,
                 });
+                in_group = 2;
             }
         }
         // Article entries: `dl > dt > a[href]`
@@ -438,11 +468,11 @@ fn collect_articles(
             }
             let title = squash(&text_of(*a));
             let title = if title.is_empty() { article_title(source, &page) } else { title };
-            articles.push(Chapter { href: page, number: None, title, is_part: false, depth: 1, anchor: None });
+            articles.push(Chapter { href: page, number: None, title, is_part: false, depth: in_group, anchor: None });
         }
     }
     // No sections found: try flat `a` links
-    if articles.iter().all(|c| c.is_part) {
+    if articles.iter().all(|c| c.href == articles_index) {
         for a in doc.select(&sel("main a[href]")) {
             let link = a.value().attr("href").unwrap_or("");
             if link.is_empty() || link.starts_with("http") || link.starts_with('#') {
@@ -590,4 +620,54 @@ fn r_examples_term(conv: &mut Conv, pre: NodeRef<Node>) -> TermBlock {
     }
 
     TermBlock { lines }
+}
+
+/// `two-table` → `Two table`
+fn humanize(slug: &str) -> String {
+    let s = slug.rsplit('/').next().unwrap_or(slug).replace(['-', '_'], " ");
+    let mut c = s.chars();
+    c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// As dplyr's index: sibling sections, an h3 under an h2, and the
+    /// entries in a section of their own without a heading
+    #[test]
+    fn reference_groups_nest_as_their_headings_do() {
+        let html = r##"<main id="main">
+            <div class="section level2"><h2 id="verbs">Data frame verbs</h2><dl></dl></div>
+            <div class="section level2"><h3 id="rows">Rows</h3><dl></dl></div>
+            <div class="section level2"><dl>
+              <dt><code><a href="arrange.html">arrange()</a></code></dt><dd>Order rows</dd>
+              <dt><code><a href="filter.html">filter()</a></code></dt><dd>Keep rows</dd>
+            </dl></div>
+            <div class="section level2"><h2 id="vectors">Vector functions</h2><dl>
+              <dt><code><a href="between.html">between()</a></code></dt><dd>Between</dd>
+            </dl></div></main>"##;
+        let doc = Html::parse_document(html);
+        let got: Vec<(String, u8, Option<String>)> = reference_chapters(&doc, "reference/index.html")
+            .into_iter()
+            .map(|c| (c.title, c.depth, c.anchor))
+            .collect();
+        let want = [
+            ("Data frame verbs", 1, Some("verbs")),
+            ("Rows", 2, Some("rows")),
+            ("arrange()", 3, None),
+            ("filter()", 3, None),
+            ("Vector functions", 1, Some("vectors")),
+            ("between()", 2, None),
+        ];
+        let want: Vec<(String, u8, Option<String>)> =
+            want.iter().map(|(t, d, a)| (t.to_string(), *d, a.map(str::to_string))).collect();
+        assert_eq!(got, want);
+    }
+
+    #[test]
+    fn humanize_a_slug() {
+        assert_eq!(humanize("two-table"), "Two table");
+        assert_eq!(humanize("in-depth/window_functions"), "Window functions");
+    }
 }
