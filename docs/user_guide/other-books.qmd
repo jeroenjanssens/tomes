@@ -44,7 +44,11 @@ tomes ~/Books/frankenstein.epub   # an EPUB
 `Space o` opens the library, also while you read (and `tomes library`
 from the command line; the first time, `tomes` opens it by itself, and
 always with `start = "library"` in the configuration). It has
-five parts, and `Tab` goes to the next one (`Shift-Tab` back):
+five parts. `Tab` goes to the next one (`Shift-Tab` back), and so do `→`
+and `l`; `←` and `h` go back. In the Docs tab, `→` and `l` expand a family
+header first; `←` and `h` collapse an expanded family (or close its version
+row to the family header); on a family that's already closed, they go to the
+previous tab.
 
 - **Your books**: the ones you've read, newest first, with how far you are
   (`ch. 5 of 29`, and `✓` when you've reached the last chapter), and the

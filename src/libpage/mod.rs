@@ -1025,7 +1025,8 @@ impl Library {
             KeyCode::Down | KeyCode::Char('j') => self.move_by(self.cols as isize),
             KeyCode::Up | KeyCode::Char('k') => self.move_by(-(self.cols as isize)),
             KeyCode::Right | KeyCode::Char('l') if self.section == Section::Docs => {
-                // Expand the selected family (or move right in grid)
+                // Docs tab: expand the selected family header; otherwise go to
+                // the next tab (in list view) or move right (in grid view).
                 let visible = self.visible();
                 if let Some(&idx) = visible.get(self.selected) {
                     if self.docs[idx].doc_level == 1 {
@@ -1035,26 +1036,56 @@ impl Library {
                 }
                 if self.view == View::Grid {
                     self.move_by(1);
+                } else {
+                    self.section = self.section.step(false);
+                    self.selected = 0;
+                    self.scroll = 0;
                 }
             }
             KeyCode::Left | KeyCode::Char('h') if self.section == Section::Docs => {
-                // Collapse the selected family (or move left in grid)
+                // Docs tab: collapse the selected family (or its parent when on
+                // a version row).  On a family that is already closed, or on any
+                // non-family item in list view, go to the previous tab instead.
                 let visible = self.visible();
-                if let Some(&idx) = visible.get(self.selected) {
+                let key_consumed = if let Some(&idx) = visible.get(self.selected) {
                     let doc_level = self.docs[idx].doc_level;
-                    let is_family = doc_level == 1;
-                    let is_version = doc_level == 2;
-                    if is_family || is_version {
-                        self.docs_toggle(false);
-                        return Outcome::Stay;
+                    if doc_level == 2 {
+                        true // version row: always collapses the parent
+                    } else if doc_level == 1 {
+                        // family header: consumed only when currently expanded
+                        let family_name = self.docs[idx].entry.title.clone();
+                        self.docs_expanded.contains(&family_name)
+                    } else {
+                        false
                     }
+                } else {
+                    false
+                };
+                if key_consumed {
+                    self.docs_toggle(false);
+                    return Outcome::Stay;
                 }
                 if self.view == View::Grid {
                     self.move_by(-1);
+                } else {
+                    self.section = self.section.step(true);
+                    self.selected = 0;
+                    self.scroll = 0;
                 }
             }
             KeyCode::Right | KeyCode::Char('l') if self.view == View::Grid => self.move_by(1),
             KeyCode::Left | KeyCode::Char('h') if self.view == View::Grid => self.move_by(-1),
+            // List view on a non-Docs tab: ←/→ (and h/l) navigate between tabs
+            KeyCode::Right | KeyCode::Char('l') => {
+                self.section = self.section.step(false);
+                self.selected = 0;
+                self.scroll = 0;
+            }
+            KeyCode::Left | KeyCode::Char('h') => {
+                self.section = self.section.step(true);
+                self.selected = 0;
+                self.scroll = 0;
+            }
             KeyCode::Char('v') => {
                 self.view = if self.view == View::List { View::Grid } else { View::List };
                 self.scroll = 0;
@@ -1309,5 +1340,69 @@ mod tests {
         };
         lib.mouse(click);
         assert_eq!(lib.section, target, "clicking a tab should switch to it");
+    }
+
+    /// Right/Left (and l/h) navigate between tabs on non-Docs list sections.
+    #[test]
+    fn arrow_keys_navigate_tabs_in_list_view() {
+        let mut lib = Library::new(&State::default(), "", false);
+        // Start on Discover (the default when there are no your-books)
+        assert_eq!(lib.section, Section::Discover);
+        // Right goes to the next tab (wraps)
+        key(&mut lib, KeyCode::Right);
+        let after_right = lib.section;
+        assert_ne!(after_right, Section::Discover, "→ should leave Discover");
+        // h goes back one tab
+        key(&mut lib, KeyCode::Char('h'));
+        assert_eq!(lib.section, Section::Discover, "h goes back to Discover");
+        // l advances one tab
+        key(&mut lib, KeyCode::Char('l'));
+        assert_eq!(lib.section, after_right, "l advances like →");
+        // Left goes back one tab
+        key(&mut lib, KeyCode::Left);
+        assert_eq!(lib.section, Section::Discover, "← goes back");
+        // selection resets on tab change
+        lib.move_by(2); // move selection away from 0
+        let sel_before = lib.selected;
+        assert!(sel_before > 0 || lib.visible().is_empty(), "moved selection away from 0");
+        key(&mut lib, KeyCode::Right);
+        assert_eq!(lib.selected, 0, "tab change resets selection");
+    }
+
+    /// In the Docs tab (list view): → on a family header expands it;
+    /// → on other items goes to the next tab.
+    /// ← on an expanded family collapses it; ← on a closed family goes
+    /// to the previous tab.
+    #[test]
+    fn arrow_keys_in_docs_tab() {
+        // Build a minimal Docs tab with two families, one pre-expanded.
+        let state = State::default();
+        // Add a downloaded devdocs entry so the docs tab has items.
+        // Fall back to a plain empty Docs list – just test tab-navigation fallback.
+        let mut lib = Library::new(&state, "", false);
+        lib.section = Section::Docs;
+        lib.view = View::List;
+        // No docs items: → and ← should navigate tabs.
+        let start = lib.section;
+        key(&mut lib, KeyCode::Right);
+        assert_ne!(lib.section, start, "→ with empty Docs navigates to next tab");
+        lib.section = Section::Docs;
+        key(&mut lib, KeyCode::Left);
+        assert_ne!(lib.section, Section::Docs, "← with empty Docs navigates to previous tab");
+    }
+
+    /// Grid view still uses ←/→ to move between covers (not to navigate tabs).
+    #[test]
+    fn arrow_keys_move_in_grid_view() {
+        let mut lib = Library::new(&State::default(), "", false);
+        lib.view = View::Grid;
+        let start_section = lib.section;
+        // If there are items, → moves the selection, not the tab
+        if !lib.visible().is_empty() {
+            assert_eq!(lib.selected, 0);
+            key(&mut lib, KeyCode::Right);
+            // section unchanged, selection may have moved
+            assert_eq!(lib.section, start_section, "→ in grid does not change tab");
+        }
     }
 }

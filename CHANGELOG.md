@@ -12,6 +12,11 @@ The reader:
   resizes it elsewhere. With Shift held, a drag anywhere on the edge
   (including the thumb) resizes. Note: some terminals intercept Shift-drag
   for text selection; in those, tomes won't see it.
+- **Arrow keys between library tabs**: on the library page, `←`/`→` (and
+  `h`/`l`) move between tabs, as Tab/Shift-Tab do. In the Docs tab, `→`
+  still expands a family header and `←` still collapses an expanded family
+  or its version row; `←` on a family that is already closed goes to the
+  previous tab.
 
 - **Outline as a tree**: the outline sidebar now shows the chapter and
   section hierarchy as a file-explorer-style tree with guide lines
