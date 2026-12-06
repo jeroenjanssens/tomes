@@ -248,11 +248,6 @@ pub struct Geo {
     pub tab_bar: Option<Rect>,
     /// Hit areas for each of the 5 tab labels: (x0, x1, tab_index)
     pub tab_hits: Vec<(u16, u16, usize)>,
-    /// Whether a sticky line is showing (populated by draw_text)
-    pub sticky_active: bool,
-    /// Hit areas for the sticky line's parts: (x0, x1, anchor_id).
-    /// Populated by draw_text; used by mouse.rs.
-    pub sticky_hits: Vec<(u16, u16, Option<String>)>,
 }
 
 /// A link on screen (for the mouse, hints, and OSC 8)
@@ -755,7 +750,6 @@ mod popups;
 mod search;
 pub mod search_picker;
 mod sidebar;
-pub mod sticky;
 pub(crate) mod tabs;
 
 pub fn picker_rect(geo: &Geo, p: &Picker) -> Rect {

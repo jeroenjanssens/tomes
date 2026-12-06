@@ -335,6 +335,9 @@ format = "{n}  "
 [style.sidebar.guide]
 dim = true
 
+[style.sidebar.pinned]           # the entries pinned at the top while you scroll
+background = "mix:6"
+
 [style.sidebar.icon_figure]
 mark = "▣"
 
@@ -460,8 +463,6 @@ background = "mix:14"
 bold = true
 background = "mix:22"
 
-[style.sticky]
-background = "mix:6"          # as the outline's pinned rows
 
 [style.which_key]
 border = "rounded"

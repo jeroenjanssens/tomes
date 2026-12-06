@@ -77,7 +77,7 @@ tomes
 ▾ Home                           │ tomespkg                                                                  █
 ├─  Installation                 │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
 ├─  Usage                        │                                                                           █
-└─  Functions                    │ A minimal R package used to test tomes' pkgdown format support.           █
+╰─  Functions                    │ A minimal R package used to test tomes' pkgdown format support.           █
   Get started                    │                                                                           █
 ▸ Reference                    1 │ Installation                                                              █
 ▸ Articles                     1 │ ────────────                                                              █

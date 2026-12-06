@@ -2,10 +2,6 @@
 
 ## Unreleased
 
-- **The breadcrumb over the text ends where the outline is**: at the
-  section the cursor is in, not the one at the top of the screen, so the
-  two always agree. It has a background (`style.sticky`), as the outline's
-  pinned rows do.
 - **Nothing in the outline is dimmed** anymore: sections, parts, chapters
   you've read, and the icons look like the chapters. Only the tree's lines
   stay dim.
@@ -15,8 +11,8 @@
   `:set guides …` tries one while you read.
 - **The outline keeps the sections you're in at its top**: scroll down
   and the chapter and sections the top rows belong to stay there, on a
-  background of their own; a click goes to one. `[outline] sticky = false`
-  turns it off.
+  background of their own (`style.sidebar.pinned`); a click goes to one.
+  `[outline] sticky = false` turns it off.
 - **A title that wraps in the outline keeps its lines**: its second line
   carries the line down to its children (for an open group), and an
   entry's icon keeps its column there, so the text lines up.
@@ -166,12 +162,6 @@ The reader:
   shows the bar when the terminal has at least 24 lines; `"always"` and
   `"never"` override this. The `[style.tabs]` and `[style.tabs.current]` keys
   control the appearance.
-- **Sticky headings**: when a section heading scrolls off the top of the text
-  column, it stays on the first line as a dim breadcrumb: `3 Data
-  transformation › 3.2 Rows › 3.2.1 filter()`. Each part is clickable and
-  takes you to that heading. The next heading of the same or higher level
-  pushes it away as it comes up. `sticky = false` turns this off;
-  `[style.sticky]` controls the appearance (default: `dim = true`).
 - **Six cursor looks** (`cursor = "line"` default): `line` highlights only the
   cursor line; `block` shades the whole paragraph or list item; `sentence`
   shades the sentence the cursor is on (only behind its words); `text` makes

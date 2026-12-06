@@ -294,20 +294,6 @@ impl App {
                 if y < self.geo.text.y || y >= self.geo.text.y + self.geo.text.height {
                     return;
                 }
-                // A click on the sticky line goes to the clicked heading part.
-                if y == self.geo.text.y && self.geo.sticky_active {
-                    let rel_x = x.saturating_sub(self.geo.text.x);
-                    let hits = self.geo.sticky_hits.clone();
-                    for (x0, x1, anchor) in &hits {
-                        if rel_x >= *x0 && rel_x < *x1 {
-                            let page = self.page.href.clone();
-                            self.push_jump();
-                            self.goto(&page, anchor.as_deref(), false);
-                            return;
-                        }
-                    }
-                    return;
-                }
                 let line = self.line_at_y(y);
                 // A link?
                 if let Some(sl) = self.screen_links.iter().find(|s| s.y == y && x >= s.x0 && x < s.x1).cloned() {

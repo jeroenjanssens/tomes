@@ -24,7 +24,6 @@ send = "auto"               # where s sends commands: tmux, terminal, clipboard
 terminal_position = "auto"  # bottom or right
 shell = "/bin/zsh"          # for the terminal in the reader
 scrolloff = 4
-sticky = true               # breadcrumb of the current heading at the top of the text column (false to hide)
 cursor = "line"             # "line", "block", "sentence", "text", "margin", or "none" (Space u c cycles)
 focus = "none"              # dim everything outside the cursor's block: "none", "paragraph", "sentence", or "line"
 smooth_scroll = false
@@ -45,6 +44,8 @@ focus  = "paragraph"        # focus in Zen (default: "paragraph")
 [outline]
 show = ["headings", "comments", "functions"]  # add "figures", "tables", "code", "callouts", "equations"
 icons = true
+guides = "rounded"   # or "square", "none"
+sticky = true
 
 [keys]
 next-chapter = ["ctrl-n", "g t"]
@@ -138,7 +139,6 @@ tabs      = false    # keep the tab bar visible in Zen (default: false)
 status    = false    # keep the status line visible (default: false)
 outline   = false    # keep the outline visible (default: false)
 scrollbar = false    # keep the scrollbar visible (default: false)
-sticky    = true     # keep sticky headings in Zen (default: true)
 ```
 
 ## The outline's kinds
@@ -150,6 +150,8 @@ sticky    = true     # keep sticky headings in Zen (default: true)
 show = ["headings", "comments", "functions"]  # default
 # add "figures", "tables", "code", "callouts", "equations"
 icons = true    # show icons before block entries (default: true)
+guides = "rounded"  # the tree's lines: "rounded", "square", or "none"
+sticky = true       # keep the chapter and sections you're in at the top
 ```
 
 ## What tomes remembers

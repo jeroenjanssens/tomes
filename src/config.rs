@@ -269,8 +269,6 @@ pub struct ZenConfig {
     pub focus: FocusKind,
     /// Cursor kind in Zen mode (default: "none")
     pub cursor: CursorKind,
-    /// Show sticky headings in Zen mode (default: true)
-    pub sticky: bool,
 }
 
 impl Default for ZenConfig {
@@ -283,7 +281,6 @@ impl Default for ZenConfig {
             scrollbar: false,
             focus: FocusKind::Paragraph,
             cursor: CursorKind::None,
-            sticky: true,
         }
     }
 }
@@ -421,9 +418,6 @@ pub struct Config {
     pub focus: FocusKind,
     /// Settings for Zen mode (`[zen]` in config.toml; `[zen] enabled = true` starts in Zen mode)
     pub zen: ZenConfig,
-    /// Sticky headings: show the current section at the top of the text column
-    /// when the heading has scrolled off (default: true)
-    pub sticky: bool,
 }
 
 /// `[feeds]` in `config.toml`
@@ -536,7 +530,6 @@ impl Default for Config {
             tabs: "auto".into(),
             outline: OutlineConfig::default(),
             focus: FocusKind::None,
-            sticky: true,
             zen: ZenConfig::default(),
         }
     }

@@ -172,6 +172,12 @@ E2e: `Space z` and back; `cursor = "none"` and `j` scrolls; `(`/`)`.
 
 ## S. Sticky headings
 
+**Changed** (2026-12-06): the breadcrumb over the text is gone (Jeroen
+didn't want it); what "sticky" meant is the outline: it keeps the chapter
+and sections its top rows are in at its top while you scroll it
+(`[outline] sticky`, `style.sidebar.pinned`). The rest of this section is
+how the breadcrumb was planned.
+
 - When a section's heading has scrolled off the top, it stays on the
   first line of the text (dim, with its number), and its parents before it
   if there's room: `3 Data transformation › 3.2 Rows › 3.2.1 filter()`,

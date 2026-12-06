@@ -79,7 +79,7 @@ tomes
 ▾ tomes                          │ tomes · read books in your terminal                                       █
 ├─  Continue                     │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
 ├─  Keys to know                 │                                                                           █
-└─  Try                          │ Continue                                                                  █
+╰─  Try                          │ Continue                                                                  █
                                  │ ────────                                                                  █
                                  │                                                                           █
                                  │ • Fixture Book                                                            █
@@ -104,92 +104,6 @@ tomes
                                  │ • tldr tar -- common uses of tar                                           │
                                  │ • Wikipedia: Unix -- Wikipedia article                                     │
  tomes · Space o opens the library                                     ▶ terminal  term  1 min left  1/1  Top 
-```
-
-## Sticky headings
-
-When a section heading scrolls off the top of the text column, it stays on the first line as a dim breadcrumb:
-
-    3 Data transformation › 3.2 Rows › 3.2.1 filter()
-
-Each part is clickable: click anywhere in a part to jump to that heading. The breadcrumb is cut from the left when it's too long, keeping the last (deepest) heading whole. It disappears once the heading comes back into view as a new section begins.
-
-Set `sticky = false` in your config to turn it off. Style it with `[style.sticky]` (default: `dim = true`).
-
-tomes
-
-``` term-output
-tomes "$TOMES_DOCS_ROOT/tests/fixtures/dsatcl" -c chapter-1-introduction.html
-```
-
-tomes
-
-``` term-screen
-  ⌂ Start   ▤ Library   ● Data Science at the Com…   ✦ Explore   ? Help                                       
- Data Science at the Command Li… │                                                                           █
-  Welcome ✓                      █ 1  Introduction                                                           │
-  Foreword                       █ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
-  Preface                        █                                                                           │
-▾ 1  Introduction                █ This book is about doing data science at the command line. My aim is to   │
-├─▾ 1.1 Data Science is OSEMN    █ make you a more efficient and productive data scientist by teaching you   │
-│ ├─  1.1.1 Obtaining Data       █ how to leverage the power of the command line.                            │
-│ ├─  1.1.2 Scrubbing Data       █                                                                           │
-│ ├─  1.1.3 Exploring Data       █ Having both the terms data science and command line in the title          │
-│ ├─  1.1.4 Modeling Data        █ requires an explanation. How can a technology that is over 50 years old¹  │
-│ └─  1.1.5 Interpreting Data    █ be of any use to a field that is only a few years young?                  │
-├─  1.2 Intermezzo Chapters      █                                                                           │
-├─  1.3 What is the Command Lin… █ Today, data scientists can choose from an overwhelming collection of      │
-├─▾ 1.4 Why Data Science at the… █ exciting technologies and programming languages. Python, R, Julia, and    │
-│ ├─  1.4.1 The Command Line is… █ Apache Spark are but a few examples. You may already have experience in   │
-│ ├─  1.4.2 The Command Line is… █ one or more of these. If so, then why should you still care about the     │
-│ ├─  1.4.3 The Command Line is… █ command line for doing data science? What does the command line have to   │
-│ ├─  1.4.4 The Command Line is… █ offer that these other technologies and programming languages do not?     │
-│ └─  1.4.5 The Command Line is… █                                                                           │
-├─  1.5 Summary                  █ These are all valid questions. In this first chapter I will answer these  │
-└─  1.6 For Further Exploration  █ questions as follows. First, I provide a practical definition of data     │
-  2  Getting Started             █ science that will act as the backbone of this book. Second, I'll list     │
-  3  Obtaining Data              █ five important advantages of the command line. By the end of this         │
-  4  Creating Command-line Tools │ chapter I hope to have convinced you that the command line is indeed      │
-  5  Scrubbing Data              │ worth learning for doing data science.                                    │
-  6  Project Management with Ma… │                                                                           │
-  7  Exploring Data              │ 1.1 Data Science is OSEMN                                                 │
-  8  Parallel Pipelines          │ ─────────────────────────                                                 │
- Welcome! Press ? for every command, Space E for the outlin… ▶ terminal  term  13 min · 4.4 h left  4/16  Top 
-```
-
-tomes
-
-``` term-screen
-  ⌂ Start   ▤ Library   ● Data Science at the Com…   ✦ Explore   ? Help                                       
- Data Science at the Command Li… │ 1 Introduction                                                            │
-  Welcome ✓                      █ one or more of these. If so, then why should you still care about the     █
-  Foreword                       █ command line for doing data science? What does the command line have to   │
-  Preface                        █ offer that these other technologies and programming languages do not?     │
-▾ 1  Introduction                █                                                                           │
-├─▾ 1.1 Data Science is OSEMN    █ These are all valid questions. In this first chapter I will answer these  │
-│ ├─  1.1.1 Obtaining Data       █ questions as follows. First, I provide a practical definition of data     │
-│ ├─  1.1.2 Scrubbing Data       █ science that will act as the backbone of this book. Second, I'll list     │
-│ ├─  1.1.3 Exploring Data       █ five important advantages of the command line. By the end of this         │
-│ ├─  1.1.4 Modeling Data        █ chapter I hope to have convinced you that the command line is indeed      │
-│ └─  1.1.5 Interpreting Data    █ worth learning for doing data science.                                    │
-├─  1.2 Intermezzo Chapters      █                                                                           │
-├─  1.3 What is the Command Lin… █ 1.1 Data Science is OSEMN                                                 │
-├─▾ 1.4 Why Data Science at the… █ ─────────────────────────                                                 │
-│ ├─  1.4.1 The Command Line is… █                                                                           │
-│ ├─  1.4.2 The Command Line is… █ The field of data science is still in its infancy, and as such, there     │
-│ ├─  1.4.3 The Command Line is… █ exist various definitions of what it encompasses. Throughout this book I  │
-│ ├─  1.4.4 The Command Line is… █ employ a very practical definition by Hilary Mason and Chris H.           │
-│ └─  1.4.5 The Command Line is… █ Wiggins². They define data science according to the following five        │
-├─  1.5 Summary                  █ steps: (1) obtaining data, (2) scrubbing data, (3) exploring data, (4)    │
-└─  1.6 For Further Exploration  █ modeling data, and (5) interpreting data. Together, these steps form the  │
-  2  Getting Started             █ OSEMN model (which is pronounced as awesome). This definition serves as   │
-  3  Obtaining Data              █ the backbone of this book because each step, (except step 5,              │
-  4  Creating Command-line Tools │ interpreting data, which I explain below) has its own chapter.            │
-  5  Scrubbing Data              │                                                                           │
-  6  Project Management with Ma… │ Although the five steps are discussed in a linear and incremental         │
-  7  Exploring Data              │ fashion, in practice it is very common to move back and forth between     │
-  8  Parallel Pipelines          │ them or to perform multiple steps at the same time. Figure 1.1            │
- 1  Introduction › 1.1 Data Science is OSEMN                 ▶ terminal  term  13 min · 4.4 h left  4/16  10% 
 ```
 
 ## Scrolling
@@ -226,6 +140,17 @@ The outline shows the chapter and section hierarchy as a tree with guide lines (
 In the outline, `j`/`k` move up and down through visible items. `l`/`→` opens a closed group or, when it is already open, moves into its first child. `h`/`←` closes an open group or moves to its parent. `Enter` navigates to the selected item and returns focus to the text. `/` filters items as you type (Esc clears and exits); when filtering, matching items and all their ancestors are shown regardless of fold state. `zM`/`zR` close or open every group; `za` toggles the selected one. `Space` is the leader as in the text (wait, and which-key shows its keys). `Esc`, `Tab`, or `q` go back to the text. Only the branch to the current page is open by default; the choices you make stay while the book is open.
 
 Long titles are cut off with `…`; to see them in full, let them wrap (`sidebar_wrap = true`, or in `Space T`). The `✓` marks can go too (`sidebar_marks = false`).
+
+Lines show how the outline's entries hang together, with rounded corners (`╰─`). For square ones (`└─`), or none at all (only the indent), set `guides` in `[outline]`:
+
+``` toml
+[outline]
+guides = "square"   # "rounded" (the default), "square", or "none"
+```
+
+`:set guides none` tries one while you read; `:settings` keeps it.
+
+When you scroll down the outline, the chapter and the sections its top rows are in stay at its top, on a background of their own, so you see where you are in the tree; click one to go there. `sticky = false` in `[outline]` turns this off.
 
 ### Kinds and icons
 
@@ -272,23 +197,23 @@ tomes
 │ ├─  1.1.2 Scrubbing Data       █ requires an explanation. How can a technology that is over 50 years old¹  │
 │ ├─  1.1.3 Exploring Data       █ be of any use to a field that is only a few years young?                  │
 │ ├─  1.1.4 Modeling Data        █                                                                           │
-│ └─  1.1.5 Interpreting Data    █ Today, data scientists can choose from an overwhelming collection of      │
+│ ╰─  1.1.5 Interpreting Data    █ Today, data scientists can choose from an overwhelming collection of      │
 ├─  1.2 Intermezzo Chapters      █ exciting technologies and programming languages. Python, R, Julia, and    │
 ├─▾ 1.3 What is the Command Lin… █ Apache Spark are but a few examples. You may already have experience in   │
 │ ├─▣  Figure 1.2: Command line… █ one or more of these. If so, then why should you still care about the     │
-│ └─▣  Figure 1.3: Command line… █ command line for doing data science? What does the command line have to   │
+│ ╰─▣  Figure 1.3: Command line… █ command line for doing data science? What does the command line have to   │
 ├─▾ 1.4 Why Data Science at the… █ offer that these other technologies and programming languages do not?     │
 │ ├─  1.4.1 The Command Line is… █                                                                           │
 │ ├─  1.4.2 The Command Line is… █ These are all valid questions. In this first chapter I will answer these  │
 │ ├─  1.4.3 The Command Line is… █ questions as follows. First, I provide a practical definition of data     │
 │ ├─  1.4.4 The Command Line is… │ science that will act as the backbone of this book. Second, I'll list     │
-│ └─  1.4.5 The Command Line is… │ five important advantages of the command line. By the end of this         │
+│ ╰─  1.4.5 The Command Line is… │ five important advantages of the command line. By the end of this         │
 ├─  1.5 Summary                  │ chapter I hope to have convinced you that the command line is indeed      │
-└─  1.6 For Further Exploration  │ worth learning for doing data science.                                    │
+╰─  1.6 For Further Exploration  │ worth learning for doing data science.                                    │
   2  Getting Started             │                                                                           │
   3  Obtaining Data              │ 1.1 Data Science is OSEMN                                                 │
   4  Creating Command-line Tools │ ─────────────────────────                                                 │
- Data Science at the Command Line, 2e · Space o opens the l… ▶ terminal  term  13 min · 4.4 h left  4/16  Top 
+ Welcome! Press ? for every command, Space E for the outlin… ▶ terminal  term  13 min · 4.4 h left  4/16  Top 
 ```
 
 tomes
@@ -376,7 +301,7 @@ tomes
              3.1.1 Prerequisites                                                                             │
                                                                                                              │
              In this chapter, we'll focus on the dplyr package, another core member of the                   │
- 3  Data transformation                                       ▶ terminal  term  35 min · 10 h left  7/38  Top 
+ 3  Data transformation                                      ▶ terminal  term  35 min · 6.7 h left  7/38  Top 
 ```
 
 tomes
@@ -394,21 +319,21 @@ tomes
 ▾ 3  Data transformation         │ that you get the data in exactly the right form you need to make the      │
 ├─▾ 3.1 Introduction             │ graph you want. Often you'll need to create some new variables or         │
 │ ├─▾ 3.1.1 Prerequisites        │ summaries to answer your questions with your data, or maybe you just      │
-│ │ └─❮  library(nycflights13)   │ want to rename the variables or reorder the observations to make the      │
+│ │ ╰─❮  library(nycflights13)   │ want to rename the variables or reorder the observations to make the      │
 │ ├─▾ 3.1.2 nycflights13         │ data a little easier to work with. You'll learn how to do all that (and   │
 │ │ ├─❮  flights                 │ more!) in this chapter, which will introduce you to data transformation   │
-│ │ └─❮  glimpse(flights)        │ using the dplyr package and a new dataset on flights that departed from   │
-│ └─▾ 3.1.3 dplyr basics         │ New York City in 2013.                                                    │
-│   └─❮  flights |>              │                                                                           │
+│ │ ╰─❮  glimpse(flights)        │ using the dplyr package and a new dataset on flights that departed from   │
+│ ╰─▾ 3.1.3 dplyr basics         │ New York City in 2013.                                                    │
+│   ╰─❮  flights |>              │                                                                           │
 ├─▾ 3.2 Rows                     │ The goal of this chapter is to give you an overview of all the key tools  │
 │ ├─▾ 3.2.1 filter()             │ for transforming a data frame. We'll start with functions that operate    │
 │ │ ├─❮  flights |>              │ on rows and then columns of a data frame, then circle back to talk more   │
 │ │ ├─❮  # Flights that departe… │ about the pipe, an important tool that you use to combine verbs. We will  │
 │ │ ├─❮  # A shorter way to sel… │ then introduce the ability to work with groups. We will end the chapter   │
-│ │ └─❮  jan1 <- flights |>      │ with a case study that showcases these functions in action. In later      │
+│ │ ╰─❮  jan1 <- flights |>      │ with a case study that showcases these functions in action. In later      │
 │ ├─▾ 3.2.2 Common mistakes      │ chapters, we'll return to the functions in more detail as we start to     │
 │ │ ├─❮  flights |>              │ dig into specific types of data (e.g., numbers, strings, dates).          │
-│ │ └─❮  flights |>              │                                                                           │
+│ │ ╰─❮  flights |>              │                                                                           │
 │ ├─▾ 3.2.3 arrange()            │ 3.1.1 Prerequisites                                                       │
 │ │ ├─❮  flights |>              │                                                                           │
  Outline · j k move · Enter open · / filter · Esc back to the text                                            
@@ -436,7 +361,7 @@ tomes
 ├─  3.4 The pipe ▸               █
 ├─  3.5 Groups ▸                 █ ▸ 3.5 Groups …
 ├─  3.6 Case study: aggregates … █
-└─  3.7 Summary ▸                █ ▸ 3.6 Case study: aggregates and sample size …
+╰─  3.7 Summary ▸                █ ▸ 3.6 Case study: aggregates and sample size …
   4  Workflow: code style        █
   5  Data tidying                █ ▸ 3.7 Summary …
   6  Workflow: scripts and proj… │

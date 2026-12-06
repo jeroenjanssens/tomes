@@ -54,9 +54,9 @@ tomes
   Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
 ▾ Part One                       │                                                                           █
 ├─  1  Tables                    │  python                                                         ⧉ copy    █
-└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+╰─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
   ├─ƒ  cb1                       │      # Say hello                                                          █
-  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+  ╰─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
                                  │                                                                           █
                                  │                                                                           █
                                  │ ▍ R                                                                       █
@@ -83,7 +83,7 @@ tomes
 tomes
 
 ``` term-screen
-             2 Code                                                                            
+                                                                                               
                                                                                                
              ▍ Python                                                                          
                                                                                                
@@ -195,9 +195,9 @@ tomes
   Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
 ▾ Part One                       │                                                                           █
 ├─  1  Tables                    │  python                                                         ⧉ copy    █
-└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+╰─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
   ├─ƒ  cb1                       │      # Say hello                                                          █
-  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+  ╰─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
                                  │                                                                           █
                                  │                                                                           █
                                  │ ▍ R                                                                       █
@@ -230,9 +230,9 @@ tomes
   Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
 ▾ Part One                       │                                                                           █
 ├─  1  Tables                    │  python                                                         ⧉ copy    █
-└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+╰─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
   ├─ƒ  cb1                       │      # Say hello                                                          █
-  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+  ╰─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
                                  │                                                                           █
                                  │                                                                           █
                                  │ ▍ R                                                                       █
@@ -271,9 +271,9 @@ tomes
   Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
 ▾ Part One                       │                                                                           █
 ├─  1  Tables                    │  python                                                         ⧉ copy    █
-└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+╰─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
   ├─ƒ  cb1                       │      # Say hello                                                          █
-  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+  ╰─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
                                  │                                                                           █
                                  │                                                                           █
                                  │ ▍ R                                                                       █
@@ -306,9 +306,9 @@ tomes
   Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
 ▾ Part One                       │                                                                           █
 ├─  1  Tables                    │  python                                                         ⧉ copy    █
-└─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
+╰─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
   ├─ƒ  cb1                       │      # Say hello                                                          █
-  └─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+  ╰─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
                                  │                                                                           █
                                  │                                                                           █
                                  │ ▍ R                                                                       █

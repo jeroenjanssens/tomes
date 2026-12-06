@@ -175,6 +175,7 @@ elements! {
     SidebarSelected => "sidebar.selected", Some(E::Sidebar), Outline, "The selected line, with the outline focused";
     SidebarNumber => "sidebar.number", Some(E::HeadingNumber), Outline, "Chapter numbers in the outline";
     SidebarGuide => "sidebar.guide", Some(E::Sidebar), Outline, "The tree guide lines (├─ └─ │) in the outline";
+    SidebarPinned => "sidebar.pinned", Some(E::Sidebar), Outline, "The outline's entries pinned at its top while you scroll";
     SidebarIconFigure => "sidebar.icon_figure", Some(E::Sidebar), Outline, "Icon for a figure in the outline (▣)";
     SidebarIconTable => "sidebar.icon_table", Some(E::Sidebar), Outline, "Icon for a table in the outline (▦)";
     SidebarIconCode => "sidebar.icon_code", Some(E::Sidebar), Outline, "Icon for a code block in the outline (❮)";
@@ -229,7 +230,6 @@ elements! {
     Tabs => "tabs", None, Around, "The tab bar at the top";
     TabsCurrent => "tabs.current", Some(E::Tabs), Around, "The active tab in the tab bar";
 
-    Sticky => "sticky", None, Around, "The sticky heading (and table header / code label) at the top of the text column";
 }
 
 impl Element {

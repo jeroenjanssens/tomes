@@ -61,11 +61,11 @@ offline once it has read a book, and also works over SSH.
 - **Getting around.** A tab bar at the top shows where you are. The
   outline (`Space e`) follows you as you read; it can also show figures,
   tables, code blocks, callouts, equations, and functions
-  (`[outline] show`), each with an icon. When a heading scrolls off, it
-  stays as a dim breadcrumb at the top. Fold sections, callouts, and
-  long output with `za`; jump back with `Ctrl-o`; set marks and
-  bookmarks. The status line says how long the rest takes to read, and
-  `Space a` reads it aloud.
+  (`[outline] show`), each with an icon, and keeps the sections you’re
+  in at its top as you scroll it. Fold sections, callouts, and long
+  output with `za`; jump back with `Ctrl-o`; set marks and bookmarks.
+  The status line says how long the rest takes to read, and `Space a`
+  reads it aloud.
 - **Focus and Zen mode.** `Space z` leaves only the text, centered, and
   dims everything but the paragraph you’re reading. Choose how you see
   where you are (`cursor = …`): a line, the paragraph, the sentence, a

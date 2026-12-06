@@ -31,7 +31,6 @@ send = "auto"               # where s sends commands: tmux, terminal, clipboard
 terminal_position = "auto"  # bottom or right
 shell = "/bin/zsh"          # for the terminal in the reader
 scrolloff = 4
-sticky = true               # breadcrumb of the current heading at the top of the text column (false to hide)
 cursor = "line"             # "line", "block", "sentence", "text", "margin", or "none" (Space u c cycles)
 focus = "none"              # dim everything outside the cursor's block: "none", "paragraph", "sentence", or "line"
 smooth_scroll = false
@@ -177,7 +176,6 @@ tabs      = false    # keep the tab bar visible in Zen (default: false)
 status    = false    # keep the status line visible (default: false)
 outline   = false    # keep the outline visible (default: false)
 scrollbar = false    # keep the scrollbar visible (default: false)
-sticky    = true     # keep sticky headings in Zen (default: true)
 ```
 
 ## The outline's kinds

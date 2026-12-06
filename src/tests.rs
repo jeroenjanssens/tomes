@@ -6009,32 +6009,3 @@ fn the_outline_pins_the_sections_its_top_rows_are_in() {
     app.on_msg(crate::app::Msg::Mouse(click));
     assert!(app.outline.items[app.outline.selected()].label.contains("2.3 Essential"));
 }
-
-/// Wherever you are in a chapter, the breadcrumb ends at the section the
-/// outline marks as the one you're in
-#[test]
-fn the_breadcrumb_and_the_outline_agree() {
-    let Some(_) = dsatcl() else { return };
-    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
-    app.config.tabs = "never".into();
-    app.outline.show();
-    app.build_sidebar();
-    let squash = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
-    let n = app.layout.lines.len();
-    let mut checked = 0;
-    for line in (0..n).step_by(7) {
-        app.cursor = line;
-        app.top = line.saturating_sub(10);
-        app.clamp();
-        let Some(sl) = crate::app::sticky::sticky_for(&app.layout, app.top, app.cursor) else { continue };
-        let crate::app::sticky::StickyKind::Heading(parts) = sl.kind else { continue };
-        let crumb = squash(&parts.last().unwrap().text);
-        let current = &app.outline.items[app.sidebar_current()];
-        if current.is_comment() || current.heading_line.is_none() {
-            continue;
-        }
-        assert_eq!(crumb, squash(&current.label), "at line {line} (top {})", app.top);
-        checked += 1;
-    }
-    assert!(checked > 10, "only {checked} positions checked");
-}

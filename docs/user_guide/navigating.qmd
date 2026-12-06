@@ -94,41 +94,6 @@ g #! enter: false
 q #! enter: false
 ```
 
-## Sticky headings
-
-When a section heading scrolls off the top of the text column, the first
-line shows where you are, as a breadcrumb on a background of its own:
-
-```
-3 Data transformation › 3.2 Rows › 3.2.1 filter()
-```
-
-It ends at the section the cursor is in, the one the outline marks. Click a
-part to go to that heading. When it's too long, it's cut in the middle,
-keeping the last heading whole.
-
-Set `sticky = false` in your config to turn it off. Style it with
-`[style.sticky]` (default: `background = "mix:6"`).
-
-```{term}
-tomes "$TOMES_DOCS_ROOT/tests/fixtures/dsatcl" -c chapter-1-introduction.html #! enter: false
-```
-
-```{term}
-#| fullscreen: true
-enter #! literal: false, hold: 3
-```
-
-```{term}
-#| fullscreen: true
-ctrl-d #! literal: false, hold: 1
-```
-
-```{term}
-#| include: false
-q #! enter: false
-```
-
 ## Scrolling
 
 | Key | What |

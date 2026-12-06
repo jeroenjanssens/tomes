@@ -56,18 +56,6 @@ impl App {
         }
     }
 
-    /// The sticky-headings setting for the current mode.
-    /// Used by the sticky-headings feature (S).
-    #[allow(dead_code)]
-    pub fn sticky_headings(&self) -> bool {
-        // `sticky`, and in Zen mode `[zen] sticky`
-        if self.zen {
-            self.config.zen.sticky
-        } else {
-            self.config.sticky
-        }
-    }
-
     pub fn compute_geo(&mut self, frame: Rect) {
         let zen = self.zen;
         let zen_cfg_tabs = self.config.zen.tabs;
@@ -143,26 +131,6 @@ impl App {
 
     pub fn view_h(&self) -> usize {
         (self.geo.text.height as usize).max(1)
-    }
-
-    /// Whether sticky headings are enabled by the config (top-level and zen).
-    /// This does NOT check whether there is actually anything to stick; call
-    /// `sticky::sticky_for` for that.
-    pub fn sticky_enabled(&self) -> bool {
-        self.sticky_headings()
-    }
-
-    /// How many rows the sticky line occupies (0 or 1).
-    /// Used by `clamp()` and scroll math to keep the cursor out from under it.
-    pub fn sticky_height(&self) -> usize {
-        if !self.sticky_enabled() {
-            return 0;
-        }
-        if crate::app::sticky::sticky_for(&self.layout, self.top, self.cursor).is_some() {
-            1
-        } else {
-            0
-        }
     }
 
     // ---------------------------------------------------------------- layout
@@ -274,10 +242,7 @@ impl App {
         }
         self.cursor = self.cursor.min(n - 1);
         let h = self.view_h();
-        // When a sticky line is active it covers the top row; treat it as extra
-        // scrolloff so the cursor never lands under it.
-        let sticky_h = self.sticky_height();
-        let so = self.config.scrolloff.max(sticky_h).min(h.saturating_sub(1) / 2);
+        let so = self.config.scrolloff.min(h.saturating_sub(1) / 2);
         if self.cursor < self.top + so {
             self.top = self.cursor.saturating_sub(so);
         }
