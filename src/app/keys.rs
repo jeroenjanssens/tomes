@@ -516,14 +516,14 @@ impl App {
         }
         match a {
             Action::Down => {
-                if self.config.cursor == crate::config::CursorKind::None {
+                if self.effective_cursor() == crate::config::CursorKind::None {
                     self.scroll_by(n);
                 } else {
                     self.move_cursor(n);
                 }
             }
             Action::Up => {
-                if self.config.cursor == crate::config::CursorKind::None {
+                if self.effective_cursor() == crate::config::CursorKind::None {
                     self.scroll_by(-n);
                 } else {
                     self.move_cursor(-n);
@@ -793,14 +793,19 @@ impl App {
                 }
             }
             Action::ToggleCodeStyle => self.set_code_border(!self.theme.code_border),
+            // In Zen mode these change Zen mode's own cursor and focus
             Action::CycleCursor => {
-                self.config.cursor = self.config.cursor.next();
-                self.toast(format!("Cursor: {}", self.config.cursor.name()));
+                let c = if self.zen { &mut self.config.zen.cursor } else { &mut self.config.cursor };
+                *c = c.next();
+                let name = c.name();
+                self.toast(format!("Cursor: {name}"));
             }
             Action::ToggleZen => self.toggle_zen(),
             Action::CycleFocus => {
-                self.config.focus = self.config.focus.next();
-                self.toast(format!("Focus: {}", self.config.focus.name()));
+                let f = if self.zen { &mut self.config.zen.focus } else { &mut self.config.focus };
+                *f = f.next();
+                let name = f.name();
+                self.toast(format!("Focus: {name}"));
             }
             Action::ChooseTarget => self.open_targets(),
             Action::OpenBook => self.open_library(),

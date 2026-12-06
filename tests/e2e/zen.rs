@@ -60,11 +60,13 @@ fn zen_j_scrolls_with_none_cursor() {
     let mut r = Reader::start(&home.path, &["-c", "1", &book]);
     r.expect("Having both", OPEN);
 
-    // Press `j` several times — should scroll, not crash
+    // `j` scrolls the page a line each time: the chapter's title goes off
+    // the top
+    r.expect("1  Introduction", ACTION);
     for _ in 0..8 {
         r.press("j");
     }
-    r.expect("Having both", ACTION);
+    r.wait_gone("1  Introduction", ACTION);
 
     r.quit();
 }
