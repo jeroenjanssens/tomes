@@ -447,6 +447,9 @@ pub struct OutlineConfig {
     /// The tree's guide lines: `"rounded"` (`╰─`), `"square"` (`└─`), or
     /// `"none"` (only the indent)
     pub guides: Guides,
+    /// While you scroll the outline, the chapter and sections its top rows
+    /// are in stay at the top
+    pub sticky: bool,
 }
 
 impl Default for OutlineConfig {
@@ -455,6 +458,7 @@ impl Default for OutlineConfig {
             show: vec!["headings".into(), "comments".into(), "functions".into()],
             icons: true,
             guides: Guides::Rounded,
+            sticky: true,
         }
     }
 }

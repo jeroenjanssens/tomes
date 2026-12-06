@@ -5974,3 +5974,38 @@ fn the_outline_draws_its_guides_also_on_a_second_line() {
     assert!(none.iter().any(|r| r == "      2.3.8 Help!"), "{none:#?}");
     assert!(!none.iter().take(58).any(|r| r.contains(['│', '├', '└', '╰'])), "{none:#?}");
 }
+
+/// Scrolled down, the outline keeps the entries the top rows are in at its
+/// top (with a background of their own), and a click on one goes there
+#[test]
+fn the_outline_pins_the_sections_its_top_rows_are_in() {
+    use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+    let Some(_) = dsatcl() else { return };
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+    app.config.tabs = "never".into();
+    app.outline.show();
+    app.outline.width = 32;
+    app.build_sidebar();
+    app.focus = crate::app::Focus::Sidebar;
+    let help = app.outline.items.iter().position(|it| it.label.contains("2.3.8")).expect("2.3.8 in the outline");
+    app.outline.select(help);
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(100, 10)).unwrap();
+    term.draw(|f| app.draw(f)).unwrap();
+    let buf = term.backend().buffer().clone();
+    let row = |y: u16| (0..32).map(|x| buf.cell((x, y)).map_or(" ", |c| c.symbol())).collect::<String>();
+    // Row 0 is the book's title; then the pinned chapter and section
+    assert!(row(1).starts_with("▾ 2  Getting Started"), "{:?}", row(1));
+    assert!(row(2).starts_with("├─▾ 2.3 Essential Unix"), "{:?}", row(2));
+    let labels: Vec<&str> = app.outline.sticky.iter().map(|&i| app.outline.items[i].label.as_str()).collect();
+    assert_eq!(labels.len(), 2, "{labels:?}");
+    // The selection shows, below them
+    assert!((3..9).any(|y| row(y).contains("2.3.8 Help!")), "{:?}", (0..10).map(row).collect::<Vec<_>>());
+    // A pinned row has a background of its own, to the outline's edge
+    let pinned_bg = buf.cell((28, 2)).unwrap().bg;
+    assert_ne!(pinned_bg, buf.cell((28, 6)).unwrap().bg);
+    // A click on the pinned section selects it
+    let click =
+        MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: 10, row: 2, modifiers: KeyModifiers::NONE };
+    app.on_msg(crate::app::Msg::Mouse(click));
+    assert!(app.outline.items[app.outline.selected()].label.contains("2.3 Essential"));
+}

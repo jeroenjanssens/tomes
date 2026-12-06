@@ -214,8 +214,11 @@ impl App {
                             // Click on the chips row: open the outline-kinds picker
                             self.open_outline_kinds_picker();
                         } else if row >= item_start_row {
-                            let row = row - item_start_row + self.outline.scroll_offset();
-                            if let Some(i) = self.outline.item_at_row(row) {
+                            // A pinned entry at the top, or the row under it
+                            let r = row - item_start_row;
+                            let pinned = self.outline.sticky.get(r).copied();
+                            let row = r + self.outline.scroll_offset();
+                            if let Some(i) = pinned.or_else(|| self.outline.item_at_row(row)) {
                                 self.outline.select(i);
                                 self.focus = Focus::Sidebar;
                                 // Clicking on the fold indicator column (▸/▾):

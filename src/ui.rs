@@ -1109,6 +1109,11 @@ impl App {
             /// A closed group's count, drawn at the right edge
             count: Option<String>,
         }
+        impl OutlineRow for Row {
+            fn item(&self) -> usize {
+                self.item
+            }
+        }
         let marks = self.outline.marks;
         let read_of = |it: &crate::app::SidebarItem| {
             marks
@@ -1182,7 +1187,26 @@ impl App {
         // Keep the anchor item in view
         let first_row = lines.iter().position(|r| r.item == anchor).unwrap_or(0);
         let last_row = lines.iter().rposition(|r| r.item == anchor).unwrap_or(0);
-        let scroll = self.outline.update_scroll(anchor, first_row, last_row, lines.len(), rows, focus);
+        let mut scroll = self.outline.update_scroll(anchor, first_row, last_row, lines.len(), rows, focus);
+        // Pinned at the top: the entries the top rows are in, whose own rows
+        // have scrolled off (as in an editor's sticky scroll)
+        let mut sticky = if self.config.outline.sticky {
+            sticky_rows(&lines, &self.outline.items, scroll, rows)
+        } else {
+            Vec::new()
+        };
+        // The selection mustn't hide under them: scroll up until it shows
+        if focus && first_row >= scroll && first_row < scroll + sticky.len() && !sticky.contains(&first_row) {
+            scroll = first_row.saturating_sub(sticky.len());
+            sticky = if scroll > 0 && self.config.outline.sticky {
+                sticky_rows(&lines, &self.outline.items, scroll, rows)
+            } else {
+                Vec::new()
+            };
+            self.outline.keep_scroll(scroll);
+        }
+        self.outline.sticky = sticky.iter().map(|&r| lines[r].item).collect();
+        let sticky_bg = theme.base().bg(theme.tint(0.06));
         // Scrollbar thumb
         if let Some((top, len)) = self.sidebar_thumb() {
             let st = bg.patch(TStyle::default().fg(self.theme.accent()));
@@ -1193,10 +1217,22 @@ impl App {
                 }
             }
         }
-        for (row, line) in lines.iter().skip(scroll).take(rows).enumerate() {
+        let shown: Vec<(&Row, bool)> = sticky
+            .iter()
+            .map(|&r| (&lines[r], true))
+            .chain(lines.iter().skip(scroll + sticky.len()).map(|l| (l, false)))
+            .take(rows)
+            .collect();
+        for (row, (line, pinned)) in shown.into_iter().enumerate() {
             let i = line.item;
             let it = &self.outline.items[i];
             let y = s.y + 1 + chips_offset + row as u16;
+            // A pinned entry has a background of its own, the row's width
+            let bg = if pinned { sticky_bg } else { bg };
+            let guide_st = if pinned { bg.patch(theme.el(Element::SidebarGuide)) } else { guide_st };
+            if pinned {
+                fill(buf, Rect { x: s.x, y, width: w + 1, height: 1 }, bg);
+            }
             // Determine item style
             let mut st = bg;
             if it.is_part() {
@@ -2284,6 +2320,58 @@ pub fn hyperlinks(
         write!(out, "\x1b]8;;\x1b\\\x1b[0m")?;
     }
     Ok(())
+}
+
+/// The rows to pin at the top of the outline when it's scrolled to
+/// `scroll`: the first row of each entry (top first) that the rows at the
+/// top are inside of, and whose own row has gone off the top. At most a
+/// third of the outline's rows.
+fn sticky_rows<R: OutlineRow>(
+    lines: &[R],
+    items: &[crate::app::SidebarItem],
+    scroll: usize,
+    rows: usize,
+) -> Vec<usize> {
+    if scroll == 0 {
+        return Vec::new();
+    }
+    let max = (rows / 3).max(1);
+    let first_row_of = |item: usize| lines.iter().position(|r| r.item() == item);
+    // With k rows pinned, the first row you see is `scroll + k`: pinned are
+    // the entries it's in whose own rows are above it. The most rows that
+    // fit that (k pinned for the row below them), else the outer ones.
+    let want = |k: usize| -> Option<Vec<usize>> {
+        let line = lines.get(scroll + k)?;
+        let mut chain = Vec::new();
+        let mut p = items[line.item()].parent;
+        while let Some(a) = p {
+            chain.push(a);
+            p = items[a].parent;
+        }
+        chain.reverse();
+        Some(chain.into_iter().filter_map(first_row_of).filter(|&r| r < scroll + k).collect())
+    };
+    for k in (1..=max).rev() {
+        if let Some(w) = want(k) {
+            if w.len() == k {
+                return w;
+            }
+        }
+    }
+    for k in (1..=max).rev() {
+        if let Some(mut w) = want(k) {
+            if w.len() > k {
+                w.truncate(k);
+                return w;
+            }
+        }
+    }
+    Vec::new()
+}
+
+/// What `sticky_rows` needs of a row in the outline
+trait OutlineRow {
+    fn item(&self) -> usize;
 }
 
 #[cfg(test)]

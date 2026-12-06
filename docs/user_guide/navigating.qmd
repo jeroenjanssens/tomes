@@ -205,6 +205,11 @@ guides = "square"   # "rounded" (the default), "square", or "none"
 
 `:set guides none` tries one while you read; `:settings` keeps it.
 
+When you scroll down the outline, the chapter and the sections its top
+rows are in stay at its top, on a background of their own, so you see where
+you are in the tree; click one to go there. `sticky = false` in `[outline]`
+turns this off.
+
 ### Kinds and icons
 
 Besides chapters and headings, the outline can show block elements from the

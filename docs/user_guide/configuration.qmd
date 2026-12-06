@@ -53,6 +53,7 @@ focus  = "paragraph"        # focus in Zen (default: "paragraph")
 show = ["headings", "comments", "functions"]  # add "figures", "tables", "code", "callouts", "equations"
 icons = true
 guides = "rounded"   # or "square", "none"
+sticky = true
 
 [keys]
 next-chapter = ["ctrl-n", "g t"]
@@ -190,6 +191,7 @@ show = ["headings", "comments", "functions"]  # default
 # add "figures", "tables", "code", "callouts", "equations"
 icons = true    # show icons before block entries (default: true)
 guides = "rounded"  # the tree's lines: "rounded", "square", or "none"
+sticky = true       # keep the chapter and sections you're in at the top
 ```
 
 ## What tomes remembers

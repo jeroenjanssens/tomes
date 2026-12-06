@@ -62,6 +62,7 @@ cache_size = "500 MB"         # maximum cache size; oldest files go first ("0": 
 show = ["headings", "comments", "functions"]
 icons = true
 guides = "rounded"            # the tree's lines: "rounded", "square", or "none"
+sticky = true                 # while you scroll, the sections you're in stay at the top
 # Show kind icons (▣ ▦ ❮ ⓘ ∑ ✎) before block entries.
 icons = true
 

@@ -43,6 +43,10 @@ pub struct Outline {
     pub chips: bool,
     /// Book-wide kind view state (entered with `T`).
     pub book_kind: Option<BookKindMode>,
+    /// The entries pinned at the top while you scroll (the chapter and
+    /// sections the top rows are in), top first. Written by `draw_sidebar()`,
+    /// read by `mouse.rs`.
+    pub sticky: Vec<usize>,
 
     // ----- private: accessed only through methods below -----
     /// Outline panel is showing
@@ -148,6 +152,12 @@ impl Outline {
     #[allow(dead_code)]
     pub fn rows(&self) -> &[usize] {
         &self.rows
+    }
+
+    /// Scroll so that row `scroll` is the first (drawing uses it to keep the
+    /// selection out from under the pinned entries; not a scroll of yours)
+    pub fn keep_scroll(&mut self, scroll: usize) {
+        self.scroll = scroll;
     }
 
     /// Replace the row→item mapping (called by `ui.rs` after drawing lines).

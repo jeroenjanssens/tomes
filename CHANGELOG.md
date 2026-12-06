@@ -5,6 +5,10 @@
 - **The outline's lines have rounded corners** (`╰─`). `[outline] guides =
   "square"` gives the old ones (`└─`), and `"none"` only the indent;
   `:set guides …` tries one while you read.
+- **The outline keeps the sections you're in at its top**: scroll down
+  and the chapter and sections the top rows belong to stay there, on a
+  background of their own; a click goes to one. `[outline] sticky = false`
+  turns it off.
 - **A title that wraps in the outline keeps its lines**: its second line
   carries the line down to its children (for an open group), and an
   entry's icon keeps its column there, so the text lines up.
