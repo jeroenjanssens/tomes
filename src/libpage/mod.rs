@@ -791,6 +791,32 @@ impl Library {
             .collect()
     }
 
+    /// Like `sidebar_sections()`, but returns `Option<usize>` counts:
+    /// - `None` for sections where the count is not meaningful (EbookCatalogs,
+    ///   ApiDocs before the catalog has loaded).
+    /// - `Some(n)` for all other sections.
+    pub fn sidebar_sections_with_counts(&self) -> Vec<(ModelSection, Option<usize>)> {
+        self.sidebar_sections()
+            .into_iter()
+            .map(|(s, count)| {
+                let display_count = match s {
+                    // Ebook catalogs is a search, not a fixed list
+                    ModelSection::EbookCatalogs => None,
+                    // API docs: show count only once the catalog has loaded
+                    ModelSection::ApiDocs => {
+                        if count == 0 {
+                            None
+                        } else {
+                            Some(count)
+                        }
+                    }
+                    _ => Some(count),
+                };
+                (s, display_count)
+            })
+            .collect()
+    }
+
     fn sidebar_section_visible(&self, section: ModelSection) -> bool {
         if !section.service_enabled() {
             return false;

@@ -31,14 +31,15 @@ impl Library {
         }
 
         // ── Measure sidebar ───────────────────────────────────────────────────
-        let sections = self.sidebar_sections();
-        // Compute required width: group label or "  " prefix + name + " " + count
+        let sections = self.sidebar_sections_with_counts();
+        // Compute content width: group label or "  " prefix + name + " " + count
+        // Add 1 for right margin (space before │).
         let sidebar_content_w = {
             let mut max_w = 0usize;
-            for (s, count) in &sections {
+            for (s, count_opt) in &sections {
                 let group_prefix = if s.group().is_some() { 2 } else { 0 };
-                let count_str = count.to_string();
-                let w = group_prefix + s.name().width() + 1 + count_str.width();
+                let count_w = count_opt.map(|n| n.to_string().len() + 1).unwrap_or(0); // +1 for space
+                let w = group_prefix + s.name().width() + 1 + count_w;
                 max_w = max_w.max(w);
             }
             // Also account for group headers ("Yours", "Discover")
@@ -47,16 +48,20 @@ impl Library {
                     max_w = max_w.max(g.width());
                 }
             }
-            (max_w as u16).clamp(14, 30)
+            // +1 for the right margin (space before the │ separator)
+            (max_w as u16 + 1).clamp(16, 32)
         };
 
         self.narrow = area.width < NARROW;
 
-        // Layout: 1 (border) + sidebar_w + 1 (│) + list_w + 1 (border) = area.width
-        // In narrow mode no sidebar is drawn; full width is the list
+        // Layout (wide mode):
+        //   area.x + 1 .. sidebar_x0 + sidebar_content_w = sidebar area
+        //   sidebar_x0 + sidebar_content_w = │ separator
+        //   sidebar_x0 + sidebar_content_w + 1 = list start (with 1-space left margin built in)
+        //   area.x + area.width - 1 = right border (implicit)
         let sidebar_x0 = area.x + 1;
         let sidebar_w = if self.narrow { 0 } else { sidebar_content_w };
-        // list starts right after the separator (or at area.x+1 in narrow)
+        // list_x0 is after the │; list itself has a leading space handled by the item draw
         let list_x0 = if self.narrow { area.x + 1 } else { sidebar_x0 + sidebar_w + 1 };
         let list_w = area.width.saturating_sub(list_x0 - area.x + 1);
 
@@ -66,7 +71,7 @@ impl Library {
         self.list_w = list_w;
 
         // ── Row layout ────────────────────────────────────────────────────────
-        // Row 0: header ("Library" + filter + chips)
+        // Row 0: header ("Library" left, chips right)
         // Row 1: ────┬──── separator
         // Rows 2..H-2: content
         // Row H-1: footer
@@ -87,54 +92,88 @@ impl Library {
             self.header_chips.clear();
             let w = area.width.saturating_sub(2);
             let x0 = area.x + 1;
-            let mut x = put(buf, x0, header_y, w, "Library", accent.add_modifier(Modifier::BOLD));
-            x = put(buf, x, header_y, 2, "  ", base);
+            let right_edge = x0 + w;
 
-            // Filter bar
-            if self.typing || !self.query.is_empty() {
-                x = put(buf, x, header_y, 3, "/ ", accent.add_modifier(Modifier::BOLD));
-                x = put(buf, x, header_y, (x0 + w).saturating_sub(x), &self.query, base);
-                if self.typing {
-                    x = put(buf, x, header_y, 1, "▏", accent);
-                }
-                x = put(buf, x, header_y, 2, "  ", base);
-            }
+            // "Library" bold on the left
+            put(buf, x0, header_y, w, "Library", accent.add_modifier(Modifier::BOLD));
 
-            // Chips: ⊙ offline and ↕ sort (B.3)
-            if self.offline_only {
-                let chip = "⊙ offline";
-                let x0c = x;
-                x = put(buf, x, header_y, (x0 + w).saturating_sub(x), chip, accent.add_modifier(Modifier::BOLD));
-                self.header_chips.push((HeaderChip::Offline, x0c, x));
-                x = put(buf, x, header_y, 1, " ", base);
-            }
-            {
-                let sort_label = match self.sort {
-                    super::SortBy::Recent => "↕ recent",
-                    super::SortBy::Title => "↕ title",
-                    super::SortBy::Progress => "↕ progress",
-                };
-                let x0c = x;
-                let st = if self.sort == super::SortBy::Recent { dim } else { accent };
-                x = put(buf, x, header_y, (x0 + w).saturating_sub(x), sort_label, st);
-                self.header_chips.push((HeaderChip::Sort, x0c, x));
-                x = put(buf, x, header_y, 1, " ", base);
-            }
-            // topic/format/language chips
-            let chips: Vec<String> = [
-                self.topic.as_ref().map(|t| format!("topic:{t}")),
-                self.format.map(|k| format!("fmt:{}", k.label())),
-                self.language.as_ref().map(|l| format!("lang:{l}")),
+            // Build chips (right-aligned): sort (always), offline (when on),
+            // topic/format/language chips, and "/" hint
+            // Render right-to-left so we can track positions for mouse.
+            let sort_label = match self.sort {
+                super::SortBy::Recent => "↕ recent",
+                super::SortBy::Title => "↕ title",
+                super::SortBy::Progress => "↕ progress",
+            };
+            let sort_st = if self.sort == super::SortBy::Recent { dim } else { accent };
+
+            // Filter chips (topic/format/language)
+            let filter_chips: Vec<String> = [
+                self.topic.as_ref().map(|t| format!("[topic:{t}]")),
+                self.format.map(|k| format!("[fmt:{}]", k.label())),
+                self.language.as_ref().map(|l| format!("[lang:{l}]")),
             ]
             .into_iter()
             .flatten()
             .collect();
-            for c in &chips {
-                x = put(buf, x, header_y, (x0 + w).saturating_sub(x), &format!("[{c}]"), accent);
-                x = put(buf, x, header_y, 1, " ", base);
+
+            // Compute total width of right side: sort + (1 space) + optional offline + filter chips
+            let offline_chip = if self.offline_only { "⊙ offline " } else { "" };
+            let filter_chips_text =
+                if filter_chips.is_empty() { String::new() } else { format!("{} ", filter_chips.join(" ")) };
+            // "/" hint when nothing else is shown
+            let hint =
+                if !self.typing && self.query.is_empty() && filter_chips.is_empty() { "/ filter or URL" } else { "" };
+
+            let right_text_w = {
+                // We'll lay out: [filter_chips] [offline_chip] [sort_label]
+                let mut w_acc = sort_label.width();
+                if self.offline_only {
+                    w_acc += offline_chip.width();
+                }
+                if !filter_chips_text.is_empty() {
+                    w_acc += filter_chips_text.width();
+                }
+                w_acc as u16
+            };
+
+            // Right side starts at: right_edge - right_text_w
+            let chips_start = right_edge.saturating_sub(right_text_w);
+
+            // Draw in left-to-right order: filter chips, offline, sort
+            let mut cx = chips_start;
+            if !filter_chips_text.is_empty() {
+                cx = put(buf, cx, header_y, right_text_w, &filter_chips_text, accent);
             }
-            if !self.typing && self.query.is_empty() && chips.is_empty() {
-                put(buf, x, header_y, (x0 + w).saturating_sub(x), "/ filter or URL", dim);
+            if self.offline_only {
+                let x0c = cx;
+                cx = put(buf, cx, header_y, right_text_w, offline_chip, accent.add_modifier(Modifier::BOLD));
+                self.header_chips.push((HeaderChip::Offline, x0c, cx));
+            }
+            {
+                let x0c = cx;
+                cx = put(buf, cx, header_y, right_text_w, sort_label, sort_st);
+                self.header_chips.push((HeaderChip::Sort, x0c, cx));
+            }
+            let _ = cx;
+
+            // Filter bar (typing): shown after "Library", before chips
+            if self.typing || !self.query.is_empty() {
+                // Compute available space between "Library " and the chips
+                let lib_w = "Library ".width() as u16;
+                let available = chips_start.saturating_sub(x0 + lib_w + 1);
+                let fx = x0 + lib_w;
+                let mut qx = put(buf, fx, header_y, 3, "/ ", accent.add_modifier(Modifier::BOLD));
+                let q_max = available.saturating_sub(2);
+                qx = put(buf, qx, header_y, q_max, &self.query, base);
+                if self.typing {
+                    put(buf, qx, header_y, 1, "▏", accent);
+                }
+            } else if !hint.is_empty() {
+                // Show hint after "Library  "
+                let lib_w = "Library  ".width() as u16;
+                let available = chips_start.saturating_sub(x0 + lib_w);
+                put(buf, x0 + lib_w, header_y, available, hint, dim);
             }
         }
 
@@ -143,7 +182,8 @@ impl Library {
             let total_w = area.width as usize;
             let sep_line: String = if !self.narrow {
                 // ─────┬──────────
-                let left_w = (sidebar_w + 1) as usize; // includes the │ position
+                // The ┬ is at position (sidebar_w + 1) from area.x (1 margin + sidebar_w = separator col)
+                let left_w = (sidebar_w + 1) as usize;
                 let mut s = "─".repeat(left_w.min(total_w));
                 if left_w < total_w {
                     s.push('┬');
@@ -157,24 +197,28 @@ impl Library {
             put(buf, area.x, sep_y, area.width, &sep_line, border_st);
         }
 
-        // ── Draw sidebar ──────────────────────────────────────────────────────
+        // ── Draw sidebar (wide mode, drawn before list) ───────────────────────
         self.sidebar_section_rows.clear();
 
-        if !self.narrow || self.sidebar_overlay {
-            let sb_area_x = if self.narrow && self.sidebar_overlay {
-                // Overlay: draw from x0 with sidebar_content_w width
-                area.x
-            } else {
-                sidebar_x0
-            };
+        if !self.narrow {
+            let sb_area_x = sidebar_x0;
             let sb_w = sidebar_content_w;
             let mut y = content_top;
             let mut last_group: Option<&'static str> = None;
+            let focus_sidebar = self.focus == LibraryFocus::Sidebar;
 
-            for (s, count) in &sections {
+            for (s, count_opt) in &sections {
                 let group = s.group();
-                // Print group header when group changes
+
                 if group != last_group {
+                    if last_group.is_none() && group.is_some() && y > content_top {
+                        y += 1;
+                    }
+                    if let Some(prev_g) = last_group {
+                        if prev_g != group.unwrap_or("") && y > content_top {
+                            y += 1;
+                        }
+                    }
                     if let Some(g) = group {
                         if y < footer_y {
                             put(buf, sb_area_x, y, sb_w, g, dim.add_modifier(Modifier::BOLD));
@@ -186,59 +230,57 @@ impl Library {
                 if y >= footer_y {
                     break;
                 }
-                // Section row
+
                 let is_sel = *s == self.section;
-                let focus_sidebar = self.focus == LibraryFocus::Sidebar;
                 let st = if is_sel && focus_sidebar {
                     base.patch(theme.el(Element::PopupSelected))
                 } else if is_sel {
-                    base.add_modifier(Modifier::BOLD)
+                    dim.add_modifier(Modifier::BOLD)
                 } else {
                     base
                 };
-                // Fill background for selected row
-                if is_sel && focus_sidebar {
-                    put(buf, sb_area_x, y, sb_w + 1, &" ".repeat((sb_w + 1) as usize), st);
+
+                if is_sel {
+                    put(buf, sb_area_x, y, sb_w, &" ".repeat(sb_w as usize), st);
                 }
+
                 let indent = if group.is_some() { 2u16 } else { 0u16 };
-                let count_str = count.to_string();
+                let count_str = count_opt.map(|n| n.to_string()).unwrap_or_default();
                 let count_w = count_str.width() as u16;
-                let name_max = sb_w.saturating_sub(indent + 1 + count_w);
-                let x = sb_area_x + indent;
-                let x2 = put(buf, x, y, name_max, &truncate(s.name(), name_max as usize), st);
-                // Right-align the count
-                let count_x = sb_area_x + sb_w.saturating_sub(count_w);
-                if count_x > x2 {
-                    // Fill space between name and count
-                    put(buf, x2, y, count_x.saturating_sub(x2), &" ".repeat((count_x.saturating_sub(x2)) as usize), st);
+                let name_max = if count_w > 0 {
+                    sb_w.saturating_sub(indent + 1 + count_w + 1)
+                } else {
+                    sb_w.saturating_sub(indent + 1)
+                };
+
+                let nx = sb_area_x + indent;
+                let nx2 = put(buf, nx, y, name_max, &truncate(s.name(), name_max as usize), st);
+
+                if count_w > 0 {
+                    let count_x = sb_area_x + sb_w - 1 - count_w;
+                    if count_x > nx2 {
+                        let gap = count_x.saturating_sub(nx2);
+                        put(buf, nx2, y, gap, &" ".repeat(gap as usize), st);
+                    }
+                    put(buf, count_x, y, count_w, &count_str, st.patch(dim));
                 }
-                put(buf, count_x, y, count_w, &count_str, st.patch(dim));
 
                 self.sidebar_section_rows.push((*s, y));
                 y += 1;
             }
 
-            // Vertical separator between sidebar and list (wide mode)
-            if !self.narrow {
-                let sep_x = sidebar_x0 + sidebar_w;
-                for vy in content_top..footer_y {
-                    put(buf, sep_x, vy, 1, "│", border_st);
-                }
-            }
-
-            // In narrow overlay mode, draw a right border
-            if self.narrow && self.sidebar_overlay {
-                let sep_x = sb_area_x + sb_w;
-                for vy in area.y..footer_y {
-                    put(buf, sep_x, vy, 1, "│", border_st);
-                }
+            // Vertical separator between sidebar and list
+            let sep_x = sidebar_x0 + sidebar_w;
+            for vy in content_top..footer_y {
+                put(buf, sep_x, vy, 1, "│", border_st);
             }
         }
 
         // ── Draw list ─────────────────────────────────────────────────────────
         let visible = self.visible();
-        let lw = list_w;
-        let lx = list_x0;
+        // list_x0 points right after the │; we add 1 space padding inside the list
+        let lx = list_x0 + 1; // 1 space after │
+        let lw = list_w.saturating_sub(1); // compensate for the leading space
 
         // Build sorted items for display
         let mut items = self.section_items_vec(self.section);
@@ -267,6 +309,7 @@ impl Library {
             if self.selected >= self.scroll + fits {
                 self.scroll = self.selected + 1 - fits;
             }
+            let list_focused = self.focus == LibraryFocus::List;
             for (row, &vi) in visible.iter().skip(self.scroll).take(fits).enumerate() {
                 let it = &items[vi];
                 let y = content_top + 2 * row as u16;
@@ -275,13 +318,18 @@ impl Library {
                 }
                 let sel = self.scroll + row == self.selected;
                 let mut st = base;
-                if sel {
+                if sel && list_focused {
+                    // List has focus: full highlight
                     st = st.patch(theme.el(Element::PopupSelected));
                     for k in 0..2u16 {
                         if y + k < footer_y {
-                            put(buf, lx, y + k, lw + 1, &" ".repeat((lw + 1) as usize), st);
+                            put(buf, lx, y + k, lw, &" ".repeat(lw as usize), st);
                         }
                     }
+                } else if sel {
+                    // Sidebar has focus: subtle indicator — bold title only,
+                    // no background fill. The user sees where they'll return to.
+                    st = base.add_modifier(Modifier::BOLD);
                 }
                 self.draw_item(buf, theme, it, lx, y, lw, st, sel);
             }
@@ -310,7 +358,7 @@ impl Library {
                         ModelSection::ApiDocs => " · D remove",
                         _ => "",
                     };
-                    format!("Enter open · Tab section · o offline · s sort · {view}{more} · {close}")
+                    format!("Enter open · Tab section · o offline · s sort · x browser · {view}{more} · {close}")
                 }
             }
         };
@@ -318,6 +366,91 @@ impl Library {
         let footer_w = area.width.saturating_sub(2);
         put(buf, area.x + 1, footer_y, footer_w.saturating_sub(count_w + 2), &footer_text, dim);
         put(buf, area.x + 1 + footer_w.saturating_sub(count_w), footer_y, count_w, &count, dim);
+
+        // ── Sidebar overlay (narrow mode, drawn after list to appear on top) ──
+        // Drawing after the list ensures the overlay cells overwrite list cells.
+        if self.narrow && self.sidebar_overlay {
+            let sb_area_x = area.x;
+            let sb_w = sidebar_content_w;
+            let focus_sidebar = self.focus == LibraryFocus::Sidebar;
+
+            // Clear the overlay area so blank rows don't expose list content
+            let blank = " ".repeat(sb_w as usize);
+            for vy in content_top..footer_y {
+                put(buf, sb_area_x, vy, sb_w, &blank, base);
+            }
+
+            let mut y = content_top;
+            let mut last_group: Option<&'static str> = None;
+
+            for (s, count_opt) in &sections {
+                let group = s.group();
+
+                if group != last_group {
+                    if last_group.is_none() && group.is_some() && y > content_top {
+                        y += 1;
+                    }
+                    if let Some(prev_g) = last_group {
+                        if prev_g != group.unwrap_or("") && y > content_top {
+                            y += 1;
+                        }
+                    }
+                    if let Some(g) = group {
+                        if y < footer_y {
+                            put(buf, sb_area_x, y, sb_w, g, dim.add_modifier(Modifier::BOLD));
+                            y += 1;
+                        }
+                    }
+                    last_group = group;
+                }
+                if y >= footer_y {
+                    break;
+                }
+
+                let is_sel = *s == self.section;
+                let st = if is_sel && focus_sidebar {
+                    base.patch(theme.el(Element::PopupSelected))
+                } else if is_sel {
+                    dim.add_modifier(Modifier::BOLD)
+                } else {
+                    base
+                };
+
+                if is_sel {
+                    put(buf, sb_area_x, y, sb_w, &" ".repeat(sb_w as usize), st);
+                }
+
+                let indent = if group.is_some() { 2u16 } else { 0u16 };
+                let count_str = count_opt.map(|n| n.to_string()).unwrap_or_default();
+                let count_w = count_str.width() as u16;
+                let name_max = if count_w > 0 {
+                    sb_w.saturating_sub(indent + 1 + count_w + 1)
+                } else {
+                    sb_w.saturating_sub(indent + 1)
+                };
+
+                let nx = sb_area_x + indent;
+                let nx2 = put(buf, nx, y, name_max, &truncate(s.name(), name_max as usize), st);
+
+                if count_w > 0 {
+                    let count_x = sb_area_x + sb_w - 1 - count_w;
+                    if count_x > nx2 {
+                        let gap = count_x.saturating_sub(nx2);
+                        put(buf, nx2, y, gap, &" ".repeat(gap as usize), st);
+                    }
+                    put(buf, count_x, y, count_w, &count_str, st.patch(dim));
+                }
+
+                self.sidebar_section_rows.push((*s, y));
+                y += 1;
+            }
+
+            // Right border
+            let sep_x = sb_area_x + sb_w;
+            for vy in content_top..footer_y {
+                put(buf, sep_x, vy, 1, "│", border_st);
+            }
+        }
 
         // ── Chooser overlay ───────────────────────────────────────────────────
         if let Some(c) = &self.chooser {
