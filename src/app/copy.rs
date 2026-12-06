@@ -79,38 +79,36 @@ impl App {
             self.copy(text.trim(), "paragraph");
             return;
         }
-        // `y s`: copy the sentence at the cursor
+        // `y s`: copy the sentence at the cursor (or the one last visited
+        // by `(` / `)` via `self.sentence`).  `cursor_sentence` already
+        // applies the hint; we just need the sentence text from the block.
         if which == 's' {
-            // Try to get the precise sentence text from split_sentences
-            if let Some(ss) = self.cursor_sentence() {
-                // Build the same block text that cursor_sentence() used, then
-                // slice out just the sentence.
-                let block = self.block_span(self.cursor);
-                let lines = &self.layout.lines[block.clone()];
-                let mut block_text = String::new();
-                for l in lines {
-                    let lt: String = l
-                        .segs
-                        .iter()
-                        .filter(|s| s.role != crate::theme::Role::Button)
-                        .map(|s| s.text.as_str())
-                        .collect();
-                    let stripped = crate::app::cursor::strip_prefix(&lt, l.prefix_w);
-                    block_text.push_str(stripped);
-                    block_text.push(' ');
-                }
-                let sentences = crate::sentences::split_sentences(&block_text);
-                let sent_idx = crate::sentences::sentence_at(&sentences, 0);
-                // Find the sentence at the cursor byte — recompute cursor_byte
-                let cursor_idx = self.cursor.saturating_sub(block.start).min(lines.len().saturating_sub(1));
-                let mut cursor_byte = 0usize;
-                {
-                    let mut off = 0usize;
-                    for (i, l) in lines.iter().enumerate() {
-                        if i == cursor_idx {
-                            cursor_byte = off;
-                            break;
+            use crate::app::cursor::block_text_and_sentences;
+            let block = self.block_span(self.cursor);
+            let lines = &self.layout.lines[block.clone()];
+            if let Some((line_starts, sentences)) = block_text_and_sentences(lines) {
+                let cursor_idx = self.cursor.saturating_sub(block.start).min(line_starts.len().saturating_sub(1));
+                let cursor_byte = line_starts[cursor_idx];
+                // Resolve via hint (same logic as cursor_sentence).
+                let sent_idx = if let Some((bstart, idx)) = self.sentence {
+                    if bstart == block.start && idx < sentences.len() {
+                        let s = &sentences[idx];
+                        let first = line_starts.partition_point(|&o| o <= s.start).saturating_sub(1);
+                        let last = line_starts.partition_point(|&o| o <= s.end.saturating_sub(1)).saturating_sub(1);
+                        if cursor_idx >= first && cursor_idx <= last {
+                            Some(idx)
+                        } else {
+                            crate::sentences::sentence_at(&sentences, cursor_byte)
                         }
+                    } else {
+                        crate::sentences::sentence_at(&sentences, cursor_byte)
+                    }
+                } else {
+                    crate::sentences::sentence_at(&sentences, cursor_byte)
+                };
+                if let Some(idx) = sent_idx {
+                    let mut block_text = String::new();
+                    for l in lines {
                         let lt: String = l
                             .segs
                             .iter()
@@ -118,24 +116,19 @@ impl App {
                             .map(|s| s.text.as_str())
                             .collect();
                         let stripped = crate::app::cursor::strip_prefix(&lt, l.prefix_w);
-                        off += stripped.len() + 1; // +1 for the joining space
+                        block_text.push_str(stripped);
+                        block_text.push(' ');
                     }
-                }
-                if let Some(idx) = crate::sentences::sentence_at(&sentences, cursor_byte) {
                     let sent = &sentences[idx];
-                    let sentence_text = block_text[sent.start..sent.end].trim();
-                    self.copy(sentence_text, "sentence");
+                    self.copy(block_text[sent.start..sent.end].trim(), "sentence");
                     return;
                 }
-                // Fallback: copy the sentence's line range
-                let _ = sent_idx;
-                let text = self.lines_text(ss.lines.start, ss.lines.end.saturating_sub(1));
-                self.copy(text.trim(), "sentence");
-            } else {
-                let span = self.cursor_span(crate::app::cursor::CursorUnit::Sentence);
-                let text = self.lines_text(span.start, span.end.saturating_sub(1));
-                self.copy(text.trim(), "sentence");
             }
+            // Fallback: copy the sentence's line span as returned by cursor_sentence.
+            let ss = self.cursor_sentence().map(|ss| ss.lines);
+            let span = ss.unwrap_or_else(|| self.cursor_span(crate::app::cursor::CursorUnit::Sentence));
+            let text = self.lines_text(span.start, span.end.saturating_sub(1));
+            self.copy(text.trim(), "sentence");
             return;
         }
         match self.target_at_cursor() {

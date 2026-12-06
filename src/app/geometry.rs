@@ -87,6 +87,8 @@ impl App {
         if !self.layout_dirty {
             return;
         }
+        // The sentence hint is for the old layout; always clear it on rebuild.
+        self.sentence = None;
         let keep_top = self.location_of(self.top);
         let keep_cursor = self.location_of(self.cursor);
         let empty = HashSet::new();

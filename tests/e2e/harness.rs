@@ -209,6 +209,13 @@ impl Reader {
     /// Press `q`, assert exit 0, and check that the first-frame time was under
     /// `FIRST_FRAME` (the startup timing test).
     pub fn quit_in_time(&mut self) {
+        self.quit_in_time_limit(FIRST_FRAME);
+    }
+
+    /// Like `quit_in_time` but with a caller-supplied limit.
+    /// Use a larger value for books that are big enough that parsing takes
+    /// noticeably longer when many tests run in parallel.
+    pub fn quit_in_time_limit(&mut self, limit: Duration) {
         self.press("q");
         assert_eq!(self.exit_code(Duration::from_secs(10)), Some(0), "{}", self.screen());
         let raw = String::from_utf8_lossy(&self.raw).to_string();
@@ -219,11 +226,7 @@ impl Reader {
             .and_then(|n| n.trim().parse().ok())
             .unwrap_or_else(|| panic!("no timing in:\n{raw}"));
         eprintln!("first frame after {ms} ms");
-        assert!(
-            Duration::from_millis(ms) < FIRST_FRAME,
-            "first frame took {ms} ms (limit {} ms)",
-            FIRST_FRAME.as_millis()
-        );
+        assert!(Duration::from_millis(ms) < limit, "first frame took {ms} ms (limit {} ms)", limit.as_millis());
     }
 
     /// Wait for `text` to appear within `LAUNCH`; panic if it doesn't.

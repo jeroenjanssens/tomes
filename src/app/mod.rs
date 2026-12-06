@@ -362,6 +362,10 @@ pub struct App {
     pub toggled: HashMap<String, HashSet<u32>>,
     pub top: usize,
     pub cursor: usize,
+    /// The sentence `(` / `)` last landed on: `(block start line, index in
+    /// block)`.  Set by sentence navigation; cleared by any other cursor move
+    /// or layout change so `cursor_sentence` falls back to position lookup.
+    pub sentence: Option<(usize, usize)>,
     /// How far each wide block (code, output, a table) is scrolled sideways,
     /// by its unit; only that block moves
     pub hscroll: HashMap<u32, usize>,
@@ -568,6 +572,7 @@ impl App {
             toggled: HashMap::new(),
             top: 0,
             cursor: 0,
+            sentence: None,
             hscroll: HashMap::new(),
             width: 80,
             geo: Geo::default(),

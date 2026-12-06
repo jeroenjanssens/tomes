@@ -4,6 +4,8 @@ impl App {
     // ---------------------------------------------------------------- mouse
 
     pub(crate) fn on_mouse(&mut self, m: MouseEvent) {
+        // Any mouse action that changes the cursor clears the sentence hint.
+        self.sentence = None;
         let (x, y) = (m.column, m.row);
         let inside =
             |r: Option<Rect>| r.is_some_and(|r| x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height);

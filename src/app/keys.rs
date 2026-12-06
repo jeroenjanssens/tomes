@@ -506,6 +506,11 @@ impl App {
         {
             self.selected_link = None;
         }
+        // Sentence navigation sets this itself; every other action clears it
+        // so cursor_sentence falls back to position-based lookup.
+        if !matches!(a, Action::NextSentenceNav | Action::PrevSentenceNav | Action::YankSentence) {
+            self.sentence = None;
+        }
         match a {
             Action::Down => {
                 if self.config.cursor == crate::config::CursorKind::None {

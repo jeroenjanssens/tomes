@@ -60,18 +60,34 @@ impl App {
         // Walk backward to the first line of this unit
         let start = (0..=line).rev().take_while(|&i| self.layout.lines[i].unit == cur_unit).last().unwrap_or(line);
         // Walk forward to the last line of this unit
-        let end =
+        let mut end =
             (line..n).take_while(|&i| self.layout.lines[i].unit == cur_unit).last().map(|i| i + 1).unwrap_or(line + 1);
+        // Not the blank lines around it (the space between paragraphs), a
+        // code block's blank lines are part of it (they have its background)
+        let blank = |i: usize| {
+            let l = &self.layout.lines[i];
+            l.fill.is_none() && l.segs.iter().all(|s| s.text.trim().is_empty())
+        };
+        let mut start = start;
+        while start < line && blank(start) {
+            start += 1;
+        }
+        while end > line + 1 && blank(end - 1) {
+            end -= 1;
+        }
         start..end
     }
 
     /// The sentence at the cursor's position within its paragraph block.
     ///
+    /// Uses `self.sentence` as a hint when it matches the current block so
+    /// that two sentences sharing a line can be distinguished.  Falls back to
+    /// a byte-offset search when the hint is absent or stale.
+    ///
     /// Returns `None` for non-paragraph blocks (code, tables, …) or when the
     /// block has no text.
     pub fn cursor_sentence(&self) -> Option<SentenceSpan> {
         let block = self.block_span(self.cursor);
-        // Only operate on paragraph-like blocks (no fill = not a code block)
         let lines = self.layout.lines.get(block.clone())?;
         if lines.is_empty() {
             return None;
@@ -81,43 +97,30 @@ impl App {
             return None;
         }
 
-        // Build the block's plain text with per-line byte offsets so we can
-        // map back from character position to layout line index.
-        let mut block_text = String::new();
-        let mut line_starts: Vec<usize> = Vec::with_capacity(lines.len());
-        for l in lines {
-            line_starts.push(block_text.len());
-            let line_text: String =
-                l.segs.iter().filter(|s| s.role != crate::theme::Role::Button).map(|s| s.text.as_str()).collect();
-            // Strip the prefix (indent, bars, etc.)
-            let stripped = strip_prefix(&line_text, l.prefix_w);
-            block_text.push_str(stripped);
-            block_text.push(' '); // join wrapped lines with a space
-        }
-        // The cursor is at layout line `self.cursor`, which is at index
-        // `self.cursor - block.start` within `lines`.
+        let (line_starts, sentences) = block_text_and_sentences(lines)?;
         let cursor_idx = self.cursor.saturating_sub(block.start).min(line_starts.len().saturating_sub(1));
         let cursor_byte = line_starts[cursor_idx];
 
-        let sentences = crate::sentences::split_sentences(&block_text);
-        if sentences.is_empty() {
-            return None;
-        }
+        // Use the saved sentence hint when it's for this block and the cursor
+        // line is still within that sentence's laid-out lines.
+        let sent_idx = if let Some((bstart, idx)) = self.sentence {
+            if bstart == block.start && idx < sentences.len() {
+                let s = &sentences[idx];
+                let first = line_index_at(&line_starts, s.start);
+                let last = line_index_at(&line_starts, s.end.saturating_sub(1));
+                if cursor_idx >= first && cursor_idx <= last {
+                    idx
+                } else {
+                    crate::sentences::sentence_at(&sentences, cursor_byte)?
+                }
+            } else {
+                crate::sentences::sentence_at(&sentences, cursor_byte)?
+            }
+        } else {
+            crate::sentences::sentence_at(&sentences, cursor_byte)?
+        };
 
-        let sent_idx = crate::sentences::sentence_at(&sentences, cursor_byte)?;
-        let sent = &sentences[sent_idx];
-
-        // Map sentence byte offsets back to layout line indices
-        let first_line = block.start + line_index_at(&line_starts, sent.start);
-        let last_line = block.start + line_index_at(&line_starts, sent.end.saturating_sub(1));
-
-        // Column offsets within the first and last lines
-        let first_line_start = line_starts[first_line.saturating_sub(block.start)];
-        let last_line_start = line_starts[last_line.saturating_sub(block.start)];
-        let col_start = sent.start.saturating_sub(first_line_start);
-        let col_end = sent.end.saturating_sub(last_line_start);
-
-        Some(SentenceSpan { lines: first_line..last_line + 1, col_start, col_end })
+        span_for_sentence(block.start, &line_starts, &sentences, sent_idx)
     }
 
     /// Go to the previous sentence (`(` in vim).
@@ -126,8 +129,6 @@ impl App {
         if n == 0 {
             return;
         }
-        // Find the block; if cursor is at the start of the block (or the first
-        // sentence), move to the previous block.
         let block = self.block_span(self.cursor);
         let lines = match self.layout.lines.get(block.clone()) {
             Some(l) => l,
@@ -138,31 +139,41 @@ impl App {
         // the first sentence of the previous paragraph.
         if lines[0].fill.is_some() || lines[0].nowrap {
             // Not a text paragraph — just go up a block
+            self.sentence = None;
             self.prev_sentence_block();
             return;
         }
 
-        // Try to find the previous sentence within the same block.
-        let sent = self.cursor_sentence();
-        let at_first = sent.as_ref().map(|s| s.lines.start <= block.start + 1).unwrap_or(true);
-
-        if at_first || sent.is_none() {
-            // Move to the previous paragraph block
+        let Some((line_starts, sentences)) = block_text_and_sentences(lines) else {
+            self.sentence = None;
             self.prev_sentence_block();
-        } else {
-            // Move the cursor to the start of the previous sentence
-            if let Some(s) = sent {
-                // Go one line above the current sentence start and find that sentence
-                let prev_line = s.lines.start.saturating_sub(1).max(block.start);
-                self.cursor = prev_line;
-                // Recalculate to land at the start of the sentence there
-                if let Some(ps) = self.cursor_sentence() {
-                    self.cursor = ps.lines.start;
-                } else {
-                    self.cursor = prev_line;
-                }
-            }
+            return;
+        };
+
+        let cursor_idx = self.cursor.saturating_sub(block.start).min(line_starts.len().saturating_sub(1));
+        let cursor_byte = line_starts[cursor_idx];
+
+        // Find the current sentence index, using the hint if applicable.
+        let cur_idx =
+            resolve_sentence_idx(self.sentence, block.start, &line_starts, &sentences, cursor_idx, cursor_byte);
+
+        let Some(cur_idx) = cur_idx else {
+            self.sentence = None;
+            self.prev_sentence_block();
+            return;
+        };
+
+        if cur_idx == 0 {
+            // At the first sentence of this block: go to the previous block.
+            self.sentence = None;
+            self.prev_sentence_block();
+            return;
         }
+
+        let prev_idx = cur_idx - 1;
+        let prev_first = line_index_at(&line_starts, sentences[prev_idx].start);
+        self.cursor = block.start + prev_first;
+        self.sentence = Some((block.start, prev_idx));
         self.clamp();
     }
 
@@ -179,9 +190,20 @@ impl App {
         while self.cursor > 0 && self.layout.lines[self.cursor].text().trim().is_empty() {
             self.cursor -= 1;
         }
-        // Now go to the first line of the sentence at the top of this block
-        if let Some(s) = self.cursor_sentence() {
-            self.cursor = s.lines.start;
+        let new_block = self.block_span(self.cursor);
+        let lines = match self.layout.lines.get(new_block.clone()) {
+            Some(l) => l,
+            None => {
+                self.clamp();
+                return;
+            }
+        };
+
+        if let Some((line_starts, sentences)) = block_text_and_sentences(lines) {
+            let last_idx = sentences.len() - 1;
+            let first = line_index_at(&line_starts, sentences[last_idx].start);
+            self.cursor = new_block.start + first;
+            self.sentence = Some((new_block.start, last_idx));
         }
         self.clamp();
     }
@@ -199,29 +221,41 @@ impl App {
         };
 
         if lines[0].fill.is_some() || lines[0].nowrap {
+            self.sentence = None;
             self.next_sentence_block();
             return;
         }
 
-        // Find the current sentence and jump past it.
-        let sent = self.cursor_sentence();
-        match sent {
-            None => self.next_sentence_block(),
-            Some(s) => {
-                let next_line = s.lines.end;
-                if next_line >= block.end {
-                    // Already at the last sentence — go to the next block
-                    self.next_sentence_block();
-                } else {
-                    self.cursor = next_line;
-                    // Snap to the start of the sentence we landed on
-                    if let Some(ns) = self.cursor_sentence() {
-                        self.cursor = ns.lines.start;
-                    }
-                    self.clamp();
-                }
-            }
+        let Some((line_starts, sentences)) = block_text_and_sentences(lines) else {
+            self.sentence = None;
+            self.next_sentence_block();
+            return;
+        };
+
+        let cursor_idx = self.cursor.saturating_sub(block.start).min(line_starts.len().saturating_sub(1));
+        let cursor_byte = line_starts[cursor_idx];
+
+        let cur_idx =
+            resolve_sentence_idx(self.sentence, block.start, &line_starts, &sentences, cursor_idx, cursor_byte);
+
+        let Some(cur_idx) = cur_idx else {
+            self.sentence = None;
+            self.next_sentence_block();
+            return;
+        };
+
+        let next_idx = cur_idx + 1;
+        if next_idx >= sentences.len() {
+            // At the last sentence: move to the next block.
+            self.sentence = None;
+            self.next_sentence_block();
+            return;
         }
+
+        let next_first = line_index_at(&line_starts, sentences[next_idx].start);
+        self.cursor = block.start + next_first;
+        self.sentence = Some((block.start, next_idx));
+        self.clamp();
     }
 
     fn next_sentence_block(&mut self) {
@@ -241,11 +275,90 @@ impl App {
             return;
         }
         self.cursor = next;
-        if let Some(s) = self.cursor_sentence() {
-            self.cursor = s.lines.start;
+        let new_block = self.block_span(self.cursor);
+        let lines = match self.layout.lines.get(new_block.clone()) {
+            Some(l) => l,
+            None => {
+                self.clamp();
+                return;
+            }
+        };
+        if let Some((line_starts, sentences)) = block_text_and_sentences(lines) {
+            let first = line_index_at(&line_starts, sentences[0].start);
+            self.cursor = new_block.start + first;
+            self.sentence = Some((new_block.start, 0));
         }
         self.clamp();
     }
+}
+
+/// Build the plain text and sentence splits for a block's lines.
+///
+/// Returns `None` for code/table blocks or blocks with no sentences.
+pub(crate) fn block_text_and_sentences(
+    lines: &[crate::layout::Line],
+) -> Option<(Vec<usize>, Vec<crate::sentences::Sentence>)> {
+    if lines.is_empty() {
+        return None;
+    }
+    if lines[0].fill.is_some() || lines[0].nowrap {
+        return None;
+    }
+    let mut block_text = String::new();
+    let mut line_starts: Vec<usize> = Vec::with_capacity(lines.len());
+    for l in lines {
+        line_starts.push(block_text.len());
+        let line_text: String =
+            l.segs.iter().filter(|s| s.role != crate::theme::Role::Button).map(|s| s.text.as_str()).collect();
+        let stripped = strip_prefix(&line_text, l.prefix_w);
+        block_text.push_str(stripped);
+        block_text.push(' ');
+    }
+    let sentences = crate::sentences::split_sentences(&block_text);
+    if sentences.is_empty() {
+        return None;
+    }
+    Some((line_starts, sentences))
+}
+
+/// Build a `SentenceSpan` for the sentence at index `idx` in a block.
+pub(crate) fn span_for_sentence(
+    block_start: usize,
+    line_starts: &[usize],
+    sentences: &[crate::sentences::Sentence],
+    idx: usize,
+) -> Option<SentenceSpan> {
+    let sent = sentences.get(idx)?;
+    let first_line = line_index_at(line_starts, sent.start);
+    let last_line = line_index_at(line_starts, sent.end.saturating_sub(1));
+    let first_line_start = line_starts[first_line];
+    let last_line_start = line_starts[last_line];
+    let col_start = sent.start.saturating_sub(first_line_start);
+    let col_end = sent.end.saturating_sub(last_line_start);
+    Some(SentenceSpan { lines: block_start + first_line..block_start + last_line + 1, col_start, col_end })
+}
+
+/// Resolve the current sentence index using `sentence` hint if applicable,
+/// otherwise find it by byte offset.
+fn resolve_sentence_idx(
+    hint: Option<(usize, usize)>,
+    block_start: usize,
+    line_starts: &[usize],
+    sentences: &[crate::sentences::Sentence],
+    cursor_idx: usize,
+    cursor_byte: usize,
+) -> Option<usize> {
+    if let Some((bstart, idx)) = hint {
+        if bstart == block_start && idx < sentences.len() {
+            let s = &sentences[idx];
+            let first = line_index_at(line_starts, s.start);
+            let last = line_index_at(line_starts, s.end.saturating_sub(1));
+            if cursor_idx >= first && cursor_idx <= last {
+                return Some(idx);
+            }
+        }
+    }
+    crate::sentences::sentence_at(sentences, cursor_byte)
 }
 
 /// Find which layout line (as an index into `line_starts`) a byte offset
@@ -315,21 +428,32 @@ mod tests {
         let n = app.layout.lines.len();
         assert!(n > 1);
 
-        // Find a paragraph with multiple wrapped lines
+        // Find a paragraph with multiple non-blank wrapped lines.
+        // block_span strips leading/trailing blank lines, so we look for one
+        // with no blanks to make the count unambiguous.
         let para_start = (0..n).find(|&i| {
             let u = app.layout.lines[i].unit;
-            // A paragraph: more than one line with the same unit, no fill (not code)
-            (i + 1 < n) && app.layout.lines[i + 1].unit == u && app.layout.lines[i].fill.is_none()
+            if app.layout.lines[i].fill.is_some() {
+                return false; // skip code blocks
+            }
+            // At least two non-blank consecutive lines with the same unit
+            (i + 1 < n)
+                && app.layout.lines[i + 1].unit == u
+                && !app.layout.lines[i].text().trim().is_empty()
+                && !app.layout.lines[i + 1].text().trim().is_empty()
         });
 
         if let Some(start) = para_start {
-            let u = app.layout.lines[start].unit;
-            // Count how many lines share this unit
-            let count = app.layout.lines.iter().filter(|l| l.unit == u).count();
             app.cursor = start + 1; // somewhere in the middle
             let span = app.block_span(app.cursor);
-            assert_eq!(span.start, start);
-            assert_eq!(span.end - span.start, count);
+            // Span must start at or before `start` and cover at least two lines.
+            assert!(span.start <= start, "span should start at or before the first found line");
+            assert!(span.end >= start + 2, "span should include at least two wrapped lines");
+            // Every line in the span must have the same unit as the cursor line.
+            let cu = app.layout.lines[app.cursor].unit;
+            for i in span {
+                assert_eq!(app.layout.lines[i].unit, cu, "line {i} in span has a different unit");
+            }
         }
     }
 
@@ -407,5 +531,79 @@ mod tests {
             assert!(span.start <= tg.start, "span starts at or before block start");
             assert!(span.end >= tg.end.min(n), "span ends at or after block end");
         }
+    }
+
+    /// Three sentences spread across two wrapped lines.
+    /// `)` visits all three in order, then moves to the next paragraph.
+    /// `(` goes back through them in reverse order.
+    #[test]
+    fn sentence_nav_two_sentences_on_one_line() {
+        use crate::layout::{Line, Seg};
+        use crate::theme::Role;
+
+        // Build two layout lines that together hold three sentences.
+        // Line 0: "Hello world. How are you?"
+        // Line 1: "Fine thanks."
+        // All belong to the same block (unit = 1).
+        // A second block follows (unit = 2): "Next paragraph."
+        fn seg(t: &str) -> Seg {
+            Seg::new(t, Role::Text)
+        }
+        fn line(unit: u32, text: &str) -> Line {
+            Line { unit, segs: vec![seg(text)], ..Default::default() }
+        }
+
+        let lines = vec![line(1, "Hello world. How are you? "), line(1, "Fine thanks."), line(2, "Next paragraph.")];
+
+        // Build an app and replace its layout lines with our synthetic ones.
+        let mut app = make_app("index.html", 60);
+        app.layout.lines = lines;
+        app.layout.units = {
+            let mut m = std::collections::HashMap::new();
+            m.insert(1, 0);
+            m.insert(2, 2);
+            m
+        };
+        app.cursor = 0;
+        app.sentence = None;
+
+        // Block 0 has 3 sentences:
+        //   0: "Hello world."  → line 0
+        //   1: "How are you?"  → line 0  (shares the same wrapped line)
+        //   2: "Fine thanks."  → line 1
+        // Block 1 (unit=2):
+        //   0: "Next paragraph." → line 2
+
+        // ── Forward: `)` visits all three then crosses to next block
+
+        // We start at cursor=0, sentence=None, so we're at sentence 0.
+        // First `)` moves us to sentence 1 (still line 0).
+        app.next_sentence();
+        assert_eq!(app.sentence, Some((0, 1)), "after 1st ): at sentence 1");
+        assert_eq!(app.cursor, 0, "sentence 1 starts on line 0");
+
+        // Second `)` moves us to sentence 2 ("Fine thanks." on line 1).
+        app.next_sentence();
+        assert_eq!(app.sentence, Some((0, 2)), "after 2nd ): at sentence 2");
+        assert_eq!(app.cursor, 1, "sentence 2 starts on line 1");
+
+        // Third `)` crosses into the next block (unit=2, line 2).
+        app.next_sentence();
+        assert_eq!(app.cursor, 2, "after crossing to next block, cursor on line 2");
+
+        // ── Backward: `(` goes back through the same sentences
+
+        // `(` from the first sentence of block 1 → last sentence of block 0
+        // ("Fine thanks.", line 1).
+        app.prev_sentence();
+        assert_eq!(app.cursor, 1, "back to line 1 (Fine thanks.)");
+
+        // `(` again → sentence 1 "How are you?" (line 0)
+        app.prev_sentence();
+        assert_eq!(app.cursor, 0, "back to line 0 (How are you?)");
+
+        // `(` again → sentence 0 "Hello world." (line 0)
+        app.prev_sentence();
+        assert_eq!(app.cursor, 0, "back to line 0 (Hello world.)");
     }
 }
