@@ -116,6 +116,33 @@ mkdocs() {
     prune mkdocs/site-material
 }
 
-for f in "${@:-quarto bookdown jupyterbook mdbook epub texinfo man sphinx mkdocs}"; do
+# A small R package (src/) rendered with pkgdown.
+# Needs: R with pkgdown and roxygen2 installed.
+# If not installed, the fixture was written by hand from pkgdown 2.x output
+# and does not need to be regenerated.
+pkgdown() {
+    if ! Rscript -e 'packageVersion("pkgdown")' >/dev/null 2>&1; then
+        echo "pkgdown not installed; skipping (the fixture was written by hand)"
+        return
+    fi
+    rm -rf pkgdown/site
+    Rscript -e "
+      roxygen2::roxygenise('pkgdown/src')
+      pkgdown::build_site('pkgdown/src',
+        override = list(destination = 'pkgdown/site'),
+        preview = FALSE, new_process = FALSE)
+    " >/dev/null
+    # Keep only HTML and pkgdown.yml; drop scripts, styles, fonts, etc.
+    rm -rf pkgdown/site/deps pkgdown/site/tutorials
+    find pkgdown/site -type f \
+        ! -name '*.html' ! -name 'pkgdown.yml' -delete
+    find pkgdown/site -type f \
+        -name '404.html' -o -name 'authors.html' \
+        -o -name 'LICENSE.html' -o -name 'LICENSE-text.html' \
+        | xargs rm -f
+    find pkgdown/site -depth -type d -empty -delete
+}
+
+for f in "${@:-quarto bookdown jupyterbook mdbook epub texinfo man sphinx mkdocs pkgdown}"; do
     for g in $f; do "$g"; done
 done

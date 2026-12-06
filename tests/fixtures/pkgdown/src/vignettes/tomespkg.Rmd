@@ -1,0 +1,56 @@
+---
+title: "Getting started with tomespkg"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with tomespkg}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(tomespkg)
+```
+
+## Overview
+
+The tomespkg package provides two basic arithmetic functions: `add()` and
+`multiply()`.
+
+## Adding numbers
+
+Use `add()` to add two numbers together:
+
+```{r}
+add(1, 2)
+add(10, 20)
+```
+
+You can also add vectors:
+
+```{r}
+add(c(1, 2, 3), c(4, 5, 6))
+```
+
+## Multiplying numbers
+
+Use `multiply()` for multiplication:
+
+```{r}
+multiply(3, 4)
+multiply(2, c(1, 2, 3))
+```
+
+## Combining operations
+
+The two functions work together naturally:
+
+```{r}
+multiply(add(2, 3), 4)
+```

@@ -1,0 +1,18 @@
+Package: tomespkg
+Title: A Small Fixture Package for Tomes Tests
+Version: 0.1.0
+Authors@R:
+    person("Test", "Author", role = c("aut", "cre"),
+           email = "test@example.com")
+Description: A minimal R package used to test tomes' pkgdown format support.
+    It has a home page, a vignette, two reference pages, and a news file.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Suggests:
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
+URL: https://example.com/tomespkg
+BugReports: https://example.com/tomespkg/issues
+Config/roxygen2/version: 8.1.1

@@ -15,6 +15,7 @@ mod man;
 pub mod markdown;
 pub mod mathml;
 mod mdbook;
+pub mod pkgdown;
 pub mod quarto;
 mod sphinx;
 mod texinfo;
@@ -152,6 +153,7 @@ pub trait Format: Sync {
 /// Every format, most specific first
 pub fn all() -> &'static [&'static dyn Format] {
     &[
+        &pkgdown::Pkgdown,
         &quarto::Quarto,
         &bookdown::GitBook,
         &bookdown::Bs4Book,

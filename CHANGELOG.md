@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+Formats:
+
+- **pkgdown sites**: R package documentation built with pkgdown now reads as a
+  book. The outline has Home, Get started (the vignette named after the
+  package), Reference (each function page under its group heading), Articles,
+  and News. Reference pages show Usage as a code block, Arguments as a
+  definition list, and Examples with their R output. Try
+  `tomes https://dplyr.tidyverse.org`.
+
 Directories:
 
 - **Downloads go to the data directory**: API docs (DevDocs), EPUBs from

@@ -571,6 +571,144 @@ fn mdbook() {
     }
 }
 
+// ─── pkgdown ─────────────────────────────────────────────────────────────────
+
+fn pkgdown_fixture() -> Book {
+    open(&root().join("tests/fixtures/pkgdown/site"))
+}
+
+#[test]
+fn pkgdown_detected() {
+    let book = pkgdown_fixture();
+    assert_eq!(book.format.name(), "pkgdown");
+}
+
+#[test]
+fn pkgdown_not_detected_as_other_format() {
+    // A pkgdown page should NOT match Quarto or bookdown
+    let html = std::fs::read_to_string(root().join("tests/fixtures/pkgdown/site/index.html")).unwrap();
+    let doc = scraper::Html::parse_document(&html);
+    assert_eq!(crate::formats::detect(&doc).name(), "pkgdown");
+    assert_ne!(crate::formats::detect(&doc).name(), "Quarto");
+    assert_ne!(crate::formats::detect(&doc).name(), "bookdown (GitBook)");
+}
+
+#[test]
+fn pkgdown_outline() {
+    let book = pkgdown_fixture();
+    // Titles
+    assert!(!book.info.title.is_empty(), "package title");
+    // The outline has: Home, Get started, Reference (part), fn entries, Articles (part), article, News
+    let hrefs: Vec<&str> = book.info.chapters.iter().map(|c| c.href.as_str()).collect();
+    let titles: Vec<&str> = book.info.chapters.iter().map(|c| c.title.as_str()).collect();
+
+    // Home is first
+    assert!(hrefs[0].ends_with("index.html"), "Home href: {:?}", hrefs);
+    assert_eq!(titles[0], "Home");
+
+    // Get started
+    assert!(titles.contains(&"Get started"), "Get started in outline: {titles:?}");
+
+    // Reference part
+    assert!(titles.contains(&"Reference"), "Reference part: {titles:?}");
+
+    // Function entries depth > 0
+    let fn_entries: Vec<_> = book.info.chapters.iter().filter(|c| !c.is_part && c.depth == 2).collect();
+    assert!(!fn_entries.is_empty(), "function entries under Reference: {titles:?}");
+    // add() and multiply() are in there
+    assert!(
+        fn_entries.iter().any(|c| c.title.contains("add")),
+        "add in reference: {:?}",
+        fn_entries.iter().map(|c| &c.title).collect::<Vec<_>>()
+    );
+    assert!(fn_entries.iter().any(|c| c.title.contains("multiply")), "multiply in reference");
+
+    // Articles part
+    assert!(titles.contains(&"Articles"), "Articles part: {titles:?}");
+
+    // News
+    assert!(titles.contains(&"News"), "News in outline: {titles:?}");
+}
+
+#[test]
+fn pkgdown_reference_page_blocks() {
+    let book = pkgdown_fixture();
+    // Find the add.html reference page
+    let add_href = book.order.iter().find(|h| h.ends_with("add.html")).expect("add.html in book order");
+    let blocks = blocks_of(&book, add_href);
+
+    // Usage: a code block with `add(x, y)`
+    let usage = blocks.iter().find(|b| matches!(b, Block::Code { .. }));
+    assert!(usage.is_some(), "Usage code block: {blocks:?}");
+    if let Some(Block::Code { lines, .. }) = usage {
+        let text: String = lines.iter().flatten().map(|r| r.text.as_str()).collect();
+        assert!(text.contains("add"), "usage text: {text}");
+    }
+
+    // Arguments: a definition list
+    let deflist = blocks.iter().find(|b| matches!(b, Block::DefList(_)));
+    assert!(deflist.is_some(), "Arguments as a DefList: {blocks:?}");
+    if let Some(Block::DefList(items)) = deflist {
+        let terms: Vec<_> = items.iter().map(|(t, _)| crate::model::runs_text(t)).collect();
+        assert!(terms.iter().any(|t| t.contains('x')), "x argument: {terms:?}");
+        assert!(terms.iter().any(|t| t.contains('y')), "y argument: {terms:?}");
+    }
+
+    // Examples: a TermBlock with input and output
+    let term = blocks.iter().find(|b| matches!(b, Block::Term(_)));
+    assert!(term.is_some(), "Examples TermBlock: {blocks:?}");
+    if let Some(Block::Term(tb)) = term {
+        let has_input = tb.lines.iter().any(|l| matches!(l.kind, TermLineKind::Command { .. }));
+        let has_output = tb.lines.iter().any(|l| l.kind == TermLineKind::Output);
+        assert!(has_input, "term has input lines: {:?}", tb.lines);
+        assert!(has_output, "term has output lines: {:?}", tb.lines);
+        // The first command is `add(1, 2)`
+        let first_cmd = tb.lines.iter().find(|l| matches!(l.kind, TermLineKind::Command { .. }));
+        let cmd_text: String = first_cmd.map(|l| crate::model::runs_text(&l.runs)).unwrap_or_default();
+        assert!(cmd_text.contains("add"), "first command: {cmd_text}");
+        // Its output is `[1] 3`
+        let first_out = tb.lines.iter().find(|l| l.kind == TermLineKind::Output);
+        let out_text: String = first_out.map(|l| crate::model::runs_text(&l.runs)).unwrap_or_default();
+        assert!(out_text.contains('3'), "first output: {out_text}");
+    }
+}
+
+#[test]
+fn pkgdown_news_versions() {
+    let book = pkgdown_fixture();
+    // news/index.html should be in the order
+    let news_href = book.order.iter().find(|h| h.contains("news")).expect("news page");
+    let blocks = blocks_of(&book, news_href);
+    // The news page has at least one heading with the version
+    let version_heading = blocks.iter().any(|b| {
+        if let Block::Heading { runs, .. } = b {
+            crate::model::runs_text(runs).contains("0.1.0")
+        } else {
+            false
+        }
+    });
+    assert!(version_heading, "news version heading '0.1.0': {blocks:?}");
+}
+
+#[test]
+fn pkgdown_formats_are_not_confused() {
+    // Run every format's detect() against each other's start pages
+    let fixtures = [
+        ("tests/fixtures/pkgdown/site/index.html", "pkgdown"),
+        ("tests/fixtures/quarto-book/_book/index.html", "Quarto"),
+        ("tests/fixtures/mdbook/book/index.html", "mdBook"),
+    ];
+    for (path, expected) in &fixtures {
+        let p = root().join(path);
+        if !p.exists() {
+            continue;
+        }
+        let html = std::fs::read_to_string(&p).unwrap();
+        let doc = scraper::Html::parse_document(&html);
+        assert_eq!(crate::formats::detect(&doc).name(), *expected, "detecting {path}");
+    }
+}
+
 #[test]
 fn formats_are_detected() {
     assert_eq!(fixture().format.name(), "Quarto");

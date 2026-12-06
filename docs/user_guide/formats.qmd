@@ -1,6 +1,6 @@
 ---
 title: "Supported formats"
-description: "Quarto, bookdown, Jupyter Book, mdBook, Sphinx, MkDocs, EPUB, Texinfo, and man pages, and how to make a book read well"
+description: "Quarto, bookdown, Jupyter Book, mdBook, pkgdown, Sphinx, MkDocs, EPUB, Texinfo, and man pages, and how to make a book read well"
 ---
 
 tomes reads the HTML that these tools make for books, so books work as they
@@ -24,6 +24,28 @@ Man pages are read too, as one book of all of them (see
 
 tomes finds out the format by itself; `:info` shows which one it found. A
 page made with something else is read as a single page.
+
+## pkgdown
+
+R package documentation built with [pkgdown](https://pkgdown.r-lib.org/) reads
+as a book. The outline has:
+
+- **Home**: the package's README.
+- **Get started**: the vignette named after the package, when there is one.
+- **Reference**: each function page, grouped as the reference index groups them.
+- **Articles**: the other vignettes, in the order `pkgdown.yml` gives them.
+- **News**: the changelog, with each release as a section.
+
+Reference pages show the function's usage as a code block, its arguments as a
+list, and its examples with the R output.
+
+```bash
+tomes https://dplyr.tidyverse.org
+tomes https://ggplot2.tidyverse.org
+tomes https://tidyr.tidyverse.org
+```
+
+In `library.toml`, the format is `pkgdown`.
 
 ## Sphinx and MkDocs
 

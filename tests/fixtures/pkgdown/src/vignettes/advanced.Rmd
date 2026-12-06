@@ -1,0 +1,39 @@
+---
+title: "Advanced usage"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Advanced usage}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(tomespkg)
+```
+
+## Chaining operations
+
+You can chain `add()` and `multiply()` together:
+
+```{r}
+result <- add(multiply(2, 3), multiply(4, 5))
+result
+```
+
+## Vectorized operations
+
+Both functions are vectorized:
+
+```{r}
+x <- c(1, 2, 3)
+y <- c(10, 20, 30)
+add(x, y)
+multiply(x, 2)
+```
