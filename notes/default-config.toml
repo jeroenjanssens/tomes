@@ -13,6 +13,7 @@ width = 82                    # maximum width of the text
 sidebar = true                # show the outline when there's room (saved when you toggle it)
 sidebar_width = 34            # also changes when you drag its edge
 scrolloff = 4                 # lines kept above and below the cursor
+cursor = "line"               # "line", "block", "sentence", "text", "margin", or "none" (Space u c cycles)
 smooth_scroll = false
 fold_output_after = 30        # fold terminal output longer than this (0: never)
 mouse = true
@@ -258,6 +259,12 @@ reverse = true                # "blend:4:35" with the book's colors
 # ── Everything around the text ──────────────────────────────────────────
 [style.cursor_line]
 background = "mix:10"
+[style.cursor_block]          # extra lines in the paragraph block (cursor = "block")
+background = "mix:6"
+[style.cursor_sentence]       # extra lines in the sentence (cursor = "sentence")
+background = "mix:8"
+[style.cursor_margin]         # the ▌ marker (cursor = "margin")
+color = "blue"
 [style.selection]
 reverse = true                # background "blend:4:35" with the book's colors
 [style.search.match]

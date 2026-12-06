@@ -218,6 +218,18 @@ impl App {
                         }
                         _ => self.toast("The keys: vim or less"),
                     },
+                    "cursor" => {
+                        match serde_json::from_value::<crate::config::CursorKind>(serde_json::Value::String(
+                            v.trim().into(),
+                        )) {
+                            Ok(k) => {
+                                self.config.cursor = k;
+                            }
+                            Err(_) => {
+                                self.toast("The cursor: line, block, sentence, text, margin, or none");
+                            }
+                        }
+                    }
                     other => self.toast(format!("Unknown setting {other}")),
                 }
             }

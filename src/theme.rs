@@ -347,6 +347,21 @@ impl Theme {
         self.background(Element::CursorLineCode)
     }
 
+    /// Background for the block cursor look
+    pub fn cursor_block_bg(&self) -> TColor {
+        self.background(Element::CursorBlock)
+    }
+
+    /// Background for the sentence cursor look
+    pub fn cursor_sentence_bg(&self) -> TColor {
+        self.background(Element::CursorSentence)
+    }
+
+    /// Style for the margin cursor marker
+    pub fn cursor_margin_style(&self) -> TStyle {
+        self.el(Element::CursorMargin)
+    }
+
     pub fn selection(&self) -> TStyle {
         self.el(Element::Selection)
     }

@@ -73,6 +73,10 @@ pub struct LineDraw<'a> {
     /// In a passage you highlighted, and the line that shows its note's ✎
     pub highlight: bool,
     pub note: bool,
+    /// Which cursor look is active
+    pub cursor_kind: crate::config::CursorKind,
+    /// Whether this line is in the cursor's block/sentence span
+    pub in_cursor_span: bool,
 }
 
 /// Draw one layout line; returns the links on it as (x0, x1, link)
@@ -81,6 +85,7 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
     let mut links: Vec<(u16, u16, usize)> = Vec::new();
     let base = theme.base();
     let fill_style = line.fill.map(|r| theme.style(r, &Default::default(), false));
+    use crate::config::CursorKind;
     let mut line_bg = None;
     let selection = theme.selection();
     // What the cursor line adds besides a background (reverse, underline, …)
@@ -89,7 +94,38 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
     if d.selected {
         line_bg = selection.bg.or(Some(theme.cursor_bg()));
     } else if d.cursor {
-        line_bg = Some(if line.fill.is_some() { theme.cursor_code_bg() } else { theme.cursor_bg() });
+        match d.cursor_kind {
+            CursorKind::None | CursorKind::Text => {
+                // No cursor highlight for these modes
+            }
+            CursorKind::Margin => {
+                // No line bg; the margin marker is drawn separately
+            }
+            CursorKind::Line => {
+                line_bg = Some(if line.fill.is_some() { theme.cursor_code_bg() } else { theme.cursor_bg() });
+            }
+            CursorKind::Block | CursorKind::Sentence => {
+                // The cursor line in these modes still shows the line highlight
+                line_bg = Some(if line.fill.is_some() { theme.cursor_code_bg() } else { theme.cursor_bg() });
+            }
+        }
+    } else if d.in_cursor_span {
+        // A line within the block or sentence span (but not the cursor line itself)
+        match d.cursor_kind {
+            CursorKind::Block => {
+                let bg = theme.cursor_block_bg();
+                if bg != ratatui::style::Color::Reset {
+                    line_bg = Some(bg);
+                }
+            }
+            CursorKind::Sentence => {
+                let bg = theme.cursor_sentence_bg();
+                if bg != ratatui::style::Color::Reset {
+                    line_bg = Some(bg);
+                }
+            }
+            _ => {}
+        }
     } else if d.highlight {
         line_bg = theme.el(Element::Highlight).bg;
     }
@@ -453,20 +489,37 @@ impl App {
             .filter(|(_, l)| matches!(&l.target, crate::model::Target::Internal { page, .. } if *page != self.page.href && read.contains(page)))
             .map(|(i, _)| i)
             .collect();
+        // Compute the cursor span once for the whole frame (block or sentence range)
+        let cursor_kind = self.config.cursor;
+        use crate::app::cursor::CursorUnit;
+        let cursor_span = if show_cursor {
+            match cursor_kind {
+                crate::config::CursorKind::Block => self.cursor_span(CursorUnit::Block),
+                crate::config::CursorKind::Sentence => self.cursor_span(CursorUnit::Sentence),
+                _ => self.cursor..self.cursor + 1,
+            }
+        } else {
+            0..0
+        };
+
         for row in 0..h {
             let i = self.top + row;
             let Some(line) = self.layout.lines.get(i) else { break };
             let y = t.y + row as u16;
+            let is_cursor_line = show_cursor && i == self.cursor && line.image.is_none();
+            let in_cursor_span = show_cursor && !is_cursor_line && cursor_span.contains(&i);
             let d = LineDraw {
                 theme: &self.theme,
                 hscroll: self.hscroll_of(i),
-                cursor: show_cursor && i == self.cursor && line.image.is_none(),
+                cursor: is_cursor_line,
                 selected: visual.is_some_and(|(a, b)| i >= a && i <= b),
                 selected_link: self.selected_link.filter(|(l, _)| *l == i).map(|(_, k)| k),
                 hits: hits_by_line.get(&i).unwrap_or(&empty),
                 visited: &visited,
                 highlight: highlighted.contains(&line.unit) && !line.text().trim().is_empty(),
                 note: noted.contains(&line.unit) && self.layout.units.get(&line.unit) == Some(&i),
+                cursor_kind,
+                in_cursor_span,
             };
             for (x0, x1, link) in draw_line(buf, line, t.x, y, t.width, &d) {
                 self.screen_links.push(ScreenLink { y, x0, x1, link, line: i });
@@ -478,6 +531,11 @@ impl App {
                     .patch(self.theme.el(Element::Highlight))
                     .patch(self.theme.el(Element::HighlightNote));
                 put(buf, t.x + t.width.saturating_sub(2), y, 2, " ✎", st);
+            }
+            // Margin cursor: a ▌ in the first column of the cursor line
+            if is_cursor_line && cursor_kind == crate::config::CursorKind::Margin && t.x > 0 {
+                let st = self.theme.base().patch(self.theme.cursor_margin_style());
+                put(buf, t.x, y, 1, "▌", st);
             }
         }
         if self.layout.lines.is_empty() {
@@ -1266,6 +1324,8 @@ impl App {
                 visited: &no_links,
                 highlight: false,
                 note: false,
+                cursor_kind: crate::config::CursorKind::Line,
+                in_cursor_span: false,
             };
             let mut line = line.clone();
             if p.wide {

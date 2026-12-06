@@ -132,6 +132,7 @@ actions! {
     Toggles => "toggles", "Settings to switch on and off (images, the mouse, the outline, …)";
     ToggleSmoothScroll => "toggle-smooth-scroll", "Smooth scrolling on or off";
     ToggleCodeStyle => "toggle-code-style", "Code blocks with a background or a border";
+    CycleCursor => "cycle-cursor", "Cycle the cursor look: line → block → sentence → text → margin → none → …";
     ChooseTarget => "choose-target", "Choose where commands are sent";
     OpenWeb => "open-web", "Open this section in the browser";
     WiderText => "wider", "Wider text";
@@ -346,6 +347,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::ToggleReadingTime,
                 Action::WiderText,
                 Action::NarrowerText,
+                Action::CycleCursor,
             ],
         ),
         (
@@ -512,6 +514,7 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> -", Action::NarrowerText),
     ("<leader> 0", Action::ResetWidth),
     ("<leader> T", Action::Toggles),
+    ("<leader> u c", Action::CycleCursor),
     ("<leader> h", Action::Highlights),
     ("<leader> p", Action::Commands),
     ("<leader> a", Action::ReadAloud),
@@ -733,6 +736,7 @@ impl Action {
             Action::YankSentence => "copy the sentence",
             Action::NextSentenceNav => "next sentence",
             Action::PrevSentenceNav => "previous sentence",
+            Action::CycleCursor => "cycle cursor look",
             Action::CopyHints => "copy (pick a block)",
             Action::CopyUrlHints => "copy a link",
             Action::LinkHints => "open a link",

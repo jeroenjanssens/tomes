@@ -73,6 +73,18 @@ The reader:
   shows the bar when the terminal has at least 24 lines; `"always"` and
   `"never"` override this. The `[style.tabs]` and `[style.tabs.current]` keys
   control the appearance.
+- **Six cursor looks** (`cursor = "line"` default): `line` highlights only the
+  cursor line; `block` shades the whole paragraph or list item; `sentence`
+  shades the sentence the cursor is on (only behind its words); `text` makes
+  the paragraph bold, with no background; `margin` puts a `▎` in the left
+  margin beside the paragraph;
+  `none` turns the cursor off and makes `j`/`k` scroll the view. Cycle with
+  `Space u c`; set permanently with `:set cursor <kind>` and `:settings`.
+- **`(` and `)` move by sentence**: like Vim, `(` goes to the previous
+  sentence and `)` to the next, crossing paragraph boundaries.
+- **`y p` copies the paragraph** and **`y s` copies the sentence** at the
+  cursor (English-aware sentence splitting: abbreviations, initials, numbers,
+  inline code, and closing quotes are not sentence boundaries).
 
 - **Welcome page**: the first time you start tomes (and any time with
   `start = "welcome"` in your config), a welcome page opens with the keys

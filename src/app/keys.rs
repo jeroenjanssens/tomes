@@ -507,8 +507,20 @@ impl App {
             self.selected_link = None;
         }
         match a {
-            Action::Down => self.move_cursor(n),
-            Action::Up => self.move_cursor(-n),
+            Action::Down => {
+                if self.config.cursor == crate::config::CursorKind::None {
+                    self.scroll_by(n);
+                } else {
+                    self.move_cursor(n);
+                }
+            }
+            Action::Up => {
+                if self.config.cursor == crate::config::CursorKind::None {
+                    self.scroll_by(-n);
+                } else {
+                    self.move_cursor(-n);
+                }
+            }
             Action::HalfDown => self.page_move(h / 2 * n),
             Action::HalfUp => self.page_move(-(h / 2) * n),
             Action::PageDown => self.page_move((h - 2).max(1) * n),
@@ -773,6 +785,10 @@ impl App {
                 }
             }
             Action::ToggleCodeStyle => self.set_code_border(!self.theme.code_border),
+            Action::CycleCursor => {
+                self.config.cursor = self.config.cursor.next();
+                self.toast(format!("Cursor: {}", self.config.cursor.name()));
+            }
             Action::ChooseTarget => self.open_targets(),
             Action::OpenBook => self.open_library(),
             Action::OpenWelcome => self.open_welcome_page(),

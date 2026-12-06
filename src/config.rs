@@ -216,6 +216,52 @@ pub enum RunIn {
     Local,
 }
 
+/// Which visual cursor look is active.
+///
+/// - `line`: highlight the cursor line (default, same as before)
+/// - `block`: highlight the whole paragraph/block the cursor is in
+/// - `sentence`: highlight the sentence the cursor is on
+/// - `text`: no highlight — the cursor is implicit (the first visible line)
+/// - `margin`: a marker in the left margin only
+/// - `none`: no cursor, `j`/`k` scroll the view
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CursorKind {
+    #[default]
+    Line,
+    Block,
+    Sentence,
+    Text,
+    Margin,
+    None,
+}
+
+impl CursorKind {
+    /// Cycle to the next cursor kind.
+    pub fn next(self) -> Self {
+        match self {
+            CursorKind::Line => CursorKind::Block,
+            CursorKind::Block => CursorKind::Sentence,
+            CursorKind::Sentence => CursorKind::Text,
+            CursorKind::Text => CursorKind::Margin,
+            CursorKind::Margin => CursorKind::None,
+            CursorKind::None => CursorKind::Line,
+        }
+    }
+
+    /// The name shown in status/toast messages.
+    pub fn name(self) -> &'static str {
+        match self {
+            CursorKind::Line => "line",
+            CursorKind::Block => "block",
+            CursorKind::Sentence => "sentence",
+            CursorKind::Text => "text",
+            CursorKind::Margin => "margin",
+            CursorKind::None => "none",
+        }
+    }
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
@@ -249,6 +295,8 @@ pub struct Config {
     /// Fold the output of terminal blocks with more lines than this (0: never)
     pub fold_output_after: usize,
     pub clipboard: Method,
+    /// Visual cursor: `line` (default), `block`, `sentence`, `text`, `margin`, or `none`
+    pub cursor: CursorKind,
     /// Where `s` sends commands
     pub send: SendTo,
     /// `auto`, `bottom`, or `right`
@@ -326,6 +374,7 @@ impl Default for Config {
             reading_time: None,
             fold_output_after: 30,
             clipboard: Method::Auto,
+            cursor: CursorKind::Line,
             send: SendTo::Auto,
             terminal_position: "auto".into(),
             run_in: None,

@@ -346,6 +346,15 @@ background = "mix:10"
 [style.cursor_line.code]
 background = "mix:16"
 
+[style.cursor_block]
+background = "mix:6"
+
+[style.cursor_sentence]
+background = "mix:8"
+
+[style.cursor_margin]
+color = "blue"
+
 [style.selection]
 reverse = true
 
