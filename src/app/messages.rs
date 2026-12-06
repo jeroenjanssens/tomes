@@ -121,6 +121,22 @@ impl App {
                     }
                 }
             }
+            Msg::DownloadProgress(key, title, done, total) => {
+                // Update the status toast while downloading; drop the toast
+                // when done or failed so the completion message takes over.
+                // Only show if this book is still being downloaded.
+                if self.download_handles.contains_key(&key) {
+                    self.toast(format!("Downloading {title} · {done} of {total} pages"));
+                }
+            }
+            Msg::DownloadDone(key, title) => {
+                self.download_handles.remove(&key);
+                self.toast(format!("Downloaded {title}"));
+            }
+            Msg::DownloadFailed(key, title, err) => {
+                self.download_handles.remove(&key);
+                self.toast(format!("Download of {title} failed: {err}"));
+            }
             Msg::FeedRefreshed(url) => {
                 // Update the unread count for this feed in the library
                 let key = crate::address::Address::Feed(url.clone()).to_string();

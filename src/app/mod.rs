@@ -53,6 +53,12 @@ pub enum Msg {
     Found(search_picker::Scope, String, Vec<PickItem>),
     /// A feed was refreshed in the background (url); update the library tab
     FeedRefreshed(String),
+    /// A book download made progress: (key, title, done, total pages)
+    DownloadProgress(String, String, usize, usize),
+    /// A book download completed: (key, title)
+    DownloadDone(String, String),
+    /// A book download failed: (key, title, error)
+    DownloadFailed(String, String, String),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -400,6 +406,8 @@ pub struct App {
     pub(crate) asked_docs: bool,
     /// Whether the feed background refresh was already requested this session
     pub(crate) asked_feeds: bool,
+    /// Handles for in-flight downloads (key → handle); dropping cancels
+    pub(crate) download_handles: HashMap<String, crate::tasks::TaskHandle>,
 }
 
 /// What the command line asked for, done once the book is open
@@ -557,6 +565,7 @@ impl App {
             docs_noted: std::collections::HashSet::new(),
             asked_docs: false,
             asked_feeds: false,
+            download_handles: HashMap::new(),
         };
         let chapter = app.book.label(&app.page.href);
         let p = app.page.clone();

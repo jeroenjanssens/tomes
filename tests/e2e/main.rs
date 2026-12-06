@@ -16,6 +16,7 @@
 mod harness;
 
 mod discussions;
+mod downloads;
 mod feeds;
 mod navigation;
 mod opening;

@@ -375,9 +375,11 @@ pub struct UrlSource {
     base: String,
     start: String,
     cache: Option<PathBuf>,
+    /// Download directory (data_dir/downloads/<name>), if the book was downloaded
+    download: Option<PathBuf>,
     /// Read from the cache first
     fresh: bool,
-    /// Only from the cache, never from the web (searching your books)
+    /// Only from the cache/download, never from the web (searching your books)
     offline: bool,
 }
 
@@ -389,13 +391,14 @@ impl UrlSource {
     pub(crate) fn new_with(url: &str, refresh: bool) -> Self {
         let (base, start) = split_url(url);
         let cache = online_cache_dir().map(|d| d.join(cache_name(&base)));
+        let download = crate::downloads::download_dir_if_exists(&base);
         let days = cache_days();
         let fresh = !refresh
             && days > 0
             && cache.as_ref().is_some_and(|c| {
                 fetched_at(c).and_then(|t| t.elapsed().ok()).is_some_and(|age| age < Duration::from_secs(days * 86400))
             });
-        UrlSource { base, start, cache, fresh, offline: false }
+        UrlSource { base, start, cache, download, fresh, offline: false }
     }
 
     /// A book from the cache only (nothing is downloaded), if it's there
@@ -403,8 +406,12 @@ impl UrlSource {
         // Not `new`: that would use up a `--refresh` meant for the book being read
         let (base, start) = split_url(url);
         let cache = online_cache_dir().map(|d| d.join(cache_name(&base)));
-        let s = UrlSource { base, start, cache, fresh: true, offline: true };
-        s.cache.as_ref().is_some_and(|c| c.join(&s.start).exists()).then_some(s)
+        let download = crate::downloads::download_dir_if_exists(&base);
+        let s = UrlSource { base, start, cache, download, fresh: true, offline: true };
+        // Available if the download or cache has the start page
+        let has_download = s.download.as_ref().is_some_and(|d| d.join(&s.start).exists());
+        let has_cache = s.cache.as_ref().is_some_and(|c| c.join(&s.start).exists());
+        (has_download || has_cache).then_some(s)
     }
 }
 
@@ -429,8 +436,8 @@ pub(crate) fn split_url(url: &str) -> (String, String) {
     }
 }
 
-/// The directory name for a book's cache: `r4ds.hadley.nz_`
-fn cache_name(base: &str) -> String {
+/// The directory name for a book's cache or download: `r4ds.hadley.nz_`
+pub(crate) fn cache_name(base: &str) -> String {
     base.split("://")
         .nth(1)
         .unwrap_or(base)
@@ -490,6 +497,12 @@ pub fn fetched_at(dir: &Path) -> Option<SystemTime> {
 
 impl Source for UrlSource {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
+        // 1. Download directory: pages the user chose to keep (survives cache clearing)
+        if let Some(dl) = &self.download {
+            if let Ok(data) = std::fs::read(dl.join(path)) {
+                return Some(data);
+            }
+        }
         let cached = self.cache.as_ref().map(|c| c.join(path));
         if self.offline {
             return cached.and_then(|c| std::fs::read(c).ok());
@@ -533,13 +546,23 @@ impl Source for UrlSource {
         Some(format!("{}{}", self.base, path))
     }
     fn local_path(&self, path: &str) -> Option<PathBuf> {
+        // Prefer download dir over cache for external programs
+        if let Some(dl) = &self.download {
+            let p = dl.join(path);
+            if p.exists() {
+                return Some(p);
+            }
+        }
         let c = self.cache.as_ref()?.join(path);
         c.exists().then_some(c)
     }
     fn is_fast(&self, path: &str) -> bool {
-        // Fast when the cache is known fresh, we're offline, or the file is
-        // already on disk (a fresh book or a page fetched in this session).
-        self.fresh || self.offline || self.cache.as_ref().is_some_and(|c| c.join(path).exists())
+        // Fast when the download has the page, the cache is known fresh,
+        // we're offline, or the file is already on disk.
+        self.download.as_ref().is_some_and(|d| d.join(path).exists())
+            || self.fresh
+            || self.offline
+            || self.cache.as_ref().is_some_and(|c| c.join(path).exists())
     }
 }
 

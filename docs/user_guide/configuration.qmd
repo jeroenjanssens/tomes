@@ -218,6 +218,14 @@ Support/tomes` on macOS, `~/.local/share/tomes` on Linux), not the cache.
 The OS won't clear them when the disk is full. `tomes cache --clear` leaves
 them alone.
 
+**Saving a web book for offline use**: type `:download` in the reader to fetch
+every page of the current web book and its images into the data directory. The
+status line shows progress: "Downloading R for Data Science · 12 of 38 pages".
+When it finishes, the book opens from the data directory; no network connection
+is needed. If pages were missed on a previous run, `:download` fetches only
+those. When you open a book whose download is older than `cache_days`, tomes
+refreshes it in the background.
+
 ## Environment variables
 
 | Variable | What |

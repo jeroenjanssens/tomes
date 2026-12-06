@@ -269,6 +269,7 @@ impl App {
                 "block" => self.yank_cursor('b'),
                 _ => self.yank_cursor('c'),
             },
+            "download" => self.start_download(),
             "" => {}
             other => {
                 if let Some(h) = self.book.find(input) {
@@ -391,6 +392,7 @@ const ALL_COMMANDS: &[&str] = &[
     "save",
     "settings",
     "subscribe",
+    "download",
 ];
 
 /// Commands that require a service; filtered out when it's off

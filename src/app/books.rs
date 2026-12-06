@@ -311,6 +311,66 @@ impl App {
                 }
             }
         }
+        // A complete download that is older than cache_days: refresh it in the
+        // background, page by page (the old pages remain until each new one arrives).
+        let key_ref = self.book.source.key();
+        if !self.download_handles.contains_key(&key_ref)
+            && crate::downloads::is_complete(&key_ref)
+            && crate::downloads::needs_refresh(&key_ref)
+        {
+            let pages = self.book.order.clone();
+            let title = self.book.info.title.clone();
+            let base_url = key_ref.clone();
+            let handle = crate::downloads::start(key_ref.clone(), title, pages, base_url, self.tx.clone());
+            self.download_handles.insert(key_ref, handle);
+        }
+    }
+
+    // ---------------------------------------------------------------- download
+
+    /// Start (or report on) a download of the current book.
+    pub(crate) fn start_download(&mut self) {
+        let key = self.book.source.key();
+        let title = self.book.info.title.clone();
+
+        // Check if already in flight
+        if let Some(status) = crate::downloads::status(&key) {
+            if !status.complete {
+                let total = status.total;
+                let done = status.done;
+                self.toast(format!("Downloading {title} · {done} of {total} pages"));
+                return;
+            }
+        }
+
+        // Web books: download all pages + images
+        if key.starts_with("http://") || key.starts_with("https://") {
+            if self.download_handles.contains_key(&key) {
+                self.toast(format!("Downloading {title} (already in progress)"));
+                return;
+            }
+            let pages = self.book.order.clone();
+            let base_url = key.clone();
+            let handle = crate::downloads::start(key.clone(), title.clone(), pages, base_url, self.tx.clone());
+            self.download_handles.insert(key, handle);
+            self.toast(format!("Downloading {title}…"));
+            return;
+        }
+
+        // Other source kinds
+        if key.starts_with("devdocs:") {
+            self.toast("API docs are already downloaded");
+            return;
+        }
+        if self.book.source.is_epub() {
+            self.toast("EPUBs are already a complete local file");
+            return;
+        }
+        if key.starts_with(crate::feed::PREFIX) {
+            self.toast("Feeds keep their items already");
+            return;
+        }
+        self.toast("Can't download this kind of book");
     }
 
     /// The library page: your books and the list of free books

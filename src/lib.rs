@@ -37,6 +37,7 @@ mod clipboard;
 mod cmdhelp;
 mod config;
 mod devdocs;
+pub(crate) mod downloads;
 mod env;
 mod feed;
 mod formats;

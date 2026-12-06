@@ -22,6 +22,25 @@ Directories:
 - **`tomes cache` shows sizes**: it now prints the cache size and the
   downloads size, the cap, and the five biggest entries in each.
 
+Downloading books:
+
+- **`:download` saves a book for offline use**: in the reader, `:download`
+  fetches every page of the current web book and its images into the data
+  directory (`downloads/<book>/`). Progress shows in the status line
+  ("Downloading R for Data Science · 12 of 38 pages"); the final toast says
+  "Downloaded R for Data Science".
+- **Downloaded pages are read first**: once a page is in the download directory,
+  tomes serves it from there — no network needed. The download directory takes
+  priority over the cache and the web.
+- **Incomplete downloads are topped up, not restarted**: if a page failed to
+  fetch the first time, `:download` picks up only the missing pages on the
+  next run.
+- **Downloads stay up to date**: when you open a book whose download is older
+  than `cache_days`, tomes refreshes it page by page in the background.
+- **`:download` on other source types**: API docs and EPUBs show "already
+  downloaded"; feeds show "Feeds keep their items already"; local books
+  show "Can't download this kind of book".
+
 The reader:
 
 - **Thicker scrollbars**: the text's scrollbar thumb and the outline's are
