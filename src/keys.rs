@@ -78,6 +78,7 @@ actions! {
     Tldr => "tldr", "The tldr page of a command on this line: its common uses";
     Chapters => "chapters", "Pick a chapter";
     OpenBook => "open-book", "The library: your books, free books, or a URL or a path";
+    OpenWelcome => "open-welcome", "The welcome page";
     LinkHints => "link-hints", "Open a link (with labels)";
     CopyUrlHints => "copy-url-hints", "Copy a link's URL (with labels)";
     CopyHints => "copy-hints", "Copy a block's commands (with labels)";
@@ -334,7 +335,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::NarrowerText,
             ],
         ),
-        ("Other", &[Action::Command, Action::Help, Action::Quit]),
+        ("Other", &[Action::Command, Action::Help, Action::Quit, Action::OpenWelcome]),
     ]
 }
 
@@ -465,6 +466,7 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> k", Action::ToggleCodeStyle),
     ("<leader> s", Action::ChooseTarget),
     ("g x", Action::OpenWeb),
+    ("g w", Action::OpenWelcome),
     ("<leader> +", Action::WiderText),
     ("<leader> =", Action::WiderText),
     ("<leader> -", Action::NarrowerText),
@@ -691,6 +693,7 @@ impl Action {
             Action::CopyUrlHints => "copy a link",
             Action::LinkHints => "open a link",
             Action::OpenBook => "library",
+            Action::OpenWelcome => "welcome page",
             Action::Toggles => "settings",
             Action::Percent => "go to a percentage",
             Action::Peek => "show the footnote",

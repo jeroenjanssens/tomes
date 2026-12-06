@@ -38,6 +38,7 @@ impl App {
                     b.source.key()
                 ));
             }
+            "welcome" => self.open_welcome_page(),
             "open" | "o" | "e" | "book" | "library" if !arg.is_empty() || cmd != "e" => self.open_book(arg),
             "ch" | "chapter" | "c" => match self.book.find(arg) {
                 Some(h) => self.goto(&h, None, true),
@@ -350,6 +351,7 @@ impl App {
 
 const ALL_COMMANDS: &[&str] = &[
     "quit",
+    "welcome",
     "note",
     "toc",
     "chapter",

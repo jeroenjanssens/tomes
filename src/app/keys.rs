@@ -763,6 +763,7 @@ impl App {
             Action::ToggleCodeStyle => self.set_code_border(!self.theme.code_border),
             Action::ChooseTarget => self.open_targets(),
             Action::OpenBook => self.open_library(),
+            Action::OpenWelcome => self.open_welcome_page(),
             Action::OpenWeb => self.open_web(),
             Action::WiderText => {
                 self.config.width = (self.config.width + 10).min(400);

@@ -1,7 +1,7 @@
 //! End-to-end tests: start the binary in a pty, press keys, check the screen.
 //!
 //! Each module covers one flow:
-//!   opening    — first frame, ESC, error handling, library/book start-up
+//!   opening    — first frame, ESC, error handling, library/book/welcome start-up
 //!   navigation — Back/Forward between pages and within a book
 //!   outline    — sidebar: open, navigate, Enter, `/` filter
 //!   search     — in-book, scope cycling, far scope from cache

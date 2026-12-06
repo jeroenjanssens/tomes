@@ -178,6 +178,9 @@ pub fn item_kind(item: &Item) -> ItemKind {
                     ItemKind::Catalog
                 }
             }
+
+            // The welcome page is never stored as a library item
+            Address::Welcome => ItemKind::Book,
         },
 
         // Could not parse: fall back to the entry's format field

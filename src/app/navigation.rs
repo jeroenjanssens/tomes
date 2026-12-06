@@ -19,7 +19,8 @@ impl App {
             });
         }
         let key = self.book.source.key();
-        (key != crate::source::NO_BOOK).then(|| HistoryEntry::Book { key, loc: self.here() })
+        (key != crate::source::NO_BOOK && key != crate::welcome::KEY)
+            .then(|| HistoryEntry::Book { key, loc: self.here() })
     }
 
     /// Add where we are (in a book) to the history
@@ -70,7 +71,7 @@ impl App {
     pub(crate) fn mark_visited(&mut self) {
         let key = self.book.source.key();
         let title = self.book.info.title.clone();
-        if key == crate::source::NO_BOOK {
+        if key == crate::source::NO_BOOK || key == crate::welcome::KEY {
             return;
         }
         // Precompute before any borrows (river_item_origin needs self.book.source)

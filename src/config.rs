@@ -205,6 +205,8 @@ pub enum Start {
     Last,
     /// The library
     Library,
+    /// The welcome page
+    Welcome,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -684,7 +686,7 @@ impl State {
 
 pub const EXAMPLE: &str = r#"# Configuration of tomes / dsatcl (all settings are optional)
 
-# start = "last"             # without a book: the one you read last, or "library"
+# start = "last"             # without a book: "last", "library", or "welcome"
 # colors = "terminal"        # "book": the book's own palette; "scheme": a color scheme
 # dark_scheme = "github-dark"   # the schemes for dark and light (tomes schemes lists them)
 # light_scheme = "github-light"

@@ -1356,12 +1356,16 @@ fn run(profile: &Profile) -> Result<()> {
     }
 
     // No book given: the book you read last (or the built-in one), or with
-    // `start = "library"`, the library
-    let library_first = config.start == config::Start::Library
-        && cli.command.is_none()
-        && cli.chapter.is_none()
-        && matches!(wanted, Wanted::Last(_) | Wanted::BuiltIn(_));
-    let welcome = matches!(wanted, Wanted::Last(None));
+    // `start = "library"`, the library, or `start = "welcome"` / first run,
+    // the welcome page.
+    let no_explicit_book =
+        cli.command.is_none() && cli.chapter.is_none() && matches!(wanted, Wanted::Last(_) | Wanted::BuiltIn(_));
+    let library_first = config.start == config::Start::Library && no_explicit_book;
+    // Show the welcome page when the user asked for it, or on the very first
+    // run (no book read yet and `start` is the default "last").
+    let first_run = matches!(wanted, Wanted::Last(None));
+    let welcome_first = no_explicit_book
+        && (config.start == config::Start::Welcome || (first_run && config.start == config::Start::Last));
     let (tx, rx) = mpsc::channel::<Msg>();
     let mut app = App::new(book, config, state, theme, keymap, images, tx.clone(), None);
     startup.toast = if let Some(e) = config_error {
@@ -1375,7 +1379,7 @@ fn run(profile: &Profile) -> Result<()> {
     } else {
         library::books().1.first().cloned()
     };
-    match wanted.location().filter(|_| !library_first) {
+    match wanted.location().filter(|_| !library_first && !welcome_first) {
         Some(location) => {
             app.load_book(
                 crate::app::OpenRequest {
@@ -1386,13 +1390,18 @@ fn run(profile: &Profile) -> Result<()> {
                 move || wanted.open_with(&open_opts),
             );
         }
-        // No book yet (or `start = "library"`): the library
+        // No book yet, `start = "welcome"`, or `start = "library"`: show that page
         None => {
-            app.open_library();
-            if let Some(t) = startup.toast {
-                app.toast(t);
-            } else if welcome {
-                app.toast("Welcome! Pick a book with Enter; q quits");
+            if welcome_first {
+                app.open_welcome_page();
+                if let Some(t) = startup.toast {
+                    app.toast(t);
+                }
+            } else {
+                app.open_library();
+                if let Some(t) = startup.toast {
+                    app.toast(t);
+                }
             }
         }
     }

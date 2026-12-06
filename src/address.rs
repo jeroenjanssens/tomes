@@ -31,6 +31,8 @@ pub enum Address {
     // ── Built-in ────────────────────────────────────────────────────────
     /// The book embedded in this binary (dsatcl, etc.)
     BuiltIn,
+    /// The welcome page (`tomes:welcome`)
+    Welcome,
 
     // ── Feeds ───────────────────────────────────────────────────────────
     /// A feed URL (without the `feed:` prefix); also news sites and HN items
@@ -80,6 +82,7 @@ impl fmt::Display for Address {
                     write!(f, "tomes:builtin")
                 }
             }
+            Address::Welcome => write!(f, "{}", crate::welcome::KEY),
             Address::Feed(url) => write!(f, "{}{url}", crate::feed::PREFIX),
             Address::River(None) => write!(f, "{}", crate::feed::unread::UNREAD_PREFIX),
             Address::River(Some(tag)) => {
@@ -109,6 +112,11 @@ impl Address {
     /// number-only-when-no-such-file rule and `~/` expansion.
     pub fn parse(location: &str) -> anyhow::Result<Address> {
         let location = location.trim();
+
+        // Welcome page
+        if location == crate::welcome::KEY {
+            return Ok(Address::Welcome);
+        }
 
         // Built-in first: the book embedded in the binary
         if let Some(b) = crate::source::built_in() {
@@ -258,6 +266,7 @@ impl Address {
                 crate::catalog::epub_file(url).and_then(|f| f.canonicalize().ok()).map(|p| p.display().to_string())
             }
             Address::BuiltIn => crate::source::built_in().map(|b| b.key.to_string()),
+            Address::Welcome => Some(crate::welcome::KEY.to_string()),
             Address::Feed(url) => {
                 // All HN list and item URLs share one key (the base HN URL),
                 // matching the behaviour of the original key_from_address.
@@ -342,6 +351,7 @@ impl Address {
                 let rest = rest.split(['?', '#']).next().unwrap_or(rest).trim_end_matches('/');
                 rest.strip_suffix("/index.html").unwrap_or(rest).to_string()
             }
+            Address::Welcome => "welcome".to_string(),
             Address::BuiltIn => crate::source::built_in()
                 .map(|b| {
                     let url = b.url;
@@ -387,7 +397,8 @@ impl Address {
             | Address::Markdown(_)
             | Address::Web(_)
             | Address::WebEpub(_)
-            | Address::BuiltIn => None,
+            | Address::BuiltIn
+            | Address::Welcome => None,
         }
     }
 
@@ -404,6 +415,9 @@ impl Address {
                 }
                 Ok(b)
             }
+            // The welcome page is opened by the app (it needs the keymap and
+            // state); calling open() here is a programming error.
+            Address::Welcome => anyhow::bail!("tomes:welcome is opened by open_welcome_page(), not open_location()"),
 
             Address::Arxiv(id) => {
                 if enabled(Service::Arxiv) {

@@ -43,6 +43,11 @@ Downloading books:
 
 The reader:
 
+- **Welcome page**: the first time you start tomes (and any time with
+  `start = "welcome"` in your config), a welcome page opens with the keys
+  to know, links to try, and the path to your config file. `:welcome` or
+  `g w` opens it any time. `start = "last"` (default), `"library"`, and
+  `"welcome"` control what shows on startup without a book argument.
 - **Thicker scrollbars**: the text's scrollbar thumb and the outline's are
   now `█` (full block) instead of `┃`, making them easier to see and to
   grab. A click one column to the left of the text's scrollbar also counts.

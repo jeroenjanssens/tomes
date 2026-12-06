@@ -70,6 +70,7 @@ mod theme;
 mod tldr;
 mod ui;
 mod unimath;
+pub(crate) mod welcome;
 mod wikipedia;
 
 #[cfg(test)]

@@ -71,10 +71,41 @@ fn a_big_book_on_disk_opens_at_once() {
 #[test]
 fn the_library_opens_at_once() {
     let home = TestHome::new("lib");
+    home.append_config("start = \"library\"\n");
     let mut r = Reader::start(&home.path, &[]);
     assert!(r.wait_for("Loading", FIRST_FRAME).is_none(), "got Loading popup for the library\n{}", r.screen());
     r.first_frame("Library");
     r.quit_in_time();
+}
+
+/// On first start (no previous books), the welcome page opens.
+/// Backspace does nothing (no history yet); `:welcome` opens it again.
+#[test]
+fn first_start_shows_welcome_page() {
+    let home = TestHome::new("welcome");
+    let mut r = Reader::start(&home.path, &[]);
+    // Welcome page should be the first thing shown
+    r.first_frame("Keys to know");
+    // Backspace: no history yet, shows toast but stays on welcome
+    r.press(BACKSPACE);
+    r.expect("Keys to know", ACTION);
+    // `:welcome` reopens it from any state
+    r.press(":welcome\r");
+    r.expect("Keys to know", ACTION);
+    r.quit();
+}
+
+/// `start = "welcome"` opens the welcome page even after prior use.
+#[test]
+fn start_welcome_opens_welcome_page() {
+    let home = TestHome::new("welcome-cfg");
+    home.append_config("start = \"welcome\"\n");
+    // Plant a previous book so it's not a first run
+    let book = fixture("tests/fixtures/mdbook/book");
+    home.set_last_book(&book);
+    let mut r = Reader::start(&home.path, &[]);
+    r.first_frame("Keys to know");
+    r.quit();
 }
 
 /// A book that doesn't exist shows an error and exits with code 1.

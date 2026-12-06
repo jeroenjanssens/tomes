@@ -35,6 +35,7 @@ fn feeds_tab_shows_entries() {
     // Pre-populate the feed cache so no network is needed
     home.write_feed_cache(&feed_url, ATOM_FEED_JSON);
 
+    home.append_config("start = \"library\"\n");
     let mut r = Reader::start(&home.path, &[]);
     r.first_frame("Library");
 

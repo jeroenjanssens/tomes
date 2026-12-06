@@ -7,7 +7,7 @@
 # follow the scheme, and light and dark.
 
 # ── Reading ─────────────────────────────────────────────────────────────
-start = "last"                # `tomes` without a book: "last" (the book you read last) or "library"
+start = "last"                # `tomes` without a book: "last" (the book you read last), "library", or "welcome"
 width = 82                    # maximum width of the text
 sidebar = true                # show the outline when there's room (saved when you toggle it)
 sidebar_width = 34            # also changes when you drag its edge

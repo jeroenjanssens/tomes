@@ -14,6 +14,12 @@ impl App {
             self.open_library();
             return;
         }
+        // The welcome page needs the keymap and state; intercept before the
+        // generic open_location path.
+        if location == crate::welcome::KEY {
+            self.open_welcome_page();
+            return;
+        }
         // A feed shows what you've read (its key is its location)
         let read = self.read_state(&location);
         let l = location.clone();
@@ -243,7 +249,8 @@ impl App {
                 .unwrap_or_else(|| slug.split('~').next().unwrap_or(&slug).to_lowercase());
             self.state.docs_versions.insert(family_name, slug);
         }
-        {
+        // Don't record internal pages (the welcome page) in the state
+        if key != crate::welcome::KEY {
             let st = self.state.books.entry(key.clone()).or_default();
             st.title = Some(book.info.title.clone());
             // A page of a collection (`tldr:tar`): the collection
@@ -373,6 +380,15 @@ impl App {
             return;
         }
         self.toast("Can't download this kind of book");
+    }
+
+    /// Open the welcome page, capturing state and keymap at this instant.
+    pub fn open_welcome_page(&mut self) {
+        let source = std::sync::Arc::new(crate::welcome::WelcomeSource::new(&self.state, &self.keymap));
+        let location = crate::welcome::KEY.to_string();
+        self.load_book(OpenRequest { location, from: OpenedFrom::Link, then: AfterOpen::Nothing }, move || {
+            Ok(source as std::sync::Arc<dyn crate::source::Source>)
+        });
     }
 
     /// The library page: your books and the list of free books

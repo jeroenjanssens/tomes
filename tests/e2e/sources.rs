@@ -14,7 +14,9 @@ fn fixture(rel: &str) -> String {
 fn feeds_off_tab_gone() {
     let home = TestHome::new("src-off-feeds");
     // Disable every source that contributes to the Feeds tab
-    home.append_config("[sources]\nexclude = [\"feeds\", \"hacker-news\", \"lobsters\", \"slashdot\"]\n");
+    home.append_config(
+        "start = \"library\"\n[sources]\nexclude = [\"feeds\", \"hacker-news\", \"lobsters\", \"slashdot\"]\n",
+    );
 
     let mut r = Reader::start(&home.path, &[]);
     r.first_frame("Library");
