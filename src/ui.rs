@@ -739,6 +739,7 @@ impl App {
         }
         self.draw_images(buf);
         self.draw_hscrollbars(buf);
+        self.draw_sticky(buf);
     }
 
     /// A scroll bar on the bottom line of every block that scrolls sideways
@@ -778,6 +779,51 @@ impl App {
                 cell.set_style(st);
             }
         }
+    }
+
+    /// Draw the sticky heading / table header / code label line.
+    ///
+    /// It overlays the first row of the text area.  At `top == 0` there is
+    /// nothing above the fold, so nothing is drawn (snapshots are taken from
+    /// the top and must stay identical).
+    fn draw_sticky(&mut self, buf: &mut Buffer) {
+        self.geo.sticky_active = false;
+        self.geo.sticky_hits.clear();
+
+        if !self.sticky_enabled() {
+            return;
+        }
+        let Some(sl) = crate::app::sticky::sticky_for(&self.layout, self.top) else {
+            return;
+        };
+
+        let t = self.geo.text;
+        let y = t.y;
+        let width = t.width as usize;
+
+        // Fill the sticky row with the sticky style.
+        let st = self.theme.base().patch(self.theme.el(crate::style::Element::Sticky));
+        for col in 0..t.width {
+            if let Some(cell) = buf.cell_mut((t.x + col, y)) {
+                cell.set_symbol(" ");
+                cell.set_style(st);
+            }
+        }
+
+        let (text, hit_areas) = crate::app::sticky::render_sticky(&sl, width.saturating_sub(1));
+
+        // Record hit areas for mouse clicks.
+        self.geo.sticky_active = true;
+        if let crate::app::sticky::StickyKind::Heading(ref parts) = sl.kind {
+            for (i, (x0, x1)) in hit_areas.iter().enumerate() {
+                // Map part index to anchor id from the original parts list.
+                let part_anchor = if i < parts.len() { parts[i].id.clone() } else { None };
+                self.geo.sticky_hits.push((*x0 as u16, *x1 as u16, part_anchor));
+            }
+        }
+
+        // Draw the text.
+        put(buf, t.x, y, t.width, &text, st);
     }
 
     fn draw_images(&mut self, buf: &mut Buffer) {

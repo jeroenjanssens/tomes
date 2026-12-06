@@ -52,6 +52,23 @@ position on the welcome page.
 The bar shows when the terminal has at least 24 lines (`tabs = "auto"`,
 the default). Set `tabs = "always"` or `tabs = "never"` to override.
 
+## Sticky headings
+
+When a section heading scrolls off the top of the text column, it stays on
+the first line as a dim breadcrumb:
+
+```
+3 Data transformation › 3.2 Rows › 3.2.1 filter()
+```
+
+Each part is clickable: click anywhere in a part to jump to that heading.
+The breadcrumb is cut from the left when it's too long, keeping the last
+(deepest) heading whole. It disappears once the heading comes back into view
+as a new section begins.
+
+Set `sticky = false` in your config to turn it off. Style it with
+`[style.sticky]` (default: `dim = true`).
+
 ## Scrolling
 
 | Key | What |

@@ -104,6 +104,12 @@ The reader:
   shows the bar when the terminal has at least 24 lines; `"always"` and
   `"never"` override this. The `[style.tabs]` and `[style.tabs.current]` keys
   control the appearance.
+- **Sticky headings**: when a section heading scrolls off the top of the text
+  column, it stays on the first line as a dim breadcrumb: `3 Data
+  transformation › 3.2 Rows › 3.2.1 filter()`. Each part is clickable and
+  takes you to that heading. The next heading of the same or higher level
+  pushes it away as it comes up. `sticky = false` turns this off;
+  `[style.sticky]` controls the appearance (default: `dim = true`).
 - **Six cursor looks** (`cursor = "line"` default): `line` highlights only the
   cursor line; `block` shades the whole paragraph or list item; `sentence`
   shades the sentence the cursor is on (only behind its words); `text` makes

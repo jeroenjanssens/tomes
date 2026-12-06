@@ -466,6 +466,9 @@ background = "mix:14"
 bold = true
 background = "mix:22"
 
+[style.sticky]
+dim = true
+
 [style.which_key]
 border = "rounded"
 border_color = "blue"

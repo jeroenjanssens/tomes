@@ -25,6 +25,7 @@ mod outline;
 mod search;
 mod sentinel;
 mod sources;
+mod sticky;
 mod tabs;
 mod which_key;
 mod zen;

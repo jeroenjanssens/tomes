@@ -227,6 +227,8 @@ elements! {
 
     Tabs => "tabs", None, Around, "The tab bar at the top";
     TabsCurrent => "tabs.current", Some(E::Tabs), Around, "The active tab in the tab bar";
+
+    Sticky => "sticky", None, Around, "The sticky heading (and table header / code label) at the top of the text column";
 }
 
 impl Element {

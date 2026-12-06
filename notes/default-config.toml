@@ -13,6 +13,7 @@ width = 82                    # maximum width of the text
 sidebar = true                # show the outline when there's room (saved when you toggle it)
 sidebar_width = 34            # also changes when you drag its edge
 scrolloff = 4                 # lines kept above and below the cursor
+sticky = true                 # show the current heading as a breadcrumb at the top of the text column when it scrolls off
 cursor = "line"               # "line", "block", "sentence", "text", "margin", or "none" (Space u c cycles)
 smooth_scroll = false
 fold_output_after = 30        # fold terminal output longer than this (0: never)

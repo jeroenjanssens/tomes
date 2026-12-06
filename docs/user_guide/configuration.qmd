@@ -31,6 +31,7 @@ send = "auto"               # where s sends commands: tmux, terminal, clipboard
 terminal_position = "auto"  # bottom or right
 shell = "/bin/zsh"          # for the terminal in the reader
 scrolloff = 4
+sticky = true               # breadcrumb of the current heading at the top of the text column (false to hide)
 smooth_scroll = false
 keys_preset = "vim"         # or "less"
 cache_size = "500 MB"       # maximum cache size; oldest files go first ("0": no cap)
