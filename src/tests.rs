@@ -206,6 +206,179 @@ fn dsatcl_search() {
 }
 
 #[test]
+fn chapter2_outline_entries_in_page_order_with_guides() {
+    // O.1/O.2: block entries must be interleaved with headings in page order,
+    // h3 headings must be nested under h2, and guide chars must be correct.
+    use crate::app::OutlineKind;
+    use std::collections::HashMap;
+
+    let Some(_) = dsatcl() else { return };
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+
+    // Enable all block entry kinds so we can test their placement.
+    app.config.outline.show = vec![
+        "headings".into(),
+        "figures".into(),
+        "tables".into(),
+        "code".into(),
+        "callouts".into(),
+        "equations".into(),
+    ];
+    app.build_sidebar();
+
+    let items = &app.outline.items;
+    let visible = app.outline.visible_items();
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+
+    // Compute guide string for a visible item (same logic as draw_sidebar's make_guide).
+    let is_last: HashMap<usize, bool> = visible
+        .iter()
+        .enumerate()
+        .map(|(pos, &i)| {
+            let parent_i = items[i].parent;
+            let depth_i = items[i].depth;
+            let last = !visible[pos + 1..].iter().any(|&j| items[j].depth == depth_i && items[j].parent == parent_i);
+            (i, last)
+        })
+        .collect();
+
+    fn anc_at(items: &[crate::app::SidebarItem], mut cur: usize, td: u8) -> Option<usize> {
+        loop {
+            if items[cur].depth == td {
+                return Some(cur);
+            }
+            cur = items[cur].parent?;
+        }
+    }
+
+    let guide = |i: usize| -> String {
+        let d = items[i].depth as usize;
+        let mut g = String::new();
+        for l in 0..d {
+            let td = (l + 1) as u8;
+            let anc = anc_at(items, i, td).unwrap_or(i);
+            let last = is_last.get(&anc).copied().unwrap_or(true);
+            if l + 1 < d {
+                g.push_str(if last { "  " } else { "│ " });
+            } else {
+                g.push_str(if last { "└─" } else { "├─" });
+            }
+        }
+        g
+    };
+
+    // ── Structural checks ─────────────────────────────────────────────────────
+
+    // Find the 2.3 h2 heading in items.
+    let sec23 = items.iter().position(|it| it.kind == OutlineKind::Heading && it.label.contains("2.3 ")).expect("2.3");
+
+    // h3 headings (2.3.1-2.3.8) must be children of 2.3, not of the chapter.
+    for it in items {
+        if it.kind == OutlineKind::Heading {
+            // Any heading whose label starts with "2.3." is a sub-section of 2.3.
+            if it.label.starts_with("2.3.") {
+                assert_eq!(
+                    it.parent,
+                    Some(sec23),
+                    "heading {:?} should be a child of 2.3, not {:?}",
+                    it.label,
+                    it.parent.map(|p| &items[p].label)
+                );
+            }
+        }
+    }
+
+    // The Note callout (or any Callout) in 2.3 must be a child of 2.3.
+    let note_i = items.iter().position(|it| it.kind == OutlineKind::Callout && it.parent == Some(sec23));
+    let note_i = note_i.expect("a Callout child of 2.3");
+
+    // 2.3.1 must also be a child of 2.3.
+    let sec231 = items
+        .iter()
+        .position(|it| it.kind == OutlineKind::Heading && it.label.contains("2.3.1") && it.parent == Some(sec23))
+        .expect("2.3.1 as child of 2.3");
+
+    // Note must come before 2.3.1 in the visible (DFS) order.
+    let pos_note = visible.iter().position(|&i| i == note_i).expect("note in visible");
+    let pos_231 = visible.iter().position(|&i| i == sec231).expect("2.3.1 in visible");
+    assert!(pos_note < pos_231, "Note must appear before 2.3.1 in the outline (got positions {pos_note}, {pos_231})");
+
+    // Note must NOT be the last child of 2.3 (2.3.1 follows as a sibling).
+    assert_eq!(
+        guide(note_i),
+        {
+            let mut g = guide(sec231);
+            g.pop();
+            g.pop();
+            g.push_str("├─");
+            g
+        },
+        "Note's guide should end in ├─ just like 2.3.1's but indicating it's not last"
+    );
+    // Simpler: Note is not last.
+    assert!(guide(note_i).ends_with("├─"), "Note in 2.3 must use ├─ (not └─), guide={:?}", guide(note_i));
+
+    // 2.3.8 (the last h3 under 2.3) must end with └─.
+    let sec238 = items
+        .iter()
+        .position(|it| it.kind == OutlineKind::Heading && it.label.contains("2.3.8") && it.parent == Some(sec23))
+        .expect("2.3.8 as child of 2.3");
+    assert!(guide(sec238).ends_with("└─"), "2.3.8 is last child of 2.3, guide={:?}", guide(sec238));
+
+    // 2.3.3 must be a child of 2.3.
+    let sec233 = items
+        .iter()
+        .position(|it| it.kind == OutlineKind::Heading && it.label.contains("2.3.3") && it.parent == Some(sec23))
+        .expect("2.3.3 as child of 2.3");
+
+    // Block entries under 2.3.3 must be its children.
+    let blk233: Vec<usize> = items
+        .iter()
+        .enumerate()
+        .filter(|(_, it)| {
+            it.parent == Some(sec233)
+                && matches!(
+                    it.kind,
+                    OutlineKind::Figure | OutlineKind::Table | OutlineKind::Code | OutlineKind::Callout
+                )
+        })
+        .map(|(i, _)| i)
+        .collect();
+    assert!(!blk233.is_empty(), "2.3.3 should have block entry children");
+
+    // If there are multiple block entries under 2.3.3, the last one ends with └─.
+    if blk233.len() >= 2 {
+        let last_blk = *blk233.last().unwrap();
+        assert!(guide(last_blk).ends_with("└─"), "last block under 2.3.3 must use └─, guide={:?}", guide(last_blk));
+        // The first must end with ├─.
+        let first_blk = blk233[0];
+        assert!(guide(first_blk).ends_with("├─"), "first block under 2.3.3 must use ├─, guide={:?}", guide(first_blk));
+    }
+
+    // ── Guide self-consistency for all visible items ───────────────────────────
+    //
+    // For every visible item at depth d, the guide has d segments.
+    // For depth 0 (root items) the guide is empty.
+    // For each intermediate level, the guide reflects whether the ancestor at
+    // that depth has a later sibling.
+    for &i in &visible {
+        let d = items[i].depth as usize;
+        let g = guide(i);
+        // Guide width = 2 * depth
+        assert_eq!(g.chars().count(), 2 * d, "item {:?} (depth {d}) guide char count mismatch: {g:?}", items[i].label);
+        // The item connector (last 2 chars) must be ├─ or └─ (or empty for depth 0).
+        if d > 0 {
+            assert!(
+                g.ends_with("├─") || g.ends_with("└─"),
+                "item {:?} (depth {d}) guide must end in ├─ or └─: {g:?}",
+                items[i].label
+            );
+        }
+    }
+}
+
+#[test]
 fn fixture_tables() {
     let book = fixture();
     let p = &book.parsed["tables.html"];

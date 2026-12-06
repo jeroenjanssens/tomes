@@ -1019,7 +1019,20 @@ impl App {
             let count = (it.is_group() && !it.open)
                 .then(|| if it.reply_count > 0 { it.reply_count } else { it.children.len() }.to_string());
             let count_w = count.as_ref().map_or(0, |c| c.width() + 1);
-            let room = (w as usize).saturating_sub(prefix_w + count_w + if read_of(it) { 2 } else { 0 }).max(4);
+            // Block entry kinds draw a 1-column icon before the label
+            let has_icon = self.config.outline.icons
+                && matches!(
+                    it.kind,
+                    OutlineKind::Figure
+                        | OutlineKind::Table
+                        | OutlineKind::Code
+                        | OutlineKind::Callout
+                        | OutlineKind::Equation
+                        | OutlineKind::Comment
+                );
+            let icon_reserve = if has_icon { 1 } else { 0 };
+            let room =
+                (w as usize).saturating_sub(prefix_w + count_w + icon_reserve + if read_of(it) { 2 } else { 0 }).max(4);
             let label = it.label.clone();
             let (guide, fold) = make_guide(&self.outline.items, &is_last_sibling, i, true);
             if self.outline.wrap && label.width() > room {

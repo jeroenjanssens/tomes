@@ -702,7 +702,7 @@ pub fn prefix_name(seq: &[String]) -> Option<&'static str> {
         "]" => Some("next"),
         "ctrl-w" => Some("panes"),
         "space" => Some("leader"),
-        "space u" => Some("the outline"),
+        "space u" => Some("toggles"),
         "y" => Some("copy"),
         _ => None,
     }

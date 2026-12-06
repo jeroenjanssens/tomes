@@ -123,8 +123,21 @@ impl App {
                 *slot = None;
             }
 
-            // Section headings for the current page (single-entry pages)
+            // Section headings and block entries for the current page
+            // (single-entry pages), merged in page order.
+            //
+            // A depth stack tracks the last item at each visual depth.
+            // Headings nest properly (h3 under h2, etc.); block entries
+            // become children of their enclosing heading.
             if current && on_page == 1 {
+                // Collect entries sorted by line number.
+                // PageEntry::Heading(index) / PageEntry::Block(index) into
+                // self.layout.headings / self.layout.targets respectively.
+                enum PageEntry {
+                    Heading(usize),
+                    Block(usize),
+                }
+                let mut page_entries: Vec<(usize, PageEntry)> = Vec::new();
                 for (hi, h) in self.layout.headings.iter().enumerate() {
                     if matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }) {
                         continue;
@@ -132,59 +145,84 @@ impl App {
                     if h.level < 2 || h.level > 3 || (hi <= 1 && h.title == c.title) {
                         continue;
                     }
-                    let sec_depth = tree_depth + h.level - 1;
-                    let hlabel = match &h.number {
-                        Some(n) => format!("{n} {}", h.title),
-                        None => h.title.clone(),
-                    };
-                    items.push(SidebarItem {
-                        depth: sec_depth,
-                        label: if h.folded { format!("{hlabel} ▸") } else { hlabel },
-                        href: Some(c.href.clone()),
-                        anchor: None,
-                        heading_line: Some(h.line),
-                        kind: OutlineKind::Heading,
-                        current: false,
-                        parent: Some(i),
-                        children: vec![],
-                        open: false,
-                        reply_count: 0,
-                    });
+                    page_entries.push((h.line, PageEntry::Heading(hi)));
                 }
-                // Block entries (figures, tables, code, callouts, equations) for the
-                // current page. Only added for kinds listed in config.outline.show.
-                // Children are wired by step 3 (full rebuild from parent links).
-                let headings_end = items.len();
-                for target in &self.layout.targets {
-                    let (kind, label) = match outline_entry_from_target(target) {
-                        Some(pair) => pair,
-                        None => continue,
-                    };
-                    if !self.config.outline.show.iter().any(|s| s == kind.show_key()) {
-                        continue;
+                for (ti, target) in self.layout.targets.iter().enumerate() {
+                    if let Some((kind, _)) = outline_entry_from_target(target) {
+                        if self.config.outline.show.iter().any(|s| s == kind.show_key()) {
+                            page_entries.push((target.start, PageEntry::Block(ti)));
+                        }
                     }
-                    // Parent: the heading with the highest heading_line ≤ target.start
-                    let parent_idx = items[(i + 1)..headings_end]
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, it)| it.heading_line.is_some_and(|hl| hl <= target.start))
-                        .max_by_key(|(_, it)| it.heading_line)
-                        .map(|(j, _)| i + 1 + j)
-                        .unwrap_or(i);
-                    let depth = items[parent_idx].depth + 1;
-                    items.push(SidebarItem {
-                        depth,
-                        label,
-                        href: Some(c.href.clone()),
-                        anchor: None,
-                        heading_line: Some(target.start),
-                        kind,
-                        current: false,
-                        parent: Some(parent_idx),
-                        children: vec![],
-                        open: false,
-                        reply_count: 0,
-                    });
+                }
+                // Stable sort: headings before same-line blocks.
+                page_entries.sort_by_key(|(line, e)| (*line, matches!(e, PageEntry::Block(_)) as u8));
+
+                // Page-local depth stack: page_stack[d] = last item at visual depth d.
+                let max_d = 16usize;
+                let mut page_stack: Vec<Option<usize>> = vec![None; max_d];
+                page_stack[tree_depth as usize] = Some(i);
+
+                for (line, entry) in &page_entries {
+                    match entry {
+                        PageEntry::Heading(hi) => {
+                            let h = &self.layout.headings[*hi];
+                            let h_depth = tree_depth + (h.level - 1);
+                            // Parent: last item at h_depth − 1 (or chapter if none).
+                            let parent_idx = if h_depth > 0 {
+                                page_stack[(h_depth as usize).saturating_sub(1)].unwrap_or(i)
+                            } else {
+                                i
+                            };
+                            let hlabel = match &h.number {
+                                Some(n) => format!("{n} {}", h.title),
+                                None => h.title.clone(),
+                            };
+                            let idx = items.len();
+                            items.push(SidebarItem {
+                                depth: h_depth,
+                                label: if h.folded { format!("{hlabel} ▸") } else { hlabel },
+                                href: Some(c.href.clone()),
+                                anchor: None,
+                                heading_line: Some(*line),
+                                kind: OutlineKind::Heading,
+                                current: false,
+                                parent: Some(parent_idx),
+                                children: vec![],
+                                open: false,
+                                reply_count: 0,
+                            });
+                            if (h_depth as usize) < max_d {
+                                page_stack[h_depth as usize] = Some(idx);
+                                for slot in page_stack[(h_depth as usize + 1)..].iter_mut() {
+                                    *slot = None;
+                                }
+                            }
+                        }
+                        PageEntry::Block(ti) => {
+                            let target = &self.layout.targets[*ti];
+                            let (kind, label) = match outline_entry_from_target(target) {
+                                Some(pair) => pair,
+                                None => continue,
+                            };
+                            // Parent: deepest item in page_stack above tree_depth.
+                            let parent_idx =
+                                page_stack[(tree_depth as usize + 1)..].iter().rev().find_map(|x| *x).unwrap_or(i);
+                            let depth = items[parent_idx].depth + 1;
+                            items.push(SidebarItem {
+                                depth,
+                                label,
+                                href: Some(c.href.clone()),
+                                anchor: None,
+                                heading_line: Some(*line),
+                                kind,
+                                current: false,
+                                parent: Some(parent_idx),
+                                children: vec![],
+                                open: false,
+                                reply_count: 0,
+                            });
+                        }
+                    }
                 }
                 comments_at = Some((items.len(), c.href.clone()));
             }
@@ -277,6 +315,12 @@ impl App {
             });
             let page_href = self.page.href.clone();
             let page_title = self.page.title.clone();
+            // Collect headings and block entries, sort by line, insert in page order.
+            enum OrphanEntry {
+                Heading(usize),
+                Block(usize),
+            }
+            let mut orphan_entries: Vec<(usize, OrphanEntry)> = Vec::new();
             for (hi, h) in self.layout.headings.iter().enumerate() {
                 if matches!(&h.kind, crate::layout::HeadingKind::Comment { .. }) {
                     continue;
@@ -284,65 +328,79 @@ impl App {
                 if h.level < 2 || h.level > 3 || (hi <= 1 && h.title == page_title) {
                     continue;
                 }
-                let hlabel = match &h.number {
-                    Some(n) => format!("{n} {}", h.title),
-                    None => h.title.clone(),
-                };
-                items.push(SidebarItem {
-                    depth: 1,
-                    label: if h.folded { format!("{hlabel} ▸") } else { hlabel },
-                    href: Some(page_href.clone()),
-                    anchor: None,
-                    heading_line: Some(h.line),
-                    kind: OutlineKind::Heading,
-                    current: false,
-                    parent: Some(orphan_idx),
-                    children: vec![],
-                    open: false,
-                    reply_count: 0,
-                });
+                orphan_entries.push((h.line, OrphanEntry::Heading(hi)));
             }
-            // Block entries for orphan page
-            let headings_end = items.len();
-            for target in &self.layout.targets {
-                let (kind, label) = match outline_entry_from_target(target) {
-                    Some(pair) => pair,
-                    None => continue,
-                };
-                if !self.config.outline.show.iter().any(|s| s == kind.show_key()) {
-                    continue;
+            for (ti, target) in self.layout.targets.iter().enumerate() {
+                if let Some((kind, _)) = outline_entry_from_target(target) {
+                    if self.config.outline.show.iter().any(|s| s == kind.show_key()) {
+                        orphan_entries.push((target.start, OrphanEntry::Block(ti)));
+                    }
                 }
-                let parent_idx = items[(orphan_idx + 1)..headings_end]
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, it)| it.heading_line.is_some_and(|hl| hl <= target.start))
-                    .max_by_key(|(_, it)| it.heading_line)
-                    .map(|(j, _)| orphan_idx + 1 + j)
-                    .unwrap_or(orphan_idx);
-                let depth = items[parent_idx].depth + 1;
-                items.push(SidebarItem {
-                    depth,
-                    label,
-                    href: Some(page_href.clone()),
-                    anchor: None,
-                    heading_line: Some(target.start),
-                    kind,
-                    current: false,
-                    parent: Some(parent_idx),
-                    children: vec![],
-                    open: false,
-                    reply_count: 0,
-                });
             }
-            // Wire children for orphan (direct children: headings + pre-heading blocks)
-            let orphan_children: Vec<usize> =
-                ((orphan_idx + 1)..items.len()).filter(|&j| items[j].parent == Some(orphan_idx)).collect();
-            items[orphan_idx].children = orphan_children;
-            // Wire block entries under their heading parents
-            for h_idx in (orphan_idx + 1)..headings_end {
-                let blk_children: Vec<usize> =
-                    (headings_end..items.len()).filter(|&j| items[j].parent == Some(h_idx)).collect();
-                items[h_idx].children = blk_children;
+            orphan_entries.sort_by_key(|(line, e)| (*line, matches!(e, OrphanEntry::Block(_)) as u8));
+
+            let max_d = 16usize;
+            let mut orphan_stack: Vec<Option<usize>> = vec![None; max_d];
+            orphan_stack[0] = Some(orphan_idx);
+
+            for (line, entry) in &orphan_entries {
+                match entry {
+                    OrphanEntry::Heading(hi) => {
+                        let h = &self.layout.headings[*hi];
+                        let h_depth = h.level - 1; // orphan is at depth 0
+                        let parent_idx = if h_depth > 0 {
+                            orphan_stack[(h_depth as usize).saturating_sub(1)].unwrap_or(orphan_idx)
+                        } else {
+                            orphan_idx
+                        };
+                        let hlabel = match &h.number {
+                            Some(n) => format!("{n} {}", h.title),
+                            None => h.title.clone(),
+                        };
+                        let idx = items.len();
+                        items.push(SidebarItem {
+                            depth: h_depth,
+                            label: if h.folded { format!("{hlabel} ▸") } else { hlabel },
+                            href: Some(page_href.clone()),
+                            anchor: None,
+                            heading_line: Some(*line),
+                            kind: OutlineKind::Heading,
+                            current: false,
+                            parent: Some(parent_idx),
+                            children: vec![],
+                            open: false,
+                            reply_count: 0,
+                        });
+                        if (h_depth as usize) < max_d {
+                            orphan_stack[h_depth as usize] = Some(idx);
+                            for slot in orphan_stack[(h_depth as usize + 1)..].iter_mut() {
+                                *slot = None;
+                            }
+                        }
+                    }
+                    OrphanEntry::Block(ti) => {
+                        let target = &self.layout.targets[*ti];
+                        let (kind, label) = match outline_entry_from_target(target) {
+                            Some(pair) => pair,
+                            None => continue,
+                        };
+                        let parent_idx = orphan_stack[1..].iter().rev().find_map(|x| *x).unwrap_or(orphan_idx);
+                        let depth = items[parent_idx].depth + 1;
+                        items.push(SidebarItem {
+                            depth,
+                            label,
+                            href: Some(page_href.clone()),
+                            anchor: None,
+                            heading_line: Some(*line),
+                            kind,
+                            current: false,
+                            parent: Some(parent_idx),
+                            children: vec![],
+                            open: false,
+                            reply_count: 0,
+                        });
+                    }
+                }
             }
         }
 
