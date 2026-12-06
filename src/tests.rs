@@ -3388,6 +3388,58 @@ fn sphinx_and_mkdocs_sites() {
 }
 
 #[test]
+fn pydata_sphinx_outline() {
+    // pydata-sphinx-theme: horizontal navbar as top level, section toctree nested.
+    // The outline must look the same from the root page and from a section page.
+    struct NoSource;
+    impl crate::source::Source for NoSource {
+        fn read(&self, _: &str) -> Option<Vec<u8>> {
+            None
+        }
+        fn key(&self) -> String {
+            "test://".into()
+        }
+    }
+
+    let chapters = |html: &str, href: &str| -> Vec<(String, u8)> {
+        let doc = scraper::Html::parse_document(html);
+        let fmt = crate::formats::detect(&doc);
+        assert_eq!(fmt.name(), "Sphinx", "fixture should detect as Sphinx");
+        let info = fmt.book_info(&doc, href, &NoSource);
+        info.chapters.iter().map(|c| (c.href.clone(), c.depth)).collect()
+    };
+
+    // Root page: three navbar items at depth 0, no active section
+    let root_html = std::fs::read_to_string(root().join("tests/fixtures/sphinx/html/pydata-root.html")).unwrap();
+    let root_ch = chapters(&root_html, "index.html");
+    assert_eq!(
+        root_ch,
+        [
+            ("guide/index.html".into(), 0),
+            ("api/index.html".into(), 0),
+            ("release.html".into(), 0),
+        ],
+        "pydata root: expected navbar items at depth 0"
+    );
+
+    // Section page (api/index.html): same navbar items + toctree nested under active
+    let sec_html = std::fs::read_to_string(root().join("tests/fixtures/sphinx/html/pydata-section.html")).unwrap();
+    let sec_ch = chapters(&sec_html, "api/index.html");
+    assert_eq!(
+        sec_ch,
+        [
+            ("guide/index.html".into(), 0),
+            ("api/index.html".into(), 0),  // active navbar item
+            ("api/io.html".into(), 1),     // section toctree at depth 1
+            ("api/general.html".into(), 1),
+            ("api/concat.html".into(), 2), // sub-entry
+            ("release.html".into(), 0),
+        ],
+        "pydata section: navbar + toctree nested under active"
+    );
+}
+
+#[test]
 fn reading_time() {
     let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 80);
     // The book's other pages, as they load in the background

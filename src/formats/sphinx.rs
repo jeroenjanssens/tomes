@@ -74,8 +74,8 @@ fn add_entry(
     info.chapters.push(Chapter { href: page, number, title, is_part: false, depth, anchor: None });
 }
 
-/// Sphinx's (and Read the Docs') `li.toctree-lN > a`
-fn toctree(doc: &Html, href: &str, info: &mut BookInfo, seen: &mut std::collections::HashSet<String>) {
+/// Sphinx's (and Read the Docs') `li.toctree-lN > a`, starting at `base` depth
+fn toctree_at(doc: &Html, href: &str, info: &mut BookInfo, seen: &mut std::collections::HashSet<String>, base: u8) {
     for a in doc.select(&sel("li[class*=\"toctree-l\"] > a")) {
         let Some(li) = a.parent().and_then(ElementRef::wrap) else { continue };
         let level = li
@@ -84,8 +84,13 @@ fn toctree(doc: &Html, href: &str, info: &mut BookInfo, seen: &mut std::collecti
             .find_map(|c| c.strip_prefix("toctree-l").and_then(|n| n.parse::<u8>().ok()))
             .unwrap_or(1);
         let link = a.value().attr("href").unwrap_or("");
-        add_entry(info, seen, href, link, &text_of(*a), level.saturating_sub(1));
+        add_entry(info, seen, href, link, &text_of(*a), base.saturating_add(level.saturating_sub(1)));
     }
+}
+
+/// Regular toctree: entries start at depth 0
+fn toctree(doc: &Html, href: &str, info: &mut BookInfo, seen: &mut std::collections::HashSet<String>) {
+    toctree_at(doc, href, info, seen, 0);
 }
 
 /// What isn't the page's text, in both formats
@@ -158,19 +163,35 @@ impl Format for Sphinx {
     fn book_info(&self, doc: &Html, href: &str, _source: &dyn Source) -> BookInfo {
         let mut info = BookInfo { title: site_title(doc), ..Default::default() };
         let mut seen = std::collections::HashSet::new();
-        // The start page first
+
+        // pydata-sphinx-theme: horizontal top bar defines the top level.
+        // The active navbar item's section toctree goes at depth 1 beneath it.
+        // This same HTML appears on every page (root or deep), so the outline
+        // is consistent regardless of where the book was opened from.
+        let pydata_nav: Vec<(String, String, bool)> = doc
+            .select(&sel("ul.bd-navbar-elements a.nav-link.nav-internal"))
+            .map(|a| {
+                (
+                    a.value().attr("href").unwrap_or("").to_string(),
+                    text_of(*a),
+                    has_class(a.value(), "active"),
+                )
+            })
+            .collect();
+        if !pydata_nav.is_empty() {
+            for (link, text, is_active) in &pydata_nav {
+                add_entry(&mut info, &mut seen, href, link, text, 0);
+                if *is_active {
+                    toctree_at(doc, href, &mut info, &mut seen, 1);
+                }
+            }
+            return info;
+        }
+
+        // Regular Sphinx: start page first, then toctree entries
         let title = info.title.clone();
         add_entry(&mut info, &mut seen, href, href, &title, 0);
         toctree(doc, href, &mut info, &mut seen);
-        // pydata-sphinx-theme: the root page has an empty toctree-wrapper and
-        // the navigation is in a horizontal top bar.  When no toctree items
-        // were found, fall back to those links as top-level chapters.
-        if info.chapters.len() <= 1 {
-            for a in doc.select(&sel("ul.bd-navbar-elements a.nav-link.nav-internal")) {
-                let link = a.value().attr("href").unwrap_or("");
-                add_entry(&mut info, &mut seen, href, link, &text_of(*a), 0);
-            }
-        }
         info
     }
 
