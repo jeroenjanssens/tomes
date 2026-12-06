@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Links open in tomes when tomes reads what they point to**: on Start,
+  Explore, and Help every link does (books, stories, Wikipedia, `man ls`,
+  API docs); in a book, a link to Wikipedia, arXiv, a news site, or
+  `devdocs:` does too, and only other web pages go to the browser.
+  Backspace comes back to Start, Explore, or Help.
+
 - **Nothing in the outline is dimmed** anymore: sections, parts, chapters
   you've read, and the icons look like the chapters. Only the tree's lines
   stay dim.

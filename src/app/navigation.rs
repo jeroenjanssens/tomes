@@ -19,8 +19,7 @@ impl App {
             });
         }
         let key = self.book.source.key();
-        (key != crate::source::NO_BOOK && key != crate::welcome::KEY)
-            .then(|| HistoryEntry::Book { key, loc: self.here() })
+        (key != crate::source::NO_BOOK).then(|| HistoryEntry::Book { key, loc: self.here() })
     }
 
     /// Add where we are (in a book) to the history
@@ -281,6 +280,18 @@ impl App {
             self.goto_location(&loc, false);
             return;
         }
+        // Start, Explore, Help: made again (they aren't places on disk)
+        if let Some(source) = self.builtin_page(key) {
+            self.load_book(
+                OpenRequest {
+                    location: key.to_string(),
+                    from: OpenedFrom::History,
+                    then: AfterOpen::GoTo(PickAction::Location(loc)),
+                },
+                move || Ok(source),
+            );
+            return;
+        }
         let location = self.state.books.get(key).and_then(|b| b.location.clone()).unwrap_or_else(|| key.to_string());
         let location = location.trim().to_string();
         let read = self.read_state(&location);
@@ -337,6 +348,8 @@ impl App {
 
     pub fn follow(&mut self, link: &Link) {
         match &link.target {
+            // (Opening it puts where you are in the history)
+            Target::External(url) if self.opens_here(url) => self.open_book(url),
             Target::External(url) => match open::that_detached(url) {
                 Ok(_) => self.toast(format!("Opened {url}")),
                 Err(e) => self.toast(format!("Can't open {url}: {e}")),
@@ -365,6 +378,32 @@ impl App {
             }
             Target::Footnote(id) => self.show_footnote(id),
         }
+    }
+
+    /// tomes' own pages by their key (`tomes:welcome`, `tomes:explore`,
+    /// `tomes:help`), made as they are now
+    pub(crate) fn builtin_page(&self, key: &str) -> Option<std::sync::Arc<dyn crate::source::Source>> {
+        Some(match key {
+            crate::welcome::KEY => std::sync::Arc::new(crate::welcome::WelcomeSource::new(&self.state, &self.keymap)),
+            crate::explore::KEY => {
+                std::sync::Arc::new(crate::explore::ExploreSource::new(&self.state, self.explore_stories.clone()))
+            }
+            crate::helppage::KEY => std::sync::Arc::new(crate::helppage::HelpSource::new(&self.keymap)),
+            _ => return None,
+        })
+    }
+
+    /// Whether a link to `url` opens in tomes, not the browser: everything
+    /// on tomes' own pages (Start, Explore, Help: they link to books, news,
+    /// docs, and articles to read here), and elsewhere what tomes reads
+    /// itself (Wikipedia, arXiv, a news site, `devdocs:`, `man:`, …); a plain
+    /// web page from a book goes to the browser, as before
+    pub(crate) fn opens_here(&self, url: &str) -> bool {
+        let key = self.book.source.key();
+        if [crate::welcome::KEY, crate::explore::KEY, crate::helppage::KEY].contains(&key.as_str()) {
+            return true;
+        }
+        matches!(crate::address::Address::parse(url), Ok(a) if !matches!(a, crate::address::Address::Web(_)))
     }
 
     // ---------------------------------------------------------------- toasts

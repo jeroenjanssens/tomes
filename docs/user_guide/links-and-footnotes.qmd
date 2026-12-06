@@ -31,7 +31,10 @@ extensions:
 ---
 
 Links are underlined. Cross-references to chapters, sections, figures, and
-tables open in tomes; links to websites open in your browser.
+tables open in tomes, and so do links to what tomes reads itself: Wikipedia,
+arXiv, Hacker News and the other news sites, and API docs. Links to other
+websites open in your browser. On tomes' own pages (Start, Explore, Help),
+every link opens in tomes.
 
 | Key | What |
 |---|---|

@@ -6009,3 +6009,26 @@ fn the_outline_pins_the_sections_its_top_rows_are_in() {
     app.on_msg(crate::app::Msg::Mouse(click));
     assert!(app.outline.items[app.outline.selected()].label.contains("2.3 Essential"));
 }
+
+/// Links open in tomes when tomes reads what they point to; on tomes' own
+/// pages (Start, Explore, Help) all of them do
+#[test]
+fn links_open_in_tomes_when_tomes_reads_them() {
+    let app = reader("tests/fixtures/quarto-book/_book", "index.html", 82);
+    assert!(!app.opens_here("https://example.com/a/page.html"), "a plain web page goes to the browser");
+    for here in [
+        "https://en.wikipedia.org/wiki/Rust_(programming_language)",
+        "https://arxiv.org/abs/2401.04088",
+        "https://news.ycombinator.com/",
+        "devdocs:python",
+        "man:ls",
+        "tldr:tar",
+        "https://www.gutenberg.org/ebooks/84.epub3.images",
+    ] {
+        assert!(app.opens_here(here), "{here} should open in tomes");
+    }
+    let explore = crate::explore::ExploreSource::new(&crate::config::State::default(), Vec::new());
+    let mut app = app;
+    app.book = Book::open(std::sync::Arc::new(explore)).unwrap();
+    assert!(app.opens_here("https://example.com/a/page.html"), "on Explore, every link opens in tomes");
+}
