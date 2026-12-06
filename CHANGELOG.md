@@ -4,6 +4,10 @@
 
 The reader:
 
+- **Thicker scrollbars**: the text's scrollbar thumb and the outline's are
+  now `█` (full block) instead of `┃`, making them easier to see and to
+  grab. A click one column to the left of the text's scrollbar also counts.
+
 - **Outline as a tree**: the outline sidebar now shows the chapter and
   section hierarchy as a file-explorer-style tree with guide lines
   (`├─`, `└─`, `│`). Groups (parts and chapters with sub-chapters or

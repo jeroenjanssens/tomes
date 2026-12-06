@@ -214,7 +214,12 @@ impl App {
             }
         }
         if let Some(sb) = self.geo.scrollbar {
-            if x == sb.x && y >= sb.y && y < sb.y + sb.height {
+            // The scrollbar column and one column to its left (outside the text area)
+            // both count as a click on the scrollbar, to make it easier to grab.
+            let near_sb = y >= sb.y
+                && y < sb.y + sb.height
+                && (x == sb.x || (x + 1 == sb.x && x >= self.geo.text.x + self.geo.text.width));
+            if near_sb {
                 if let MouseEventKind::Down(MouseButton::Left) = m.kind {
                     self.drag = Some(Drag::Scrollbar);
                     self.scrollbar_jump(y);

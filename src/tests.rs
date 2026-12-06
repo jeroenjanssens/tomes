@@ -2976,8 +2976,8 @@ fn the_outline_has_a_scrollbar() {
     let s = app.geo.sidebar.unwrap();
     let border = s.x + s.width - 1;
     let (top, len) = app.sidebar_thumb().expect("the outline is longer than it has room for");
-    // The thumb is on the border
-    assert_eq!(term.backend().buffer()[(border, top)].symbol(), "┃");
+    // The thumb is on the border (full-block glyph) and the track is a light bar
+    assert_eq!(term.backend().buffer()[(border, top)].symbol(), "█");
     assert_eq!(term.backend().buffer()[(border, top + len)].symbol(), "│");
     let mouse =
         |kind, row| crate::app::Msg::Mouse(MouseEvent { kind, column: border, row, modifiers: KeyModifiers::NONE });

@@ -600,7 +600,7 @@ impl App {
         let dim = self.theme.dim();
         for i in 0..h {
             let (sym, st) = if i >= pos && i < pos + thumb {
-                ("┃", TStyle::default().fg(self.theme.accent()))
+                ("█", TStyle::default().fg(self.theme.accent()))
             } else {
                 ("│", dim)
             };
@@ -784,7 +784,7 @@ impl App {
             let st = bg.patch(TStyle::default().fg(self.theme.accent()));
             for y in top..top + len {
                 if let Some(c) = buf.cell_mut((s.x + s.width - 1, y)) {
-                    c.set_symbol("┃");
+                    c.set_symbol("█");
                     c.set_style(st);
                 }
             }
