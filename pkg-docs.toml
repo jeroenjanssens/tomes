@@ -62,7 +62,7 @@ description = "Build display tables from tabular data."
 
 [[pkg]]
 title = "great_tables"
-url = "https://posit-dev.github.io/great-tables/reference/"
+url = "https://posit-dev.github.io/great-tables/"
 format = "great-docs"
 description = "Make beautiful display tables with Python."
 
@@ -73,12 +73,6 @@ title = "FastAPI"
 url = "https://fastapi.tiangolo.com/"
 format = "mkdocs"
 description = "High-performance web framework for building APIs."
-
-[[pkg]]
-title = "Pydantic"
-url = "https://docs.pydantic.dev/latest/"
-format = "mkdocs"
-description = "Data validation using Python type annotations."
 
 [[pkg]]
 title = "Typer"
@@ -97,3 +91,21 @@ title = "Polars"
 url = "https://docs.pola.rs/"
 format = "mkdocs"
 description = "Blazingly fast DataFrames."
+
+[[pkg]]
+title = "pandas"
+url = "https://pandas.pydata.org/docs/"
+format = "sphinx"
+description = "Data structures and data analysis tools for Python."
+
+[[pkg]]
+title = "NumPy"
+url = "https://numpy.org/doc/stable/"
+format = "sphinx"
+description = "Arrays and numerical computing for Python."
+
+[[pkg]]
+title = "Shiny for Python"
+url = "https://shiny.posit.co/py/"
+format = "quarto-website"
+description = "Web apps and dashboards in Python."

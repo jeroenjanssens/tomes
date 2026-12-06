@@ -296,7 +296,7 @@ Discover → API docs has two kinds of entries.
 
 **Package documentation sites**: a built-in list of R and Python package
 docs — dplyr, ggplot2, tidyr, purrr, readr, stringr, usethis, devtools,
-gt, great_tables, FastAPI, Pydantic, Typer, requests, and Polars. Each
+gt, great_tables, FastAPI, Typer, requests, Polars, pandas, NumPy, and Shiny for Python. Each
 shows its kind label (`pkgdown`, `MkDocs`, etc.). Press `Enter` to open
 one, `O` to download it for offline use, and `D` to remove the download.
 Once you open one, it moves to Yours → Reference.

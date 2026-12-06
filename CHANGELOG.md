@@ -221,8 +221,8 @@ The reader:
   list of R and Python package documentation sites. They appear alongside
   DevDocs under Discover → API docs, each with its kind label. The list
   includes dplyr, ggplot2, tidyr, purrr, readr, stringr, usethis, devtools,
-  gt, and great_tables (R); and FastAPI, Pydantic, Typer, requests, and
-  Polars (Python). `O` downloads a site for offline use; `D` removes the
+  and gt (R); and great_tables, FastAPI, Typer, requests, Polars, pandas,
+  NumPy, and Shiny (Python). `O` downloads a site for offline use; `D` removes the
   download. ●/◐/○ marks show availability, as with web books.
 
 - **Outline as a tree**: the outline sidebar now shows the chapter and
