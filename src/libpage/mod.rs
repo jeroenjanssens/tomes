@@ -93,8 +93,10 @@ pub struct Library {
     pub view: View,
     /// Books, EPUBs, web books, Wikipedia, downloaded DevDocs — from state
     pub yours: Vec<Item>,
-    /// Feeds (RSS/Atom), All unread, Starred, news sites
+    /// Feeds (RSS/Atom), All unread, Starred
     pub feeds: Vec<Item>,
+    /// Hacker News, Lobsters, Slashdot (shown in Web, not Feeds)
+    pub news: Vec<Item>,
     /// Man pages, tldr, info collections
     pub computer: Vec<Item>,
     /// DevDocs catalog (family headers + version rows)
@@ -425,6 +427,10 @@ impl Library {
         for (key, b) in &state.books {
             let Ok(crate::address::Address::Feed(url)) = crate::address::Address::parse(key) else { continue };
             let url = url.as_str();
+            // News sites go in the `news` vec (Web section), not Feeds
+            if crate::news::site_of(url).is_some() {
+                continue;
+            }
             if b.location.is_none() || feeds.iter().any(|f| f.key.as_deref() == Some(key)) {
                 continue;
             }
@@ -456,7 +462,9 @@ impl Library {
             it.current = key == current;
             feeds.push(it);
         }
-        // Hacker News, Slashdot, and Lobsters (when enabled)
+        // Hacker News, Slashdot, and Lobsters (shown in Web, not Feeds)
+        let empty_set: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+        let mut news: Vec<Item> = Vec::new();
         for (url, title, about, svc) in [
             (
                 "https://news.ycombinator.com/",
@@ -481,9 +489,6 @@ impl Library {
                 continue;
             }
             let key = crate::address::Address::Feed(url.to_string()).to_string();
-            if feeds.iter().any(|f| f.key.as_deref() == Some(key.as_str())) {
-                continue;
-            }
             let mut it = item(&Entry {
                 title: title.into(),
                 edition: None,
@@ -508,10 +513,22 @@ impl Library {
                 it.opened = b.opened;
                 it.in_state = b.location.is_some();
             }
-            feeds.push(it);
+            news.push(it);
         }
+        // Set unread/story counts for news sites (shown on the row)
+        for f in &mut news {
+            let (visited, unread_marked) = f
+                .key
+                .as_ref()
+                .and_then(|k| state.books.get(k))
+                .map(|b| (&b.visited, &b.unread_marked))
+                .unwrap_or((&empty_set, &empty_set));
+            let counts = crate::feed::unread(&f.entry.url, visited, unread_marked);
+            f.progress = counts.map(unread_label);
+        }
+        news.sort_by_key(|it| std::cmp::Reverse((it.current, it.opened)));
         let mut total_unread: usize = 0;
-        let empty = std::collections::BTreeSet::new();
+        let empty: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
         for f in &mut feeds {
             let (visited, unread_marked) = f
                 .key
@@ -665,6 +682,8 @@ impl Library {
             use crate::address::Address;
             if matches!(Address::parse(current).ok(), Some(Address::Docs(_))) {
                 ModelSection::ApiDocs
+            } else if news.iter().any(|it| it.current) {
+                ModelSection::YourWeb
             } else if feeds.iter().any(|it| it.current) {
                 ModelSection::YourFeeds
             } else if computer.iter().any(|it| it.current) {
@@ -708,6 +727,7 @@ impl Library {
             view,
             yours,
             feeds,
+            news,
             computer,
             docs: docs_items(state, current),
             docs_expanded: std::collections::HashSet::new(),
@@ -774,7 +794,10 @@ impl Library {
                 items
             }
             ModelSection::YourWeb => {
-                self.yours.iter().filter(|it| matches!(item_kind(it), ItemKind::Web)).cloned().collect()
+                let mut items: Vec<Item> =
+                    self.yours.iter().filter(|it| matches!(item_kind(it), ItemKind::Web)).cloned().collect();
+                items.extend(self.news.iter().cloned());
+                items
             }
             ModelSection::FreeBooks => self.discover.iter().filter(|it| !it.catalog).cloned().collect(),
             ModelSection::EbookCatalogs => self.discover.iter().filter(|it| it.catalog).cloned().collect(),
@@ -1047,10 +1070,15 @@ impl Library {
 
     // ── Public update methods ─────────────────────────────────────────────────
 
-    /// A feed was refreshed: update its progress in the Feeds section
+    /// A feed was refreshed: update its progress in the Feeds or Web section
     pub fn update_feed_progress(&mut self, url: &str, state: &State, current: &str) {
         let key = crate::address::Address::Feed(url.to_string()).to_string();
         if let Some(f) = self.feeds.iter_mut().find(|f| f.key.as_deref() == Some(&key)) {
+            f.progress = feed_unread(url, &key, state).map(unread_label);
+            f.current = key == current;
+        }
+        // Also check news items (HN, Lobsters, Slashdot live in Web)
+        if let Some(f) = self.news.iter_mut().find(|f| f.key.as_deref() == Some(&key)) {
             f.progress = feed_unread(url, &key, state).map(unread_label);
             f.current = key == current;
         }

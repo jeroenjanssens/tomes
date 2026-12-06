@@ -3407,12 +3407,33 @@ mod sources {
         let state = State::default();
         let lib = Library::new(&state, "", false);
         let hn_key = format!("{}https://news.ycombinator.com/", crate::feed::PREFIX);
-        let has_hn = lib.feeds.iter().any(|f| f.key.as_deref() == Some(&hn_key));
-        assert!(!has_hn, "Hacker News should not appear in feeds when hacker-news is off");
-        // Lobsters should still be there
+        // News sites are now in lib.news (Web section), not lib.feeds
+        let has_hn = lib.news.iter().any(|f| f.key.as_deref() == Some(&hn_key));
+        assert!(!has_hn, "Hacker News should not appear in Web when hacker-news is off");
+        // Lobsters should still be in Web
         let lobsters_key = format!("{}https://lobste.rs/", crate::feed::PREFIX);
-        let has_lobsters = lib.feeds.iter().any(|f| f.key.as_deref() == Some(&lobsters_key));
-        assert!(has_lobsters, "Lobsters should still appear");
+        let has_lobsters = lib.news.iter().any(|f| f.key.as_deref() == Some(&lobsters_key));
+        assert!(has_lobsters, "Lobsters should still appear in Web");
+    }
+
+    #[test]
+    fn news_sites_are_in_web_not_feeds() {
+        let state = State::default();
+        let lib = Library::new(&state, "", false);
+        // News sites should be in the news vec (Web section), never in feeds
+        let hn_key = format!("{}https://news.ycombinator.com/", crate::feed::PREFIX);
+        let lobsters_key = format!("{}https://lobste.rs/", crate::feed::PREFIX);
+        let slashdot_key = format!("{}https://slashdot.org/", crate::feed::PREFIX);
+        assert!(!lib.feeds.iter().any(|f| f.key.as_deref() == Some(&hn_key)), "HN must not be in Feeds");
+        assert!(!lib.feeds.iter().any(|f| f.key.as_deref() == Some(&lobsters_key)), "Lobsters must not be in Feeds");
+        assert!(!lib.feeds.iter().any(|f| f.key.as_deref() == Some(&slashdot_key)), "Slashdot must not be in Feeds");
+        // All three should appear in Web (via lib.news)
+        assert!(lib.news.iter().any(|f| f.key.as_deref() == Some(&hn_key)), "HN must be in Web");
+        assert!(lib.news.iter().any(|f| f.key.as_deref() == Some(&lobsters_key)), "Lobsters must be in Web");
+        assert!(lib.news.iter().any(|f| f.key.as_deref() == Some(&slashdot_key)), "Slashdot must be in Web");
+        // The Web sidebar section should be visible (news items make it non-empty)
+        let sections: Vec<ModelSection> = lib.sidebar_sections().into_iter().map(|(s, _)| s).collect();
+        assert!(sections.contains(&ModelSection::YourWeb), "Web section should be visible when news sites are enabled");
     }
 
     #[test]

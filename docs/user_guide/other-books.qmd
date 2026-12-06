@@ -59,12 +59,15 @@ The sections under **Yours**:
   (`ch. 5 of 29`, and `✓` when you've reached the last chapter), and the
   ones in your own list and in the cache. When you're in the middle of one
   or more, **Continue reading** appears above Books.
-- **Feeds**: the feeds in your list and the ones you opened, with how many
-  items you haven't read (see [Feeds](#feeds)).
+- **Feeds**: your RSS/Atom feeds and the ones you opened, with how many
+  items you haven't read; plus "All unread" and "Starred" at the top (see
+  [Feeds](#feeds)).
 - **Reference**: the man pages, the tldr pages, and the info manuals (each
   one a book, with the page you were on, `at jq(1)`), and the API docs you
   downloaded from DevDocs (see [API docs](#api-docs)).
-- **Web**: Wikipedia articles, arXiv papers, GitHub pages you've opened.
+- **Web**: Wikipedia articles, arXiv papers, GitHub pages you've opened,
+  and the three built-in news sites (Hacker News, Lobsters, Slashdot) when
+  they're enabled — always visible here even before you open one.
 
 Under **Discover**:
 
@@ -213,7 +216,8 @@ folders, so you can move them to another reader.
 When you open a web page that has a feed linked in its `<head>`, tomes shows
 a toast "This site has a feed · :subscribe adds it". `:subscribe` adds that
 feed to your `library.toml`; `:subscribe URL` subscribes to any feed by URL.
-`d` in the Feeds tab removes a feed you added (Hacker News and similar stay).
+`d` in the Feeds section removes a feed you added. Hacker News, Lobsters,
+and Slashdot are shown under Web, not Feeds.
 
 ```toml
 [[feed]]

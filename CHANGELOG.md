@@ -80,6 +80,12 @@ The reader:
   of each book is shown as ●/◐/○ before the icon. Below 80 columns the
   sidebar is hidden; `h`/`←` or mouse click on the sidebar area shows it
   as an overlay.
+- **Hacker News, Lobsters, and Slashdot are under Web, not Feeds**: the
+  three built-in news sites appear in the Web section of the library,
+  alongside Wikipedia, arXiv, and GitHub. Web is now always visible in the
+  sidebar when at least one news site is enabled — you don't need to open
+  one first. Feeds keeps only your RSS/Atom subscriptions, "All unread",
+  and "Starred". The story/unread counts still appear on each news-site row.
 
 - **Outline as a tree**: the outline sidebar now shows the chapter and
   section hierarchy as a file-explorer-style tree with guide lines
