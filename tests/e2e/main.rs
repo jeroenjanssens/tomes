@@ -12,6 +12,11 @@
 //!
 //! The harness module contains the shared `Reader`, `TestHome`, and
 //! `FixtureServer` types used by all tests.
+//!
+//! Not on Windows: there the reader's output never reaches the harness
+//! through ConPTY (every screen stays empty), so the tests can't see it.
+
+#![cfg(unix)]
 
 mod harness;
 
