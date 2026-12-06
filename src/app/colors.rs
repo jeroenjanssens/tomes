@@ -163,6 +163,13 @@ impl App {
             ("terminal_position", S(self.config.terminal_position.clone()), Some(S(c.terminal_position.clone()))),
             ("clipboard", S(clip(self.config.clipboard)), Some(S(clip(c.clipboard)))),
             ("keys_preset", S(self.config.keys_preset.clone()), Some(S(c.keys_preset.clone()))),
+            (
+                "outline.show",
+                toml::Value::Array(self.config.outline.show.iter().map(|s| toml::Value::String(s.clone())).collect()),
+                Some(toml::Value::Array(
+                    self.loaded.outline.show.iter().map(|s| toml::Value::String(s.clone())).collect(),
+                )),
+            ),
         ]
     }
 
@@ -777,6 +784,10 @@ impl App {
                 if let Mode::Picker(p) = &mut self.mode {
                     p.selected = at;
                 }
+            }
+            PickAction::BookKind(kind) => {
+                self.mode = crate::app::Mode::Normal;
+                self.start_book_kind_outline(kind);
             }
             PickAction::ToggleKind(kind) => {
                 let key = kind.show_key().to_string();

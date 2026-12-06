@@ -20,6 +20,8 @@ impl App {
     /// Open state: groups on the path from root to the current page are opened
     /// by default; `Outline::apply_user_open` then applies any user overrides.
     pub fn build_sidebar(&mut self) {
+        // If currently in book-kind mode, exit it first (page navigation resets the view)
+        self.outline.exit_book_kind();
         let mut items: Vec<SidebarItem> = Vec::new();
 
         // ── 1. Count entries per page and track which pages we've seen ──────
@@ -644,13 +646,140 @@ impl App {
             scroll: 0,
         });
     }
+
+    /// `T` in the sidebar: start a book-wide listing of one kind (figures, tables, …).
+    /// If the selected entry is already a block kind, use it directly;
+    /// otherwise open a small kind picker.
+    pub(crate) fn open_book_kind_outline(&mut self) {
+        let selected_kind = self.outline.items.get(self.outline.selected()).and_then(|it| match it.kind {
+            OutlineKind::Figure
+            | OutlineKind::Table
+            | OutlineKind::Code
+            | OutlineKind::Callout
+            | OutlineKind::Equation => Some(it.kind),
+            _ => None,
+        });
+        if let Some(kind) = selected_kind {
+            self.start_book_kind_outline(kind);
+        } else {
+            use crate::app::{Mode, PickAction, PickItem, Picker, PickerKind};
+            let all_kinds = [
+                (OutlineKind::Figure, "▣ Figures"),
+                (OutlineKind::Table, "▦ Tables"),
+                (OutlineKind::Code, "❮ Code blocks"),
+                (OutlineKind::Callout, "ⓘ Callouts"),
+                (OutlineKind::Equation, "∑ Equations"),
+            ];
+            let items: Vec<PickItem> = all_kinds
+                .iter()
+                .map(|(kind, name)| PickItem {
+                    icon: String::new(),
+                    text: (*name).into(),
+                    detail: String::new(),
+                    action: PickAction::BookKind(*kind),
+                })
+                .collect();
+            self.mode = Mode::Picker(Picker {
+                kind: PickerKind::BookKindKinds,
+                title: " List in this book (Enter to pick) ".into(),
+                input: String::new(),
+                items,
+                selected: 0,
+                scroll: 0,
+            });
+        }
+    }
+
+    pub(crate) fn start_book_kind_outline(&mut self, kind: OutlineKind) {
+        self.outline.enter_book_kind(kind);
+        // Add entries for pages already loaded
+        let hrefs: Vec<String> = self.book.order.clone();
+        for href in hrefs {
+            if let Some(page) = self.book.parsed.get(&href).cloned() {
+                self.add_page_to_book_kind(&page);
+            }
+        }
+        // Start background loading for remaining pages
+        let gen = self.book_gen;
+        self.book.load_all(self.tx.clone(), move |p| crate::app::Msg::Page(gen, p));
+        // Show and focus sidebar
+        self.outline.show();
+        self.focus = crate::app::Focus::Sidebar;
+        if !self.outline.items.is_empty() {
+            self.outline.select(0);
+        }
+    }
+
+    pub(crate) fn add_page_to_book_kind(&mut self, page: &std::sync::Arc<crate::model::Page>) {
+        let href = page.href.clone();
+        if self.outline.book_kind_has_href(&href) {
+            return;
+        }
+        let kind = match &self.outline.book_kind {
+            Some(bk) => bk.kind,
+            None => return,
+        };
+        self.outline.book_kind_mark_href(&href);
+
+        // Lay out the page to find its targets
+        let lay = crate::search::flat_layout(page);
+        let entries: Vec<(usize, String)> = lay
+            .targets
+            .iter()
+            .filter_map(|t| {
+                if let Some((entry_kind, label)) = outline_entry_from_target(t) {
+                    if entry_kind == kind {
+                        return Some((t.start, label));
+                    }
+                }
+                None
+            })
+            .collect();
+
+        if entries.is_empty() {
+            return;
+        }
+
+        let chapter_label = self.book.label(&href);
+        let chapter_idx = self.outline.items.len();
+        self.outline.items.push(SidebarItem {
+            depth: 0,
+            label: chapter_label,
+            href: Some(href.clone()),
+            anchor: None,
+            heading_line: None,
+            kind: OutlineKind::Chapter,
+            current: href == self.page.href,
+            parent: None,
+            children: vec![],
+            open: true,
+            reply_count: 0,
+        });
+        let entry_start = self.outline.items.len();
+        for (line, label) in entries {
+            self.outline.items.push(SidebarItem {
+                depth: 1,
+                label,
+                href: Some(href.clone()),
+                anchor: None,
+                heading_line: Some(line),
+                kind,
+                current: false,
+                parent: Some(chapter_idx),
+                children: vec![],
+                open: false,
+                reply_count: 0,
+            });
+        }
+        self.outline.items[chapter_idx].children = (entry_start..self.outline.items.len()).collect();
+    }
 }
 
-// ── Free functions ────────────────────────────────────────────────────────────
+// ─── Free functions ───────────────────────────────────────────────────────────
 
 /// Map a `BlockTarget` to an `(OutlineKind, label)` pair for the sidebar.
 /// Returns `None` for target kinds that are not block entries (e.g. Heading).
-fn outline_entry_from_target(target: &crate::layout::BlockTarget) -> Option<(OutlineKind, String)> {
+pub(crate) fn outline_entry_from_target(target: &crate::layout::BlockTarget) -> Option<(OutlineKind, String)> {
     use crate::layout::TargetKind;
     match &target.kind {
         TargetKind::Figure { caption, .. } => {

@@ -940,10 +940,20 @@ impl App {
         // w: usable width inside the border (1 col left margin + content + right border)
         let w = s.width.saturating_sub(2);
         // Title row
-        let title_text = if self.outline.filter.is_empty() {
-            truncate(&self.book.info.title, w as usize - 1)
-        } else {
+        let title_text = if !self.outline.filter.is_empty() {
             truncate(&format!("/ {}", self.outline.filter), w as usize - 1)
+        } else if let Some(bk) = &self.outline.book_kind {
+            let name = match bk.kind {
+                OutlineKind::Figure => "▣ Figures",
+                OutlineKind::Table => "▦ Tables",
+                OutlineKind::Code => "❮ Code",
+                OutlineKind::Callout => "ⓘ Callouts",
+                OutlineKind::Equation => "∑ Equations",
+                _ => "Book view",
+            };
+            truncate(name, w as usize - 1)
+        } else {
+            truncate(&self.book.info.title, w as usize - 1)
         };
         put(buf, s.x + 1, s.y, w, &title_text, bg.patch(theme.el(Element::SidebarTitle)));
         let current = self.sidebar_current();

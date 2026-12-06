@@ -53,7 +53,13 @@ impl App {
                 let label = self.book.label(&p.href);
                 self.index.add(&p, &label);
                 self.page_words.insert(p.href.clone(), words_of(&p));
-                self.book.parsed.entry(p.href.clone()).or_insert(p);
+                let href = p.href.clone();
+                self.book.parsed.entry(href.clone()).or_insert(p);
+                if self.outline.book_kind.is_some() {
+                    if let Some(page) = self.book.parsed.get(&href).cloned() {
+                        self.add_page_to_book_kind(&page);
+                    }
+                }
                 if matches!(&self.mode, Mode::Picker(pk) if matches!(pk.kind, PickerKind::Search { .. })) {
                     self.update_search();
                 }

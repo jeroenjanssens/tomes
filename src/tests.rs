@@ -3032,6 +3032,46 @@ fn settings_changed_and_saved() {
     );
 }
 
+// ---------------------------------------------------------------- outline.show saved by :settings
+
+#[test]
+fn settings_saves_outline_show() {
+    let dir = std::env::temp_dir().join(format!("tomes-outline-show-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("config.toml");
+
+    // Test 1: update existing [outline] section
+    std::fs::write(&path, "[outline]\nshow = [\"headings\"]\n").unwrap();
+    crate::config::set_values(
+        &path,
+        &[(
+            "outline.show",
+            toml::Value::Array(vec![toml::Value::String("headings".into()), toml::Value::String("figures".into())]),
+        )],
+    )
+    .unwrap();
+    let got = std::fs::read_to_string(&path).unwrap();
+    let cfg: crate::config::Config = toml::from_str(&got).unwrap();
+    assert_eq!(cfg.outline.show, ["headings", "figures"]);
+
+    // Test 2: create [outline] section from scratch
+    std::fs::write(&path, "width = 80\n").unwrap();
+    crate::config::set_values(
+        &path,
+        &[(
+            "outline.show",
+            toml::Value::Array(vec![toml::Value::String("headings".into()), toml::Value::String("callouts".into())]),
+        )],
+    )
+    .unwrap();
+    let got = std::fs::read_to_string(&path).unwrap();
+    let cfg: crate::config::Config = toml::from_str(&got).unwrap();
+    assert_eq!(cfg.outline.show, ["headings", "callouts"]);
+    assert!(got.contains("width = 80"), "width unchanged: {got}");
+
+    std::fs::remove_dir_all(&dir).ok();
+}
+
 // ---------------------------------------------------------------- Wikipedia
 
 #[test]

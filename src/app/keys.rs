@@ -390,6 +390,7 @@ impl App {
 
             // ── kinds toggle ─────────────────────────────────────────────────
             "t" => self.open_outline_kinds_picker(),
+            "T" => self.open_book_kind_outline(),
 
             // ── filter ───────────────────────────────────────────────────────
             "/" => {
@@ -402,6 +403,11 @@ impl App {
             "esc" | "tab" | "q" => {
                 self.outline.filter.clear();
                 self.outline.typing = false;
+                if self.outline.book_kind.is_some() {
+                    self.outline.exit_book_kind();
+                    // Stay in sidebar after exiting book-kind mode
+                    return true;
+                }
                 self.focus = Focus::Text;
             }
             _ => return false,
@@ -856,6 +862,7 @@ impl App {
                 });
             }
             Action::OutlineKinds => self.open_outline_kinds_picker(),
+            Action::BookKindOutline => self.open_book_kind_outline(),
             Action::NarrowerText => {
                 self.config.width = self.config.width.saturating_sub(10).max(40);
                 self.layout_dirty = true;

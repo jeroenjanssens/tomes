@@ -119,6 +119,8 @@ pub enum PickAction {
     RemoveDownload(String, String),
     /// Toggle an outline kind (figures, tables, …) on/off
     ToggleKind(OutlineKind),
+    /// Open book-wide listing for this kind
+    BookKind(OutlineKind),
 }
 
 #[derive(Clone, Debug)]
@@ -147,6 +149,8 @@ pub enum PickerKind {
     Highlights,
     /// Which kinds of outline entries to show (figures, tables, …)
     OutlineKinds,
+    /// Picker for which kind to show book-wide (from T)
+    BookKindKinds,
 }
 
 pub struct Picker {

@@ -10,7 +10,15 @@ use std::collections::HashMap;
 
 use ratatui::layout::Rect;
 
-use super::SidebarItem;
+use super::{OutlineKind, SidebarItem};
+
+/// Saved state for the book-wide kind view (entered with `T`).
+pub struct BookKindMode {
+    pub kind: OutlineKind,
+    pub saved_items: Vec<SidebarItem>,
+    pub saved_sel: usize,
+    added: std::collections::HashSet<String>,
+}
 
 /// Sidebar / outline state.
 #[derive(Default)]
@@ -33,6 +41,8 @@ pub struct Outline {
     /// Whether the chips row (kind toggles) is shown above the items.
     /// Written by `draw_sidebar()`, read by `mouse.rs` for click offsets.
     pub chips: bool,
+    /// Book-wide kind view state (entered with `T`).
+    pub book_kind: Option<BookKindMode>,
 
     // ----- private: accessed only through methods below -----
     /// Outline panel is showing
@@ -294,6 +304,45 @@ impl Outline {
             .iter()
             .filter_map(|(k, &v)| if v { k.strip_prefix("cmt:").map(|s| s.to_string()) } else { None })
             .collect()
+    }
+
+    // ------------------------------------------------- book-wide kind view
+
+    /// Enter book-wide kind view: save normal items and replace with an empty list.
+    pub fn enter_book_kind(&mut self, kind: OutlineKind) {
+        if self.book_kind.is_some() {
+            return;
+        }
+        let saved_items = std::mem::take(&mut self.items);
+        let saved_sel = self.sel;
+        self.book_kind = Some(BookKindMode { kind, saved_items, saved_sel, added: Default::default() });
+        self.items = Vec::new();
+        self.sel = 0;
+        self.scroll = 0;
+        self.kept = None;
+        self.scrolled = false;
+        self.filter.clear();
+        self.typing = false;
+    }
+
+    /// Exit book-wide kind view: restore normal items.
+    pub fn exit_book_kind(&mut self) {
+        if let Some(bkm) = self.book_kind.take() {
+            self.items = bkm.saved_items;
+            self.sel = bkm.saved_sel;
+            self.kept = None;
+            self.scrolled = false;
+        }
+    }
+
+    pub fn book_kind_has_href(&self, href: &str) -> bool {
+        self.book_kind.as_ref().is_some_and(|bk| bk.added.contains(href))
+    }
+
+    pub fn book_kind_mark_href(&mut self, href: &str) {
+        if let Some(bk) = &mut self.book_kind {
+            bk.added.insert(href.to_string());
+        }
     }
 
     // ------------------------------------------------- pure logic

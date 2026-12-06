@@ -129,6 +129,7 @@ actions! {
     ToggleReadingTime => "toggle-reading-time", "How long the chapter and the book take to read, in the status line, or not";
     ToggleOutlineMarks => "toggle-outline-marks", "A ✓ after chapters you've read, or not";
     OutlineKinds => "outline-kinds", "Toggle which kinds of entries show in the outline (figures, tables, …)";
+    BookKindOutline => "book-kind-outline", "List all entries of one kind (figures, tables, …) across the whole book";
     ResetWidth => "reset-width", "The text as wide as it was when tomes started";
     Toggles => "toggles", "Settings to switch on and off (images, the mouse, the outline, …)";
     ToggleSmoothScroll => "toggle-smooth-scroll", "Smooth scrolling on or off";
@@ -343,6 +344,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::ToggleOutlineWrap,
                 Action::ToggleOutlineMarks,
                 Action::OutlineKinds,
+                Action::BookKindOutline,
                 Action::ResetWidth,
                 Action::Toggles,
                 Action::ToggleCodeStyle,
@@ -524,6 +526,7 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> u o", Action::OutlineKinds),
     ("<leader> u f", Action::CycleFocus),
     ("<leader> z", Action::ToggleZen),
+    ("<leader> u b", Action::BookKindOutline),
     ("<leader> h", Action::Highlights),
     ("<leader> p", Action::Commands),
     ("<leader> a", Action::ReadAloud),
