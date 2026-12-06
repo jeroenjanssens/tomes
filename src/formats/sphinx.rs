@@ -9,7 +9,7 @@ use scraper::{ElementRef, Html, Node};
 
 use super::html::*;
 use super::{BookInfo, Format};
-use crate::model::{Block, Chapter, Run};
+use crate::model::{Block, Chapter, Run, Style};
 use crate::source::Source;
 
 pub struct Sphinx;
@@ -33,6 +33,19 @@ fn clean(t: &str) -> String {
 /// The site's title: the start page's heading, or the `<title>` without
 /// what comes after ` — `
 fn site_title(doc: &Html) -> String {
+    // The site's name, the same on every page: after the dash in the
+    // page's <title> ("pandas.DataFrame.merge — pandas 3.1.2 documentation")
+    if let Some(t) = doc.select(&sel("title")).next() {
+        let t = clean(&text_of(*t));
+        if let Some((_, site)) = t.rsplit_once(" — ") {
+            // Sphinx's default: "Project documentation"
+            let site = squash(site);
+            let site = site.strip_suffix(" documentation").unwrap_or(&site).trim();
+            if !site.is_empty() {
+                return site.to_string();
+            }
+        }
+    }
     for s in ["h1", "title"] {
         if let Some(t) = doc.select(&sel(s)).next() {
             let t = clean(&text_of(*t));
@@ -144,6 +157,28 @@ fn first<'a>(doc: &'a Html, selectors: &[&str]) -> Option<NodeRef<'a, Node>> {
 }
 
 impl Format for Sphinx {
+    /// A parameter's type (numpydoc: `<strong>right</strong><span
+    /// class="classifier">DataFrame</span>`): `right : DataFrame`
+    fn inline(
+        &self,
+        conv: &mut Conv,
+        node: NodeRef<Node>,
+        el: &Element,
+        style: Style,
+        link: Option<usize>,
+        pre: bool,
+        out: &mut Vec<Run>,
+    ) -> bool {
+        if !(el.name() == "span" && has_class(el, "classifier")) {
+            return false;
+        }
+        out.push(Run { text: " : ".into(), style, link: None });
+        for c in node.children() {
+            conv.inline(c, style, link, pre, out);
+        }
+        true
+    }
+
     fn name(&self) -> &'static str {
         "Sphinx"
     }

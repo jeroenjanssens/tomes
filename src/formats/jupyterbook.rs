@@ -20,7 +20,12 @@ impl Format for JupyterBook {
     }
 
     fn detect(&self, doc: &Html) -> u8 {
-        if doc.select(&sel("article.bd-article, nav.bd-docs-nav")).next().is_some() {
+        // Jupyter Book's theme (sphinx-book-theme) is made on
+        // pydata-sphinx-theme; pandas' and NumPy's docs have the same
+        // article and nav, but not the book theme's files: those are Sphinx
+        let book_theme =
+            doc.select(&sel("link[href*=\"sphinx-book-theme\"], script[src*=\"sphinx-book-theme\"]")).next().is_some();
+        if book_theme && doc.select(&sel("article.bd-article, nav.bd-docs-nav")).next().is_some() {
             return 90;
         }
         0
@@ -312,4 +317,25 @@ fn footnote(conv: &mut Conv, node: NodeRef<Node>, el: &Element) {
         }
     }
     conv.footnotes.push(Footnote { id: id.to_string(), label, blocks: clean_blocks(blocks) });
+}
+
+#[cfg(test)]
+mod detect_tests {
+    use super::*;
+
+    /// pandas' and NumPy's docs use pydata-sphinx-theme, as Jupyter Book's
+    /// theme does, but they're Sphinx sites, not Jupyter Books
+    #[test]
+    fn pydata_without_the_book_theme_is_not_a_jupyter_book() {
+        let pydata = Html::parse_document(
+            r#"<html><head><script src="_static/documentation_options.js"></script></head>
+            <body><nav class="bd-docs-nav"></nav><article class="bd-article"><h1>pandas</h1></article></body></html>"#,
+        );
+        assert_eq!(JupyterBook.detect(&pydata), 0);
+        let book = Html::parse_document(
+            r#"<html><head><link rel="stylesheet" href="_static/styles/sphinx-book-theme.css"></head>
+            <body><nav class="bd-docs-nav"></nav><article class="bd-article"><h1>A book</h1></article></body></html>"#,
+        );
+        assert_eq!(JupyterBook.detect(&book), 90);
+    }
 }
