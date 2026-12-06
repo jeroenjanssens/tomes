@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **Right-to-left books work**: tomes reads Arabic, Hebrew, Persian, and other
+  RTL books correctly. The direction comes from the page's `<html dir="rtl">`
+  or `lang` attribute (ar, he, fa, ur, …). Arabic letters are converted to
+  their contextual joining forms (ba, jim, lam, … in isolated/initial/medial/
+  final shape, plus lam-alef ligatures), and each line is reordered to visual
+  order using the Unicode Bidirectional Algorithm. Paragraphs are right-aligned;
+  code blocks, math, and terminal output stay left-to-right. A new
+  `bidi = "tomes"` setting (the default) lets you switch to `"terminal"` for
+  bidi-capable terminals (GNOME Terminal / VTE, Konsole, mlterm, iTerm2 with
+  its bidi option) or `"off"` to leave text in logical order.
+
 - **Links open in tomes when tomes reads what they point to**: on Start,
   Explore, and Help every link does (books, stories, Wikipedia, `man ls`,
   API docs); in a book, a link to another book (a Quarto, bookdown, or

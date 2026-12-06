@@ -92,6 +92,9 @@ pub fn flat_layout(page: &Page) -> Layout {
         math: None,
         cell_px: (10, 20),
         unicode_math: false,
+        page_dir: page.dir,
+        // Keep logical order for search indexing
+        bidi: crate::config::BidiMode::Off,
     };
     layout::layout(page, &opts)
 }

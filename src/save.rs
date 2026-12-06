@@ -235,6 +235,7 @@ mod tests {
             links: Vec::new(),
             palettes: Vec::new(),
             macros: String::new(),
+            dir: crate::model::Direction::Ltr,
         };
         let md = page_to_markdown(&page);
         assert!(md.contains("# Title"), "got: {md}");
@@ -255,6 +256,7 @@ mod tests {
             links: Vec::new(),
             palettes: Vec::new(),
             macros: String::new(),
+            dir: crate::model::Direction::Ltr,
         };
         let md = page_to_markdown(&page);
         assert!(md.contains("```rust"), "got: {md}");

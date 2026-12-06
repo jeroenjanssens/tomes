@@ -285,6 +285,28 @@ impl Default for ZenConfig {
     }
 }
 
+/// How tomes handles bidirectional (right-to-left) text.
+///
+/// - `tomes` (default): tomes reorders and shapes Arabic/Hebrew text itself,
+///   so it looks right in kitty, tmux, and other terminals that do not do
+///   their own bidi.
+/// - `terminal`: leave text in logical order for terminals that do bidi
+///   themselves (GNOME Terminal / VTE, Konsole, mlterm, iTerm2 with its
+///   "Unicode bidirectional text" option).
+/// - `off`: no reordering or shaping; text appears as the HTML source gives
+///   it (logical order, unshaped).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BidiMode {
+    /// tomes reorders and shapes (default)
+    #[default]
+    Tomes,
+    /// logical order for bidi-capable terminals
+    Terminal,
+    /// no reordering or shaping
+    Off,
+}
+
 /// Which visual cursor look is active.
 ///
 /// - `line`: highlight the cursor line (default, same as before)
@@ -418,6 +440,9 @@ pub struct Config {
     pub focus: FocusKind,
     /// Settings for Zen mode (`[zen]` in config.toml; `[zen] enabled = true` starts in Zen mode)
     pub zen: ZenConfig,
+    /// How to handle right-to-left text: `"tomes"` (default), `"terminal"`,
+    /// or `"off"`
+    pub bidi: BidiMode,
 }
 
 /// `[feeds]` in `config.toml`
@@ -531,6 +556,7 @@ impl Default for Config {
             outline: OutlineConfig::default(),
             focus: FocusKind::None,
             zen: ZenConfig::default(),
+            bidi: BidiMode::Tomes,
         }
     }
 }

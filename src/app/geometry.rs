@@ -183,6 +183,8 @@ impl App {
             math: if math_on { Some(&math_src) } else { None },
             cell_px: cell,
             unicode_math: true,
+            page_dir: self.page.dir,
+            bidi: self.config.bidi,
         };
         let had = !self.layout.lines.is_empty() && self.layout.width > 0;
         self.layout = layout::layout(&self.page, &opts);

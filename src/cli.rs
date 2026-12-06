@@ -1271,6 +1271,8 @@ fn run(profile: &Profile) -> Result<()> {
                     math: None,
                     cell_px: (10, 20),
                     unicode_math: true,
+                    page_dir: page.dir,
+                    bidi: crate::config::BidiMode::Tomes,
                 };
                 let lay = layout::layout(&page, &opts);
                 let text = ui::ansi(&lay, &theme, color);

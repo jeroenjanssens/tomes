@@ -3,6 +3,20 @@
 
 pub mod build;
 
+/// The base text direction of a page or block
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Direction {
+    #[default]
+    Ltr,
+    Rtl,
+}
+
+impl Direction {
+    pub fn is_rtl(self) -> bool {
+        self == Direction::Rtl
+    }
+}
+
 /// A color as the book specifies it
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Color {
@@ -273,6 +287,9 @@ pub struct Page {
     pub palettes: Vec<Palette>,
     /// TeX macros the page defines, for its math
     pub macros: String,
+    /// Base text direction of the page (from `<html dir>`, `lang`, or first
+    /// strong character)
+    pub dir: Direction,
 }
 
 /// The 16 terminal colors plus foreground and background, from the page's CSS

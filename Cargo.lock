@@ -3419,6 +3419,7 @@ dependencies = [
  "syntect",
  "terminal-colorsaurus",
  "toml",
+ "unicode-bidi",
  "unicode-segmentation",
  "unicode-width",
  "ureq",

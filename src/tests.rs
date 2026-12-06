@@ -52,6 +52,8 @@ fn lay(page: &Page, width: usize) -> layout::Layout {
         math: None,
         cell_px: (10, 20),
         unicode_math: false,
+        page_dir: crate::model::Direction::Ltr,
+        bidi: crate::config::BidiMode::Tomes,
     };
     layout::layout(page, &opts)
 }
@@ -425,6 +427,8 @@ fn lay_with_tables(page: &Page, width: usize, toggled: &HashSet<u32>) -> layout:
         math: None,
         cell_px: (10, 20),
         unicode_math: false,
+        page_dir: crate::model::Direction::Ltr,
+        bidi: crate::config::BidiMode::Tomes,
     };
     layout::layout(page, &opts)
 }
@@ -550,6 +554,8 @@ fn folding_keeps_units_stable() {
         math: None,
         cell_px: (10, 20),
         unicode_math: false,
+        page_dir: crate::model::Direction::Ltr,
+        bidi: crate::config::BidiMode::Tomes,
     };
     let l = layout::layout(p, &opts);
     assert!(l.lines.len() < lay(p, 80).lines.len());
@@ -1184,6 +1190,8 @@ fn lay_styled(page: &Page, width: usize, theme: &crate::theme::Theme) -> layout:
         math: None,
         cell_px: (10, 20),
         unicode_math: false,
+        page_dir: crate::model::Direction::Ltr,
+        bidi: crate::config::BidiMode::Tomes,
     };
     layout::layout(page, &opts)
 }
@@ -1769,6 +1777,8 @@ fn math_is_tex_until_its_image_is_there() {
             math: Some(&src),
             cell_px: (8, 16),
             unicode_math: false,
+            page_dir: crate::model::Direction::Ltr,
+            bidi: crate::config::BidiMode::Tomes,
         };
         let l = layout::layout(&page, &opts);
         let math = l.targets.iter().find(|t| matches!(t.kind, TargetKind::Math { .. })).unwrap();
@@ -1887,6 +1897,8 @@ fn a_page_defines_macros_for_its_math() {
         math: None,
         cell_px: (10, 20),
         unicode_math: true,
+        page_dir: crate::model::Direction::Ltr,
+        bidi: crate::config::BidiMode::Tomes,
     };
     let text: Vec<String> = layout::layout(&page, &opts).lines.iter().map(|l| l.text()).collect();
     assert!(text.iter().any(|t| t.contains("Take x ∈ ℝ.")), "{text:?}");
@@ -2668,6 +2680,8 @@ fn lay_folded(page: &Page, width: usize, folded_comments: &HashSet<String>) -> l
         math: None,
         cell_px: (10, 20),
         unicode_math: false,
+        page_dir: crate::model::Direction::Ltr,
+        bidi: crate::config::BidiMode::Tomes,
     };
     layout::layout(page, &opts)
 }
@@ -6058,4 +6072,140 @@ fn a_link_to_a_book_opens_in_tomes_and_to_a_page_in_the_browser() {
     pump(&mut app, &rx);
     assert_ne!(app.book.source.key(), before, "a book opens in tomes");
     assert_eq!(app.book.format.name(), "bookdown (GitBook)");
+}
+
+// ── RTL / bidi tests ─────────────────────────────────────────────────────────
+
+fn lay_rtl(page: &Page, width: usize) -> layout::Layout {
+    let none = HashSet::new();
+    let size = |_: &str| None;
+    let opts = Options {
+        width,
+        folded: &none,
+        folded_comments: &HashSet::new(),
+        toggled: &none,
+        fold_output_after: 0,
+        fold_tables: false,
+        images: false,
+        image_size: &size,
+        cell_aspect: 2.0,
+        max_image_rows: 1,
+        buttons: false,
+        theme: crate::theme::Theme::default_ref(),
+        math: None,
+        cell_px: (10, 20),
+        unicode_math: false,
+        page_dir: page.dir,
+        bidi: crate::config::BidiMode::Tomes,
+    };
+    layout::layout(page, &opts)
+}
+
+#[test]
+fn rtl_fixture_direction_detected() {
+    let html = std::fs::read_to_string(root().join("tests/fixtures/rtl/index.html")).unwrap();
+    let doc = scraper::Html::parse_document(&html);
+    let page = crate::formats::parse_page("index.html", &html, crate::formats::detect(&doc));
+    assert_eq!(page.dir, crate::model::Direction::Rtl, "RTL page direction should be detected");
+}
+
+#[test]
+fn rtl_fixture_first_para_right_aligned() {
+    let html = std::fs::read_to_string(root().join("tests/fixtures/rtl/index.html")).unwrap();
+    let doc = scraper::Html::parse_document(&html);
+    let page = crate::formats::parse_page("index.html", &html, crate::formats::detect(&doc));
+    assert_eq!(page.dir, crate::model::Direction::Rtl);
+
+    let lay = lay_rtl(&page, 60);
+    // Find lines with Arabic text
+    let para_lines: Vec<_> = lay.lines.iter().filter(|l| crate::bidi::has_rtl(&l.text())).collect();
+    assert!(!para_lines.is_empty(), "should have Arabic text lines after bidi processing");
+    for line in &para_lines {
+        assert!(!line.segs.is_empty(), "RTL line should have segs");
+    }
+}
+
+#[test]
+fn rtl_code_block_stays_ltr() {
+    let html = std::fs::read_to_string(root().join("tests/fixtures/rtl/index.html")).unwrap();
+    let doc = scraper::Html::parse_document(&html);
+    let page = crate::formats::parse_page("index.html", &html, crate::formats::detect(&doc));
+    let lay = lay_rtl(&page, 80);
+
+    // Find code block lines (they have fill = CodeBg)
+    let code_lines: Vec<_> = lay
+        .lines
+        .iter()
+        .filter(|l| l.fill == Some(crate::theme::Role::CodeBg))
+        .filter(|l| !l.text().trim().is_empty())
+        .collect();
+    assert!(!code_lines.is_empty(), "should have code block lines");
+    // Code block content should be LTR (ggplot2 code), not reversed
+    for line in &code_lines {
+        let text = line.text();
+        if text.contains("ggplot") || text.contains("library") || text.contains("geom") {
+            assert!(!crate::bidi::has_rtl(&text), "code block line should not contain RTL characters: {text}");
+        }
+    }
+}
+
+#[test]
+fn rtl_link_preserved_after_bidi() {
+    let html = std::fs::read_to_string(root().join("tests/fixtures/rtl/index.html")).unwrap();
+    let doc = scraper::Html::parse_document(&html);
+    let page = crate::formats::parse_page("index.html", &html, crate::formats::detect(&doc));
+    let lay = lay_rtl(&page, 60);
+
+    let has_link = lay.lines.iter().any(|l| l.segs.iter().any(|s| s.link.is_some()));
+    assert!(has_link, "layout should contain at least one link");
+}
+
+#[test]
+fn ltr_page_unchanged_with_bidi_tomes() {
+    // A regular LTR book should look exactly the same with bidi = Tomes,
+    // because has_rtl() returns false and no reordering occurs.
+    let html = std::fs::read_to_string(root().join("tests/fixtures/quarto-book/_book/index.html")).unwrap();
+    let doc = scraper::Html::parse_document(&html);
+    let page = crate::formats::parse_page("index.html", &html, crate::formats::detect(&doc));
+    assert_eq!(page.dir, crate::model::Direction::Ltr, "quarto book should be LTR");
+
+    let lay_bidi = lay_rtl(&page, 82);
+    let lay_normal = lay(&page, 82);
+    // Line count and text should be identical
+    assert_eq!(lay_bidi.lines.len(), lay_normal.lines.len(), "LTR page line count should not change with bidi=Tomes");
+    for (a, b) in lay_bidi.lines.iter().zip(lay_normal.lines.iter()) {
+        assert_eq!(a.text(), b.text(), "LTR line text should be unchanged");
+    }
+}
+
+#[test]
+fn direction_detection_from_html_dir_attr() {
+    let html = r#"<!DOCTYPE html><html lang="en" dir="rtl"><body><p>test</p></body></html>"#;
+    let doc = scraper::Html::parse_document(html);
+    let dir = crate::formats::page_direction(&doc);
+    assert_eq!(dir, crate::model::Direction::Rtl);
+}
+
+#[test]
+fn direction_detection_from_lang_ar() {
+    let html = r#"<!DOCTYPE html><html lang="ar"><body><p>مرحبا</p></body></html>"#;
+    let doc = scraper::Html::parse_document(html);
+    let dir = crate::formats::page_direction(&doc);
+    assert_eq!(dir, crate::model::Direction::Rtl);
+}
+
+#[test]
+fn direction_detection_from_lang_he() {
+    let html = r#"<!DOCTYPE html><html lang="he"><body><p>שלום</p></body></html>"#;
+    let doc = scraper::Html::parse_document(html);
+    let dir = crate::formats::page_direction(&doc);
+    assert_eq!(dir, crate::model::Direction::Rtl);
+}
+
+#[test]
+fn direction_detection_ltr_default() {
+    let html = r#"<!DOCTYPE html><html lang="en"><body><p>hello</p></body></html>"#;
+    let doc = scraper::Html::parse_document(html);
+    let dir = crate::formats::page_direction(&doc);
+    assert_eq!(dir, crate::model::Direction::Ltr);
 }

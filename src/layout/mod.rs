@@ -224,6 +224,10 @@ pub struct Options<'a> {
     /// Math as Unicode where it can be (not for the search index, which
     /// keeps the TeX)
     pub unicode_math: bool,
+    /// Base direction of the page (from the HTML)
+    pub page_dir: crate::model::Direction,
+    /// How to handle bidirectional / RTL text
+    pub bidi: crate::config::BidiMode,
 }
 
 #[derive(Clone)]
@@ -542,6 +546,47 @@ impl<'a> Builder<'a> {
         self.cur_target = None;
     }
 
+    /// Whether the page uses RTL bidi processing.
+    fn is_rtl(&self) -> bool {
+        self.opts.page_dir == crate::model::Direction::Rtl && self.opts.bidi != crate::config::BidiMode::Off
+    }
+
+    /// Shape and reorder a line of segments when bidi is active.
+    /// For `bidi = "terminal"` only shaping is applied (terminals handle
+    /// reordering themselves).  For `bidi = "off"` or LTR pages this is a
+    /// no-op.
+    fn bidi_line(&self, segs: Vec<Seg>) -> Vec<Seg> {
+        use crate::config::BidiMode;
+        match self.opts.bidi {
+            BidiMode::Off => segs,
+            BidiMode::Terminal => {
+                // Shape only; leave reordering to the terminal
+                if self.is_rtl() {
+                    crate::bidi::shape_runs(&segs)
+                } else {
+                    segs
+                }
+            }
+            BidiMode::Tomes => {
+                if self.is_rtl() {
+                    let shaped = crate::bidi::shape_runs(&segs);
+                    crate::bidi::reorder_line(&shaped, self.opts.page_dir)
+                } else {
+                    segs
+                }
+            }
+        }
+    }
+
+    /// Default text alignment: Right for RTL pages, Left otherwise.
+    fn default_align(&self) -> BlockAlign {
+        if self.is_rtl() {
+            BlockAlign::Right
+        } else {
+            BlockAlign::Left
+        }
+    }
+
     /// A paragraph (or a caption, a term) as its element says: indent,
     /// case, prefix and suffix, and alignment
     fn para(&mut self, runs: &[Run], ctx: &mut Ctx, role: Role, el: Element) {
@@ -557,13 +602,14 @@ impl<'a> Builder<'a> {
         };
         let runs = decorate(runs, &p);
         let width = ctx.avail();
-        let align = p.align.unwrap_or(BlockAlign::Left);
+        let align = p.align.unwrap_or(self.default_align());
         for mut line in self.wrap(&runs, width) {
             for s in &mut line {
                 if s.role == Role::Text {
                     s.role = role;
                 }
             }
+            let line = self.bidi_line(line);
             self.emit(ctx, aligned(line, width, align), LineOpts::default());
         }
     }
@@ -647,7 +693,7 @@ impl<'a> Builder<'a> {
                     ctx
                 };
                 let width = ctx.avail();
-                let align = hp.align.unwrap_or(BlockAlign::Left);
+                let align = hp.align.unwrap_or(self.default_align());
                 let chars = hp.border.and_then(box_chars);
                 let (pad_lines, pad_cols) = hp.padding.unwrap_or((0, if chars.is_some() { 1 } else { 0 }));
                 let (pad_lines, pad_cols) = (pad_lines as usize, pad_cols as usize);
@@ -658,6 +704,7 @@ impl<'a> Builder<'a> {
                         s.role = Role::Heading(level);
                     }
                 }
+                let lines: Vec<Vec<Seg>> = lines.into_iter().map(|l| self.bidi_line(l)).collect();
                 let max_w = lines.iter().map(|l| line_w(l)).max().unwrap_or(0);
                 let mut first = true;
                 let mut emit = |b: &mut Self, ctx: &mut Ctx, segs: Vec<Seg>| {
@@ -800,6 +847,7 @@ impl<'a> Builder<'a> {
                     for s in &mut line {
                         s.role = Role::CalloutTitle(k);
                     }
+                    let line = self.bidi_line(line);
                     let mut segs = if i == 0 { head.clone() } else { vec![Seg::new(bar.clone(), Role::CalloutBar(k))] };
                     segs.extend(line);
                     self.emit(ctx, segs, LineOpts::default());

@@ -27,6 +27,8 @@ impl App {
             math: None,
             cell_px: (10, 20),
             unicode_math: true,
+            page_dir: page.dir,
+            bidi: self.config.bidi,
         };
         layout::layout(page, &opts)
     }
@@ -44,6 +46,7 @@ impl App {
             links: self.page.links.clone(),
             palettes: Vec::new(),
             macros: self.page.macros.clone(),
+            dir: self.page.dir,
         };
         let w = self.popup_width();
         let mut lay = self.popup_layout(&page, w);

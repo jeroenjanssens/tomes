@@ -29,6 +29,7 @@
 pub mod address;
 mod app;
 mod arxiv;
+mod bidi;
 mod book;
 mod cache;
 mod catalog;

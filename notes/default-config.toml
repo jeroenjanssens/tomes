@@ -21,6 +21,7 @@ hyperlinks = true             # clickable links (OSC 8)
 keys_preset = "vim"           # or "less"
 which_key = true              # show available keys after a prefix (Space, g, z, …)
 which_key_delay = 300         # milliseconds to wait before the panel opens
+bidi = "tomes"                # right-to-left text: "tomes" (shape + reorder), "terminal" (let the terminal do it), or "off"
 
 # ── Colors ──────────────────────────────────────────────────────────────
 colors = "terminal"           # "terminal", "book", or "scheme"

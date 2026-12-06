@@ -147,6 +147,7 @@ impl PageBuilder {
             footnotes: self.footnotes,
             palettes: Vec::new(),
             macros: String::new(),
+            dir: crate::model::Direction::Ltr,
         }
     }
 }

@@ -199,6 +199,58 @@ pub fn detect(doc: &Html) -> &'static dyn Format {
     best
 }
 
+/// Detect the base direction of a page from its `<html>` element.
+///
+/// Priority:
+/// 1. `dir="rtl"` on `<html>` or `<body>`
+/// 2. `lang` attribute naming an RTL language (ar, he, fa, ur, yi, ps, sd,
+///    ug, dv)
+/// 3. First strong character in the page's text (Unicode P2/P3)
+pub fn page_direction(doc: &Html) -> Direction {
+    // Check <html dir="…"> and <body dir="…">
+    for sel_str in ["html", "body"] {
+        if let Some(el) = doc.select(&sel(sel_str)).next() {
+            if let Some(dir) = el.value().attr("dir") {
+                match dir.trim().to_ascii_lowercase().as_str() {
+                    "rtl" => return Direction::Rtl,
+                    "ltr" => return Direction::Ltr,
+                    _ => {}
+                }
+            }
+        }
+    }
+    // Check lang attribute for known RTL languages
+    if let Some(html_el) = doc.select(&sel("html")).next() {
+        if let Some(lang) = html_el.value().attr("lang") {
+            let tag = lang.split('-').next().unwrap_or(lang).to_ascii_lowercase();
+            if RTL_LANG_TAGS.contains(&tag.as_str()) {
+                return Direction::Rtl;
+            }
+        }
+    }
+    // Fall back to first strong character in the body text
+    if let Some(body) = doc.select(&sel("body")).next() {
+        let text = text_of(*body);
+        return crate::bidi::first_strong_direction(&text);
+    }
+    Direction::Ltr
+}
+
+/// BCP 47 primary language subtags whose default direction is RTL.
+const RTL_LANG_TAGS: &[&str] = &[
+    "ar",  // Arabic
+    "he",  // Hebrew
+    "fa",  // Persian / Farsi
+    "ur",  // Urdu
+    "yi",  // Yiddish
+    "ps",  // Pashto
+    "sd",  // Sindhi
+    "ug",  // Uyghur
+    "dv",  // Divehi / Maldivian
+    "ku",  // Kurdish (Sorani)
+    "prs", // Dari Persian (sometimes "prs")
+];
+
 /// A page of a book in a format
 pub fn parse_page(href: &str, html: &str, fmt: &dyn Format) -> Page {
     let doc = Html::parse_document(html);
@@ -226,6 +278,7 @@ pub fn parse_page(href: &str, html: &str, fmt: &dyn Format) -> Page {
             blocks.insert(at, Block::Para(vec![Run { text: by, style, link: None }]));
         }
     }
+    let dir = page_direction(&doc);
     Page {
         href: href.to_string(),
         title: fmt.title(&doc),
@@ -234,5 +287,6 @@ pub fn parse_page(href: &str, html: &str, fmt: &dyn Format) -> Page {
         links: conv.links,
         palettes: fmt.palettes(&doc),
         macros: conv.macros,
+        dir,
     }
 }
