@@ -301,7 +301,7 @@ tomes
              3.1.1 Prerequisites                                                                             │
                                                                                                              │
              In this chapter, we'll focus on the dplyr package, another core member of the                   │
- 3  Data transformation                                      ▶ terminal  term  35 min · 6.7 h left  7/38  Top 
+ 3  Data transformation                                       ▶ terminal  term  35 min · 10 h left  7/38  Top 
 ```
 
 tomes
@@ -415,3 +415,30 @@ The colors are the style elements `highlight` and `highlight.note` (see [Styling
 ## The mouse
 
 Everything works with the keyboard, but the mouse works too: scroll with the wheel, click links, sections in the outline, headings (to fold), figures, and the `⧉ copy` and `▶ send` buttons. Drag to select lines and copy them. The text and the outline have scrollbars (a `█` thumb on a `│` track): drag them, or click the text's to jump. A click one column to the left of the text's scrollbar counts too. Drag the outline's edge to make it wider or narrower; on the scrollbar thumb, hold Shift to drag and resize rather than scroll. (Some terminals intercept Shift-drag for text selection; in those, the outline won't see it.) `Space m` turns the mouse off, so your terminal selects text as usual (with the mouse on, hold Shift).
+
+## Right-to-left books
+
+tomes reads Arabic, Hebrew, Persian, and other right-to-left books. The direction comes from the page's `<html dir="rtl">` or `lang` attribute (`ar`, `he`, `fa`, `ur`, and others). When a page is RTL:
+
+- Arabic letters are shaped into their contextual joining forms (initial, medial, final, isolated) and lam-alef ligatures, so the text looks correctly connected in the terminal.
+- Each line is reordered to visual order using the Unicode Bidirectional Algorithm, so LTR runs (English words, numbers, `ggplot2()`) appear in the right position inside RTL text.
+- Paragraphs are right-aligned. Code blocks, math, and terminal output stay left-to-right.
+
+Copying (`yy`, `y p`, or a drag selection) gives the original logical text, not the shaped or reordered version on screen.
+
+The `bidi` setting controls how tomes handles RTL text:
+
+| Value        | What it does                                              |
+|--------------|-----------------------------------------------------------|
+| `"tomes"`    | tomes reorders and shapes (default)                       |
+| `"terminal"` | logical order; use with terminals that do bidi themselves |
+| `"off"`      | no reordering or shaping                                  |
+
+``` toml
+# config.toml
+bidi = "tomes"       # default
+# bidi = "terminal"  # for GNOME Terminal, Konsole, mlterm, iTerm2 (bidi option on)
+# bidi = "off"       # disable
+```
+
+Terminals that handle bidi themselves: GNOME Terminal and other VTE-based terminals, Konsole, mlterm, and iTerm2 with Unicode bidirectional text turned on (Preferences → Text). With `bidi = "terminal"` tomes sends logical-order shaped text and lets the terminal reorder it.

@@ -76,71 +76,71 @@ tomes https://r4ds.hadley.nz/ -c 'Data visualization'
 tomes
 
 ``` term-screen
- R for Data Science (2e)         │                                                                           ┃
- Welcome                         │ 1  Data visualization                                                     │
- Preface to the second edition   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
- Introduction                    │                                                                           │
- Whole game                      │ 1.1 Introduction                                                          │
-▸1  Data visualization           │ ────────────────                                                          │
-   1.1 Introduction              │                                                                           │
-     1.1.1 Prerequisites         │ │ "The simple graph has brought more information to the data analyst's    │
-   1.2 First steps               │ │ mind than any other device." -- John Tukey                               │
-     1.2.1 The penguins data f…  │                                                                           │
-     1.2.2 Ultimate goal         │ R has several systems for making graphs, but ggplot2 is one of the most   │
-     1.2.3 Creating a ggplot     │ elegant and most versatile. ggplot2 implements the grammar of graphics,   │
-     1.2.4 Adding aesthetics a…  │ a coherent system for describing and building graphs. With ggplot2, you   │
-     1.2.5 Exercises             │ can do more and faster by learning one system and applying it in many     │
-   1.3 ggplot2 calls             │ places.                                                                   │
-   1.4 Visualizing distributio…  │                                                                           │
-     1.4.1 A categorical varia…  │ This chapter will teach you how to visualize your data using ggplot2. We  │
-     1.4.2 A numerical variable  │ will start by creating a simple scatterplot and use that to introduce     │
-     1.4.3 Exercises             │ aesthetic mappings and geometric objects - the fundamental building       │
-   1.5 Visualizing relationshi…  │ blocks of ggplot2. We will then walk you through visualizing              │
-     1.5.1 A numerical and a c…  │ distributions of single variables as well as visualizing relationships    │
-     1.5.2 Two categorical var…  │ between two or more variables. We'll finish off with saving your plots    │
-     1.5.3 Two numerical varia…  │ and troubleshooting tips.                                                 │
-     1.5.4 Three or more varia…  │                                                                           │
-     1.5.5 Exercises             │ 1.1.1 Prerequisites                                                       │
-   1.6 Saving your plots         │                                                                           │
-     1.6.1 Exercises             │ This chapter focuses on ggplot2, one of the core packages in the          │
-   1.7 Common problems           │ tidyverse. To access the datasets, help pages, and functions used in      │
-   1.8 Summary                   │ this chapter, load the tidyverse by running:                              │
- Welcome! Press ? for every command, Space e for the outline… ▶ terminal  term  25 min · 10 h left  5/38  Top 
+  ⌂ Start   ▤ Library   ● R for Data Science (2e)   ✦ Explore   ? Help                                        
+ R for Data Science (2e)         │                                                                           █
+  Welcome                        █ R for Data Science (2e)                                                   █
+  Preface to the second edition  █ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+  Introduction                   █                                                                           █
+  Whole game                     █ Welcome                                                                   █
+  1  Data visualization          █ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+  2  Workflow: basics            █                                                                           █
+  3  Data transformation         █ ╭─────────────────────────────────────╮▄▄▄▄▄▄▀▄▄▄▄▄▄ ▄▄▄                  █
+  4  Workflow: code style        █ │                                     │     ▄▄▀▀▀▀▀▀▀▄▀▀                  █
+  5  Data tidying                █ │  ⠹ Loading 1  Data visualization …  │       ▄▄▀▄▄▀▄▀▀▄                  █
+  6  Workflow: scripts and proj… █ │                                     │▀▀▀▀▀▀▀▀▀▄▄▄▄▄▄▄                   │
+  7  Data import                 █ ╰────────────────────────── Esc stops ╯▄▄▀▄▄▀▄▄▀  ▄▄ ▀▀                   │
+  8  Workflow: getting help      █                   ▄▄▄▄▀ ▄▄▄ ▄▄▄▄ ▄▄▀▄▄▄▀▄▄▄▄▄▀▄▄▄   ▄▄ ▀                  │
+  Visualize                      █                   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀             ▄▄                  │
+  9  Layers                      █                   ▄▄▀▀▀▄▄▄▀▀▄▀▀▄▄▀▀▄▄▀▀▄▀▀                                │
+  10  Exploratory data analysis  █                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                │
+  11  Communication              █                   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                              │
+  Transform                      █                   ▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▀                           │
+  12  Logical vectors            █                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▄▄▀▀▀▀▀▀                        │
+  13  Numbers                    █                              ▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▀▀▀                       │
+  14  Strings                    │                            ▀▀▀▄▄▄▄▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                       │
+  15  Regular expressions        │                           ▀▀▄▄▄▄▄▄▄▀▀▄▄▄▄▄▄▀▀▄▄▄▄▄                        │
+  16  Factors                    │                         ▀▀▀▄▄▀▀▀▀▀▀▄▄▄▄▀▀▀▀▄▄▄▄▄▄▄                        │
+  17  Dates and times            │                        ▀▀▀▀▀▀▀▀▀▄▄▀▄▄▄▄▄▄▄▄▄                              │
+  18  Missing values             │                       ▄▄▄▄▄▄▄▄▄▄▀▀▀▄▀▄▄▄▄▄  ▀▀▀                           │
+  19  Joins                      │                        ▀▀▀▀▄▄▄▄▄▄▄▄▀▄▄▄    ▀▀▀▄▄                          │
+  Import                         │                       ▀▀▀▀▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                          │
+  20  Spreadsheets               │                 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▄▄▀▀▄▀▀▀▀▀▀▄▄▄                           │
+ Welcome! Press ? for every command, Space E for the outline… ▶ terminal  term  2 min · 4 min left  1/38  Top 
 ```
 
 tomes
 
 ``` term-screen
+  ⌂ Start   ▤ Library   ● R for Data Science (2e)   ✦ Explore   ? Help                                        
  R for Data Science (2e)         │ body masses of these penguins, taking into consideration the species of   │
- Welcome                         │ the penguin.                                                              │
- Preface to the second edition   │                                                                           │
- Introduction                    │        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                   ┃
- Whole game                      │        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄  ▀▀▀     ▀▀    ▀                  │
- 1  Data visualization           │        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▀▀▀▀▀▀▀                │
-   1.1 Introduction              │        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▀▀▀▄                │
-     1.1.1 Prerequisites         │                                              ▄▄▄                          │
-   1.2 First steps               │         ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▀▀▄▄▄▀▀▄▄▄                 │
-     1.2.1 The penguins data f…  │                                        ▄▄▄▀▄▀ ▀▀▄▀▀ ▀▀▀                   │
-▸    1.2.2 Ultimate goal         │    ▀▀▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▄▄▄▀▀▄▀▀▀▀▄▀▀▀▄▄▄▄                 │
-     1.2.3 Creating a ggplot     │  ▀▀▄▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▀▄▄▄▀▀▀▀▀▀▄▄▄▄▄▀▀▀                 │
-     1.2.4 Adding aesthetics a…  │ ▄▀▀▀    ▄▄▄ ▄▄▄▄ ▄▄▄▄▄▄ ▄▄ ▄▄▄▄ ▄▄ ▀▀▄ ▄▀▀▀▀▀▀▄▄▄▄▄▄▄ ▄▄▄  ▀▀▀▀▀▀▀▀       │
-     1.2.5 Exercises             │ ▄▀▀▄    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▀▀▀▀▀▄▄▄▄▄▀▀▄▄▀▀▀▀▀▀  ▄▄▄▄▄▄▄▄       │
-   1.3 ggplot2 calls             │  ▀▀▀▀▀▀▀    ▄     ▀▀  ▀▀▀  ▄▄▄  ▄▄▀▀▀▀▀▄▄▄▄▄▀▄▄▄            ▀▀▀▀▀▀▀▀▀     │
-   1.4 Visualizing distributio…  │ ▀▀▄▄▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▀ ▀▀▄▄▀▀▀▀▀▄▀▀▀▀▄▄▀▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   ▀▀▀▀▀▀▀▀▀▀▀   │
-     1.4.1 A categorical varia…  │ ▀▀▀▀                 ▄▄▄▀▀▄▄▀▀▀▀▄▄▄▄▄▄▀▄▄▄▀▀▄               ▄▄▄▄▄▄▄▄▄▄▄   │
-     1.4.2 A numerical variable  │ ▀▄▄        ▀ ▀▀▀▀ ▀▀▀▄▀▀▀▄▀▀▄▄▄▄▀▄▀▀▀▀▄▄ ▀▄▄  ▀  ▀             ▄▀▀▀▀▀     │
-     1.4.3 Exercises             │ ▄▄▄          ▄▄▀▀▀▄▀▄▀▄▄▄▀▄▄▀▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄ ▄ ▄▄      │
-   1.5 Visualizing relationshi…  │    ▀▀▀▀▀▄▄▀▀▀▀▄▄▄▀▀▄▀▀▄▄▀▀▀▀▀▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                 │
-     1.5.1 A numerical and a c…  │    ▄▄▄▄▄ ▀▀▄▄▄▀▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                        │
-     1.5.2 Two categorical var…  │         ▄▄▄▀▀▀▀▄▄▄▄▄▄▄▄▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                 │
-     1.5.3 Two numerical varia…  │         ▀▀▀▄▄▄▄▄▀  ▄▄▄▄▄▄▄▄▀       ▀ ▀    ▀       ▀ ▀  ▀▀                 │
-     1.5.4 Three or more varia…  │    ▀▀▀▀▀ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄                 │
-     1.5.5 Exercises             │    ▄▄▄▄▀▀▀▄▄▄▄▀▀▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀▀▀▄▄▄▄▀▀▀▄▄                 │
-   1.6 Saving your plots         │        ▄▄▄▄   ▄▄▄▄    ▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  ▄▄▄▄   ▄▄▄▄▄                  │
-     1.6.1 Exercises             │                        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                │
-   1.7 Common problems           │                                                                           │
-   1.8 Summary                   │ 1.2.3 Creating a ggplot                                                   │
- Welcome! Press ? for every command, Space e for the outline… ▶ terminal  term  21 min · 10 h left  5/38  12% 
+  Welcome ✓                      █ the penguin.                                                              │
+  Preface to the second edition  █                                                                           │
+  Introduction                   █        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                   █
+  Whole game                     █        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄  ▀▀▀     ▀▀    ▀                  │
+▾ 1  Data visualization          █        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▀▀▀▀▀▀▀                │
+├─▾ 1.1 Introduction             █        ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▀▀▀▄                │
+│ ╰─  1.1.1 Prerequisites        █                                              ▄▄▄                          │
+├─▾ 1.2 First steps              █         ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▀▀▄▄▄▀▀▄▄▄                 │
+│ ├─  1.2.1 The penguins data f… █                                        ▄▄▄▀▄▀ ▀▀▄▀▀ ▀▀▀                   │
+│ ├─  1.2.2 Ultimate goal        █    ▀▀▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▄▄▄▀▀▄▀▀▀▀▄▀▀▀▄▄▄▄                 │
+│ ├─  1.2.3 Creating a ggplot    █  ▀▀▄▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▀▄▄▄▀▀▀▀▀▀▄▄▄▄▄▀▀▀                 │
+│ ├─  1.2.4 Adding aesthetics a… │ ▄▀▀▀    ▄▄▄ ▄▄▄▄ ▄▄▄▄▄▄ ▄▄ ▄▄▄▄ ▄▄ ▀▀▄ ▄▀▀▀▀▀▀▄▄▄▄▄▄▄ ▄▄▄  ▀▀▀▀▀▀▀▀       │
+│ ╰─  1.2.5 Exercises            │ ▄▀▀▄    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▀▀▀▀▀▄▄▄▄▄▀▀▄▄▀▀▀▀▀▀  ▄▄▄▄▄▄▄▄       │
+├─  1.3 ggplot2 calls            │  ▀▀▀▀▀▀▀    ▄     ▀▀  ▀▀▀  ▄▄▄  ▄▄▀▀▀▀▀▄▄▄▄▄▀▄▄▄            ▀▀▀▀▀▀▀▀▀     │
+├─▾ 1.4 Visualizing distributio… │ ▀▀▄▄▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▀ ▀▀▄▄▀▀▀▀▀▄▀▀▀▀▄▄▀▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   ▀▀▀▀▀▀▀▀▀▀▀   │
+│ ├─  1.4.1 A categorical varia… │ ▀▀▀▀                 ▄▄▄▀▀▄▄▀▀▀▀▄▄▄▄▄▄▀▄▄▄▀▀▄               ▄▄▄▄▄▄▄▄▄▄▄   │
+│ ├─  1.4.2 A numerical variable │ ▀▄▄        ▀ ▀▀▀▀ ▀▀▀▄▀▀▀▄▀▀▄▄▄▄▀▄▀▀▀▀▄▄ ▀▄▄  ▀  ▀             ▄▀▀▀▀▀     │
+│ ╰─  1.4.3 Exercises            │ ▄▄▄          ▄▄▀▀▀▄▀▄▀▄▄▄▀▄▄▀▄▄▄▄▄▄▄▄▄▄                    ▄▄▄▄ ▄ ▄▄      │
+├─▾ 1.5 Visualizing relationshi… │    ▀▀▀▀▀▄▄▀▀▀▀▄▄▄▀▀▄▀▀▄▄▀▀▀▀▀▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                 │
+│ ├─  1.5.1 A numerical and a c… │    ▄▄▄▄▄ ▀▀▄▄▄▀▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                        │
+│ ├─  1.5.2 Two categorical var… │         ▄▄▄▀▀▀▀▄▄▄▄▄▄▄▄▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                 │
+│ ├─  1.5.3 Two numerical varia… │         ▀▀▀▄▄▄▄▄▀  ▄▄▄▄▄▄▄▄▀       ▀ ▀    ▀       ▀ ▀  ▀▀                 │
+│ ├─  1.5.4 Three or more varia… │    ▀▀▀▀▀ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄▄▄▄▄▄ ▄▄▄                 │
+│ ╰─  1.5.5 Exercises            │    ▄▄▄▄▀▀▀▄▄▄▄▀▀▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀▀▀▄▄▄▄▀▀▀▄▄                 │
+├─▾ 1.6 Saving your plots        │        ▄▄▄▄   ▄▄▄▄    ▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  ▄▄▄▄   ▄▄▄▄▄                  │
+│ ╰─  1.6.1 Exercises            │                        ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                │
+├─  1.7 Common problems          │                                                                           │
+ 1  Data visualization › 1.2.2 Ultimate goal                  ▶ terminal  term  21 min · 10 h left  5/38  12% 
 ```
 
 Diagrams with big shapes survive this well; plots with thin lines and small text don't. To see them as they are, use a terminal with one of the protocols, or press `Enter` and then `o`.

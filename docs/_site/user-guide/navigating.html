@@ -381,6 +381,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#going-back" id="toc-going-back" class="nav-link" data-scroll-target="#going-back">Going back</a></li>
   <li><a href="#highlights-and-notes" id="toc-highlights-and-notes" class="nav-link" data-scroll-target="#highlights-and-notes">Highlights and notes</a></li>
   <li><a href="#the-mouse" id="toc-the-mouse" class="nav-link" data-scroll-target="#the-mouse">The mouse</a></li>
+  <li><a href="#right-to-left-books" id="toc-right-to-left-books" class="nav-link" data-scroll-target="#right-to-left-books">Right-to-left books</a></li>
   </ul>
 </nav>
     </div>
@@ -780,7 +781,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
              <span style="font-weight:bold">3.1.1 Prerequisites</span>                                                                             <span style="opacity:0.5">│</span>
                                                                                                              <span style="opacity:0.5">│</span>
              In this chapter, we’ll focus on the dplyr package, another core member of the                   <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> 3  Data transformation                                      </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  35 min · 6.7 h left  7/38  Top </span></code></pre>
+<span style="background:#3a3a3a"> 3  Data transformation                                       </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  35 min · 10 h left  7/38  Top </span></code></pre>
 </div>
 
 <div class="term-chrome term-chrome-macos">
@@ -879,6 +880,44 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="the-mouse" class="level1">
 <h1>The mouse</h1>
 <p>Everything works with the keyboard, but the mouse works too: scroll with the wheel, click links, sections in the outline, headings (to fold), figures, and the <code>⧉ copy</code> and <code>▶ send</code> buttons. Drag to select lines and copy them. The text and the outline have scrollbars (a <code>█</code> thumb on a <code>│</code> track): drag them, or click the text’s to jump. A click one column to the left of the text’s scrollbar counts too. Drag the outline’s edge to make it wider or narrower; on the scrollbar thumb, hold Shift to drag and resize rather than scroll. (Some terminals intercept Shift-drag for text selection; in those, the outline won’t see it.) <code>Space m</code> turns the mouse off, so your terminal selects text as usual (with the mouse on, hold Shift).</p>
+</section>
+<section id="right-to-left-books" class="level1">
+<h1>Right-to-left books</h1>
+<p>tomes reads Arabic, Hebrew, Persian, and other right-to-left books. The direction comes from the page’s <code>&lt;html dir="rtl"&gt;</code> or <code>lang</code> attribute (<code>ar</code>, <code>he</code>, <code>fa</code>, <code>ur</code>, and others). When a page is RTL:</p>
+<ul>
+<li>Arabic letters are shaped into their contextual joining forms (initial, medial, final, isolated) and lam-alef ligatures, so the text looks correctly connected in the terminal.</li>
+<li>Each line is reordered to visual order using the Unicode Bidirectional Algorithm, so LTR runs (English words, numbers, <code>ggplot2()</code>) appear in the right position inside RTL text.</li>
+<li>Paragraphs are right-aligned. Code blocks, math, and terminal output stay left-to-right.</li>
+</ul>
+<p>Copying (<code>yy</code>, <code>y p</code>, or a drag selection) gives the original logical text, not the shaped or reordered version on screen.</p>
+<p>The <code>bidi</code> setting controls how tomes handles RTL text:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Value</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>"tomes"</code></td>
+<td>tomes reorders and shapes (default)</td>
+</tr>
+<tr class="even">
+<td><code>"terminal"</code></td>
+<td>logical order; use with terminals that do bidi themselves</td>
+</tr>
+<tr class="odd">
+<td><code>"off"</code></td>
+<td>no reordering or shaping</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb5"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># config.toml</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">bidi</span> <span class="op">=</span> <span class="st">"tomes"</span>       <span class="co"># default</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># bidi = "terminal"  # for GNOME Terminal, Konsole, mlterm, iTerm2 (bidi option on)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># bidi = "off"       # disable</span></span></code></pre></div>
+<p>Terminals that handle bidi themselves: GNOME Terminal and other VTE-based terminals, Konsole, mlterm, and iTerm2 with Unicode bidirectional text turned on (Preferences → Text). With <code>bidi = "terminal"</code> tomes sends logical-order shaped text and lets the terminal reorder it.</p>
 
 
 
