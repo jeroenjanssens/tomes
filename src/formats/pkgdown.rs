@@ -73,6 +73,8 @@ impl Format for Pkgdown {
         match el.name() {
             // Anchor links after headings
             "a" if has_class(el, "anchor") => true,
+            // The package's logo beside the title
+            "img" if has_class(el, "logo") => true,
             // Source-code badge in page-header ("Source: R/add.R")
             "small" if has_class(el, "dont-index") => true,
             // The hidden `.d-none.name` badge (`add.Rd`)
@@ -105,10 +107,7 @@ impl Format for Pkgdown {
                     .descendants()
                     .any(|d| d.value().as_element().is_some_and(|e| has_class(e, "r-in") || has_class(e, "r-out"))) =>
             {
-                let term = r_examples_term(conv, node);
-                if !term.lines.is_empty() {
-                    out.push(Block::Term(term));
-                }
+                out.extend(r_examples(conv, node));
                 true
             }
             _ => false,
@@ -507,10 +506,12 @@ fn article_title(source: &dyn Source, page: &str) -> String {
 
 // ─── R examples ─────────────────────────────────────────────────────────────
 
-/// Parse a pkgdown code block that has `r-in` / `r-out` spans into a
-/// `TermBlock`.  Input lines (`span.r-in`) become `Command` lines; output
-/// lines (`span.r-out`) become `Output` lines.
-fn r_examples_term(conv: &mut Conv, pre: NodeRef<Node>) -> TermBlock {
+/// Parse a pkgdown code block that has `r-in` / `r-out` spans into
+/// `TermBlock`s: input lines (`span.r-in`) become `Command` lines, output
+/// lines (`span.r-out`) `Output` lines, and a plot (`span.r-plt` with an
+/// image) a figure between them.
+fn r_examples(conv: &mut Conv, pre: NodeRef<Node>) -> Vec<Block> {
+    let mut blocks = Vec::new();
     // The actual code is inside a `<code>` child (or directly in the `<pre>`).
     let code = pre.children().find(|c| c.value().as_element().is_some_and(|e| e.name() == "code")).unwrap_or(pre);
 
@@ -541,15 +542,29 @@ fn r_examples_term(conv: &mut Conv, pre: NodeRef<Node>) -> TermBlock {
                 }
             }
             Node::Element(ce) if ce.name() == "span" => {
-                if has_class(ce, "r-in") {
+                if has_class(ce, "r-plt") {
+                    // A plot: the lines so far, then the plot
+                    let runs = std::mem::take(&mut cur_runs);
+                    flush(cur_kind, runs, &mut lines);
+                    cur_kind = TermLineKind::Output;
+                    end_term(&mut lines, &mut blocks);
+                    if let Some(img) =
+                        child.descendants().find(|d| d.value().as_element().is_some_and(|e| e.name() == "img"))
+                    {
+                        if let Node::Element(ie) = img.value() {
+                            blocks.push(conv.image_figure(ie, Vec::new()));
+                        }
+                    }
+                } else if has_class(ce, "r-in") {
                     // A new input span starts a new line (flush current)
                     let runs = std::mem::take(&mut cur_runs);
                     if runs.iter().any(|r| !r.text.is_empty()) {
                         flush(cur_kind, runs, &mut lines);
                     }
                     cur_kind = TermLineKind::Command { continuation: false };
-                    // Collect the text of this span, which may contain nested spans
-                    let text = squash(&text_of(child));
+                    // Collect the text of this span, which may contain nested
+                    // spans; its indent stays (continued lines of a call)
+                    let text = text_of(child).trim_end().to_string();
                     if !text.is_empty() {
                         cur_runs.push(Run::plain(text));
                     }
@@ -611,15 +626,22 @@ fn r_examples_term(conv: &mut Conv, pre: NodeRef<Node>) -> TermBlock {
     let runs = std::mem::take(&mut cur_runs);
     flush(cur_kind, runs, &mut lines);
 
-    // Drop empty trailing output lines
+    end_term(&mut lines, &mut blocks);
+    blocks
+}
+
+/// The lines so far as a terminal block (without empty output lines at
+/// the end), if there are any
+fn end_term(lines: &mut Vec<TermLine>, blocks: &mut Vec<Block>) {
     while lines
         .last()
         .is_some_and(|l| l.kind == TermLineKind::Output && l.runs.iter().all(|r| r.text.trim().is_empty()))
     {
         lines.pop();
     }
-
-    TermBlock { lines }
+    if !lines.is_empty() {
+        blocks.push(Block::Term(TermBlock { lines: std::mem::take(lines) }));
+    }
 }
 
 /// `two-table` → `Two table`
@@ -663,6 +685,37 @@ mod tests {
         let want: Vec<(String, u8, Option<String>)> =
             want.iter().map(|(t, d, a)| (t.to_string(), *d, a.map(str::to_string))).collect();
         assert_eq!(got, want);
+    }
+
+    /// An example's plot comes between its code, as a figure; continued
+    /// lines keep their indent
+    #[test]
+    fn an_examples_plot_is_a_figure_between_its_code() {
+        let html = r#"<html><head><script src="../pkgdown.js"></script></head><body><main id="main"><div class="section">
+            <h2 id="ref-examples">Examples</h2>
+            <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span>p <span class="op">&lt;-</span> ggplot(mtcars) +</span></span>
+<span class="r-in"><span>  geom_point()</span></span>
+<span class="r-plt img"><img src="theme-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span>p + theme_economist()</span></span></code></pre></div></div></main></body></html>"#;
+        let page = crate::formats::parse_page("reference/theme.html", html, &Pkgdown);
+        let kinds: Vec<&str> = page
+            .blocks
+            .iter()
+            .filter_map(|b| match b {
+                Block::Term(_) => Some("term"),
+                Block::Figure { .. } => Some("figure"),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(kinds, ["term", "figure", "term"], "{:#?}", page.blocks);
+        let Some(Block::Term(t)) = page.blocks.iter().find(|b| matches!(b, Block::Term(_))) else { unreachable!() };
+        let second: String = t.lines[1].runs.iter().map(|r| r.text.as_str()).collect();
+        assert_eq!(second, "  geom_point()");
+        let src = page.blocks.iter().find_map(|b| match b {
+            Block::Figure { src, .. } => Some(src.clone()),
+            _ => None,
+        });
+        assert_eq!(src.as_deref(), Some("reference/theme-1.png"));
     }
 
     #[test]

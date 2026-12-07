@@ -311,13 +311,24 @@ impl<'f> Conv<'f> {
             match child.value() {
                 Node::Text(t) => push_text(&mut inl, t, Style::default(), None),
                 Node::Element(el) => {
-                    if el.name() == "img" {
-                        let alone = inl.iter().all(|r| r.text.trim().is_empty())
-                            && children[i + 1..].iter().all(|n| is_blank(*n));
-                        if alone {
-                            inl.clear();
-                            out.push(self.image_figure(el, Vec::new()));
-                            continue;
+                    // An image on its own (nothing but space around it up to
+                    // the next block, also inside a link or a `<picture>`,
+                    // as READMEs have them): a figure, not its alt text
+                    if let Some(img) = sole_image(*child).filter(|i| match i.value() {
+                        Node::Element(ie) => !self.fmt.skip(ie) && !self.fmt.skip(el),
+                        _ => false,
+                    }) {
+                        let before = inl.iter().all(|r| r.text.trim().is_empty());
+                        let after = children[i + 1..]
+                            .iter()
+                            .take_while(|n| !matches!(n.value(), Node::Element(e) if is_block(e)))
+                            .all(|n| is_blank(*n));
+                        if before && after {
+                            if let Node::Element(ie) = img.value() {
+                                inl.clear();
+                                out.push(self.image_figure(ie, Vec::new()));
+                                continue;
+                            }
                         }
                     }
                     if is_block(el) {
@@ -1137,6 +1148,28 @@ pub fn mathml_tex(node: NodeRef<Node>, el: &Element) -> Option<String> {
         }
     }
     Some(t.to_string())
+}
+
+/// The image `node` is, or the only image in it when it holds nothing else
+/// (a link or a `<picture>` around one image, with space and `<source>`s)
+fn sole_image(node: NodeRef<Node>) -> Option<NodeRef<Node>> {
+    let Node::Element(el) = node.value() else { return None };
+    match el.name() {
+        "img" => Some(node),
+        "a" | "picture" | "span" => {
+            let mut found = None;
+            for c in node.children() {
+                match c.value() {
+                    Node::Text(t) if t.trim().is_empty() => {}
+                    Node::Element(ce) if ce.name() == "source" => {}
+                    Node::Element(_) if found.is_none() => found = Some(sole_image(c)?),
+                    _ => return None,
+                }
+            }
+            found
+        }
+        _ => None,
+    }
 }
 
 #[cfg(test)]

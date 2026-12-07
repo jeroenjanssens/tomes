@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Images in READMEs and pkgdown pages show**: an image on its own (on a
+  line of its own, or as the only thing in a link) is drawn as an image,
+  not its alt text; badges in a line stay text. pkgdown's examples show
+  their plots, between the code that makes them, and keep the code's
+  indent.
+
 - **Right-to-left books work**: tomes reads Arabic, Hebrew, Persian, and other
   RTL books correctly. The direction comes from the page's `<html dir="rtl">`
   or `lang` attribute (ar, he, fa, ur, …). Arabic letters are converted to

@@ -6419,3 +6419,27 @@ fn bidi_display_str_for_page_ellipsis_at_left_for_rtl() {
     let rtl_trimmed = rtl_visual.trim_end_matches(' ');
     assert!(rtl_trimmed.ends_with('R'), "RTL page: 'R' must be at visual right: {rtl_visual:?}");
 }
+
+/// An image on its own shows as an image: on a line of its own in a README
+/// (no paragraph around it, a heading after it), or inside a link; badges
+/// in a line stay their alt text
+#[test]
+fn an_image_on_its_own_is_a_figure_also_in_a_link() {
+    let md = "Intro.\n\n<img src=\"man/figures/hero.png\" alt=\"The hero plot\" width=\"100%\" />\n\n## Installation\n\n\
+              <a href=\"https://example.com/theme.html\"><img src=\"man/figures/theme.png\" width=\"100%\" alt=\"A theme\"></a>\n\n\
+              ![a](https://example.com/a.svg) ![b](https://example.com/b.svg)\n";
+    let html = crate::formats::markdown::to_html(md, &[]);
+    let doc = scraper::Html::parse_document(&html);
+    let page = crate::formats::parse_page("README.md", &html, crate::formats::detect(&doc));
+    let figures: Vec<&str> = page
+        .blocks
+        .iter()
+        .filter_map(|b| match b {
+            Block::Figure { src, .. } => Some(src.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(figures, ["man/figures/hero.png", "man/figures/theme.png"], "{:#?}", page.blocks);
+    let text: String = page.blocks.iter().map(|b| format!("{b:?}")).collect();
+    assert!(text.contains("[a]") && text.contains("[b]"), "badges stay their alt text");
+}
