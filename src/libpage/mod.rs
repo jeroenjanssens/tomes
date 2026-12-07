@@ -1250,6 +1250,12 @@ impl Library {
             if let KeyCode::Char(c @ '1'..='5') = k.code {
                 return Outcome::GotoTab((c as usize) - ('1' as usize));
             }
+            // g t / g T: the next and previous tab (the library is the second)
+            match k.code {
+                KeyCode::Char('t') => return Outcome::GotoTab(2),
+                KeyCode::Char('T') => return Outcome::GotoTab(0),
+                _ => {}
+            }
             if let KeyCode::Char('x') = k.code {
                 if let Some(it) = self.selected_item() {
                     if it.entry.url.starts_with("http") {

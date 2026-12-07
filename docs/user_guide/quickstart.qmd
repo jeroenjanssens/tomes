@@ -76,7 +76,8 @@ The essential keys:
 | `Space e` | Show or hide the outline |
 | `/` `Ctrl-p` `Space /` | Search the page, the whole book, all your books |
 | `Ctrl-p` then `>`, or `?` | Every command, by name |
-| `Enter` `f` `F` `Ctrl-o` | Follow a link, label links to open in browser, go back |
+| `Enter` `f` `Ctrl-o` | Follow a link, label the links to follow one, go back |
+| `F` `y f` | Label the links to open one in the browser, to copy its address |
 | `yc` `s` | Copy the commands of a code block, send them to a terminal |
 | `Space o` | The library: your books and free books |
 | `Space u C` `Space C` `Space S` | Colors, a color scheme, a style preset |

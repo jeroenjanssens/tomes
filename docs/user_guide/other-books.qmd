@@ -90,7 +90,7 @@ Under **Discover**:
 - **Ebook catalogs**: search results from Project Gutenberg and Standard Ebooks.
 - **API docs**: all of DevDocs (see [API docs](#api-docs)).
 
-`j` and `k` move, `Enter` opens a book, and `x` opens it in the browser.
+`j` and `k` move, `Enter` opens a book, and `g x` opens it in the browser.
 
 Before each item, a mark says whether you can read it offline: `●` yes
 (the book is local, or fully downloaded), `◐` partly (some pages are in
