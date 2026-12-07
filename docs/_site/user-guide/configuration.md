@@ -48,8 +48,8 @@ guides = "rounded"   # or "square", "none"
 sticky = true
 
 [keys]
-next-chapter = ["ctrl-n", "g t"]
-prev-chapter = ["ctrl-b", "g T"]
+next-chapter = ["ctrl-n", "] C"]
+prev-chapter = ["ctrl-b", "[ C"]
 ```
 
 ## Keys
@@ -58,13 +58,13 @@ prev-chapter = ["ctrl-b", "g T"]
 
 ``` toml
 [keys]
-next-chapter = ["ctrl-n", "g t", ">"]
+next-chapter = ["ctrl-n", "] C", ">"]
 refresh = "g R"
-toggle-outline-wrap = "<leader> w"
+toggle-outline-wrap = "<leader> u w"
 half-down = []                       # d and Ctrl-d do nothing
 ```
 
-A key is a character (`j`, `G`, `?`) or a name (`enter`, `tab`, `space`, `up`, `pagedown`, `f1`), with `ctrl-` or `alt-` in front; a sequence has spaces between its keys (`"g g"`, `"z a"`). `<leader>` is `Space` (or `,` with the `less` preset). A key you give an action does nothing else anymore.
+A key is a character (`j`, `G`, `?`) or a name (`enter`, `tab`, `space`, `up`, `pagedown`, `f1`), with `ctrl-` or `alt-` in front; a sequence has spaces between its keys (`"g g"`, `"z a"`). `<leader>` is `Space` by default (`,` with the `less` preset, or set it in `[keys]` with `leader = ","` or any other single key token). A key you give an action does nothing else anymore.
 
 `tomes keys` lists every action with its keys, as they are after your `[keys]`. `tomes config --check` also says when a key of yours keeps others from working (`g` alone would make `gg` impossible), and when an action lost all its keys to other actions.
 
@@ -97,7 +97,7 @@ search_scope = "last"
 
 ## The command palette
 
-`Ctrl-p` searches the book; type `>` first and it lists every command instead (`Space p` opens it like that). Each one shows its name, its keys, and, for a setting, whether it's on. Type a few words to narrow it down (`>outline`, `>dark`, `>man`), and `Enter` runs the one you picked. The commands you used last come first. A command that needs something more (`:man NAME`, `:width N`) opens the command line with the start typed for you.
+`Ctrl-p` searches the book; type `>` first and it lists every command instead (or press `?`). Each one shows its name, its keys, and, for a setting, whether it's on. Type a few words to narrow it down (`>outline`, `>dark`, `>man`), and `Enter` runs the one you picked. The commands you used last come first. A command that needs something more (`:man NAME`, `:width N`) opens the command line with the start typed for you.
 
 The settings that are only in `config.toml` are in it too, with what they are now: `:set hyperlinks=off`, `:set terminal=right` (or `bottom`, `auto`), `:set clipboard=osc52`, `:set keys=less`, `:set scrolloff=4`, `:set fold=30`, `:set smooth=on`.
 

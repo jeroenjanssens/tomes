@@ -139,7 +139,7 @@ The outline shows the chapter and section hierarchy as a tree with guide lines (
 
 In the outline, `j`/`k` move up and down through visible items. `l`/`→` opens a closed group or, when it is already open, moves into its first child. `h`/`←` closes an open group or moves to its parent. `Enter` navigates to the selected item and returns focus to the text. `/` filters items as you type (Esc clears and exits); when filtering, matching items and all their ancestors are shown regardless of fold state. `zM`/`zR` close or open every group; `za` toggles the selected one. `Space` is the leader as in the text (wait, and which-key shows its keys). `Esc`, `Tab`, or `q` go back to the text. Only the branch to the current page is open by default; the choices you make stay while the book is open.
 
-Long titles are cut off with `…`; to see them in full, let them wrap (`sidebar_wrap = true`, or in `Space T`). The `✓` marks can go too (`sidebar_marks = false`).
+Long titles are cut off with `…`; to see them in full, let them wrap (`sidebar_wrap = true`, or `Space u w`). The `✓` marks can go too (`sidebar_marks = false`, or `Space u r`).
 
 Lines show how the outline's entries hang together, with rounded corners (`╰─`). For square ones (`└─`), or none at all (only the indent), set `guides` in `[outline]`:
 
@@ -257,11 +257,11 @@ tomes
 
 ## Reading time
 
-The status line says how long the rest of the chapter takes to read, and the rest of the book (`8 min · 3.4 h left`), at 230 words a minute, from where you are. `Space T` (or `reading_time = false`) turns it off.
+The status line says how long the rest of the chapter takes to read, and the rest of the book (`8 min · 3.4 h left`), at 230 words a minute, from where you are. `Space u u` → "toggle reading time", or `reading_time = false`, turns it off.
 
-## Settings to switch
+## Toggles
 
-`Space T` lists the settings you can switch on and off while you read: images, the mouse, the outline, wrapping long titles in it, its `✓` marks, the reading time, code blocks with a border, smooth scrolling, and light or dark. `Enter` switches the one you're on, and the list stays open, so you can switch several; `Esc` closes it. tomes remembers what you chose.
+`Space u` is the toggles group: `m` mouse, `i` images, `k` code-block style, `C` colors (book or terminal), `l` light/dark, `w` wrap long titles in the outline, `r` reading marks, `c` cursor look, `o` outline kinds, `f` focus, `O` book-kind outline. `Space u u` lists them all and lets you switch several at once: `Enter` switches the one you're on, and the list stays open; `Esc` closes it. tomes remembers what you chose.
 
 tomes
 
@@ -414,7 +414,7 @@ The colors are the style elements `highlight` and `highlight.note` (see [Styling
 
 ## The mouse
 
-Everything works with the keyboard, but the mouse works too: scroll with the wheel, click links, sections in the outline, headings (to fold), figures, and the `⧉ copy` and `▶ send` buttons. Drag to select lines and copy them. The text and the outline have scrollbars (a `█` thumb on a `│` track): drag them, or click the text's to jump. A click one column to the left of the text's scrollbar counts too. Drag the outline's edge to make it wider or narrower; on the scrollbar thumb, hold Shift to drag and resize rather than scroll. (Some terminals intercept Shift-drag for text selection; in those, the outline won't see it.) `Space m` turns the mouse off, so your terminal selects text as usual (with the mouse on, hold Shift).
+Everything works with the keyboard, but the mouse works too: scroll with the wheel, click links, sections in the outline, headings (to fold), figures, and the `⧉ copy` and `▶ send` buttons. Drag to select lines and copy them. The text and the outline have scrollbars (a `█` thumb on a `│` track): drag them, or click the text's to jump. A click one column to the left of the text's scrollbar counts too. Drag the outline's edge to make it wider or narrower; on the scrollbar thumb, hold Shift to drag and resize rather than scroll. (Some terminals intercept Shift-drag for text selection; in those, the outline won't see it.) `Space u m` turns the mouse off, so your terminal selects text as usual (with the mouse on, hold Shift).
 
 ## Right-to-left books
 

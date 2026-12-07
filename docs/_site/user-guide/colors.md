@@ -4,7 +4,7 @@ tomes reads the HTML that Quarto made, so code keeps its syntax colors, and the 
 
 ## Your terminal's colors or the book's
 
-By default, tomes uses your terminal's own palette and background: the book looks like everything else in your terminal. `Space c` switches to the book's palette (when it has one, like books made with quarto-term), then to a color scheme, and back. The book's palette and a scheme also paint the background. `Space l` switches between light and dark:
+By default, tomes uses your terminal's own palette and background: the book looks like everything else in your terminal. `Space u C` switches to the book's palette (when it has one, like books made with quarto-term), then to a color scheme, and back. The book's palette and a scheme also paint the background. `Space u l` switches between light and dark:
 
 tomes
 
@@ -127,7 +127,7 @@ tomes comes with the 29 color schemes of quarto-term (`Space C` picks one, shown
 
 ## Code blocks
 
-Code blocks have a background. `Space k` adds a rounded border around them, just outside the text, so 80 columns of code still fit:
+Code blocks have a background. `Space u k` adds a rounded border around them, just outside the text, so 80 columns of code still fit:
 
 tomes
 

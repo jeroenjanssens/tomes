@@ -186,7 +186,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item">
     <a class="nav-link" href="https://github.com/jeroenjanssens/tomes"> 
-<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/jeroenjanssens/tomes" data-issues-url="https://github.com/jeroenjanssens/tomes/issues" data-requests-url="https://github.com/jeroenjanssens/tomes/pulls" data-releases-url="https://github.com/jeroenjanssens/tomes/releases" data-fork-url="https://github.com/jeroenjanssens/tomes/fork" data-public-api="https://api.github.com/repos/jeroenjanssens/tomes" data-stars="4" data-forks="0"></span></span></a>
+<span class="menu-text"><span id="repository-widget" data-provider="github" data-label="GitHub" data-url="https://github.com/jeroenjanssens/tomes" data-issues-url="https://github.com/jeroenjanssens/tomes/issues" data-requests-url="https://github.com/jeroenjanssens/tomes/pulls" data-releases-url="https://github.com/jeroenjanssens/tomes/releases" data-fork-url="https://github.com/jeroenjanssens/tomes/fork" data-public-api="https://api.github.com/repos/jeroenjanssens/tomes" data-stars="5" data-forks="0"></span></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -376,7 +376,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></li>
   <li><a href="#reading-aloud" id="toc-reading-aloud" class="nav-link" data-scroll-target="#reading-aloud">Reading aloud</a></li>
   <li><a href="#reading-time" id="toc-reading-time" class="nav-link" data-scroll-target="#reading-time">Reading time</a></li>
-  <li><a href="#settings-to-switch" id="toc-settings-to-switch" class="nav-link" data-scroll-target="#settings-to-switch">Settings to switch</a></li>
+  <li><a href="#toggles" id="toc-toggles" class="nav-link" data-scroll-target="#toggles">Toggles</a></li>
   <li><a href="#folding" id="toc-folding" class="nav-link" data-scroll-target="#folding">Folding</a></li>
   <li><a href="#going-back" id="toc-going-back" class="nav-link" data-scroll-target="#going-back">Going back</a></li>
   <li><a href="#highlights-and-notes" id="toc-highlights-and-notes" class="nav-link" data-scroll-target="#highlights-and-notes">Highlights and notes</a></li>
@@ -607,7 +607,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The outline shows the chapter and section hierarchy as a tree with guide lines (<code>├─</code>, <code>└─</code>, <code>│</code>). The chapter you’re reading is highlighted; the one you’re in is marked with <code>▸</code>. Chapters you’ve read get a <code>✓</code>. Parts and chapters with sub-chapters show <code>▸</code> (closed) or <code>▾</code> (open); a closed group also shows how many items are inside it.</p>
 <p><code>Space e</code> shows or hides the outline. <code>Space E</code> moves into it (or back to the text), as does <code>Ctrl-w h</code>. A click on an item goes there, as Enter does; a click on its <code>▸</code> or <code>▾</code> opens or closes it.</p>
 <p>In the outline, <code>j</code>/<code>k</code> move up and down through visible items. <code>l</code>/<code>→</code> opens a closed group or, when it is already open, moves into its first child. <code>h</code>/<code>←</code> closes an open group or moves to its parent. <code>Enter</code> navigates to the selected item and returns focus to the text. <code>/</code> filters items as you type (Esc clears and exits); when filtering, matching items and all their ancestors are shown regardless of fold state. <code>zM</code>/<code>zR</code> close or open every group; <code>za</code> toggles the selected one. <code>Space</code> is the leader as in the text (wait, and which-key shows its keys). <code>Esc</code>, <code>Tab</code>, or <code>q</code> go back to the text. Only the branch to the current page is open by default; the choices you make stay while the book is open.</p>
-<p>Long titles are cut off with <code>…</code>; to see them in full, let them wrap (<code>sidebar_wrap = true</code>, or in <code>Space T</code>). The <code>✓</code> marks can go too (<code>sidebar_marks = false</code>).</p>
+<p>Long titles are cut off with <code>…</code>; to see them in full, let them wrap (<code>sidebar_wrap = true</code>, or <code>Space u w</code>). The <code>✓</code> marks can go too (<code>sidebar_marks = false</code>, or <code>Space u r</code>).</p>
 <p>Lines show how the outline’s entries hang together, with rounded corners (<code>╰─</code>). For square ones (<code>└─</code>), or none at all (only the indent), set <code>guides</code> in <code>[outline]</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[outline]</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">guides</span> <span class="op">=</span> <span class="st">"square"</span>   <span class="co"># "rounded" (the default), "square", or "none"</span></span></code></pre></div>
@@ -740,11 +740,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="reading-time" class="level1">
 <h1>Reading time</h1>
-<p>The status line says how long the rest of the chapter takes to read, and the rest of the book (<code>8 min · 3.4 h left</code>), at 230 words a minute, from where you are. <code>Space T</code> (or <code>reading_time = false</code>) turns it off.</p>
+<p>The status line says how long the rest of the chapter takes to read, and the rest of the book (<code>8 min · 3.4 h left</code>), at 230 words a minute, from where you are. <code>Space u u</code> → “toggle reading time”, or <code>reading_time = false</code>, turns it off.</p>
 </section>
-<section id="settings-to-switch" class="level1">
-<h1>Settings to switch</h1>
-<p><code>Space T</code> lists the settings you can switch on and off while you read: images, the mouse, the outline, wrapping long titles in it, its <code>✓</code> marks, the reading time, code blocks with a border, smooth scrolling, and light or dark. <code>Enter</code> switches the one you’re on, and the list stays open, so you can switch several; <code>Esc</code> closes it. tomes remembers what you chose.</p>
+<section id="toggles" class="level1">
+<h1>Toggles</h1>
+<p><code>Space u</code> is the toggles group: <code>m</code> mouse, <code>i</code> images, <code>k</code> code-block style, <code>C</code> colors (book or terminal), <code>l</code> light/dark, <code>w</code> wrap long titles in the outline, <code>r</code> reading marks, <code>c</code> cursor look, <code>o</code> outline kinds, <code>f</code> focus, <code>O</code> book-kind outline. <code>Space u u</code> lists them all and lets you switch several at once: <code>Enter</code> switches the one you’re on, and the list stays open; <code>Esc</code> closes it. tomes remembers what you chose.</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes https://r4ds.hadley.nz/ -c 'Data transformation'</code></pre>
@@ -879,7 +879,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="the-mouse" class="level1">
 <h1>The mouse</h1>
-<p>Everything works with the keyboard, but the mouse works too: scroll with the wheel, click links, sections in the outline, headings (to fold), figures, and the <code>⧉ copy</code> and <code>▶ send</code> buttons. Drag to select lines and copy them. The text and the outline have scrollbars (a <code>█</code> thumb on a <code>│</code> track): drag them, or click the text’s to jump. A click one column to the left of the text’s scrollbar counts too. Drag the outline’s edge to make it wider or narrower; on the scrollbar thumb, hold Shift to drag and resize rather than scroll. (Some terminals intercept Shift-drag for text selection; in those, the outline won’t see it.) <code>Space m</code> turns the mouse off, so your terminal selects text as usual (with the mouse on, hold Shift).</p>
+<p>Everything works with the keyboard, but the mouse works too: scroll with the wheel, click links, sections in the outline, headings (to fold), figures, and the <code>⧉ copy</code> and <code>▶ send</code> buttons. Drag to select lines and copy them. The text and the outline have scrollbars (a <code>█</code> thumb on a <code>│</code> track): drag them, or click the text’s to jump. A click one column to the left of the text’s scrollbar counts too. Drag the outline’s edge to make it wider or narrower; on the scrollbar thumb, hold Shift to drag and resize rather than scroll. (Some terminals intercept Shift-drag for text selection; in those, the outline won’t see it.) <code>Space u m</code> turns the mouse off, so your terminal selects text as usual (with the mouse on, hold Shift).</p>
 </section>
 <section id="right-to-left-books" class="level1">
 <h1>Right-to-left books</h1>

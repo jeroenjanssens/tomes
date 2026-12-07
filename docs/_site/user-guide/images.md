@@ -11,7 +11,7 @@ tomes shows images with the best protocol your terminal has:
 
 tomes asks the terminal which one it supports when it starts. `:images` shows what it found, and `--images kitty` (or `iterm2`, `sixel`, `halfblocks`, `none`) chooses one yourself.
 
-`Enter` on a figure shows it full screen; there, `o` opens it in your image viewer. `Space i` turns images off and on.
+`Enter` on a figure shows it full screen; there, `o` opens it in your image viewer. `Space u i` turns images off and on.
 
 ## Math
 

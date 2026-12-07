@@ -152,11 +152,11 @@ tomes
 
 | Key | What |
 |----|----|
-| `Space c` | Colors: your terminal's, the book's (if it has its own), or a scheme |
-| `Space l` | Light or dark |
+| `Space u C` | Colors: your terminal's, the book's (if it has its own), or a scheme |
+| `Space u l` | Light or dark |
 | `Space C` | Pick a color scheme; each one shows on the page as you move |
 | `Space S` | Pick a style preset, also shown on the page as you move |
-| `Space k` | Code blocks with a border, or only a background |
+| `Space u k` | Code blocks with a border, or only a background |
 
 | Command | What |
 |----|----|
@@ -178,7 +178,7 @@ On the command line, `--scheme NAME` and `--style NAME` work for every command, 
 
 ## Color schemes
 
-A scheme has 16 colors (8 normal ones and 8 bright ones), a text color, and a background. Whether it's dark or light comes from its background, and `Space l` switches between your `dark_scheme` (default: `github-dark`) and your `light_scheme` (default: `github-light`). The schemes are the ones of [quarto-term](https://quarto-term.jeroenjanssens.com), so a book made with quarto-term looks the same as on its website in that scheme, terminal output included. `tomes schemes` lists them, each in its own colors.
+A scheme has 16 colors (8 normal ones and 8 bright ones), a text color, and a background. Whether it's dark or light comes from its background, and `Space u l` switches between your `dark_scheme` (default: `github-dark`) and your `light_scheme` (default: `github-light`). The schemes are the ones of [quarto-term](https://quarto-term.jeroenjanssens.com), so a book made with quarto-term looks the same as on its website in that scheme, terminal output included. `tomes schemes` lists them, each in its own colors.
 
 ### Dark schemes (22)
 

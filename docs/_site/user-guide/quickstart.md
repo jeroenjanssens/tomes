@@ -129,15 +129,16 @@ The essential keys:
 | `>` `<` | Next and previous chapter (or entry of the outline) |
 | `Space e` | Show or hide the outline |
 | `/` `Ctrl-p` `Space /` | Search the page, the whole book, all your books |
-| `Ctrl-p` then `>`, or `Space p` | Every command, by name |
-| `Enter` `f` `Ctrl-o` | Follow a link, show labels for links, go back |
+| `Ctrl-p` then `>`, or `?` | Every command, by name |
+| `Enter` `f` `Ctrl-o` | Follow a link, label the links to follow one, go back |
+| `F` `y f` | Label the links to open one in the browser, to copy its address |
 | `yc` `s` | Copy the commands of a code block, send them to a terminal |
 | `Space o` | The library: your books and free books |
-| `Space c` `Space C` `Space S` | Colors, a color scheme, a style preset |
+| `Space u C` `Space C` `Space S` | Colors, a color scheme, a style preset |
 | `gm` `Space M` | The man page of a command on the line, every man page |
 | `ge` | The tldr page of a command on the line: its common uses |
 | `gK` | Look up a word on the line in the API docs |
 | `gf` `gr` | A feed item's full article; fetch the feed again |
 | `v` then `h` or `n` `Space h` | Highlight lines or add a note, list them |
-| `Space T` | Settings to switch on and off |
+| `Space u` | Toggles: mouse, images, colors, light/dark, and more |
 | `?` `F1` `q` | Every command, all keys, quit |

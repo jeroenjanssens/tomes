@@ -14,11 +14,11 @@ Math is drawn as an image only where real images can be shown (Kitty, iTerm2, Si
 
 ## Colors look wrong
 
-Your terminal's palette may be hard to read with some books: `Space c` switches to the book's colors, and `Space l` between light and dark. In a terminal without 24-bit color, tomes uses the nearest of 256 colors; set `COLORTERM=truecolor` if your terminal does have them.
+Your terminal's palette may be hard to read with some books: `Space u C` switches to the book's colors, and `Space u l` between light and dark. In a terminal without 24-bit color, tomes uses the nearest of 256 colors; set `COLORTERM=truecolor` if your terminal does have them.
 
 ## I can't select text
 
-tomes uses the mouse, so your terminal doesn't select text. Hold Shift (Option in iTerm2) while you drag, or press `Space m` to turn the mouse off. Or use `V` in tomes to select lines.
+tomes uses the mouse, so your terminal doesn't select text. Hold Shift (Option in iTerm2) while you drag, or press `Space u m` to turn the mouse off. Or use `V` in tomes to select lines.
 
 ## Copying does nothing
 

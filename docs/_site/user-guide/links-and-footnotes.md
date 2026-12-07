@@ -6,7 +6,8 @@ Links are underlined. Cross-references to chapters, sections, figures, and table
 |----|----|
 | `Enter` | Follow the link on the cursor line (labels when there are several) |
 | `f` | Labels for every link on the screen: type one to follow it |
-| `F` | The same, to copy the link's address |
+| `F` | The same, to open the link in your browser |
+| `y f` | The same, to copy the link's address |
 | `Tab` `Shift-Tab` | Select the next, previous link (`Enter` follows it) |
 | `K` | Show the footnote or cross-reference in a popup |
 | `Ctrl-o` | Back to where you were |

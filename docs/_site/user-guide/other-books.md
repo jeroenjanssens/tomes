@@ -33,7 +33,7 @@ Under **Discover**:
 - **Ebook catalogs**: search results from Project Gutenberg and Standard Ebooks.
 - **API docs**: all of DevDocs (see [API docs](#api-docs)).
 
-`j` and `k` move, `Enter` opens a book, and `x` opens it in the browser.
+`j` and `k` move, `Enter` opens a book, and `g x` opens it in the browser.
 
 Before each item, a mark says whether you can read it offline: `●` yes (the book is local, or fully downloaded), `◐` partly (some pages are in the cache, or the download is incomplete), `○` no. `o` shows only what you can read offline (● only); `s` sorts by when you last read it, by title, or by how far you are. `/` filters by title, author, publisher, and topic as you type; `t` picks a topic, `F` a format, and `L` a language; `Esc` clears the filters. Type a URL or a path after `/` and press `Enter` to open any other book. `d` removes a book from your books (where you were in it). `O` on a web book downloads it for offline use; while it downloads, the row shows the progress ("12/29"). `D` on a fully downloaded book removes the download (it asks first with the size); the book stays in your list.
 

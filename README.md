@@ -95,7 +95,7 @@ and `tomes review` brings a few back to read again.
 ## Make it yours
 
 The keys are Vim’s; `?` lists every command and key, and any key can be
-changed. The mouse works too (`Space m` turns it off). Change what any
+changed. The mouse works too (`Space u m` turns it off). Change what any
 element looks like, or start from a preset (`Space S`). Choose how the
 cursor looks: a line, the paragraph, the sentence, a mark in the margin,
 or none.
