@@ -656,6 +656,7 @@ impl App {
             Action::Find => self.open_find(),
             Action::Chapters => self.open_chapters(),
             Action::LinkHints => self.start_hints(HintPurpose::OpenLink),
+            Action::OpenBrowserHints => self.start_hints(HintPurpose::OpenInBrowser),
             Action::CopyUrlHints => self.start_hints(HintPurpose::CopyUrl),
             Action::CopyHints => self.start_hints(HintPurpose::Copy),
             Action::YankCommands => self.yank_cursor('c'),
@@ -874,6 +875,21 @@ impl App {
             Action::GotoTab3 => self.goto_tab(2),
             Action::GotoTab4 => self.goto_tab(3),
             Action::GotoTab5 => self.goto_tab(4),
+            Action::NextTab => {
+                if let Some(c) = count {
+                    // `Ng t` → go to tab N (1-based, like Vim's Ngt)
+                    self.goto_tab((c.saturating_sub(1)).min(4));
+                } else {
+                    let cur = crate::app::tabs::active_tab(self);
+                    self.goto_tab((cur + 1) % 5);
+                }
+            }
+            Action::PrevTab => {
+                let steps = count.unwrap_or(1);
+                let cur = crate::app::tabs::active_tab(self);
+                self.goto_tab((cur + 5 - (steps % 5)) % 5);
+            }
+            Action::Download => self.start_download(),
         }
     }
 

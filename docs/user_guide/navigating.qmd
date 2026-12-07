@@ -155,8 +155,8 @@ the leader as in the text (wait, and which-key shows its keys). `Esc`,
 open by default; the choices you make stay while the book is open.
 
 Long titles are cut off with `…`; to see them in full, let them wrap
-(`sidebar_wrap = true`, or in `Space T`). The `✓` marks can go too
-(`sidebar_marks = false`).
+(`sidebar_wrap = true`, or `Space u w`). The `✓` marks can go too
+(`sidebar_marks = false`, or `Space u r`).
 
 Lines show how the outline's entries hang together, with rounded corners
 (`╰─`). For square ones (`└─`), or none at all (only the indent), set
@@ -241,15 +241,16 @@ Linux. `Space a` again stops it.
 
 The status line says how long the rest of the chapter takes to read, and
 the rest of the book (`8 min · 3.4 h left`), at 230 words a minute, from
-where you are. `Space T` (or `reading_time = false`) turns it off.
+where you are. `Space u u` → "toggle reading time", or `reading_time = false`,
+turns it off.
 
-## Settings to switch
+## Toggles
 
-`Space T` lists the settings you can switch on and off while you read:
-images, the mouse, the outline, wrapping long titles in it, its `✓` marks,
-the reading time, code blocks with a border, smooth scrolling, and light or
-dark. `Enter` switches the one
-you're on, and the list stays open, so you can switch several; `Esc`
+`Space u` is the toggles group: `m` mouse, `i` images, `k` code-block style,
+`C` colors (book or terminal), `l` light/dark, `w` wrap long titles in the
+outline, `r` reading marks, `c` cursor look, `o` outline kinds, `f` focus,
+`O` book-kind outline. `Space u u` lists them all and lets you switch several
+at once: `Enter` switches the one you're on, and the list stays open; `Esc`
 closes it. tomes remembers what you chose.
 
 ```{term}
@@ -344,7 +345,7 @@ text's scrollbar counts too. Drag the outline's edge to make it wider or
 narrower; on the scrollbar thumb, hold Shift to drag and resize rather than
 scroll. (Some terminals intercept Shift-drag for text selection; in those,
 the outline won't see it.)
-`Space m` turns the mouse off, so your terminal selects text as usual (with
+`Space u m` turns the mouse off, so your terminal selects text as usual (with
 the mouse on, hold Shift).
 
 ## Right-to-left books

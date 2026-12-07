@@ -114,9 +114,9 @@ brings a few back to read again.
 ## Make it yours
 
 The keys are Vim's; `?` lists every command and key, and any key can be
-changed. The mouse works too (`Space m` turns it off). Change what any element
-looks like, or start from a preset (`Space S`). Choose how the cursor looks:
-a line, the paragraph, the sentence, a mark in the margin, or none.
+changed. The mouse works too (`Space u m` turns it off). Change what any
+element looks like, or start from a preset (`Space S`). Choose how the cursor
+looks: a line, the paragraph, the sentence, a mark in the margin, or none.
 
 `tomes config --init` writes an example to `~/.config/tomes/config.toml`, and
 `tomes config --check` checks it. See

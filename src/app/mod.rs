@@ -167,9 +167,13 @@ pub struct Picker {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HintPurpose {
     OpenLink,
+    /// Open the link in the system browser (`F`)
+    OpenInBrowser,
     CopyUrl,
     Copy,
-    Send { run: bool },
+    Send {
+        run: bool,
+    },
 }
 
 #[derive(Clone, Debug)]

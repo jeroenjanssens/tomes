@@ -1245,10 +1245,21 @@ impl Library {
             return Outcome::Stay;
         }
         let g = std::mem::take(&mut self.pending_g);
-        // g 1..5: go to a tab
+        // g 1..5: go to a tab; g x: open in browser; g h: hide/show read items
         if g {
             if let KeyCode::Char(c @ '1'..='5') = k.code {
                 return Outcome::GotoTab((c as usize) - ('1' as usize));
+            }
+            if let KeyCode::Char('x') = k.code {
+                if let Some(it) = self.selected_item() {
+                    if it.entry.url.starts_with("http") {
+                        return Outcome::Browser(it.entry.url.clone());
+                    }
+                }
+                return Outcome::Stay;
+            }
+            if let KeyCode::Char('h') = k.code {
+                return Outcome::ToggleHideRead;
             }
         }
         // `Space o` is how the page was opened: pressed again, it does nothing
@@ -1289,15 +1300,6 @@ impl Library {
                         }
                     }
                     LibraryFocus::List => return self.open_selected(),
-                }
-            }
-            // `x` opens the item in the browser (`g x` in the reader); `O`
-            // is for downloading
-            KeyCode::Char('x') if self.focus == LibraryFocus::List => {
-                if let Some(it) = self.selected_item() {
-                    if it.entry.url.starts_with("http") {
-                        return Outcome::Browser(it.entry.url.clone());
-                    }
                 }
             }
             // `O` starts (or reports on) a download for the selected web item
@@ -1449,7 +1451,6 @@ impl Library {
             }
             KeyCode::Char('a') if g => return Outcome::MarkAllFeedsRead,
             KeyCode::Char('R') if g => return Outcome::RefreshFeeds,
-            KeyCode::Char('H') if self.section == ModelSection::YourFeeds => return Outcome::ToggleHideRead,
             KeyCode::Char('d') if self.section == ModelSection::YourFeeds => {
                 if let Some(it) = self.selected_item() {
                     if it.entry.mine {

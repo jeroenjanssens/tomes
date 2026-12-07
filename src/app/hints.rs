@@ -6,7 +6,7 @@ impl App {
     pub(crate) fn start_hints(&mut self, purpose: HintPurpose) {
         let mut labels = Vec::new();
         match purpose {
-            HintPurpose::OpenLink | HintPurpose::CopyUrl => {
+            HintPurpose::OpenLink | HintPurpose::OpenInBrowser | HintPurpose::CopyUrl => {
                 let mut seen = HashSet::new();
                 let links: Vec<ScreenLink> = self.screen_links.clone();
                 let names = hint_labels(links.len());
@@ -42,7 +42,7 @@ impl App {
         }
         if labels.is_empty() {
             self.toast(match purpose {
-                HintPurpose::OpenLink | HintPurpose::CopyUrl => "No links on screen",
+                HintPurpose::OpenLink | HintPurpose::OpenInBrowser | HintPurpose::CopyUrl => "No links on screen",
                 _ => "No code blocks on screen",
             });
             return;
@@ -60,6 +60,16 @@ impl App {
             (HintPurpose::OpenLink, HintPayload::Link(l)) => {
                 let link = self.page.links[l].clone();
                 self.follow(&link);
+            }
+            (HintPurpose::OpenInBrowser, HintPayload::Link(l)) => {
+                let link = self.page.links[l].clone();
+                let url = match &link.target {
+                    Target::External(u) => u.clone(),
+                    Target::Internal { .. } | Target::File(_) | Target::Footnote(_) => {
+                        self.book.source.web_url(&link.href).unwrap_or(link.href.clone())
+                    }
+                };
+                self.open_in_browser(&url);
             }
             (HintPurpose::CopyUrl, HintPayload::Link(l)) => {
                 let link = self.page.links[l].clone();

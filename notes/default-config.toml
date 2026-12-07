@@ -66,7 +66,8 @@ sticky = true                 # while you scroll, the sections you're in stay at
 # Show kind icons (▣ ▦ ❮ ⓘ ∑ ✎) before block entries.
 icons = true
 
-[keys]                        # actions and their keys, e.g. next-chapter = ["ctrl-n", "g t"]
+[keys]                        # actions and their keys, e.g. next-chapter = ["ctrl-n", "] C"]
+# leader = "space"            # the leader key (default: space; use "," for less-like bindings)
 
 # ════════════════════════════════════════════════════════════════════════
 # Style: what each element looks like. Colors are palette colors

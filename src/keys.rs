@@ -150,6 +150,10 @@ actions! {
     GotoTab3 => "goto-tab-3", "Go to the Reading tab";
     GotoTab4 => "goto-tab-4", "Go to the Explore tab";
     GotoTab5 => "goto-tab-5", "Go to the Help tab";
+    NextTab => "next-tab", "Next tab (wrapping); with a count: go to that tab";
+    PrevTab => "prev-tab", "Previous tab (wrapping); with a count: go that many tabs back";
+    OpenBrowserHints => "open-browser-hints", "Open a link in the browser (with labels)";
+    Download => "download", "Download the book for offline reading";
 }
 
 pub fn key_token(k: &KeyEvent) -> String {
@@ -294,6 +298,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
             &[
                 Action::Open,
                 Action::LinkHints,
+                Action::OpenBrowserHints,
                 Action::CopyUrlHints,
                 Action::NextLink,
                 Action::PrevLink,
@@ -370,6 +375,9 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::GotoTab3,
                 Action::GotoTab4,
                 Action::GotoTab5,
+                Action::NextTab,
+                Action::PrevTab,
+                Action::Download,
             ],
         ),
     ]
@@ -413,14 +421,21 @@ const VIM: &[(&str, Action)] = &[
     ("[ c", Action::PrevBlock),
     ("] f", Action::NextFigure),
     ("[ f", Action::PrevFigure),
-    ("g t", Action::NextChapter),
-    ("g T", Action::PrevChapter),
+    // next/prev chapter: > / <  and  ] C / [ C
     (">", Action::NextChapter),
     ("<", Action::PrevChapter),
+    ("] C", Action::NextChapter),
+    ("[ C", Action::PrevChapter),
+    // g t / g T: next/prev tab (wrapping; count → that tab)
+    ("g t", Action::NextTab),
+    ("g T", Action::PrevTab),
+    // sideways scroll: zh/zl, arrow keys, and h/l in the text
     ("z h", Action::ScrollLeft),
     ("z l", Action::ScrollRight),
     ("left", Action::ScrollLeft),
     ("right", Action::ScrollRight),
+    ("h", Action::ScrollLeft),
+    ("l", Action::ScrollRight),
     ("/", Action::Search),
     ("n", Action::SearchNext),
     ("N", Action::SearchPrev),
@@ -428,13 +443,14 @@ const VIM: &[(&str, Action)] = &[
     ("ctrl-p", Action::Find),
     ("<leader> <leader>", Action::Chapters),
     ("<leader> o", Action::OpenBook),
+    // f: follow link, F: open in browser, y f: copy URL
     ("f", Action::LinkHints),
-    ("F", Action::CopyUrlHints),
+    ("F", Action::OpenBrowserHints),
+    ("y f", Action::CopyUrlHints),
     ("Y", Action::CopyHints),
     ("y c", Action::YankCommands),
     ("y o", Action::YankOutput),
     ("y b", Action::YankBlock),
-    ("y t", Action::YankBlock),
     ("y y", Action::YankLine),
     ("y p", Action::YankPara),
     ("y s", Action::YankSentence),
@@ -456,7 +472,8 @@ const VIM: &[(&str, Action)] = &[
     ("ctrl-o", Action::Back),
     ("backspace", Action::Back),
     ("alt-left", Action::Back),
-    ("shift-backspace", Action::Forward),
+    // ctrl-i: Forward (safe when DISAMBIGUATE_ESCAPE_CODES is active;
+    // on terminals without keyboard-enhancement it arrives as Tab = NextLink)
     ("ctrl-i", Action::Forward),
     ("alt-right", Action::Forward),
     ("g backspace", Action::History),
@@ -482,8 +499,7 @@ const VIM: &[(&str, Action)] = &[
     ("ctrl-w ctrl-w", Action::FocusTerminal),
     ("ctrl-w down", Action::FocusTerminal),
     ("ctrl-w right", Action::FocusTerminal),
-    ("<leader> c", Action::ToggleColors),
-    ("<leader> l", Action::ToggleDark),
+    // color / scheme / style pickers stay at Space C and Space S
     ("<leader> C", Action::PickScheme),
     ("<leader> S", Action::PickStyle),
     ("<leader> /", Action::FindAll),
@@ -501,9 +517,6 @@ const VIM: &[(&str, Action)] = &[
     ("g h", Action::HideReadItems),
     ("g s", Action::StarItem),
     ("<leader> M", Action::ManPages),
-    ("<leader> m", Action::ToggleMouse),
-    ("<leader> i", Action::ToggleImages),
-    ("<leader> k", Action::ToggleCodeStyle),
     ("<leader> s", Action::ChooseTarget),
     ("g x", Action::OpenWeb),
     ("g w", Action::OpenWelcome),
@@ -518,18 +531,26 @@ const VIM: &[(&str, Action)] = &[
     ("alt-4", Action::GotoTab4),
     ("alt-5", Action::GotoTab5),
     ("<leader> +", Action::WiderText),
-    ("<leader> =", Action::WiderText),
     ("<leader> -", Action::NarrowerText),
     ("<leader> 0", Action::ResetWidth),
-    ("<leader> T", Action::Toggles),
+    // Space u = toggles (LazyVim "UI" group)
+    ("<leader> u m", Action::ToggleMouse),
+    ("<leader> u i", Action::ToggleImages),
+    ("<leader> u k", Action::ToggleCodeStyle),
+    ("<leader> u C", Action::ToggleColors),
+    ("<leader> u l", Action::ToggleDark),
+    ("<leader> u w", Action::ToggleOutlineWrap),
+    ("<leader> u r", Action::ToggleOutlineMarks),
     ("<leader> u c", Action::CycleCursor),
     ("<leader> u o", Action::OutlineKinds),
+    ("<leader> u O", Action::BookKindOutline),
     ("<leader> u f", Action::CycleFocus),
+    ("<leader> u u", Action::Toggles),
     ("<leader> z", Action::ToggleZen),
-    ("<leader> u b", Action::BookKindOutline),
     ("<leader> h", Action::Highlights),
-    ("<leader> p", Action::Commands),
     ("<leader> a", Action::ReadAloud),
+    // O: download the current book for offline reading
+    ("O", Action::Download),
 ];
 
 const LESS: &[(&str, Action)] = &[
@@ -549,15 +570,45 @@ pub enum Lookup {
     None,
 }
 
+/// Extract the leader from `[keys]`, falling back to the preset default.
+/// The leader must be a single key token (no spaces). Returns the leader
+/// string and an optional warning if the value is invalid.
+fn resolve_leader(preset: &str, extra: &HashMap<String, KeyValue>) -> (String, Option<String>) {
+    let default = if preset == "less" { "," } else { "space" };
+    match extra.get("leader") {
+        None => (default.to_string(), None),
+        Some(KeyValue::One(s)) => {
+            let s = s.trim().to_string();
+            if s.is_empty() || s.contains(' ') {
+                (
+                    default.to_string(),
+                    Some(format!(
+                        "[keys] leader = {s:?}: not a valid key token (must be a single key, e.g. \"space\", \",\", \"\\\\\"); using the default {default:?}"
+                    )),
+                )
+            } else {
+                (s, None)
+            }
+        }
+        Some(KeyValue::Many(_)) => (
+            default.to_string(),
+            Some(format!(
+                "[keys] leader must be a single key token (e.g. \"space\" or \",\"); using the default {default:?}"
+            )),
+        ),
+    }
+}
+
 impl Keymap {
     /// The preset's keys, with `[keys]` from the configuration: `action =
     /// keys` replaces that action's keys (`[]`: none); the older `"key" =
-    /// "action"` adds one
+    /// "action"` adds one.  The special key `leader` sets the leader
+    /// (default: `"space"` for vim, `","` for less).
     pub fn new(preset: &str, extra: &HashMap<String, KeyValue>) -> (Keymap, Vec<String>) {
-        let leader = if preset == "less" { "," } else { "space" };
+        let (leader, leader_warn) = resolve_leader(preset, extra);
         let mut map = HashMap::new();
         for (k, a) in VIM {
-            map.insert(k.replace("<leader>", leader), *a);
+            map.insert(k.replace("<leader>", &leader), *a);
         }
         if preset == "less" {
             map.retain(|k, _| !k.starts_with("g ") && !k.starts_with("y "));
@@ -565,13 +616,17 @@ impl Keymap {
                 map.insert(k.to_string(), *a);
             }
         }
-        let mut errors = Vec::new();
+        let mut errors: Vec<String> = leader_warn.into_iter().collect();
         // In a fixed order: first the older form, then the actions
         let mut entries: Vec<(&String, &KeyValue)> = extra.iter().collect();
         entries.sort_by_key(|(k, _)| (Action::from_name(k).is_some(), k.to_string()));
         for (k, v) in entries {
+            // `leader` is a setting, not an action — skip it here
+            if k == "leader" {
+                continue;
+            }
             match (Action::from_name(k), v) {
-                // `next-chapter = ["ctrl-n", "g t"]`: these keys, no others
+                // `next-chapter = ["ctrl-n", "] C"]`: these keys, no others
                 (Some(a), v) => {
                     map.retain(|_, x| *x != a);
                     for key in v.keys() {
@@ -579,13 +634,13 @@ impl Keymap {
                             errors.push(format!("an empty key for {k:?}"));
                             continue;
                         }
-                        map.insert(key.trim().replace("<leader>", leader), a);
+                        map.insert(key.trim().replace("<leader>", &leader), a);
                     }
                 }
                 // `"ctrl-n" = "next-chapter"` (as 0.2.0 had it)
                 (None, KeyValue::One(a)) => match Action::from_name(a) {
                     Some(a) => {
-                        map.insert(k.replace("<leader>", leader), a);
+                        map.insert(k.replace("<leader>", &leader), a);
                     }
                     None => errors.push(format!("unknown action {a:?} for key {k:?}")),
                 },
@@ -603,14 +658,15 @@ impl Keymap {
     pub fn problems(preset: &str, extra: &HashMap<String, KeyValue>) -> Vec<String> {
         let (defaults, _) = Keymap::new(preset, &HashMap::new());
         let (km, _) = Keymap::new(preset, extra);
-        let leader = if preset == "less" { "," } else { "space" };
+        let (leader, _) = resolve_leader(preset, extra);
         let mine: Vec<String> = extra
             .iter()
+            .filter(|(k, _)| k.as_str() != "leader") // leader is a setting, not a key
             .flat_map(|(k, v)| match Action::from_name(k) {
                 Some(_) => v.keys(),
                 None => vec![k.clone()],
             })
-            .map(|k| k.trim().replace("<leader>", leader))
+            .map(|k| k.trim().replace("<leader>", &leader))
             .collect();
         let mut out = Vec::new();
         for k in &mine {
@@ -645,6 +701,9 @@ impl Keymap {
     pub fn older_form(extra: &HashMap<String, KeyValue>) -> Vec<String> {
         let mut by_action: std::collections::BTreeMap<String, Vec<String>> = Default::default();
         for (k, v) in extra {
+            if k == "leader" {
+                continue; // `leader` is a setting, not an action
+            }
             if let (None, KeyValue::One(a)) = (Action::from_name(k), v) {
                 if Action::from_name(a).is_some() {
                     by_action.entry(a.clone()).or_default().push(k.clone());
@@ -713,6 +772,10 @@ pub fn prefix_name(seq: &[String]) -> Option<&'static str> {
         "space" => Some("leader"),
         "space u" => Some("toggles"),
         "y" => Some("copy"),
+        // The leader is substituted at build-time; we match the most common
+        // defaults here (comma for the less preset).
+        "," => Some("leader"),
+        ", u" => Some("toggles"),
         _ => None,
     }
 }
@@ -753,11 +816,12 @@ impl Action {
             Action::ToggleZen => "zen mode",
             Action::CycleFocus => "cycle focus",
             Action::CopyHints => "copy (pick a block)",
-            Action::CopyUrlHints => "copy a link",
+            Action::CopyUrlHints => "copy a link's URL",
             Action::LinkHints => "open a link",
+            Action::OpenBrowserHints => "open a link in the browser",
             Action::OpenBook => "library",
             Action::OpenWelcome => "welcome page",
-            Action::Toggles => "settings",
+            Action::Toggles => "all toggles",
             Action::Percent => "go to a percentage",
             Action::Peek => "show the footnote",
             Action::Visual => "select lines",
@@ -766,6 +830,7 @@ impl Action {
             Action::PickScheme => "color scheme",
             Action::PickStyle => "style",
             Action::ToggleDark => "light or dark",
+            Action::ToggleColors => "colors: book or terminal",
             Action::ChooseTarget => "where s sends",
             Action::OpenWeb => "open on the web",
             Action::WiderText => "wider text",
@@ -778,6 +843,9 @@ impl Action {
             Action::StarItem => "star or unstar",
             Action::MarkUnread => "mark unread",
             Action::CommentRoot => "start of the thread",
+            Action::NextTab => "next tab",
+            Action::PrevTab => "previous tab",
+            Action::Download => "download for offline",
             _ => "",
         };
         if !custom.is_empty() {
@@ -952,5 +1020,174 @@ mod tests {
             grouped.iter().filter(|a| grouped.iter().filter(|b| b == a).count() > 1).map(|a| a.name()).collect();
         twice.dedup();
         assert!(twice.is_empty(), "in two groups: {twice:?}");
+    }
+
+    // ── new-bindings tests ────────────────────────────────────────────────────
+
+    #[test]
+    fn leader_setting_comma() {
+        // `leader = ","` makes `, e` toggle the outline and `space e` not
+        let extra: HashMap<String, KeyValue> =
+            [("leader".to_string(), KeyValue::One(",".into()))].into_iter().collect();
+        let (km, errs) = Keymap::new("vim", &extra);
+        assert!(errs.is_empty(), "no errors for valid leader: {errs:?}");
+        assert!(
+            matches!(km.lookup(&[",".into(), "e".into()]), Lookup::Action(Action::ToggleSidebar)),
+            ", e should toggle the outline"
+        );
+        // space e should NOT work anymore
+        assert!(
+            !matches!(km.lookup(&["space".into(), "e".into()]), Lookup::Action(_)),
+            "space e should not map to anything when leader is ,"
+        );
+    }
+
+    #[test]
+    fn leader_setting_invalid_gives_warning() {
+        // A leader with spaces is invalid; default is used
+        let extra: HashMap<String, KeyValue> =
+            [("leader".to_string(), KeyValue::One("g t".into()))].into_iter().collect();
+        let (km, errs) = Keymap::new("vim", &extra);
+        assert!(!errs.is_empty(), "should warn about invalid leader");
+        // Falls back to space
+        assert!(
+            matches!(km.lookup(&["space".into(), "e".into()]), Lookup::Action(Action::ToggleSidebar)),
+            "falls back to space leader"
+        );
+    }
+
+    #[test]
+    fn leader_setting_not_treated_as_action() {
+        // `leader` in older_form should be skipped
+        let extra: HashMap<String, KeyValue> =
+            [("leader".to_string(), KeyValue::One(",".into()))].into_iter().collect();
+        let older = Keymap::older_form(&extra);
+        assert!(older.is_empty(), "leader is not an older-form action");
+    }
+
+    #[test]
+    fn g_t_is_next_tab_not_next_chapter() {
+        let (km, _) = Keymap::new("vim", &HashMap::new());
+        assert!(
+            matches!(km.lookup(&["g".into(), "t".into()]), Lookup::Action(Action::NextTab)),
+            "g t should be NextTab"
+        );
+        assert!(
+            matches!(km.lookup(&["g".into(), "T".into()]), Lookup::Action(Action::PrevTab)),
+            "g T should be PrevTab"
+        );
+    }
+
+    #[test]
+    fn bracket_c_is_next_prev_chapter() {
+        let (km, _) = Keymap::new("vim", &HashMap::new());
+        assert!(
+            matches!(km.lookup(&["]".into(), "C".into()]), Lookup::Action(Action::NextChapter)),
+            "] C should be NextChapter"
+        );
+        assert!(
+            matches!(km.lookup(&["[".into(), "C".into()]), Lookup::Action(Action::PrevChapter)),
+            "[ C should be PrevChapter"
+        );
+        // > and < still work
+        assert!(matches!(km.lookup(&[">".into()]), Lookup::Action(Action::NextChapter)));
+        assert!(matches!(km.lookup(&["<".into()]), Lookup::Action(Action::PrevChapter)));
+    }
+
+    #[test]
+    fn f_and_yf_hints() {
+        let (km, _) = Keymap::new("vim", &HashMap::new());
+        // F = open in browser hints
+        assert!(
+            matches!(km.lookup(&["F".into()]), Lookup::Action(Action::OpenBrowserHints)),
+            "F should be OpenBrowserHints"
+        );
+        // y f = copy URL hints
+        assert!(
+            matches!(km.lookup(&["y".into(), "f".into()]), Lookup::Action(Action::CopyUrlHints)),
+            "y f should be CopyUrlHints"
+        );
+        // f = follow link (unchanged)
+        assert!(matches!(km.lookup(&["f".into()]), Lookup::Action(Action::LinkHints)));
+    }
+
+    #[test]
+    fn h_l_scroll_in_text() {
+        let (km, _) = Keymap::new("vim", &HashMap::new());
+        assert!(matches!(km.lookup(&["h".into()]), Lookup::Action(Action::ScrollLeft)), "h should scroll left in text");
+        assert!(
+            matches!(km.lookup(&["l".into()]), Lookup::Action(Action::ScrollRight)),
+            "l should scroll right in text"
+        );
+    }
+
+    #[test]
+    fn space_u_toggles_group() {
+        let (km, _) = Keymap::new("vim", &HashMap::new());
+        // All the Space u toggles
+        let cases = [
+            (vec!["space", "u", "m"], Action::ToggleMouse),
+            (vec!["space", "u", "i"], Action::ToggleImages),
+            (vec!["space", "u", "k"], Action::ToggleCodeStyle),
+            (vec!["space", "u", "C"], Action::ToggleColors),
+            (vec!["space", "u", "l"], Action::ToggleDark),
+            (vec!["space", "u", "w"], Action::ToggleOutlineWrap),
+            (vec!["space", "u", "r"], Action::ToggleOutlineMarks),
+            (vec!["space", "u", "c"], Action::CycleCursor),
+            (vec!["space", "u", "o"], Action::OutlineKinds),
+            (vec!["space", "u", "O"], Action::BookKindOutline),
+            (vec!["space", "u", "f"], Action::CycleFocus),
+            (vec!["space", "u", "u"], Action::Toggles),
+        ];
+        for (seq, expected) in &cases {
+            let keys: Vec<String> = seq.iter().map(|s| s.to_string()).collect();
+            assert!(
+                matches!(km.lookup(&keys), Lookup::Action(a) if a == *expected),
+                "{} should be {:?}",
+                seq.join(" "),
+                expected.name()
+            );
+        }
+        // Old Space m/i/k/c/l no longer work
+        for removed in [
+            vec!["space", "m"],
+            vec!["space", "i"],
+            vec!["space", "k"],
+            vec!["space", "c"],
+            vec!["space", "l"],
+            vec!["space", "p"],
+            vec!["space", "="],
+        ] {
+            let keys: Vec<String> = removed.iter().map(|s| s.to_string()).collect();
+            assert!(
+                !matches!(km.lookup(&keys), Lookup::Action(_)),
+                "{} should not be an action anymore",
+                removed.join(" ")
+            );
+        }
+    }
+
+    #[test]
+    fn removed_action_in_config_gives_warning() {
+        // A user config that names an action that still exists but has no key
+        // assigned at all, or names a non-existent action, should warn.
+        let extra: HashMap<String, KeyValue> =
+            [("no-such-action".to_string(), KeyValue::One("ctrl-x".into()))].into_iter().collect();
+        let (_, errs) = Keymap::new("vim", &extra);
+        assert!(!errs.is_empty(), "unknown action should produce a warning");
+        assert!(errs[0].contains("no-such-action"), "warning should name the action: {errs:?}");
+    }
+
+    #[test]
+    fn which_key_space_u_is_labelled_toggles() {
+        let (km, _) = Keymap::new("vim", &HashMap::new());
+        let conts = km.continuations(&["space".into()]);
+        let u_entry = conts.iter().find(|(k, _)| k == "u");
+        assert!(u_entry.is_some(), "u should appear under Space");
+        if let Some((_, Continuation::Group(name))) = u_entry {
+            assert_eq!(*name, "toggles", "Space u group should be labelled 'toggles'");
+        } else {
+            panic!("space u should be a Group, not an Action: {u_entry:?}");
+        }
     }
 }

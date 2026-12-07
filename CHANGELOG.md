@@ -2,6 +2,50 @@
 
 ## Unreleased
 
+- **Keys overhauled** (breaking changes; existing `[keys]` config still works
+  with a warning for removed actions):
+
+  **Leader**: `[keys] leader = "space"` (default; use `","` for less-like
+  bindings, or any single key token).
+
+  **Tabs**: `g t` / `g T` now go to the next/previous tab (wrapping); a
+  count (`3 g t`) goes to that tab (like Vim's `3gt`). `g 1`–`g 5` and
+  `Alt-1`–`Alt-5` are unchanged.
+
+  **Chapters**: `>` / `<` and `] C` / `[ C` for next/previous chapter.
+  `g t` / `g T` no longer go to chapters.
+
+  **History forward**: `Shift-Backspace` removed. `Ctrl-i` kept (works when
+  the terminal supports the kitty keyboard protocol). `Alt-→` unchanged.
+
+  **Toggles moved to `Space u`** (the "UI" group):
+  - `Space u m` mouse (was `Space m`)
+  - `Space u i` images (was `Space i`)
+  - `Space u k` code-block style (was `Space k`)
+  - `Space u C` colors: book or terminal (was `Space c`)
+  - `Space u l` light/dark (was `Space l`)
+  - `Space u w` wrap long titles in the outline (was in `Space T` picker)
+  - `Space u r` reading marks ✓ in the outline (was in `Space T` picker)
+  - `Space u c` cycle cursor look (unchanged)
+  - `Space u o` outline kinds (unchanged)
+  - `Space u O` book-kind outline (was `Space u b`)
+  - `Space u f` cycle focus (unchanged)
+  - `Space u u` all toggles picker (was `Space T`)
+  - `Space T` removed (use `Space u u`).
+
+  **Links**: `F` now opens a link in the browser (was copy-URL hints).
+  `y f` copies a link's URL (was `F`). `f` unchanged (follow link in tomes).
+
+  **`h` / `l`** scroll wide code and tables sideways (like arrow keys and
+  `z h` / `z l`), when focus is in the text.
+
+  **Library**: `g x` opens the selected book in the browser (was `x`). `g h`
+  hides/shows read feed items (was `H`). `O` to download a book works in the
+  reader too.
+
+  **Removed duplicates**: `y t` (same as `y b`), `Space p` (same as `?`),
+  `Space =` (same as `Space +`).
+
 - **Images in READMEs and pkgdown pages show**: an image on its own (on a
   line of its own, or as the only thing in a link) is drawn as an image,
   not its alt text; badges in a line stay text. pkgdown's examples show

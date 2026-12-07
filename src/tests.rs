@@ -2994,7 +2994,7 @@ fn the_command_palette_has_every_command() {
     }
     let found = items(&app);
     assert_eq!(found[0].text, "Long titles in the outline: wrapped or cut off");
-    assert_eq!(found[0].detail, "Looks · toggle-outline-wrap · off");
+    assert_eq!(found[0].detail, "Looks · toggle-outline-wrap · Space u w · off");
     // A `:` command that needs a name opens the command line with it
     app.action(crate::keys::Action::Commands, None);
     for c in "man".chars() {
@@ -3029,7 +3029,10 @@ fn settings_changed_and_saved() {
     app.run_command("set keys=less");
     assert!(!app.config.hyperlinks);
     assert_eq!(app.config.terminal_position, "right");
-    assert!(app.keymap.keys_for(crate::keys::Action::Commands).contains(&",p".to_string()), "the less preset's leader");
+    assert!(
+        app.keymap.keys_for(crate::keys::Action::ToggleSidebar).contains(&",e".to_string()),
+        "the less preset's leader"
+    );
     let changed: Vec<String> = app.changed_settings().iter().map(|(k, v)| format!("{k} = {v}")).collect();
     assert_eq!(changed, ["hyperlinks = false", "terminal_position = \"right\"", "keys_preset = \"less\""]);
     // Written into a config.toml: those lines, the rest kept
@@ -4783,7 +4786,7 @@ mod which_key {
         } else {
             panic!("g g should be an Action, not a Group");
         }
-        assert!(actions.contains(&"next-chapter"), "g t (next-chapter) missing");
+        assert!(actions.contains(&"next-tab"), "g t (next-tab) missing");
         assert!(actions.contains(&"open-web"), "g x (open-web) missing");
     }
 
@@ -5004,7 +5007,7 @@ fn the_which_key_panel_shows_every_key() {
     let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(110, 30)).unwrap();
     term.draw(|f| app.draw(f)).unwrap();
     let screen: String = term.backend().buffer().content().iter().map(|c| c.symbol()).collect();
-    for label in ["top", "next chapter", "previous chapter", "history", "API docs of the word"] {
+    for label in ["top", "next tab", "previous tab", "history", "API docs of the word"] {
         assert!(screen.contains(label), "{label} isn't in the panel");
     }
 }

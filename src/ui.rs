@@ -1361,6 +1361,7 @@ impl App {
             Mode::Hints(h) => {
                 let what = match h.purpose {
                     crate::app::HintPurpose::OpenLink => "open",
+                    crate::app::HintPurpose::OpenInBrowser => "open in browser",
                     crate::app::HintPurpose::CopyUrl => "copy its URL",
                     crate::app::HintPurpose::Copy => "copy",
                     crate::app::HintPurpose::Send { run: false } => "send",

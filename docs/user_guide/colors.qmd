@@ -38,10 +38,10 @@ had in the terminal.
 ## Your terminal's colors or the book's
 
 By default, tomes uses your terminal's own palette and background: the
-book looks like everything else in your terminal. `Space c` switches to the
+book looks like everything else in your terminal. `Space u C` switches to the
 book's palette (when it has one, like books made with quarto-term), then to
 a color scheme, and back. The book's palette and a scheme also paint the
-background. `Space l` switches between light and dark:
+background. `Space u l` switches between light and dark:
 
 ```{term}
 tomes https://dsatcl.jeroenjanssens.com/ -c 5 #! enter: false
@@ -80,7 +80,7 @@ that is on [Styling](styling.qmd).
 
 ## Code blocks
 
-Code blocks have a background. `Space k` adds a rounded border around them,
+Code blocks have a background. `Space u k` adds a rounded border around them,
 just outside the text, so 80 columns of code still fit:
 
 ```{term}

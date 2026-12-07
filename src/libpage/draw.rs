@@ -380,7 +380,7 @@ impl Library {
                         _ if is_web && !is_complete && !is_downloading => " · O download".to_string(),
                         _ => String::new(),
                     };
-                    format!("Enter open · Tab section · o offline · s sort · x browser · {view}{more} · {close}")
+                    format!("Enter open · Tab section · o offline · s sort · g x browser · {view}{more} · {close}")
                 }
             }
         };
