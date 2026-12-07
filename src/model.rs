@@ -329,3 +329,82 @@ pub struct Chapter {
     /// with several chapters in one file, `chapter.xhtml#sec-2`)
     pub anchor: Option<String>,
 }
+
+// ------------------------------------------------------------------ emails
+
+impl Page {
+    /// Email addresses in the text that aren't links yet (a man page's
+    /// AUTHORS, a README's contact line) become `mailto:` links: colored and
+    /// followed like any other. Not in code, terminal output, or math.
+    pub fn link_emails(mut self) -> Page {
+        static EMAIL: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+            regex::Regex::new(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}").expect("a regex")
+        });
+        let mut links = std::mem::take(&mut self.links);
+        let mut runs_fn = |runs: &mut Vec<Run>| {
+            if !runs.iter().any(|r| r.link.is_none() && !r.style.code && r.text.contains('@')) {
+                return;
+            }
+            let mut out = Vec::with_capacity(runs.len());
+            for r in runs.drain(..) {
+                if r.link.is_some() || r.style.code || !r.text.contains('@') {
+                    out.push(r);
+                    continue;
+                }
+                let mut last = 0;
+                for m in EMAIL.find_iter(&r.text) {
+                    if m.start() > last {
+                        out.push(Run { text: r.text[last..m.start()].to_string(), style: r.style, link: None });
+                    }
+                    let href = format!("mailto:{}", m.as_str());
+                    links.push(Link { href: href.clone(), target: Target::External(href) });
+                    out.push(Run { text: m.as_str().to_string(), style: r.style, link: Some(links.len() - 1) });
+                    last = m.end();
+                }
+                if last < r.text.len() {
+                    out.push(Run { text: r.text[last..].to_string(), style: r.style, link: None });
+                }
+            }
+            *runs = out;
+        };
+        fn walk(blocks: &mut [Block], f: &mut dyn FnMut(&mut Vec<Run>)) {
+            for b in blocks {
+                match b {
+                    Block::Dir(_, bs) | Block::Quote(bs) => walk(bs, f),
+                    Block::Heading { runs, .. } | Block::Para(runs) => f(runs),
+                    Block::List { items, .. } => items.iter_mut().for_each(|i| walk(i, f)),
+                    Block::DefList(entries) => {
+                        for (term, body) in entries {
+                            f(term);
+                            walk(body, f);
+                        }
+                    }
+                    Block::Callout { title, body, .. } => {
+                        f(title);
+                        walk(body, f);
+                    }
+                    Block::Figure { caption, .. } => f(caption),
+                    Block::Table(t) => t.rows.iter_mut().flatten().for_each(|c| f(&mut c.runs)),
+                    Block::Tabset { panes, .. } => panes.iter_mut().for_each(|p| walk(p, f)),
+                    Block::Comment { author, body, replies, .. } => {
+                        f(author);
+                        walk(body, f);
+                        walk(replies, f);
+                    }
+                    Block::Anchor(_)
+                    | Block::Term(_)
+                    | Block::Code { .. }
+                    | Block::Math(_)
+                    | Block::Rule
+                    | Block::Unsupported(_) => {}
+                }
+            }
+        }
+        walk(&mut self.blocks, &mut runs_fn);
+        for fnote in &mut self.footnotes {
+            walk(&mut fnote.blocks, &mut runs_fn);
+        }
+        self.links = links;
+        self
+    }
+}

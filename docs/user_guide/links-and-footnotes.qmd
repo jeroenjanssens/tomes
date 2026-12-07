@@ -36,7 +36,9 @@ books (a link from *Tidy Modeling with R* to *R for Data Science* opens it
 here), Wikipedia, arXiv, Hacker News and the other news sites, and API docs.
 Other web pages open in your browser: tomes looks at the page first, so
 that takes a moment. On tomes' own pages (Start, Explore, Help),
-every link opens in tomes.
+every link opens in tomes. Email addresses are links too, also where the page
+has them as plain text (a man page's authors): following one opens your mail
+app.
 
 | Key | What |
 |---|---|

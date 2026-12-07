@@ -6506,3 +6506,20 @@ fn an_image_on_its_own_is_a_figure_also_in_a_link() {
     let text: String = page.blocks.iter().map(|b| format!("{b:?}")).collect();
     assert!(text.contains("[a]") && text.contains("[b]"), "badges stay their alt text");
 }
+
+/// An email address in the text is a link to write to it; not in code,
+/// and not when it's a link already
+#[test]
+fn email_addresses_are_links() {
+    let html = r#"<html><body><main><p>Send bugs to bug-bash@gnu.org, or ask <a href="https://x.org">here</a>.</p>
+        <p><code>git config user.email me@example.com</code></p></main></body></html>"#;
+    let doc = scraper::Html::parse_document(html);
+    let page = crate::formats::parse_page("index.html", html, crate::formats::detect(&doc)).link_emails();
+    let Block::Para(runs) = &page.blocks[0] else { panic!("{:#?}", page.blocks) };
+    let email = runs.iter().find(|r| r.text == "bug-bash@gnu.org").expect("the address is a run of its own");
+    let link = &page.links[email.link.expect("a link")];
+    assert_eq!(link.href, "mailto:bug-bash@gnu.org");
+    assert!(runs.iter().any(|r| r.text.starts_with(", or ask")), "the text after it stays");
+    let in_code = page.links.iter().filter(|l| l.href.contains("me@example.com")).count();
+    assert_eq!(in_code, 0, "not in code");
+}
