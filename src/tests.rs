@@ -5012,6 +5012,66 @@ fn the_which_key_panel_shows_every_key() {
     }
 }
 
+// ---------------------------------------------------------------- key-binding integration tests
+
+/// g T sends the reader to the previous tab (Library, which is synchronous)
+#[test]
+fn g_t_switches_tab() {
+    crate::config::with_test_home(|_| {
+        use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+        let mut app = reader("tests/fixtures/quarto-book/_book", "index.html", 120);
+        // Start on tab 2 (Reading)
+        let start = crate::app::tabs::active_tab(&app);
+        assert_eq!(start, 2, "fixture book should be on Reading tab (2)");
+
+        // Press g then T (prev tab): 2 → 1 (Library) which is synchronous
+        app.on_msg(crate::app::Msg::Key(KeyEvent::new(KeyCode::Char('g'), KeyModifiers::NONE)));
+        app.on_msg(crate::app::Msg::Key(KeyEvent::new(KeyCode::Char('T'), KeyModifiers::NONE)));
+        let after = crate::app::tabs::active_tab(&app);
+        assert_eq!(after, 1, "g T from tab 2 should go to tab 1 (Library)");
+    });
+}
+
+/// Space u m toggles the mouse (toasts a message)
+#[test]
+fn space_u_m_toggles_mouse() {
+    crate::config::with_test_home(|_| {
+        use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+        let mut app = reader("tests/fixtures/quarto-book/_book", "index.html", 120);
+        let was_mouse = app.mouse;
+        // Press Space u m
+        app.on_msg(crate::app::Msg::Key(KeyEvent::new(KeyCode::Char(' '), KeyModifiers::NONE)));
+        app.on_msg(crate::app::Msg::Key(KeyEvent::new(KeyCode::Char('u'), KeyModifiers::NONE)));
+        app.on_msg(crate::app::Msg::Key(KeyEvent::new(KeyCode::Char('m'), KeyModifiers::NONE)));
+        assert_eq!(app.mouse, !was_mouse, "mouse should have toggled");
+        // A toast should be set
+        assert!(app.toast.is_some(), "toggle mouse should show a toast");
+        let toast = app.toast.as_ref().map(|(s, _)| s.as_str()).unwrap_or("");
+        assert!(toast.contains("Mouse") || toast.contains("mouse"), "toast should mention mouse: {toast}");
+    });
+}
+
+/// F shows hint labels; Esc dismisses without following
+#[test]
+fn f_capital_shows_browser_hints() {
+    crate::config::with_test_home(|_| {
+        use crate::app::{HintPurpose, Mode};
+        use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+        let mut app = reader("tests/fixtures/quarto-book/_book", "index.html", 120);
+        // Press F
+        app.on_msg(crate::app::Msg::Key(KeyEvent::new(KeyCode::Char('F'), KeyModifiers::NONE)));
+        // Should be in Hints mode (or showed "No links on screen" toast if no links)
+        let in_hints = matches!(app.mode, Mode::Hints(ref h) if h.purpose == HintPurpose::OpenInBrowser);
+        let no_links = app.toast.as_ref().is_some_and(|(t, _)| t.contains("No links") || t.contains("no links"));
+        assert!(in_hints || no_links, "F should start OpenInBrowser hints or show no-links toast");
+        // Esc dismisses
+        if in_hints {
+            app.on_msg(crate::app::Msg::Key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)));
+            assert!(matches!(app.mode, Mode::Normal), "Esc should dismiss hints");
+        }
+    });
+}
+
 // ---------------------------------------------------------------- F.2 state file tests
 
 #[cfg(test)]
