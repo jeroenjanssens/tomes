@@ -6514,7 +6514,7 @@ fn email_addresses_are_links() {
     let html = r#"<html><body><main><p>Send bugs to bug-bash@gnu.org, or ask <a href="https://x.org">here</a>.</p>
         <p><code>git config user.email me@example.com</code></p></main></body></html>"#;
     let doc = scraper::Html::parse_document(html);
-    let page = crate::formats::parse_page("index.html", html, crate::formats::detect(&doc)).link_emails();
+    let page = crate::formats::parse_page("index.html", html, crate::formats::detect(&doc)).link_addresses();
     let Block::Para(runs) = &page.blocks[0] else { panic!("{:#?}", page.blocks) };
     let email = runs.iter().find(|r| r.text == "bug-bash@gnu.org").expect("the address is a run of its own");
     let link = &page.links[email.link.expect("a link")];
@@ -6522,4 +6522,24 @@ fn email_addresses_are_links() {
     assert!(runs.iter().any(|r| r.text.starts_with(", or ask")), "the text after it stays");
     let in_code = page.links.iter().filter(|l| l.href.contains("me@example.com")).count();
     assert_eq!(in_code, 0, "not in code");
+}
+
+/// A web address in the text is a link, without the punctuation that ends
+/// the sentence; a `)` that belongs to it stays
+#[test]
+fn web_addresses_are_links() {
+    let html = r#"<html><body><main><p>See https://example.com/docs. Or (https://example.com/x) and
+        https://en.wikipedia.org/wiki/Rust_(programming_language), then http://a.org/b?c=1.</p></main></body></html>"#;
+    let doc = scraper::Html::parse_document(html);
+    let page = crate::formats::parse_page("index.html", html, crate::formats::detect(&doc)).link_addresses();
+    let hrefs: Vec<&str> = page.links.iter().map(|l| l.href.as_str()).collect();
+    assert_eq!(
+        hrefs,
+        [
+            "https://example.com/docs",
+            "https://example.com/x",
+            "https://en.wikipedia.org/wiki/Rust_(programming_language)",
+            "http://a.org/b?c=1"
+        ]
+    );
 }

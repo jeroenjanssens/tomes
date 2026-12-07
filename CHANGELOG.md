@@ -2,9 +2,11 @@
 
 ## Unreleased
 
-- **Email addresses are links**, also where a page has them as plain text
-  (a man page's AUTHORS, a README's contact line): colored as links, and
-  following one opens your mail app. Not in code or terminal output.
+- **Web and email addresses are links**, also where a page has them as
+  plain text (a man page's SEE ALSO and AUTHORS, a README's contact line):
+  colored as links and followed like them; an email address opens your mail
+  app. The punctuation after an address isn't part of it. Not in code or
+  terminal output.
 
 - **Keys overhauled** (breaking changes; existing `[keys]` config still works
   with a warning for removed actions):

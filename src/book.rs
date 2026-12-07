@@ -165,7 +165,7 @@ impl Book {
         }
         // If the source can build the page model directly, prefer that; the
         // HTML read above is still used for `book_info` / format detection.
-        let page = source.page(&start).unwrap_or_else(|| formats::parse_page(&start, &html, format)).link_emails();
+        let page = source.page(&start).unwrap_or_else(|| formats::parse_page(&start, &html, format)).link_addresses();
         let mut book = Book { source, start: start.clone(), format, info, order, parsed: HashMap::new() };
         book.add_palettes(&page);
         book.parsed.insert(start, Arc::new(page));
@@ -183,13 +183,13 @@ impl Book {
         }
         // Try the source's native model page first (no HTML round-trip)
         if let Some(p) = self.source.page(href) {
-            let p = Arc::new(p.link_emails());
+            let p = Arc::new(p.link_addresses());
             self.add_palettes(&p);
             self.parsed.insert(href.to_string(), p.clone());
             return Some(p);
         }
         let html = self.source.read(href)?;
-        let page = Arc::new(formats::parse_page(href, &String::from_utf8_lossy(&html), self.format).link_emails());
+        let page = Arc::new(formats::parse_page(href, &String::from_utf8_lossy(&html), self.format).link_addresses());
         self.add_palettes(&page);
         self.parsed.insert(href.to_string(), page.clone());
         Some(page)
@@ -218,9 +218,9 @@ impl Book {
             for href in todo {
                 // Native model page first; fall back to HTML
                 let page = if let Some(p) = source.page(&href) {
-                    Arc::new(p.link_emails())
+                    Arc::new(p.link_addresses())
                 } else if let Some(html) = source.read(&href) {
-                    Arc::new(formats::parse_page(&href, &String::from_utf8_lossy(&html), format).link_emails())
+                    Arc::new(formats::parse_page(&href, &String::from_utf8_lossy(&html), format).link_addresses())
                 } else {
                     continue;
                 };

@@ -333,33 +333,43 @@ pub struct Chapter {
 // ------------------------------------------------------------------ emails
 
 impl Page {
-    /// Email addresses in the text that aren't links yet (a man page's
-    /// AUTHORS, a README's contact line) become `mailto:` links: colored and
-    /// followed like any other. Not in code, terminal output, or math.
-    pub fn link_emails(mut self) -> Page {
-        static EMAIL: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-            regex::Regex::new(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}").expect("a regex")
+    /// Web and email addresses in the text that aren't links yet (a man
+    /// page's SEE ALSO and AUTHORS, a README's contact line) become links:
+    /// colored and followed like any other. Not in code, terminal output, or
+    /// math.
+    pub fn link_addresses(mut self) -> Page {
+        static ADDRESS: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+            regex::Regex::new(
+                r"https?://[^\s<>\x22'`]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}",
+            )
+            .expect("a regex")
         });
         let mut links = std::mem::take(&mut self.links);
         let mut runs_fn = |runs: &mut Vec<Run>| {
-            if !runs.iter().any(|r| r.link.is_none() && !r.style.code && r.text.contains('@')) {
+            let maybe = |t: &str| t.contains('@') || t.contains("://");
+            if !runs.iter().any(|r| r.link.is_none() && !r.style.code && maybe(&r.text)) {
                 return;
             }
             let mut out = Vec::with_capacity(runs.len());
             for r in runs.drain(..) {
-                if r.link.is_some() || r.style.code || !r.text.contains('@') {
+                if r.link.is_some() || r.style.code || !maybe(&r.text) {
                     out.push(r);
                     continue;
                 }
                 let mut last = 0;
-                for m in EMAIL.find_iter(&r.text) {
+                for m in ADDRESS.find_iter(&r.text) {
+                    if m.start() < last {
+                        continue;
+                    }
+                    let found = if m.as_str().contains("://") { url_end(m.as_str()) } else { m.as_str() };
+                    let end = m.start() + found.len();
                     if m.start() > last {
                         out.push(Run { text: r.text[last..m.start()].to_string(), style: r.style, link: None });
                     }
-                    let href = format!("mailto:{}", m.as_str());
+                    let href = if found.contains("://") { found.to_string() } else { format!("mailto:{found}") };
                     links.push(Link { href: href.clone(), target: Target::External(href) });
-                    out.push(Run { text: m.as_str().to_string(), style: r.style, link: Some(links.len() - 1) });
-                    last = m.end();
+                    out.push(Run { text: found.to_string(), style: r.style, link: Some(links.len() - 1) });
+                    last = end;
                 }
                 if last < r.text.len() {
                     out.push(Run { text: r.text[last..].to_string(), style: r.style, link: None });
@@ -407,4 +417,23 @@ impl Page {
         self.links = links;
         self
     }
+}
+
+/// A web address found in text, without what ends the sentence after it:
+/// `.`, `,`, `;`, `:`, `!`, `?`, and a `)` or `]` with no `(` / `[` of its
+/// own in the address (Wikipedia's `…/Rust_(programming_language)` keeps
+/// its `)`)
+fn url_end(s: &str) -> &str {
+    let mut end = s.len();
+    loop {
+        let t = &s[..end];
+        let Some(c) = t.chars().last() else { break };
+        let unbalanced = |open: char, close: char| c == close && t.matches(open).count() < t.matches(close).count();
+        if ".,;:!?'\"".contains(c) || unbalanced('(', ')') || unbalanced('[', ']') {
+            end -= c.len_utf8();
+        } else {
+            break;
+        }
+    }
+    &s[..end]
 }
