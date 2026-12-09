@@ -6597,7 +6597,8 @@ fn space_u_n_cycles_the_line_numbers_and_set_sets_them() {
 fn the_address_of_where_you_are() {
     let mut app = reader("tests/fixtures/quarto-book/_book", "index.html", 82);
     let addr = app.address_here();
-    assert!(addr.ends_with("tests/fixtures/quarto-book/_book/index.html"), "{addr}");
+    assert!(std::path::Path::new(&addr).ends_with("tests/fixtures/quarto-book/_book/index.html"), "{addr}");
+    assert!(!addr.starts_with(r"\\?\"), "{addr}");
 
     // y u copies it
     let key = |c: char| crate::app::Msg::Key(crossterm::event::KeyEvent::from(crossterm::event::KeyCode::Char(c)));

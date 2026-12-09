@@ -374,7 +374,9 @@ impl Source for DirSource {
         self.start.clone()
     }
     fn address(&self, path: &str) -> String {
-        self.root.join(path).display().to_string()
+        // Without Windows' `\\?\` in front (from canonicalizing the path)
+        let p = self.root.join(path).display().to_string();
+        p.strip_prefix(r"\\?\").map(str::to_string).unwrap_or(p)
     }
     fn local_path(&self, path: &str) -> Option<PathBuf> {
         let p = self.root.join(path);

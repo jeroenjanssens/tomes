@@ -168,12 +168,16 @@ fn book_kind_outline_lists_figures_across_chapters() {
     // parallel test load.  After loading, pressing G twice (once to reach
     // the current last item, once more after any late arrivals) scrolls to
     // the bottom where ch10 "Polyglot Data Science" items appear.
-    std::thread::sleep(std::time::Duration::from_millis(500));
-    r.press("G");
-    // A second G picks up any items added after the first press.
-    std::thread::sleep(std::time::Duration::from_millis(200));
-    r.press("G");
-    r.expect("Polyglot", ACTION);
+    // The other chapters load in the background, so the list grows: G (to
+    // its end) until chapter 10 is there, which is slow on CI's machines
+    let deadline = std::time::Instant::now() + slow(std::time::Duration::from_secs(20));
+    loop {
+        r.press("G");
+        if r.wait_for("Polyglot", std::time::Duration::from_millis(500)).is_some() {
+            break;
+        }
+        assert!(std::time::Instant::now() < deadline, "chapter 10's figures never came\n{}", r.screen());
+    }
 
     // ESC exits book-kind mode (stays in sidebar, back to normal outline)
     r.press(ESC);
