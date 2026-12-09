@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Code blocks with round corners**: `code_blocks = "rounded"` draws a code
+  block as a block with round corners in its own background color, with no
+  gap between a border and the code. The corners are new in Unicode (16), so
+  not every terminal and font has them yet; kitty does. `Space u k` cycles
+  through background, border, and round corners, and `:code rounded` sets
+  it.
+
 - **No `cb2`, `cb25`, … in the outline**: Quarto gives every code block an
   id, and a Python code block with one was taken for a function of an API
   page. Only a dotted Python name (`pandas.DataFrame.merge`) is one now.

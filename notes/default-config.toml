@@ -30,7 +30,7 @@ colors = "terminal"           # "terminal", "book", or "scheme"
 # dark = true                 # light or dark: detected from the terminal unless set
 dark_scheme = "github-dark"   # used when colors = "scheme"; one of the 29 from quarto-term
 light_scheme = "github-light"
-code_blocks = "fill"          # "fill" (a background) or "border" (also a rounded border)
+code_blocks = "fill"          # "fill" (a background), "border" (also a rounded border), or "rounded" (round corners)
 
 # ── Images ──────────────────────────────────────────────────────────────
 images = "auto"               # "auto", "kitty", "iterm2", "sixel", "halfblocks", or "none"

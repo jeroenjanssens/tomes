@@ -6649,3 +6649,44 @@ fn a_quarto_code_blocks_id_is_not_a_function() {
     );
     assert!(lay.targets.iter().any(|t| matches!(t.kind, TargetKind::Code { .. })));
 }
+
+/// `code_blocks = "rounded"`: the block itself with round corners, in the
+/// code's background color; Space u k cycles fill → border → rounded
+#[test]
+fn rounded_code_blocks() {
+    let Some(_) = dsatcl() else { return };
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+    app.config.tabs = "never".into();
+    app.set_code_style("rounded");
+    let top = app.layout.lines.iter().position(|l| l.fill.is_some()).expect("a code block");
+    app.top = top.saturating_sub(1);
+    app.cursor = app.top;
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(120, 20)).unwrap();
+    term.draw(|f| app.draw(f)).unwrap();
+    let buf = term.backend().buffer().clone();
+    let screen: String =
+        (0..20).map(|y| (0..120).map(|x| buf.cell((x, y)).unwrap().symbol()).collect::<String>() + "\n").collect();
+    for c in ["🯮", "🯭", "🯬", "🯯", "▂", "🮂", "▐", "▌"] {
+        assert!(screen.contains(c), "{c} missing in\n{screen}");
+    }
+    assert!(!screen.contains('╭'), "not the line border");
+    // The corner is in the code's background color
+    let (cx, cy) = (0..20)
+        .flat_map(|y| (0..120).map(move |x| (x, y)))
+        .find(|&(x, y)| buf.cell((x, y)).unwrap().symbol() == "🯮")
+        .unwrap();
+    let code_bg = buf.cell((cx + 2, cy + 1)).unwrap().bg;
+    assert_eq!(buf.cell((cx, cy)).unwrap().fg, code_bg);
+
+    // fill → border → rounded → fill
+    app.set_code_style("fill");
+    let key = |c: char| crate::app::Msg::Key(crossterm::event::KeyEvent::from(crossterm::event::KeyCode::Char(c)));
+    let mut seen = Vec::new();
+    for _ in 0..3 {
+        for c in [' ', 'u', 'k'] {
+            app.on_msg(key(c));
+        }
+        seen.push(app.code_style_name());
+    }
+    assert_eq!(seen, ["border", "rounded", "fill"]);
+}

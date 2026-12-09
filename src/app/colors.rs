@@ -127,7 +127,7 @@ impl App {
             (Action::ToggleOutlineWrap, "Outline: wrap long titles", self.outline.wrap),
             (Action::ToggleOutlineMarks, "Outline: ✓ after chapters you've read", self.outline.marks),
             (Action::ToggleReadingTime, "Reading time in the status line", self.reading_time),
-            (Action::ToggleCodeStyle, "Code blocks with a border", self.theme.code_border),
+            (Action::ToggleCodeStyle, "Code blocks with a border or round corners", self.theme.code_border),
             (Action::ToggleSmoothScroll, "Smooth scrolling", self.config.smooth_scroll),
             (Action::ToggleDark, "Dark", self.theme.dark),
         ]
@@ -149,11 +149,7 @@ impl App {
             ("sidebar_marks", B(self.outline.marks), c.sidebar_marks.map(B)),
             ("reading_time", B(self.reading_time), c.reading_time.map(B)),
             ("dark", B(self.theme.dark), c.dark.map(B)),
-            (
-                "code_blocks",
-                S(if self.theme.code_border { "border" } else { "fill" }.into()),
-                c.code_blocks.clone().map(S),
-            ),
+            ("code_blocks", S(self.code_style_name().into()), c.code_blocks.clone().map(S)),
             ("cursor", S(self.config.cursor.name().into()), Some(S(c.cursor.name().into()))),
             ("address_bar", B(self.config.address_bar), Some(B(c.address_bar))),
             ("line_numbers", S(self.config.line_numbers.name().into()), Some(S(c.line_numbers.name().into()))),

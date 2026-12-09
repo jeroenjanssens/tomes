@@ -135,8 +135,12 @@ pub struct Theme {
     /// The schemes for `ColorMode::Scheme`: (name, palette), dark and light
     pub dark_scheme: (String, Palette),
     pub light_scheme: (String, Palette),
-    /// Code blocks with a rounded border instead of a background
+    /// Code blocks with a border (or rounded blocks) instead of only a background
     pub code_border: bool,
+    /// ... and that border is the block itself, with round corners
+    /// (`code_blocks = "rounded"`): thin edges and quarter circles in the
+    /// code's background color, no gap
+    pub code_rounded: bool,
     /// What every element looks like
     pub sheet: std::sync::Arc<StyleSheet>,
 }
@@ -176,6 +180,7 @@ impl Theme {
             dark_scheme: ("frappe".into(), FRAPPE),
             light_scheme: ("latte".into(), LATTE),
             code_border: false,
+            code_rounded: false,
             sheet: crate::style::default_arc(),
         }
     }

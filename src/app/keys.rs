@@ -799,7 +799,15 @@ impl App {
                     self.toast(if self.images_on { "Images on" } else { "Images off" });
                 }
             }
-            Action::ToggleCodeStyle => self.set_code_border(!self.theme.code_border),
+            Action::ToggleCodeStyle => {
+                // fill → border → rounded → fill
+                let next = match (self.theme.code_border, self.theme.code_rounded) {
+                    (false, _) => "border",
+                    (true, false) => "rounded",
+                    (true, true) => "fill",
+                };
+                self.set_code_style(next);
+            }
             // In Zen mode these change Zen mode's own cursor and focus
             Action::ToggleAddressBar => {
                 self.config.address_bar = !self.config.address_bar;
@@ -908,11 +916,26 @@ impl App {
         }
     }
 
-    pub fn set_code_border(&mut self, border: bool) {
-        self.theme.code_border = border;
-        self.state.code_blocks = Some(if border { "border" } else { "fill" }.into());
+    /// Code blocks: `fill` (a background), `border` (lines), or `rounded`
+    /// (a block with round corners)
+    pub fn set_code_style(&mut self, style: &str) {
+        self.theme.code_border = style == "border" || style == "rounded";
+        self.theme.code_rounded = style == "rounded";
+        self.state.code_blocks = Some(self.code_style_name().into());
         self.needs_clear = true;
-        self.toast(if border { "Code blocks with a border" } else { "Code blocks with a background" });
+        self.toast(match style {
+            "border" => "Code blocks with a border",
+            "rounded" => "Code blocks with round corners",
+            _ => "Code blocks with a background",
+        });
+    }
+
+    pub fn code_style_name(&self) -> &'static str {
+        match (self.theme.code_border, self.theme.code_rounded) {
+            (false, _) => "fill",
+            (true, false) => "border",
+            (true, true) => "rounded",
+        }
     }
 
     pub(crate) fn add_bookmark(&mut self) {

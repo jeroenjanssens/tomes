@@ -115,7 +115,18 @@ q #! enter: false
 | `Space u l` | Light or dark |
 | `Space C` | Pick a color scheme; each one shows on the page as you move |
 | `Space S` | Pick a style preset, also shown on the page as you move |
-| `Space u k` | Code blocks with a border, or only a background |
+| `Space u k` | Code blocks with only a background, a border, or round corners |
+
+`code_blocks = "rounded"` makes a code block a block with round corners, in
+its own background color: no line around it, and no gap between a border and
+the code. The corners are characters that are new in Unicode (16, from 2024),
+so not every terminal and font has them yet. kitty draws them itself; if you
+see boxes or question marks in their place, use `"fill"` or `"border"`. To
+see whether yours can, run:
+
+```bash
+printf '\e[38;5;111m\U1FBEE\e[48;5;111m          \e[49m\U1FBED\e[0m\n\e[38;5;111m\U1FBEC\e[48;5;111m          \e[49m\U1FBEF\e[0m\n'
+```
 
 | Command | What |
 |---|---|

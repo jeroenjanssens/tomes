@@ -271,10 +271,28 @@ pub fn draw_line(buf: &mut Buffer, line: &Line, x: u16, y: u16, width: u16, d: &
         let left = (x as usize + line.prefix_w).checked_sub(1).map(|l| l as u16);
         let right = x + width;
         let [tl, tr, bl, br, h, v] = code_border_chars(theme);
-        let (l, m, r) = match line.edge {
-            Some(Edge::Top) => (tl, h, tr),
-            Some(Edge::Bottom) => (bl, h, br),
-            None => (v, " ", v),
+        // Rounded: the block itself, in the code's background color; a
+        // quarter of a cell above and below, half a cell at the sides (a cell
+        // is about twice as tall as wide, so they look as thick), and round
+        // corners, so there's no gap between border and background
+        let rounded_fg = fill_style.and_then(|f| f.bg).filter(|_| theme.code_rounded);
+        let (l, m, r) = match (line.edge, rounded_fg.is_some()) {
+            (Some(Edge::Top), true) => ("🯮", "▂", "🯭"),
+            (Some(Edge::Bottom), true) => ("🯬", "🮂", "🯯"),
+            (None, true) => ("▐", " ", "▌"),
+            (Some(Edge::Top), false) => (tl, h, tr),
+            (Some(Edge::Bottom), false) => (bl, h, br),
+            (None, false) => (v, " ", v),
+        };
+        // (The sides take the line's own background: the cursor line's is
+        // lighter, and a different shade would show as a seam)
+        let rounded_fg = match line.edge {
+            None => rounded_fg.map(|c| line_bg.unwrap_or(c)),
+            Some(_) => rounded_fg,
+        };
+        let border_style = match rounded_fg {
+            Some(c) => base.fg(c),
+            None => border_style,
         };
         if let Some(lx) = left {
             if let Some(cell) = buf.cell_mut((lx, y)) {
@@ -2175,12 +2193,24 @@ pub fn ansi(layout: &Layout, theme: &Theme, color: bool) -> String {
             let keep = line.prefix_w.saturating_sub(1);
             let prefix: String = segs_text.chars().take(keep).collect();
             let w = layout.width.saturating_sub(line.prefix_w);
-            let dim = |t: &str| if color { format!("{}{t}\x1b[0m", sgr(theme.border())) } else { t.to_string() };
+            // Rounded blocks only with colors: without, the shapes say nothing
+            let rounded = theme.code_rounded.then(|| fill.and_then(|f| f.bg)).flatten().filter(|_| color);
+            let edge_style = match rounded {
+                Some(c) => TStyle::default().fg(c),
+                None => theme.border(),
+            };
+            let dim = |t: &str| if color { format!("{}{t}\x1b[0m", sgr(edge_style)) } else { t.to_string() };
             s.push_str(&prefix);
-            let [tl, tr, bl, br, h, v] = code_border_chars(theme);
+            let [tl, tr, bl, br, h, v] = if rounded.is_some() {
+                ["🯮", "🯭", "🯬", "🯯", "▂", "▐"]
+            } else {
+                code_border_chars(theme)
+            };
+            let bottom_h = if rounded.is_some() { "🮂" } else { h };
+            let right_v = if rounded.is_some() { "▌" } else { v };
             match line.edge {
                 Some(Edge::Top) => s.push_str(&dim(&format!("{tl}{}{tr}", h.repeat(w)))),
-                Some(Edge::Bottom) => s.push_str(&dim(&format!("{bl}{}{br}", h.repeat(w)))),
+                Some(Edge::Bottom) => s.push_str(&dim(&format!("{bl}{}{br}", bottom_h.repeat(w)))),
                 None => {
                     s.push_str(&dim(v));
                     let mut used = 0;
@@ -2206,7 +2236,7 @@ pub fn ansi(layout: &Layout, theme: &Theme, color: bool) -> String {
                         (true, Some(f)) => s.push_str(&format!("{}{pad}\x1b[0m", sgr(f))),
                         _ => s.push_str(&pad),
                     }
-                    s.push_str(&dim(v));
+                    s.push_str(&dim(right_v));
                 }
             }
             out.push_str(&s);

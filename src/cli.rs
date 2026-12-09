@@ -484,10 +484,12 @@ fn make_theme(cli: &Cli, config: &Config, state: &State, book: &Book, detect: bo
     if let Some(s) = &scheme {
         theme.set_scheme(&s.name, s.palette);
     }
-    theme.code_border = match config.code_blocks.as_deref().or(state.code_blocks.as_deref()) {
-        Some(v) => v == "border",
+    let code_blocks = config.code_blocks.as_deref().or(state.code_blocks.as_deref());
+    theme.code_border = match code_blocks {
+        Some(v) => v == "border" || v == "rounded",
         None => theme.props(crate::style::Element::CodeBlock).border.is_some_and(|b| b != crate::style::Border::None),
     };
+    theme.code_rounded = code_blocks == Some("rounded");
     theme
 }
 

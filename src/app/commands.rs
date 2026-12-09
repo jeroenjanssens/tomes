@@ -154,9 +154,10 @@ impl App {
                 None => self.toast(format!("No scheme {arg:?} (Space C lists them)")),
             },
             "code" => match arg {
-                "border" => self.set_code_border(true),
-                "fill" | "background" => self.set_code_border(false),
-                _ => self.set_code_border(!self.theme.code_border),
+                "border" => self.set_code_style("border"),
+                "rounded" | "round" => self.set_code_style("rounded"),
+                "fill" | "background" => self.set_code_style("fill"),
+                _ => self.set_code_style(if self.theme.code_border { "fill" } else { "border" }),
             },
             "light" => self.set_dark(false),
             "dark" => self.set_dark(true),
