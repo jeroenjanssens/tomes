@@ -18,6 +18,7 @@ light_scheme = "github-light"
 dark = true                 # light or dark (default: what your terminal uses)
 width = 82                  # maximum width of the text
 code_blocks = "border"      # or "fill", or "rounded"
+code_header = true          # a code block's language and ⧉ copy / ▶ send (Space u h)
 images = "auto"             # kitty, iterm2, sixel, halfblocks, or none
 max_image_rows = 30
 mouse = true

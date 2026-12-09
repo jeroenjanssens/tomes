@@ -233,6 +233,10 @@ impl App {
                             }
                         }
                     }
+                    "code_header" => {
+                        self.config.code_header = !matches!(v.trim(), "false" | "off" | "no");
+                        self.layout_dirty = true;
+                    }
                     "address_bar" => {
                         self.config.address_bar = !matches!(v.trim(), "false" | "off" | "no");
                         self.compute_geo(self.geo.frame);

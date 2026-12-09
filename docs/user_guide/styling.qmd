@@ -116,6 +116,7 @@ q #! enter: false
 | `Space C` | Pick a color scheme; each one shows on the page as you move |
 | `Space S` | Pick a style preset, also shown on the page as you move |
 | `Space u k` | Code blocks with only a background, a border, or round corners |
+| `Space u h` | Code blocks with or without their language and `⧉ copy` / `▶ send` |
 
 `code_blocks = "rounded"` makes a code block a block with round corners, in
 its own background color: no line around it, and no gap between a border and

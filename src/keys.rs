@@ -134,6 +134,7 @@ actions! {
     Toggles => "toggles", "Settings to switch on and off (images, the mouse, the outline, …)";
     ToggleSmoothScroll => "toggle-smooth-scroll", "Smooth scrolling on or off";
     ToggleCodeStyle => "toggle-code-style", "Code blocks with a background or a border";
+    ToggleCodeHeader => "toggle-code-header", "Code blocks' language and copy and send buttons: shown or not";
     ToggleAddressBar => "toggle-address-bar", "The address bar: where you are, at the top";
     CopyAddress => "copy-address", "Copy where you are: the page's address, with the section";
     EditAddress => "edit-address", "Open an address, starting from where you are (as a browser's address bar)";
@@ -366,6 +367,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::CycleCursor,
                 Action::CycleLineNumbers,
                 Action::ToggleAddressBar,
+                Action::ToggleCodeHeader,
                 Action::ToggleZen,
                 Action::CycleFocus,
             ],
@@ -552,6 +554,7 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> u c", Action::CycleCursor),
     ("<leader> u n", Action::CycleLineNumbers),
     ("<leader> u a", Action::ToggleAddressBar),
+    ("<leader> u h", Action::ToggleCodeHeader),
     ("y u", Action::CopyAddress),
     ("ctrl-l", Action::EditAddress),
     ("<leader> u o", Action::OutlineKinds),
@@ -827,6 +830,7 @@ impl Action {
             Action::CycleCursor => "the cursor's look",
             Action::CycleLineNumbers => "line numbers",
             Action::ToggleAddressBar => "address bar",
+            Action::ToggleCodeHeader => "code blocks: language and buttons",
             Action::CopyAddress => "copy the address",
             Action::EditAddress => "open an address",
             Action::ToggleZen => "zen mode",

@@ -6690,3 +6690,23 @@ fn rounded_code_blocks() {
     }
     assert_eq!(seen, ["border", "rounded", "fill"]);
 }
+
+/// `code_header = false`: code blocks without their language and their
+/// copy and send buttons; Space u h shows them again
+#[test]
+fn code_blocks_without_their_header() {
+    let Some(_) = dsatcl() else { return };
+    let mut app = reader("tests/fixtures/dsatcl", "chapter-2-getting-started.html", 82);
+    assert!(!app.layout.buttons.is_empty(), "buttons by default");
+    app.config.code_header = false;
+    app.layout_dirty = true;
+    app.ensure_layout();
+    assert!(app.layout.buttons.is_empty());
+    assert!(!app.layout.lines.iter().any(|l| l.segs.iter().any(|s| s.text.contains("⧉ copy"))));
+    let key = |c: char| crate::app::Msg::Key(crossterm::event::KeyEvent::from(crossterm::event::KeyCode::Char(c)));
+    for c in [' ', 'u', 'h'] {
+        app.on_msg(key(c));
+    }
+    app.ensure_layout();
+    assert!(app.config.code_header && !app.layout.buttons.is_empty());
+}

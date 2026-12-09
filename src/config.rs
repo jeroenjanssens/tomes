@@ -428,6 +428,8 @@ pub struct Config {
     pub line_numbers: LineNumbers,
     /// A line at the top with where you are: the page's address
     pub address_bar: bool,
+    /// Code blocks show their language and their `⧉ copy` / `▶ send` buttons
+    pub code_header: bool,
     /// Where `s` sends commands
     pub send: SendTo,
     /// `auto`, `bottom`, or `right`
@@ -575,6 +577,7 @@ impl Default for Config {
             cursor: CursorKind::Line,
             line_numbers: LineNumbers::Off,
             address_bar: false,
+            code_header: true,
             send: SendTo::Auto,
             terminal_position: "auto".into(),
             run_in: None,

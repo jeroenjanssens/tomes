@@ -152,6 +152,7 @@ impl App {
             ("code_blocks", S(self.code_style_name().into()), c.code_blocks.clone().map(S)),
             ("cursor", S(self.config.cursor.name().into()), Some(S(c.cursor.name().into()))),
             ("address_bar", B(self.config.address_bar), Some(B(c.address_bar))),
+            ("code_header", B(self.config.code_header), Some(B(c.code_header))),
             ("line_numbers", S(self.config.line_numbers.name().into()), Some(S(c.line_numbers.name().into()))),
             ("focus", S(self.config.focus.name().into()), Some(S(c.focus.name().into()))),
             ("smooth_scroll", B(self.config.smooth_scroll), Some(B(c.smooth_scroll))),

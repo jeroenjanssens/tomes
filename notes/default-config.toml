@@ -31,6 +31,7 @@ colors = "terminal"           # "terminal", "book", or "scheme"
 dark_scheme = "github-dark"   # used when colors = "scheme"; one of the 29 from quarto-term
 light_scheme = "github-light"
 code_blocks = "fill"          # "fill" (a background), "border" (also a rounded border), or "rounded" (round corners)
+code_header = true            # a code block's language and its copy and send buttons (Space u h)
 
 # ── Images ──────────────────────────────────────────────────────────────
 images = "auto"               # "auto", "kitty", "iterm2", "sixel", "halfblocks", or "none"

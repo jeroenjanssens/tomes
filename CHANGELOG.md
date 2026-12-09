@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Code blocks without their header**: `code_header = false` (or
+  `Space u h`) hides a code block's language and its `⧉ copy` and `▶ send`
+  buttons; `yc` and `s` still copy and send.
+
 - **Code blocks with round corners**: `code_blocks = "rounded"` draws a code
   block as a block with round corners in its own background color, with no
   gap between a border and the code. The corners are new in Unicode (16), so

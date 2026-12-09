@@ -196,7 +196,7 @@ impl App {
             image_size: &size,
             cell_aspect: images.cell_aspect(),
             max_image_rows: self.config.max_image_rows.min(self.view_h().saturating_sub(2)).max(4),
-            buttons: true,
+            buttons: self.config.code_header,
             theme: &self.theme,
             math: if math_on { Some(&math_src) } else { None },
             cell_px: cell,

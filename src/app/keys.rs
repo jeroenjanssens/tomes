@@ -809,6 +809,15 @@ impl App {
                 self.set_code_style(next);
             }
             // In Zen mode these change Zen mode's own cursor and focus
+            Action::ToggleCodeHeader => {
+                self.config.code_header = !self.config.code_header;
+                self.layout_dirty = true;
+                self.toast(if self.config.code_header {
+                    "Code blocks with their language and buttons"
+                } else {
+                    "Code blocks without their language and buttons"
+                });
+            }
             Action::ToggleAddressBar => {
                 self.config.address_bar = !self.config.address_bar;
                 self.compute_geo(self.geo.frame);
