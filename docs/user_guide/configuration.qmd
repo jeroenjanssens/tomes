@@ -32,6 +32,7 @@ terminal_position = "auto"  # bottom or right
 shell = "/bin/zsh"          # for the terminal in the reader
 scrolloff = 4
 cursor = "line"             # "line", "block", "sentence", "text", "margin", or "none" (Space u c cycles)
+line_numbers = "off"        # "off", "absolute", "relative", or "both" (Space u n cycles)
 focus = "none"              # dim everything outside the cursor's block: "none", "paragraph", "sentence", or "line"
 smooth_scroll = false
 keys_preset = "vim"         # or "less"

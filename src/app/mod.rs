@@ -250,6 +250,8 @@ pub struct Geo {
     pub scrollbar: Option<Rect>,
     /// The tab bar at the top (None when hidden)
     pub tab_bar: Option<Rect>,
+    /// Where the line numbers go (left of the text), when they're on
+    pub gutter: Option<Rect>,
     /// Hit areas for each of the 5 tab labels: (x0, x1, tab_index)
     pub tab_hits: Vec<(u16, u16, usize)>,
 }

@@ -134,6 +134,7 @@ actions! {
     Toggles => "toggles", "Settings to switch on and off (images, the mouse, the outline, …)";
     ToggleSmoothScroll => "toggle-smooth-scroll", "Smooth scrolling on or off";
     ToggleCodeStyle => "toggle-code-style", "Code blocks with a background or a border";
+    CycleLineNumbers => "cycle-line-numbers", "Line numbers: off → absolute → relative → both → …";
     CycleCursor => "cycle-cursor", "Cycle the cursor look: line → block → sentence → text → margin → none → …";
     ToggleZen => "toggle-zen", "Zen mode: only the text (Space z again leaves)";
     CycleFocus => "cycle-focus", "Cycle focus: none → paragraph → sentence → line → …";
@@ -359,6 +360,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::WiderText,
                 Action::NarrowerText,
                 Action::CycleCursor,
+                Action::CycleLineNumbers,
                 Action::ToggleZen,
                 Action::CycleFocus,
             ],
@@ -542,6 +544,7 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> u w", Action::ToggleOutlineWrap),
     ("<leader> u r", Action::ToggleOutlineMarks),
     ("<leader> u c", Action::CycleCursor),
+    ("<leader> u n", Action::CycleLineNumbers),
     ("<leader> u o", Action::OutlineKinds),
     ("<leader> u O", Action::BookKindOutline),
     ("<leader> u f", Action::CycleFocus),
@@ -813,6 +816,7 @@ impl Action {
             Action::NextSentenceNav => "next sentence",
             Action::PrevSentenceNav => "previous sentence",
             Action::CycleCursor => "the cursor's look",
+            Action::CycleLineNumbers => "line numbers",
             Action::ToggleZen => "zen mode",
             Action::CycleFocus => "focus",
             Action::CopyHints => "copy (pick a block)",

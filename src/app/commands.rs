@@ -169,7 +169,8 @@ impl App {
                 _ => self.toast("Usage: :width 80"),
             },
             "set" => {
-                let (k, v) = arg.split_once('=').unwrap_or((arg, ""));
+                // `:set cursor=block` or `:set cursor block`
+                let (k, v) = arg.split_once('=').or_else(|| arg.trim().split_once(' ')).unwrap_or((arg, ""));
                 match k.trim() {
                     "width" => self.run_command(&format!("width {v}")),
                     "mouse" | "nomouse" => {
@@ -229,6 +230,17 @@ impl App {
                             Err(_) => {
                                 self.toast("The cursor: line, block, sentence, text, margin, or none");
                             }
+                        }
+                    }
+                    "line_numbers" | "numbers" => {
+                        match serde_json::from_value::<crate::config::LineNumbers>(serde_json::Value::String(
+                            v.trim().into(),
+                        )) {
+                            Ok(n) => {
+                                self.config.line_numbers = n;
+                                self.compute_geo(self.geo.frame);
+                            }
+                            Err(_) => self.toast("Line numbers: off, absolute, relative, or both"),
                         }
                     }
                     "guides" => {

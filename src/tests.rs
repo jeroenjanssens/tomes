@@ -6543,3 +6543,49 @@ fn web_addresses_are_links() {
         ]
     );
 }
+
+/// Line numbers beside the text: absolute, relative to the cursor, or both
+/// (the cursor line's own number, the others' distance)
+#[test]
+fn line_numbers_beside_the_text() {
+    use crate::config::LineNumbers;
+    let gutter = |mode: LineNumbers| -> Vec<String> {
+        let mut app = reader("tests/fixtures/dsatcl", "chapter-1-introduction.html", 82);
+        app.config.tabs = "never".into();
+        app.config.line_numbers = mode;
+        app.compute_geo(ratatui::layout::Rect::new(0, 0, 120, 12));
+        app.cursor = 8;
+        app.top = 2;
+        app.clamp();
+        assert_eq!(app.top, 2, "the cursor is far enough from the top");
+        let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(120, 12)).unwrap();
+        term.draw(|f| app.draw(f)).unwrap();
+        let buf = term.backend().buffer().clone();
+        let Some(g) = app.geo.gutter else { return Vec::new() };
+        (0..8)
+            .map(|row| (g.x..g.x + g.width).map(|x| buf.cell((x, g.y + row)).unwrap().symbol()).collect::<String>())
+            .map(|s| s.trim().to_string())
+            .collect()
+    };
+    assert!(gutter(LineNumbers::Off).is_empty());
+    // Rows 0..8 are lines 2..10; the cursor is on line 8 (row 6)
+    assert_eq!(gutter(LineNumbers::Absolute), ["3", "4", "5", "6", "7", "8", "9", "10"]);
+    assert_eq!(gutter(LineNumbers::Relative), ["6", "5", "4", "3", "2", "1", "0", "1"]);
+    assert_eq!(gutter(LineNumbers::Both), ["6", "5", "4", "3", "2", "1", "9", "1"]);
+}
+
+#[test]
+fn space_u_n_cycles_the_line_numbers_and_set_sets_them() {
+    use crate::config::LineNumbers;
+    let mut app = reader("tests/fixtures/quarto-book/_book", "index.html", 82);
+    let key = |c: char| crate::app::Msg::Key(crossterm::event::KeyEvent::from(crossterm::event::KeyCode::Char(c)));
+    for c in [' ', 'u', 'n'] {
+        app.on_msg(key(c));
+    }
+    assert_eq!(app.config.line_numbers, LineNumbers::Absolute);
+    assert!(app.geo.gutter.is_some());
+    app.run_command("set line_numbers relative");
+    assert_eq!(app.config.line_numbers, LineNumbers::Relative);
+    app.run_command("set line_numbers=off");
+    assert!(app.geo.gutter.is_none());
+}

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Line numbers**: `line_numbers = "absolute"`, `"relative"`, or `"both"`
+  (Vim's `number` and `relativenumber` together) shows them beside the
+  text; `Space u n` cycles through them, `:set line_numbers relative` sets
+  one. Styles `line_number` and `line_number.current`.
+- **`:set` takes a space too**: `:set cursor block`, as the user guide said,
+  works now, as `:set cursor=block` did.
+
 - **Web and email addresses are links**, also where a page has them as
   plain text (a man page's SEE ALSO and AUTHORS, a README's contact line):
   colored as links and followed like them; an email address opens your mail

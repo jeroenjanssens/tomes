@@ -737,6 +737,7 @@ impl App {
         if self.layout.lines.is_empty() {
             put(buf, t.x, t.y + 1, t.width, "This page is empty.", self.theme.dim());
         }
+        self.draw_line_numbers(buf);
         self.draw_images(buf);
         self.draw_hscrollbars(buf);
     }
@@ -777,6 +778,36 @@ impl App {
                 cell.set_symbol(if on { "━" } else { "─" });
                 cell.set_style(st);
             }
+        }
+    }
+
+    /// The line numbers in the gutter: each screen line's number, or its
+    /// distance from the cursor line, right-aligned
+    fn draw_line_numbers(&self, buf: &mut Buffer) {
+        use crate::config::LineNumbers;
+        let Some(g) = self.geo.gutter else { return };
+        let mode = self.config.line_numbers;
+        let n = self.layout.lines.len();
+        let base = self.theme.base();
+        let st = base.patch(self.theme.el(crate::style::Element::LineNumber));
+        let cur_st = base.patch(self.theme.el(crate::style::Element::LineNumberCurrent));
+        let w = g.width.saturating_sub(1) as usize;
+        for row in 0..g.height {
+            let line = self.top + row as usize;
+            if line >= n {
+                break;
+            }
+            let here = line == self.cursor;
+            let num = match mode {
+                LineNumbers::Off => return,
+                LineNumbers::Absolute => line + 1,
+                LineNumbers::Relative => line.abs_diff(self.cursor),
+                LineNumbers::Both if here => line + 1,
+                LineNumbers::Both => line.abs_diff(self.cursor),
+            };
+            // Vim puts the cursor line's own number on the left in hybrid mode
+            let text = if mode == LineNumbers::Both && here { format!("{num:<w$}") } else { format!("{num:>w$}") };
+            put(buf, g.x, g.y + row, g.width, &text, if here { cur_st } else { st });
         }
     }
 

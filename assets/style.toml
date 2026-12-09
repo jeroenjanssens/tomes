@@ -382,6 +382,13 @@ bold = true
 [style.cursor_margin]
 color = "blue"
 
+[style.line_number]           # line_numbers = "absolute", "relative", or "both"
+dim = true
+
+[style.line_number.current]
+dim = false
+bold = true
+
 [style.selection]
 reverse = true
 

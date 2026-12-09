@@ -14,6 +14,7 @@ sidebar = true                # show the outline when there's room (saved when y
 sidebar_width = 34            # also changes when you drag its edge
 scrolloff = 4                 # lines kept above and below the cursor
 cursor = "line"               # "line", "block", "sentence", "text", "margin", or "none" (Space u c cycles)
+line_numbers = "off"          # "off", "absolute", "relative", or "both" (Space u n cycles)
 smooth_scroll = false
 fold_output_after = 30        # fold terminal output longer than this (0: never)
 mouse = true

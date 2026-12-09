@@ -307,6 +307,42 @@ pub enum BidiMode {
     Off,
 }
 
+/// Line numbers beside the text (`line_numbers`), as Vim's `number` and
+/// `relativenumber`: the lines as they're on the screen
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LineNumbers {
+    #[default]
+    Off,
+    /// 1, 2, 3, …
+    Absolute,
+    /// How far each line is from the cursor's (`5j` goes to the one with 5)
+    Relative,
+    /// Relative, and the cursor line's own number (Vim's `number` and
+    /// `relativenumber` together)
+    Both,
+}
+
+impl LineNumbers {
+    pub fn next(self) -> Self {
+        match self {
+            LineNumbers::Off => LineNumbers::Absolute,
+            LineNumbers::Absolute => LineNumbers::Relative,
+            LineNumbers::Relative => LineNumbers::Both,
+            LineNumbers::Both => LineNumbers::Off,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            LineNumbers::Off => "off",
+            LineNumbers::Absolute => "absolute",
+            LineNumbers::Relative => "relative",
+            LineNumbers::Both => "both",
+        }
+    }
+}
+
 /// Which visual cursor look is active.
 ///
 /// - `line`: highlight the cursor line (default, same as before)
@@ -388,6 +424,8 @@ pub struct Config {
     pub clipboard: Method,
     /// Visual cursor: `line` (default), `block`, `sentence`, `text`, `margin`, or `none`
     pub cursor: CursorKind,
+    /// Line numbers: `off` (default), `absolute`, `relative`, or `both`
+    pub line_numbers: LineNumbers,
     /// Where `s` sends commands
     pub send: SendTo,
     /// `auto`, `bottom`, or `right`
@@ -533,6 +571,7 @@ impl Default for Config {
             fold_output_after: 30,
             clipboard: Method::Auto,
             cursor: CursorKind::Line,
+            line_numbers: LineNumbers::Off,
             send: SendTo::Auto,
             terminal_position: "auto".into(),
             run_in: None,

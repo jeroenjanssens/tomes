@@ -115,7 +115,20 @@ impl App {
         // the terminal is too narrow.  Zen mode keeps the same logic.
         let avail = body.width.saturating_sub(4) as usize;
         let text_w = self.config.width.min(avail).max(20.min(avail)) as u16;
-        let x = body.x + (body.width.saturating_sub(text_w + 1)) / 2;
+        let mut x = body.x + (body.width.saturating_sub(text_w + 1)) / 2;
+        let mut text_w = text_w;
+        // Line numbers: in the margin left of the text when it has room,
+        // else taken from the text
+        if self.config.line_numbers != crate::config::LineNumbers::Off {
+            let digits = self.layout.lines.len().max(1000).to_string().len() as u16;
+            let gw = digits + 1;
+            if x < body.x + gw {
+                let take = body.x + gw - x;
+                text_w = text_w.saturating_sub(take).max(10);
+                x = body.x + gw;
+            }
+            g.gutter = Some(Rect { x: x - gw, y: body.y, width: gw, height: body.height });
+        }
         g.text = Rect { x, y: body.y, width: text_w, height: body.height };
         // Scrollbar: hidden in Zen unless [zen] scrollbar = true.
         let show_scrollbar = if zen { zen_cfg_scrollbar } else { true };

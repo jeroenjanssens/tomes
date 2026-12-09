@@ -191,6 +191,8 @@ elements! {
     CursorSentence => "cursor_sentence", Some(E::CursorLine), Around, "The sentence the cursor is on (cursor = \"sentence\")";
     CursorText => "cursor_text", None, Around, "The paragraph's text brighter or bolder (cursor = \"text\")";
     CursorMargin => "cursor_margin", None, Around, "The left-margin marker (cursor = \"margin\")";
+    LineNumber => "line_number", None, Around, "The line numbers beside the text (line_numbers)";
+    LineNumberCurrent => "line_number.current", Some(E::LineNumber), Around, "The cursor line's number";
     Selection => "selection", None, Around, "Lines selected with `V`";
     Highlight => "highlight", None, Around, "Passages you highlighted (`v`, then `h`)";
     HighlightNote => "highlight.note", Some(E::Highlight), Around, "The ✎ after a highlight with a note";

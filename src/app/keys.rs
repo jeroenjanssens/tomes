@@ -801,6 +801,11 @@ impl App {
             }
             Action::ToggleCodeStyle => self.set_code_border(!self.theme.code_border),
             // In Zen mode these change Zen mode's own cursor and focus
+            Action::CycleLineNumbers => {
+                self.config.line_numbers = self.config.line_numbers.next();
+                self.compute_geo(self.geo.frame);
+                self.toast(format!("Line numbers: {}", self.config.line_numbers.name()));
+            }
             Action::CycleCursor => {
                 let c = if self.zen { &mut self.config.zen.cursor } else { &mut self.config.cursor };
                 *c = c.next();
