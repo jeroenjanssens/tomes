@@ -72,6 +72,7 @@ user_guide:
       - configuration.qmd
       - formats.qmd
       - related-tools.qmd
+      - faq.qmd
       - troubleshooting.qmd
 
 # The gallery of free books (made from library.toml by gd_prerender.py)
