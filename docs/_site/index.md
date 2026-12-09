@@ -2,7 +2,7 @@
 
 tomes
 
-A terminal reader for books, articles, and docs: Quarto, bookdown, Jupyter Book, mdBook, Sphinx, MkDocs, pkgdown, EPUB, man pages, Wikipedia, arXiv, and feeds
+A terminal reader for books, articles, and docs
 
 **tomes is a terminal reader for books, articles, and docs:** books made with [Quarto](https://quarto.org), [bookdown](https://bookdown.org), [Jupyter Book](https://jupyterbook.org), and [mdBook](https://rust-lang.github.io/mdBook/), documentation sites, EPUBs, man pages, Wikipedia, arXiv, and feeds. Code keeps its colors, and you can copy it or run it in a terminal next to the book.
 

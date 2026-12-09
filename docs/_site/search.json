@@ -678,7 +678,7 @@
     "href": "index.html",
     "title": "tomes",
     "section": "",
-    "text": "tomes\nA terminal reader for books, articles, and docs: Quarto, bookdown, Jupyter Book, mdBook, Sphinx, MkDocs, pkgdown, EPUB, man pages, Wikipedia, arXiv, and feeds\ntomes is a terminal reader for books, articles, and docs: books made with Quarto, bookdown, Jupyter Book, and mdBook, documentation sites, EPUBs, man pages, Wikipedia, arXiv, and feeds. Code keeps its colors, and you can copy it or run it in a terminal next to the book.\nDownload the recording (asciicast) and play it with asciinema play hero.cast."
+    "text": "tomes\nA terminal reader for books, articles, and docs\ntomes is a terminal reader for books, articles, and docs: books made with Quarto, bookdown, Jupyter Book, and mdBook, documentation sites, EPUBs, man pages, Wikipedia, arXiv, and feeds. Code keeps its colors, and you can copy it or run it in a terminal next to the book.\nDownload the recording (asciicast) and play it with asciinema play hero.cast."
   },
   {
     "objectID": "index.html#why-read-a-book-in-the-terminal",
