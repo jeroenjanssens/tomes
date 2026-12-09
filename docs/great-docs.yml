@@ -19,10 +19,10 @@ content_style:
 dark_mode_toggle: true
 
 logo:
-  light: assets/logo.svg
-  dark: assets/logo-dark.svg
+  light: assets/logo.png
+  dark: assets/logo.png         # a dark hexagon: the same in both
   show_title: true
-favicon: assets/favicon.svg
+favicon: assets/favicon.png
 
 hero:
   enabled: true
