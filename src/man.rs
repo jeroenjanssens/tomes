@@ -611,7 +611,18 @@ impl ManSource {
     }
 }
 
+/// A page's address: `man:ls.1`, which opens that page again
+pub(crate) fn address_of(path: &str) -> String {
+    match path.trim_end_matches(".html") {
+        "index" => PREFIX.to_string(),
+        page => format!("{PREFIX}{page}"),
+    }
+}
+
 impl Source for ManSource {
+    fn address(&self, path: &str) -> String {
+        address_of(path)
+    }
     fn read(&self, path: &str) -> Option<Vec<u8>> {
         if path == "index.html" {
             let mut nav = String::from("<nav id=\"tomes-files\"><ul>");

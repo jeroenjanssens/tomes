@@ -539,6 +539,7 @@ impl App {
         if self.geo.tab_bar.is_some() {
             self.draw_tab_bar(buf);
         }
+        self.draw_address_bar(buf);
         self.draw_which_key(buf);
         // Overlays
         match &self.mode {
@@ -779,6 +780,17 @@ impl App {
                 cell.set_style(st);
             }
         }
+    }
+
+    /// The address bar: where you are, cut in the middle when it's long
+    fn draw_address_bar(&self, buf: &mut Buffer) {
+        let Some(r) = self.geo.address_bar else { return };
+        let st = self.theme.base().patch(self.theme.el(crate::style::Element::AddressBar));
+        fill(buf, r, st);
+        let addr = self.address_here();
+        let w = r.width.saturating_sub(2) as usize;
+        let text = if addr.width() > w { truncate_middle_str(&addr, w) } else { addr };
+        put(buf, r.x + 1, r.y, r.width.saturating_sub(1), &text, st);
     }
 
     /// The line numbers in the gutter: each screen line's number, or its
@@ -2375,6 +2387,21 @@ fn sticky_rows<R: OutlineRow>(
 /// What `sticky_rows` needs of a row in the outline
 trait OutlineRow {
     fn item(&self) -> usize;
+}
+
+/// `https://a.org/very/…/page.html`: the start and the end of `s`, `w` wide
+fn truncate_middle_str(s: &str, w: usize) -> String {
+    let chars: Vec<char> = s.chars().collect();
+    if chars.len() <= w || w < 5 {
+        return chars.into_iter().take(w).collect();
+    }
+    let keep = w - 1;
+    let head = keep / 2;
+    let tail = keep - head;
+    let mut out: String = chars[..head].iter().collect();
+    out.push('…');
+    out.extend(&chars[chars.len() - tail..]);
+    out
 }
 
 #[cfg(test)]

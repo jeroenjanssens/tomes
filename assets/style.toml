@@ -382,6 +382,9 @@ bold = true
 [style.cursor_margin]
 color = "blue"
 
+[style.address_bar]           # address_bar = true
+dim = true
+
 [style.line_number]           # line_numbers = "absolute", "relative", or "both"
 dim = true
 

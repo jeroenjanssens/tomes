@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **An address bar**: `Space u a` (or `address_bar = true`) shows where you
+  are at the top: a web page's address with the section you're in, or the
+  address tomes opens again (`man:ls.1`, a file's path). `y u` copies it,
+  also without the bar, and `Ctrl-l` or a click on the bar opens it on the
+  command line to change it. Style `address_bar`.
+
 - **Line numbers**: `line_numbers = "absolute"`, `"relative"`, or `"both"`
   (Vim's `number` and `relativenumber` together) shows them beside the
   text; `Space u n` cycles through them, `:set line_numbers relative` sets

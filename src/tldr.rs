@@ -351,7 +351,18 @@ fn desc_to_runs(desc: &str) -> Vec<Run> {
     runs
 }
 
+/// A page's address: `tldr:tar`, which opens that page again
+pub(crate) fn address_of(path: &str) -> String {
+    match path.rsplit('/').next().unwrap_or(path).trim_end_matches(".md") {
+        "index" => PREFIX.to_string(),
+        page => format!("{PREFIX}{page}"),
+    }
+}
+
 impl Source for TldrSource {
+    fn address(&self, path: &str) -> String {
+        address_of(path)
+    }
     fn read(&self, path: &str) -> Option<Vec<u8>> {
         if path == "index.md" {
             // The outline: the platforms, their commands below

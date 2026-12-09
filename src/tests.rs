@@ -6589,3 +6589,46 @@ fn space_u_n_cycles_the_line_numbers_and_set_sets_them() {
     app.run_command("set line_numbers=off");
     assert!(app.geo.gutter.is_none());
 }
+
+/// Where you are, as an address: the web page with its section, a file's
+/// path, `man:ls.1`; the address bar shows it, `y u` copies it, and
+/// `Ctrl-l` opens it to change
+#[test]
+fn the_address_of_where_you_are() {
+    let mut app = reader("tests/fixtures/quarto-book/_book", "index.html", 82);
+    let addr = app.address_here();
+    assert!(addr.ends_with("tests/fixtures/quarto-book/_book/index.html"), "{addr}");
+
+    // y u copies it
+    let key = |c: char| crate::app::Msg::Key(crossterm::event::KeyEvent::from(crossterm::event::KeyCode::Char(c)));
+    app.on_msg(key('y'));
+    app.on_msg(key('u'));
+    let copied = crate::clipboard::COPIED.with(|c| c.borrow().clone());
+    assert_eq!(copied.as_deref(), Some(addr.as_str()));
+
+    // Ctrl-l: the command line, with the address to change
+    app.on_msg(crate::app::Msg::Key(crossterm::event::KeyEvent::new(
+        crossterm::event::KeyCode::Char('l'),
+        crossterm::event::KeyModifiers::CONTROL,
+    )));
+    match &app.mode {
+        crate::app::Mode::Command { input } => assert_eq!(input, &format!("open {addr}")),
+        _ => panic!("not on the command line"),
+    }
+
+    // The bar takes a line above the text
+    app.mode = crate::app::Mode::Normal;
+    let before = app.geo.text.y;
+    app.config.address_bar = true;
+    app.compute_geo(app.geo.frame);
+    assert!(app.geo.address_bar.is_some());
+    assert_eq!(app.geo.text.y, before + 1);
+}
+
+#[test]
+fn man_and_tldr_pages_have_their_own_addresses() {
+    assert_eq!(crate::man::address_of("ls.1.html"), "man:ls.1");
+    assert_eq!(crate::man::address_of("index.html"), "man:");
+    assert_eq!(crate::tldr::address_of("common/tar.md"), "tldr:tar");
+    assert_eq!(crate::tldr::address_of("index.md"), "tldr:");
+}

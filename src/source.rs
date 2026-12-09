@@ -55,6 +55,11 @@ pub trait Source: Send + Sync {
     fn web_url(&self, _path: &str) -> Option<String> {
         None
     }
+    /// Where a page is, to show, copy, or open again: its web address, or
+    /// the book's own (`man:`, a path, …)
+    fn address(&self, path: &str) -> String {
+        self.web_url(path).filter(|u| u.starts_with("http")).unwrap_or_else(|| self.key())
+    }
     /// A local file for a path (to open in another program)
     fn local_path(&self, _path: &str) -> Option<PathBuf> {
         None
@@ -367,6 +372,9 @@ impl Source for DirSource {
     }
     fn start(&self) -> String {
         self.start.clone()
+    }
+    fn address(&self, path: &str) -> String {
+        self.root.join(path).display().to_string()
     }
     fn local_path(&self, path: &str) -> Option<PathBuf> {
         let p = self.root.join(path);

@@ -232,6 +232,10 @@ impl App {
                             }
                         }
                     }
+                    "address_bar" => {
+                        self.config.address_bar = !matches!(v.trim(), "false" | "off" | "no");
+                        self.compute_geo(self.geo.frame);
+                    }
                     "line_numbers" | "numbers" => {
                         match serde_json::from_value::<crate::config::LineNumbers>(serde_json::Value::String(
                             v.trim().into(),

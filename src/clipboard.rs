@@ -56,8 +56,21 @@ pub fn osc52(text: &str) -> String {
     format!("\x1b]52;c;{b64}\x07")
 }
 
+thread_local! {
+    /// What the tests copied (they don't touch the real clipboard)
+    pub static COPIED: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+
 /// Copy text; returns how it was done
 pub fn copy(text: &str, method: Method) -> &'static str {
+    if cfg!(test) {
+        COPIED.with(|c| *c.borrow_mut() = Some(text.to_string()));
+        return "clipboard";
+    }
+    copy_for_real(text, method)
+}
+
+fn copy_for_real(text: &str, method: Method) -> &'static str {
     let remote = std::env::var_os("SSH_TTY").is_some() || std::env::var_os("SSH_CONNECTION").is_some();
     let write_osc = || {
         let mut out = std::io::stdout();

@@ -67,6 +67,7 @@ impl App {
         // Zen mode hides the status line unless [zen] status = true or input needs it.
         let needs_status = self.zen_needs_status();
         let show_status = if zen { zen_cfg_status || needs_status } else { true };
+        let address_h = if self.config.address_bar && !zen { 1u16 } else { 0 };
         let tab_h = if show_tabs { 1u16 } else { 0 };
         let status_h = if show_status { 1u16 } else { 0 };
         let mut g = Geo { frame, ..Default::default() };
@@ -78,7 +79,11 @@ impl App {
                 Rect { x: frame.x, y: frame.y + frame.height.saturating_sub(1), width: frame.width, height: 1 };
             g.status = status;
         }
-        let mut body = Rect { y: frame.y + tab_h, height: frame.height.saturating_sub(status_h + tab_h), ..frame };
+        if address_h > 0 {
+            g.address_bar = Some(Rect { x: frame.x, y: frame.y + tab_h, width: frame.width, height: 1 });
+        }
+        let top_h = tab_h + address_h;
+        let mut body = Rect { y: frame.y + top_h, height: frame.height.saturating_sub(status_h + top_h), ..frame };
         // Sidebar: beside the text if there's room, unless Zen hides it.
         let show_sidebar = if zen { zen_cfg_outline } else { true };
         if show_sidebar && self.outline.is_visible() {

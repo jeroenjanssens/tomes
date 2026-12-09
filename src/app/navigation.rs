@@ -382,6 +382,30 @@ impl App {
         }
     }
 
+    /// Where you are, as an address to show, copy, or open again: the
+    /// page's web address with the section you're in (`#…`), or the book's
+    /// own (`man:ls.1`, a path)
+    pub(crate) fn address_here(&self) -> String {
+        let href = self.page.href.clone();
+        let mut addr = self.book.source.address(&href);
+        if addr.starts_with("http") {
+            // The section the cursor is in: the last heading above it with an id
+            let at = self.cursor.max(self.top);
+            let anchor = self.layout.headings.iter().rev().filter(|h| h.line <= at).find_map(|h| h.id.clone());
+            if let Some(a) = anchor.filter(|a| !a.is_empty()) {
+                addr = format!("{}#{a}", addr.split('#').next().unwrap_or(&addr));
+            }
+        }
+        addr
+    }
+
+    /// The command line with `open ` and where you are, to change it (as
+    /// `Ctrl-l` in a browser)
+    pub(crate) fn edit_address(&mut self) {
+        let input = format!("open {}", self.address_here());
+        self.mode = Mode::Command { input };
+    }
+
     /// tomes' own pages by their key (`tomes:welcome`, `tomes:explore`,
     /// `tomes:help`), made as they are now
     pub(crate) fn builtin_page(&self, key: &str) -> Option<std::sync::Arc<dyn crate::source::Source>> {

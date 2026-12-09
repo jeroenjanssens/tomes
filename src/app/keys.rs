@@ -801,6 +801,16 @@ impl App {
             }
             Action::ToggleCodeStyle => self.set_code_border(!self.theme.code_border),
             // In Zen mode these change Zen mode's own cursor and focus
+            Action::ToggleAddressBar => {
+                self.config.address_bar = !self.config.address_bar;
+                self.compute_geo(self.geo.frame);
+                self.toast(if self.config.address_bar { "Address bar on" } else { "Address bar off" });
+            }
+            Action::CopyAddress => {
+                let a = self.address_here();
+                self.copy(&a, "address");
+            }
+            Action::EditAddress => self.edit_address(),
             Action::CycleLineNumbers => {
                 self.config.line_numbers = self.config.line_numbers.next();
                 self.compute_geo(self.geo.frame);

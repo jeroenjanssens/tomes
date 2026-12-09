@@ -426,6 +426,8 @@ pub struct Config {
     pub cursor: CursorKind,
     /// Line numbers: `off` (default), `absolute`, `relative`, or `both`
     pub line_numbers: LineNumbers,
+    /// A line at the top with where you are: the page's address
+    pub address_bar: bool,
     /// Where `s` sends commands
     pub send: SendTo,
     /// `auto`, `bottom`, or `right`
@@ -572,6 +574,7 @@ impl Default for Config {
             clipboard: Method::Auto,
             cursor: CursorKind::Line,
             line_numbers: LineNumbers::Off,
+            address_bar: false,
             send: SendTo::Auto,
             terminal_position: "auto".into(),
             run_in: None,

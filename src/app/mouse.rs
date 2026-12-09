@@ -22,6 +22,13 @@ impl App {
                 }
             }
         }
+        // A click on the address bar: change the address
+        if let (MouseEventKind::Down(MouseButton::Left), Some(r)) = (m.kind, self.geo.address_bar) {
+            if y == r.y && matches!(self.mode, Mode::Normal) {
+                self.edit_address();
+                return;
+            }
+        }
         // Popups and pickers first
         if matches!(self.mode, Mode::Library(_)) {
             if let Mode::Library(mut lib) = std::mem::replace(&mut self.mode, Mode::Normal) {

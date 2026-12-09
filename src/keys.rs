@@ -134,6 +134,9 @@ actions! {
     Toggles => "toggles", "Settings to switch on and off (images, the mouse, the outline, …)";
     ToggleSmoothScroll => "toggle-smooth-scroll", "Smooth scrolling on or off";
     ToggleCodeStyle => "toggle-code-style", "Code blocks with a background or a border";
+    ToggleAddressBar => "toggle-address-bar", "The address bar: where you are, at the top";
+    CopyAddress => "copy-address", "Copy where you are: the page's address, with the section";
+    EditAddress => "edit-address", "Open an address, starting from where you are (as a browser's address bar)";
     CycleLineNumbers => "cycle-line-numbers", "Line numbers: off → absolute → relative → both → …";
     CycleCursor => "cycle-cursor", "Cycle the cursor look: line → block → sentence → text → margin → none → …";
     ToggleZen => "toggle-zen", "Zen mode: only the text (Space z again leaves)";
@@ -314,6 +317,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
             "Copying and running commands",
             &[
                 Action::YankCommands,
+                Action::CopyAddress,
                 Action::ReadAloud,
                 Action::YankOutput,
                 Action::YankBlock,
@@ -361,6 +365,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
                 Action::NarrowerText,
                 Action::CycleCursor,
                 Action::CycleLineNumbers,
+                Action::ToggleAddressBar,
                 Action::ToggleZen,
                 Action::CycleFocus,
             ],
@@ -369,6 +374,7 @@ pub fn groups() -> &'static [(&'static str, &'static [Action])] {
             "Other",
             &[
                 Action::Command,
+                Action::EditAddress,
                 Action::Help,
                 Action::Quit,
                 Action::OpenWelcome,
@@ -545,6 +551,9 @@ const VIM: &[(&str, Action)] = &[
     ("<leader> u r", Action::ToggleOutlineMarks),
     ("<leader> u c", Action::CycleCursor),
     ("<leader> u n", Action::CycleLineNumbers),
+    ("<leader> u a", Action::ToggleAddressBar),
+    ("y u", Action::CopyAddress),
+    ("ctrl-l", Action::EditAddress),
     ("<leader> u o", Action::OutlineKinds),
     ("<leader> u O", Action::BookKindOutline),
     ("<leader> u f", Action::CycleFocus),
@@ -817,6 +826,9 @@ impl Action {
             Action::PrevSentenceNav => "previous sentence",
             Action::CycleCursor => "the cursor's look",
             Action::CycleLineNumbers => "line numbers",
+            Action::ToggleAddressBar => "address bar",
+            Action::CopyAddress => "copy the address",
+            Action::EditAddress => "open an address",
             Action::ToggleZen => "zen mode",
             Action::CycleFocus => "focus",
             Action::CopyHints => "copy (pick a block)",
