@@ -1,6 +1,6 @@
 # tomes
 
-Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, man pages, info files, tldr pages, and Markdown, on the web or on your computer.
+A terminal reader for books, articles, and docs: Quarto, bookdown, Jupyter Book, mdBook, Sphinx, MkDocs, pkgdown, EPUB, man pages, info files, tldr pages, Markdown, Wikipedia, arXiv, and feeds, on the web or on your computer.
 
 ``` bash
 tomes [OPTIONS] [LOCATION] COMMAND [ARGS]...
@@ -8,7 +8,7 @@ tomes [OPTIONS] [LOCATION] COMMAND [ARGS]...
 
 Full `--help` output
 
-    Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, man pages, info files, tldr pages, and Markdown, on the web or on your computer.
+    A terminal reader for books, articles, and docs: Quarto, bookdown, Jupyter Book, mdBook, Sphinx, MkDocs, pkgdown, EPUB, man pages, info files, tldr pages, Markdown, Wikipedia, arXiv, and feeds, on the web or on your computer.
 
     Usage: tomes [OPTIONS] [LOCATION] [COMMAND]
 

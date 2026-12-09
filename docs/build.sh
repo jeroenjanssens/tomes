@@ -29,7 +29,7 @@ cp docs/index.qmd docs/_quarto/default/readme-source.qmd
 (cd docs/_quarto/default && quarto render readme-source.qmd --to gfm --output README.md --quiet)
 rm -f docs/_quarto/default/readme-source.qmd
 {
-  echo "# tomes: read books in your terminal"
+  echo "# tomes: a terminal reader for books, articles, and docs"
   echo
   echo "<!-- Made from docs/index.qmd by docs/build.sh: change that, not this. -->"
   echo

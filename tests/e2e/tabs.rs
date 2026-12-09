@@ -221,7 +221,7 @@ fn backspace_on_start_goes_back_to_the_book() {
     // Nothing comes after it to cover the book
     std::thread::sleep(std::time::Duration::from_millis(500));
     let s = r.screen();
-    assert!(s.contains("Code") && !s.contains("read books in your terminal"), "{s}");
+    assert!(s.contains("Code") && !s.contains("a terminal reader for books"), "{s}");
     assert!(!s.contains("Space o opens the library"), "the welcome page's hint stayed\n{s}");
     r.quit();
 }

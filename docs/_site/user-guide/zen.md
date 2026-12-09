@@ -50,13 +50,13 @@ tomes
 ``` term-screen
   ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
  Fixture Book                    │                                                                           █
- ƒ                               │ 2  Code                                                                   █
-  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
-▾ Part One                       │                                                                           █
-├─  1  Tables                    │  python                                                         ⧉ copy    █
-╰─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
-  ├─ƒ  cb1                       │      # Say hello                                                          █
-  ╰─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+  Preface ✓                      │ 2  Code                                                                   █
+▾ Part One                       │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+├─  1  Tables                    │                                                                           █
+╰─  2  Code                      │  python                                                         ⧉ copy    █
+                                 │  def hello(name: str) -> str:                                             █
+                                 │      # Say hello                                                          █
+                                 │      return f"Hello, {name}!"  # trailing                                 █
                                  │                                                                           █
                                  │                                                                           █
                                  │ ▍ R                                                                       █
@@ -191,13 +191,13 @@ tomes
 ``` term-screen
   ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
  Fixture Book                    │                                                                           █
- ƒ                               │ 2  Code                                                                   █
-  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
-▾ Part One                       │                                                                           █
-├─  1  Tables                    │  python                                                         ⧉ copy    █
-╰─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
-  ├─ƒ  cb1                       │      # Say hello                                                          █
-  ╰─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+  Preface ✓                      │ 2  Code                                                                   █
+▾ Part One                       │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+├─  1  Tables                    │                                                                           █
+╰─  2  Code                      │  python                                                         ⧉ copy    █
+                                 │  def hello(name: str) -> str:                                             █
+                                 │      # Say hello                                                          █
+                                 │      return f"Hello, {name}!"  # trailing                                 █
                                  │                                                                           █
                                  │                                                                           █
                                  │ ▍ R                                                                       █
@@ -226,13 +226,13 @@ tomes
 ``` term-screen
   ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
  Fixture Book                    │                                                                           █
- ƒ                               │ 2  Code                                                                   █
-  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
-▾ Part One                       │                                                                           █
-├─  1  Tables                    │  python                                                         ⧉ copy    █
-╰─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
-  ├─ƒ  cb1                       │      # Say hello                                                          █
-  ╰─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+  Preface ✓                      │ 2  Code                                                                   █
+▾ Part One                       │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+├─  1  Tables                    │                                                                           █
+╰─  2  Code                      │  python                                                         ⧉ copy    █
+                                 │  def hello(name: str) -> str:                                             █
+                                 │      # Say hello                                                          █
+                                 │      return f"Hello, {name}!"  # trailing                                 █
                                  │                                                                           █
                                  │                                                                           █
                                  │ ▍ R                                                                       █
@@ -267,13 +267,13 @@ tomes
 ``` term-screen
   ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
  Fixture Book                    │                                                                           █
- ƒ                               │ 2  Code                                                                   █
-  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
-▾ Part One                       │                                                                           █
-├─  1  Tables                    │  python                                                         ⧉ copy    █
-╰─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
-  ├─ƒ  cb1                       │      # Say hello                                                          █
-  ╰─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+  Preface ✓                      │ 2  Code                                                                   █
+▾ Part One                       │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+├─  1  Tables                    │                                                                           █
+╰─  2  Code                      │  python                                                         ⧉ copy    █
+                                 │  def hello(name: str) -> str:                                             █
+                                 │      # Say hello                                                          █
+                                 │      return f"Hello, {name}!"  # trailing                                 █
                                  │                                                                           █
                                  │                                                                           █
                                  │ ▍ R                                                                       █
@@ -302,13 +302,13 @@ tomes
 ``` term-screen
   ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
  Fixture Book                    │▎                                                                          █
- ƒ                               │ 2  Code                                                                   █
-  Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
-▾ Part One                       │                                                                           █
-├─  1  Tables                    │  python                                                         ⧉ copy    █
-╰─▾ 2  Code                      │  def hello(name: str) -> str:                                             █
-  ├─ƒ  cb1                       │      # Say hello                                                          █
-  ╰─ƒ  cb3                       │      return f"Hello, {name}!"  # trailing                                 █
+  Preface ✓                      │ 2  Code                                                                   █
+▾ Part One                       │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+├─  1  Tables                    │                                                                           █
+╰─  2  Code                      │  python                                                         ⧉ copy    █
+                                 │  def hello(name: str) -> str:                                             █
+                                 │      # Say hello                                                          █
+                                 │      return f"Hello, {name}!"  # trailing                                 █
                                  │                                                                           █
                                  │                                                                           █
                                  │ ▍ R                                                                       █

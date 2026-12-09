@@ -1,15 +1,16 @@
 ---
 name: tomes
 description: >-
-  Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU
-  manuals, and man pages.
+  A terminal reader for books, articles, and docs: Quarto, bookdown, Jupyter
+  Book, mdBook, Sphinx, MkDocs, pkgdown, EPUB, man pages, Wikipedia, arXiv, and
+  feeds.
 license: MIT
 compatibility: Requires Python >=3.8.
 ---
 
 # tomes
 
-Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages
+A terminal reader for books, articles, and docs: Quarto, bookdown, Jupyter Book, mdBook, Sphinx, MkDocs, pkgdown, EPUB, man pages, Wikipedia, arXiv, and feeds
 
 ## Installation
 

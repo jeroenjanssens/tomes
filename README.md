@@ -1,12 +1,12 @@
-# tomes: read books in your terminal
+# tomes: a terminal reader for books, articles, and docs
 
 <!-- Made from docs/index.qmd by docs/build.sh: change that, not this. -->
 
-**tomes is a reader for the terminal: books made with
-[Quarto](https://quarto.org), [bookdown](https://bookdown.org), [Jupyter
-Book](https://jupyterbook.org), and
+**tomes is a terminal reader for books, articles, and docs:** books made
+with [Quarto](https://quarto.org), [bookdown](https://bookdown.org),
+[Jupyter Book](https://jupyterbook.org), and
 [mdBook](https://rust-lang.github.io/mdBook/), documentation sites,
-EPUBs, man pages, Wikipedia, arXiv, and feeds.** Code keeps its colors,
+EPUBs, man pages, Wikipedia, arXiv, and feeds. Code keeps its colors,
 and you can copy it or run it in a terminal next to the book.
 
 ``` bash

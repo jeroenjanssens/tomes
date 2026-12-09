@@ -6,7 +6,7 @@ build-backend = "maturin"
 
 [project]
 name = "tomes"
-description = "Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, and man pages"
+description = "A terminal reader for books, articles, and docs: Quarto, bookdown, Jupyter Book, mdBook, Sphinx, MkDocs, pkgdown, EPUB, man pages, Wikipedia, arXiv, and feeds"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }

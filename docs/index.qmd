@@ -5,11 +5,11 @@ pagetitle: tomes
 <!-- This page is also the README: docs/build.sh renders it to README.md.
      Links into the site are full URLs, so they work on GitHub and PyPI. -->
 
-**tomes is a reader for the terminal: books made with
+**tomes is a terminal reader for books, articles, and docs:** books made with
 [Quarto](https://quarto.org), [bookdown](https://bookdown.org),
 [Jupyter Book](https://jupyterbook.org), and
 [mdBook](https://rust-lang.github.io/mdBook/), documentation sites, EPUBs, man
-pages, Wikipedia, arXiv, and feeds.** Code keeps its colors, and you can copy
+pages, Wikipedia, arXiv, and feeds. Code keeps its colors, and you can copy
 it or run it in a terminal next to the book.
 
 ```bash

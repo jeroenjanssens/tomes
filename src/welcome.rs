@@ -163,7 +163,7 @@ impl WelcomeSource {
 
     pub(crate) fn build_page(&self) -> crate::model::Page {
         let app_name = crate::config::app_name();
-        let title = format!("{app_name} · read books in your terminal");
+        let title = format!("{app_name} · a terminal reader for books, articles, and docs");
 
         let mut b = PageBuilder::new("index.html");
 

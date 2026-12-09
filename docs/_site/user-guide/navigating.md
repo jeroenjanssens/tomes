@@ -76,7 +76,7 @@ tomes
 ``` term-screen
   ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
  tomes                           │                                                                           █
-▾ tomes                          │ tomes · read books in your terminal                                       █
+▾ tomes                          │ tomes · a terminal reader for books, articles, and docs                   █
 ├─  Continue                     │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
 ├─  Keys to know                 │                                                                           █
 ╰─  Try                          │ Continue                                                                  █
@@ -105,6 +105,12 @@ tomes
                                  │ • Wikipedia: Unix -- Wikipedia article                                     │
  tomes · Space o opens the library                                     ▶ terminal  term  1 min left  1/1  Top 
 ```
+
+## Where you are
+
+`Space u a` shows an address bar at the top, as in a browser: the address of where you are. For a book on the web, that's the page's address with the section you're in (`https://r4ds.hadley.nz/data-visualize.html#introduction`), to share; for others, the one tomes opens again (`man:ls.1`, `tldr:tar`, a file's path). `address_bar = true` in your configuration shows it always.
+
+`y u` copies the address, also without the bar. `Ctrl-l`, or a click on the bar, opens it on the command line (`:open …`), to change it and go somewhere else.
 
 ## Line numbers
 

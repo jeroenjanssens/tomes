@@ -38,10 +38,10 @@ seo:
   canonical:
     base_url: https://tomes.jeroenjanssens.com/
   default_description: >-
-    tomes reads books made with Quarto, bookdown, Jupyter Book, and mdBook,
-    EPUBs, the GNU manuals, and man pages in your terminal: code and terminal
-    output keep their colors, and you can search, follow links, copy code,
-    and run it next to the book.
+    tomes is a terminal reader for books, articles, and docs: books made with
+    Quarto, bookdown, Jupyter Book, and mdBook, documentation sites, EPUBs, man
+    pages, Wikipedia, arXiv, and feeds. Code keeps its colors, and you can
+    search, follow links, copy code, and run it next to the book.
 
 # Copies quarto-term into the build and keeps its cache in demos/term-cache
 pre_render: gd_prerender.py

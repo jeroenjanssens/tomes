@@ -112,7 +112,7 @@ tomes
                      │
                      │
                      │
- Enter open · Tab section · o offline · s sort · x browser · v grid · d remove · O download · q back        1
+ Enter open · Tab section · o offline · s sort · g x browser · v grid · d remove · O download · q back      1
 ```
 
 Every book remembers where you were. tomes without arguments opens the book you read last.
@@ -312,7 +312,7 @@ tomes
                                  │ Then load in your current R session:                                      │
                                  │                                                                           │
                                  │  r                                                              ⧉ copy    │
- 1  Your first Shiny app                                     ▶ terminal  term  11 min · 5.5 h left  4/29  Top 
+ 1  Your first Shiny app                                     ▶ terminal  term  11 min · 4.1 h left  4/29  Top 
 ```
 
 A notebook in Jupyter Book, like *Think Python*: every cell is followed by its output.

@@ -116,7 +116,7 @@ tomes
   6  Project Management with Ma… │  -rw-r--r-- 1 dst dst 4.5K Dec  2 15:41 iris.csv                          │
   7  Exploring Data              │  -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                      │
   8  Parallel Pipelines          │  -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                   │
- Colors: the book's light palette (Space c: the next c… ▶ terminal  book·light  37 min · 3.1 h left  8/17  3% 
+ Only code and tables wider than the text scroll sideways     ▶ terminal  term  37 min · 3.1 h left  8/17  3% 
 ```
 
 tomes remembers your choice. You can also start with `--colors book`, `--colors terminal`, `--colors scheme`, `--light`, or `--dark`, or set `colors` and `dark` in the [configuration](configuration.md).
@@ -152,16 +152,16 @@ tomes
 │ ├─  5.4.1 Bodies and Headers … █                                                                           │
 │ ├─  5.4.2 Performing SQL Quer… █ This chapter starts with the following files:                             │
 │ ├─  5.4.3 Extracting and Reor… █                                                                           │
-│ ├─  5.4.4 Filtering Rows       █╭─────────────────────────────────────────────────────── ⧉ copy  ▶ send ─╮ │
-│ ├─  5.4.5 Merging Columns      █│ $ cd /data/ch05                                                        │ │
-│ ╰─  5.4.6 Combining Multiple … █│                                                                        │ │
-├─  5.5 Working with XML/HTML a… █│ $ l                                                                    │ │
-├─  5.6 Summary                  ││ total 200K                                                             │ │
-╰─  5.7 For Further Exploration  ││ -rw-r--r-- 1 dst dst 164K Dec  2 15:41 alice.txt                       │ │
-  6  Project Management with Ma… ││ -rw-r--r-- 1 dst dst 4.5K Dec  2 15:41 iris.csv                        │ │
-  7  Exploring Data              ││ -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                    │ │
-  8  Parallel Pipelines          ││ -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                 │ │
- Code blocks with a border                              ▶ terminal  book·light  37 min · 3.1 h left  8/17  3% 
+│ ├─  5.4.4 Filtering Rows       █                                                         ⧉ copy  ▶ send    │
+│ ├─  5.4.5 Merging Columns      █  $ cd /data/ch05                                                          │
+│ ╰─  5.4.6 Combining Multiple … █                                                                           │
+├─  5.5 Working with XML/HTML a… █  $ l                                                                      │
+├─  5.6 Summary                  │  total 200K                                                               │
+╰─  5.7 For Further Exploration  │  -rw-r--r-- 1 dst dst 164K Dec  2 15:41 alice.txt                         │
+  6  Project Management with Ma… │  -rw-r--r-- 1 dst dst 4.5K Dec  2 15:41 iris.csv                          │
+  7  Exploring Data              │  -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                      │
+  8  Parallel Pipelines          │  -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                   │
+ Only code and tables wider than the text scroll sideways     ▶ terminal  term  37 min · 3.1 h left  8/17  3% 
 ```
 
 ## The width of the text

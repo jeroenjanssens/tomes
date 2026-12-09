@@ -1,7 +1,7 @@
 # CLI Reference
 
 [tomes](tomes.md)  
-Read books in your terminal: Quarto, bookdown, Jupyter Book, mdBook, EPUB, GNU manuals, man pages, info files, tldr pages, and Markdown, on the web…
+A terminal reader for books, articles, and docs: Quarto, bookdown, Jupyter Book, mdBook, Sphinx, MkDocs, pkgdown, EPUB, man pages, info files, tldr…
 
 ## Commands
 

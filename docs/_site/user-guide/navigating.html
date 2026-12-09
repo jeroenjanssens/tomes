@@ -376,6 +376,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#explore" id="toc-explore" class="nav-link" data-scroll-target="#explore">Explore</a></li>
   <li><a href="#help" id="toc-help" class="nav-link" data-scroll-target="#help">Help</a></li>
   </ul></li>
+  <li><a href="#where-you-are" id="toc-where-you-are" class="nav-link" data-scroll-target="#where-you-are">Where you are</a></li>
   <li><a href="#line-numbers" id="toc-line-numbers" class="nav-link" data-scroll-target="#line-numbers">Line numbers</a></li>
   <li><a href="#scrolling" id="toc-scrolling" class="nav-link" data-scroll-target="#scrolling">Scrolling</a></li>
   <li><a href="#which-key-hints" id="toc-which-key-hints" class="nav-link" data-scroll-target="#which-key-hints">Which-key hints</a></li>
@@ -511,7 +512,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a"> </span><span style="background:#4e4e4e;font-weight:bold"> ⌂ Start </span><span style="background:#3a3a3a">  ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   </span>
  <span style="font-weight:bold">tomes</span>                           <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>  <span style="color:var(--term-4)">█</span>
-<span style="color:var(--term-4);font-weight:bold">▾ tomes</span>                          <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">tomes · read books in your terminal</span>                                       <span style="color:var(--term-4)">█</span>
+<span style="color:var(--term-4);font-weight:bold">▾ tomes</span>                          <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">tomes · a terminal reader for books, articles, and docs</span>                   <span style="color:var(--term-4)">█</span>
 <span style="opacity:0.5">├─</span>  Continue                     <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="color:var(--term-4)">█</span>
 <span style="opacity:0.5">├─</span>  Keys to know                 <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
 <span style="opacity:0.5">╰─</span>  Try                          <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">Continue</span>                                                                  <span style="color:var(--term-4)">█</span>
@@ -543,6 +544,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 </section>
+</section>
+<section id="where-you-are" class="level1">
+<h1>Where you are</h1>
+<p><code>Space u a</code> shows an address bar at the top, as in a browser: the address of where you are. For a book on the web, that’s the page’s address with the section you’re in (<code>https://r4ds.hadley.nz/data-visualize.html#introduction</code>), to share; for others, the one tomes opens again (<code>man:ls.1</code>, <code>tldr:tar</code>, a file’s path). <code>address_bar = true</code> in your configuration shows it always.</p>
+<p><code>y u</code> copies the address, also without the bar. <code>Ctrl-l</code>, or a click on the bar, opens it on the command line (<code>:open …</code>), to change it and go somewhere else.</p>
 </section>
 <section id="line-numbers" class="level1">
 <h1>Line numbers</h1>

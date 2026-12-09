@@ -90,7 +90,7 @@ tomes
   ⌂ Start   ▤ Library   ● R for Data Science (2e)   ✦ Explore   ? Help                                        
  R╭ Commands ──────────────────────────────────────────────────────────────────────────────────────────────╮ │
   │ Section · Page · Book · Library · Wikipedia · arXiv · DevDocs · HN · Ebooks · Functions                │ │
-  │ › >▏                                                                                      170 commands │ │
+  │ › >▏                                                                                      179 commands │ │
   │────────────────────────────────────────────────────────────────────────────────────────────────────────│ │
   │ › Down a line                                                                                          │ │
   │   Moving · down · j  ↓                                                                                 │ │
