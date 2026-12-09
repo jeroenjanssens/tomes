@@ -1,4 +1,4 @@
-![Logo](assets/logo.svg) ![Logo](assets/logo-dark.svg)
+![Logo](assets/logo.png)
 
 tomes
 
