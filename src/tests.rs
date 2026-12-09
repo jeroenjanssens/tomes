@@ -6632,3 +6632,20 @@ fn man_and_tldr_pages_have_their_own_addresses() {
     assert_eq!(crate::tldr::address_of("common/tar.md"), "tldr:tar");
     assert_eq!(crate::tldr::address_of("index.md"), "tldr:");
 }
+
+/// Quarto gives every code block an id (`cb2`); that's not a function for
+/// the outline, while Sphinx's `pandas.DataFrame.merge` is
+#[test]
+fn a_quarto_code_blocks_id_is_not_a_function() {
+    let html = r#"<html><head><meta name="generator" content="quarto-1.5"></head><body><main>
+        <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python">print("hi")</code></pre></div>
+        </main></body></html>"#;
+    let doc = scraper::Html::parse_document(html);
+    let page = crate::formats::parse_page("index.html", html, crate::formats::detect(&doc));
+    let lay = lay(&page, 80);
+    assert!(
+        !lay.targets.iter().any(|t| matches!(t.kind, TargetKind::Function { .. })),
+        "a code block with an id is code, not a function"
+    );
+    assert!(lay.targets.iter().any(|t| matches!(t.kind, TargetKind::Code { .. })));
+}

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **No `cb2`, `cb25`, … in the outline**: Quarto gives every code block an
+  id, and a Python code block with one was taken for a function of an API
+  page. Only a dotted Python name (`pandas.DataFrame.merge`) is one now.
+
 - **An address bar**: `Space u a` (or `address_bar = true`) shows where you
   are at the top: a web page's address with the section you're in, or the
   address tomes opens again (`man:ls.1`, a file's path). `y u` copies it,

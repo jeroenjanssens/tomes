@@ -291,6 +291,18 @@ struct Builder<'a> {
     block_dir: Option<crate::model::Direction>,
 }
 
+/// Whether an anchor before a Python code block names a function, class,
+/// or method (Sphinx autodoc's `pandas.DataFrame.merge`, `fixture.run`):
+/// a dotted Python name. Quarto gives every code block an id (`cb2`), with
+/// no dot, so those aren't.
+fn is_autodoc_id(id: &str) -> bool {
+    id.contains('.')
+        && id.split('.').all(|p| {
+            let mut c = p.chars();
+            c.next().is_some_and(|f| f.is_alphabetic() || f == '_') && c.all(|ch| ch.is_alphanumeric() || ch == '_')
+        })
+}
+
 /// Display name for an autodoc id: drop the leading lowercase module
 /// segment(s), keep from the first uppercase component onwards.
 /// `fixture.Fixture.execute` → `Fixture.execute`, `fixture.run` → `run`.
@@ -1061,7 +1073,7 @@ impl<'a> Builder<'a> {
                 // A python code block immediately preceded by Block::Anchor is an
                 // autodoc function/class/method signature → emit a Function target.
                 let target_kind = if lang.as_deref() == Some("python") {
-                    if let Some(id) = pending_anchor {
+                    if let Some(id) = pending_anchor.filter(|id| is_autodoc_id(id)) {
                         TargetKind::Function { name: short_autodoc_name(&id) }
                     } else {
                         TargetKind::Code { text, foldable: n_hidden > 0 }
