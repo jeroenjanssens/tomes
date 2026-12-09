@@ -22,7 +22,9 @@ pub const COLS: u16 = 100;
 pub const ROWS: u16 = 30;
 
 /// How long the first frame may take (the program measures this itself).
-pub const FIRST_FRAME: Duration = Duration::from_millis(500);
+/// A debug build takes about 150 ms on its own; with all the e2e tests at
+/// once up to about 550 ms, so 1 s, which still catches a real slowdown
+pub const FIRST_FRAME: Duration = Duration::from_millis(1000);
 
 /// How long until there's something on the screen, program launch included.
 pub const LAUNCH: Duration = Duration::from_secs(10);
