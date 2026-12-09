@@ -821,7 +821,8 @@ impl App {
         let base = self.theme.base();
         let st = base.patch(self.theme.el(crate::style::Element::LineNumber));
         let cur_st = base.patch(self.theme.el(crate::style::Element::LineNumberCurrent));
-        let w = g.width.saturating_sub(1) as usize;
+        // Two spaces between the numbers and the text
+        let w = g.width.saturating_sub(2) as usize;
         for row in 0..g.height {
             let line = self.top + row as usize;
             if line >= n {

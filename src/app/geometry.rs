@@ -126,7 +126,8 @@ impl App {
         // else taken from the text
         if self.config.line_numbers != crate::config::LineNumbers::Off {
             let digits = self.layout.lines.len().max(1000).to_string().len() as u16;
-            let gw = digits + 1;
+            // The digits, and two spaces before the text
+            let gw = digits + 2;
             if x < body.x + gw {
                 let take = body.x + gw - x;
                 text_w = text_w.saturating_sub(take).max(10);
