@@ -106,6 +106,10 @@ tomes
  tomes · Space o opens the library                                     ▶ terminal  term  1 min left  1/1  Top 
 ```
 
+## Line numbers
+
+`Space u n` shows line numbers beside the text, as in Vim: `absolute` (1, 2, 3, …), `relative` (how far each line is from the cursor's, so you see that `7j` goes to that one), `both` (the cursor line's own number, and the others' distance), or `off`. They count the lines on the screen, as the cursor moves. Set one with `line_numbers = "relative"` in your configuration, or `:set line_numbers relative` while you read.
+
 ## Scrolling
 
 | Key | What |

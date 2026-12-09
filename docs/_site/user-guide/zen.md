@@ -301,7 +301,7 @@ tomes
 
 ``` term-screen
   ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
- Fixture Book                    │                                                                           █
+ Fixture Book                    │▎                                                                          █
  ƒ                               │ 2  Code                                                                   █
   Preface ✓                      │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
 ▾ Part One                       │                                                                           █

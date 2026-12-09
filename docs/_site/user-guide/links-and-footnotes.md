@@ -1,6 +1,6 @@
 # Links and footnotes
 
-Links are underlined. Cross-references to chapters, sections, figures, and tables open in tomes, and so do links to what tomes reads itself: other books (a link from *Tidy Modeling with R* to *R for Data Science* opens it here), Wikipedia, arXiv, Hacker News and the other news sites, and API docs. Other web pages open in your browser: tomes looks at the page first, so that takes a moment. On tomes' own pages (Start, Explore, Help), every link opens in tomes.
+Links are underlined. Cross-references to chapters, sections, figures, and tables open in tomes, and so do links to what tomes reads itself: other books (a link from *Tidy Modeling with R* to *R for Data Science* opens it here), Wikipedia, arXiv, Hacker News and the other news sites, and API docs. Other web pages open in your browser: tomes looks at the page first, so that takes a moment. On tomes' own pages (Start, Explore, Help), every link opens in tomes. Web and email addresses are links too, also where the page has them as plain text (a man page's SEE ALSO and AUTHORS); following an email address opens your mail app.
 
 | Key | What |
 |----|----|
