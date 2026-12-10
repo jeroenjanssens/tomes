@@ -82,9 +82,9 @@ can't wrap with it.
 Tables get borders and keep their alignment. When a table is wider than the
 text, tomes shrinks its widest columns and wraps their cells. When that's not
 enough, the table keeps its natural width and scrolls sideways, with a scroll
-bar at its bottom. `zh` and `zl` scroll it; an arrow shows there's more.
+bar at its bottom. `h` and `l` (or `zh` and `zl`, or the arrow keys) scroll it; an arrow shows there's more.
 
-`Enter` on a table shows it full screen. `yt` copies it as tab-separated
+`Enter` on a table shows it full screen. `yb` copies it as tab-separated
 values.
 
 ```{term}
