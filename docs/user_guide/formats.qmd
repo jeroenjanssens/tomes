@@ -228,10 +228,10 @@ Jupyter Book 2 builds its pages in the browser, so it isn't supported yet.
 
 ## Tips for authors
 
-- **Set the site's URL** (`site-url` in Quarto, `url` in bookdown): `gx`
-  then opens the section on your website.
-- **Give figures alt text and captions**: tomes shows the caption under
+- Set the site's URL (`site-url` in Quarto, `url` in bookdown), so `gx`
+  opens the section on your website.
+- Give figures alt text and captions: tomes shows the caption under
   the image, and the alt text when it can't show the image.
-- **Keep code within 80 columns**: wider code scrolls sideways.
-- **Use quarto-term for terminal sessions**: they keep their colors, and
+- Keep code within 80 columns; wider code scrolls sideways.
+- Use quarto-term for terminal sessions: they keep their colors, and
   `yc` copies just the commands.

@@ -83,6 +83,10 @@ A row of scopes at the top of the picker shows where it looks:
 Section · Page · Book · Library
 ```
 
+After those come the sources that are on, such as Wikipedia, arXiv, API
+docs, and Hacker News, so your row may be longer (see `[sources]` in
+[Configuration](configuration.qmd)).
+
 `Ctrl-r` goes to the next scope; `Ctrl-e` to the previous. A prefix also picks
 a scope: `s:` section, `p:` page, `b:` book, `l:` library. Switching scope
 keeps the words you typed and searches again.

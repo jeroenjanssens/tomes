@@ -108,43 +108,22 @@ narrow terminal (below about 80 columns) the sidebar is hidden; press
 
 ## Sections
 
-### Yours
+Under **Yours**, what you've opened; under **Discover**, what you can find:
 
-**Continue reading** appears above Books when you're in the middle of one
-or more books.
+| Section | What's in it |
+|---|---|
+| Continue reading | The books you're in the middle of (shown only then) |
+| Books | The books you've opened, newest first, with how far you are (`ch. 5 of 29`, `✓` at the last chapter); also the books in your own list and in the cache |
+| Feeds | Your RSS and Atom feeds, with how many items you haven't read, and "All unread" and "Starred"; see [Feeds](web.qmd#feeds) |
+| Reference | Man pages, tldr pages, info manuals ([On your computer](local.qmd)), the API docs you've downloaded, and package documentation sites you've opened, each with its kind (`pkgdown`, `Sphinx`) |
+| Web | Wikipedia articles, arXiv papers, and GitHub pages you've opened, and Hacker News, Lobsters, and Slashdot |
+| Free books | The list of free books that come with tomes (also on the [Books](../books/index.qmd) page) |
+| Ebook catalogs | Search results from Project Gutenberg and Standard Ebooks; `Enter` downloads the EPUB and opens it |
+| API docs | Package documentation sites and DevDocs; see [API docs](api-docs.qmd) |
 
-**Books** shows the books you've opened, newest first, with how far you
-are (`ch. 5 of 29`) and a `✓` when you've reached the last chapter. It
-also includes books in your own list and books in the cache.
-
-**Feeds** lists your RSS and Atom feeds with how many items you haven't
-read, plus "All unread" and "Starred" at the top. See [Web reading:
-feeds](web.qmd#feeds).
-
-**Reference** shows man pages, tldr pages, info manuals (see [Local
-docs](local.qmd)), the API docs you've downloaded (see
-[api-docs.qmd](api-docs.qmd)), and the package documentation sites you've
-opened. Each shows its kind (e.g. `pkgdown`, `Sphinx`) as a label.
-
-**Web** shows Wikipedia articles, arXiv papers, GitHub pages you've
-opened, and the three built-in news sites (Hacker News, Lobsters,
-Slashdot) — always visible here even before you open one.
-
-### Discover
-
-**Free books** is the curated list: good books that are free to read
-online, from R and Python to Rust, statistics, and the command line, plus
-the GNU manuals. The [Books](../books/index.qmd) page shows them all with
-their covers. Type a title or author after `/` and press `Enter` when
+In Free books, type a title or author after `/` and press `Enter` when
 nothing in the list matches (or `S` when something does) to also search
 Project Gutenberg and Standard Ebooks.
-
-**Ebook catalogs** shows search results from Project Gutenberg and
-Standard Ebooks. `Enter` on one downloads its EPUB into the cache and
-opens it.
-
-**API docs** shows API documentation from DevDocs. See
-[api-docs.qmd](api-docs.qmd).
 
 ## Keys in the library
 
