@@ -30,10 +30,17 @@ extensions:
       chrome: tomes
 ---
 
-Give `tomes` the address of a book made with Quarto, bookdown, Jupyter Book, or mdBook. Here it's *R for Data Science*:
+Give `tomes` the address of a book. For a book on the web, that's its URL:
+
+```bash
+tomes https://r4ds.hadley.nz/
+```
+
+For a book on disk, it's the path to the directory. `tomes` without arguments
+re-opens the book you read last.
 
 ```{term}
-tomes https://r4ds.hadley.nz/ #! enter: false
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/dsatcl" #! enter: false
 ```
 
 ```{term}
@@ -41,55 +48,82 @@ tomes https://r4ds.hadley.nz/ #! enter: false
 enter #! literal: false, hold: 4
 ```
 
-On the left is the outline: the chapters, and the sections of the chapter
-you're in. The status line shows where you are, where commands go (`▶`),
-the colors, and how far you are in the chapter.
+On the left is the outline: the chapters, and the sections of the chapter you're
+in. The status line shows where you are, the colors, and how far you are in the
+chapter. Press `?` to see every command with its keys; `F1` shows all keys on
+one page.
 
-Scroll with `j` and `k` (or the arrow keys, or the mouse), and with
-`Ctrl-d` and `Ctrl-u` half a screen at a time. `>` goes to the next
-chapter:
+## Moving around
 
-```{term}
-#| fullscreen: true
-> #! literal: false
-ctrl-d #! literal: false, hold: 1.5
-```
+Scroll with `j` and `k` (or the arrow keys, or the mouse), and `Ctrl-d` and
+`Ctrl-u` half a screen at a time. `>` goes to the next chapter, `<` to the
+previous.
 
-Press `?` for every command, with its keys; type a few words to find one,
-and `Enter` runs it (`F1` shows all keys on one page):
+See [Moving around](moving-around.qmd) for the full key table.
 
-```{term}
-#| fullscreen: true
-? #! enter: false, hold: 1.5
-```
+## The outline
 
-`Esc` closes it, `q` quits. Next time, `tomes` without arguments opens
-the book where you left off. Without any book, it shows a list of free books
-to pick from (see [Other books](other-books.qmd)).
+`Space e` shows or hides the outline. `Space E` moves into it; `Enter` goes to
+the selected chapter and returns focus to the text.
 
-The essential keys:
+See [The outline](outline.qmd).
 
-| Key | What |
-|---|---|
-| `j` `k` `Ctrl-d` `Ctrl-u` `gg` `G` | Scroll |
-| `>` `<` | Next and previous chapter (or entry of the outline) |
-| `Space e` | Show or hide the outline |
-| `/` `Ctrl-p` `Space /` | Search the page, the whole book, all your books |
-| `Ctrl-p` then `>`, or `?` | Every command, by name |
-| `Enter` `f` `Ctrl-o` | Follow a link, label the links to follow one, go back |
-| `F` `y f` | Label the links to open one in the browser, to copy its address |
-| `yc` `s` | Copy the commands of a code block, send them to a terminal |
-| `Space o` | The library: your books and free books |
-| `Space u C` `Space C` `Space S` | Colors, a color scheme, a style preset |
-| `gm` `Space M` | The man page of a command on the line, every man page |
-| `ge` | The tldr page of a command on the line: its common uses |
-| `gK` | Look up a word on the line in the API docs |
-| `gf` `gr` | A feed item's full article; fetch the feed again |
-| `v` then `h` or `n` `Space h` | Highlight lines or add a note, list them |
-| `Space u` | Toggles: mouse, images, colors, light/dark, and more |
-| `?` `F1` `q` | Every command, all keys, quit |
+## Searching
+
+`/` searches the page as you type. `Ctrl-p` opens a picker that searches the
+whole book; `Space /` searches all your books.
+
+See [Searching](searching.qmd).
+
+## Links
+
+`Enter` follows the link on the cursor line. When there are several links on a
+line, `f` labels them so you can pick one. `Ctrl-o` goes back.
+
+See [Links](links.qmd).
+
+## Copying code
+
+`yc` copies the commands of the code block at the cursor. `s` sends them to a
+terminal or tmux pane.
+
+See [Copying code](copying.qmd) and [Running code](running-code.qmd).
+
+## The library
+
+`Space o` opens the library: your books, feeds, and free books to browse.
+
+See [The library](library.qmd).
+
+## Getting help
+
+`?` opens the command palette: every command, by name. Type a few words to
+filter; `Enter` runs the one you're on. `F1` lists all keys on one page.
+
+## Quitting
+
+`q` quits. `Esc` closes a panel; it does not quit.
 
 ```{term}
 #| include: false
 q #! enter: false
 ```
+
+## Keys at a glance
+
+| Key | What |
+|---|---|
+| `j` `k` `Ctrl-d` `Ctrl-u` `gg` `G` | Scroll |
+| `>` `<` | Next and previous chapter |
+| `Space e` | Show or hide the outline |
+| `/` `Ctrl-p` `Space /` | Search the page, the book, all your books |
+| `Enter` `f` `Ctrl-o` | Follow a link, label links to pick one, go back |
+| `F` `yf` | Open a link in the browser, copy its address |
+| `yc` `s` | Copy the commands of a code block, send them |
+| `Space o` | The library |
+| `Space C` `Space S` | Pick a color scheme, pick a style preset |
+| `gm` `Space M` | The man page of a command on the line, all man pages |
+| `ge` | The tldr page of a command on the line |
+| `gK` | Look up a word in the API docs |
+| `v` then `h` or `n` `Space h` | Highlight lines or add a note, list them |
+| `?` `F1` `q` | Every command, all keys, quit |

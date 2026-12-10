@@ -1,0 +1,134 @@
+---
+title: "The outline"
+description: "Navigate chapters and sections from the sidebar"
+engine: markdown
+filters:
+  - ../_extensions/jeroenjanssens/term/term.lua
+extensions:
+  term:
+    shell: bash
+    timeout: 30
+    # Run again when the version (or a dependency) changes
+    cache-depends:
+      - ../../../../Cargo.toml
+    env:
+      TOMES_NO_QUERY: "1"
+      COLORTERM: truecolor
+    init:
+      # Inline code, so Pandoc doesn't read the dollar signs as math.
+      # TOMES_DOCS_BIN: where docs/build.sh built tomes
+      - '`export PATH="$TOMES_DOCS_BIN:$PATH" HOME="$(mktemp -d)" TOMES_HOME="$(mktemp -d)" SHELL="$(command -v bash)"`'
+      - '`unset TMUX TMUX_PANE`'
+      # Copies go to the (emulated) terminal, not to your clipboard
+      - '`echo clipboard = \"osc52\" > "$TOMES_HOME/config.toml"`'
+      - clear
+    style:
+      cols: 110
+      rows: 30
+      # 110 columns fit the text column
+      font-size: 0.6em
+      chrome: tomes
+---
+
+The outline shows the chapter and section hierarchy as a tree. The chapter you
+are reading is highlighted; the section you are in is marked with `▸`. Chapters
+you have read get a `✓`.
+
+`Space e` shows or hides the outline. `Space E` moves into it (or back to the
+text), as does `Ctrl-w h`.
+
+```{term}
+#| include: false
+echo '[outline]' >> "$TOMES_HOME/config.toml"
+echo 'show = ["headings", "comments", "figures", "code"]' >> "$TOMES_HOME/config.toml"
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/dsatcl" -c chapter-1-introduction.html #! enter: false
+```
+
+```{term}
+#| fullscreen: true
+enter #! literal: false, hold: 3
+```
+
+```{term}
+#| fullscreen: true
+space #! literal: false
+e #! enter: false, hold: 1
+```
+
+```{term}
+#| include: false
+q #! enter: false
+```
+
+## Navigating
+
+In the outline:
+
+| Key | What |
+|---|---|
+| `j` `k` | Up and down through visible items |
+| `l` `→` | Open a closed group, or move to its first child |
+| `h` `←` | Close an open group, or move to its parent |
+| `Enter` | Go to the selected item and return focus to the text |
+| `/` | Filter items as you type (Esc clears and exits) |
+| `za` | Toggle the selected group open or closed |
+| `zM` `zR` | Close, open every group |
+| `Esc` `Tab` `q` | Return to the text |
+
+A click on an item goes there; a click on its `▸` or `▾` opens or closes it.
+When filtering, matching items and all their ancestors show regardless of fold
+state.
+
+The branch to the current page is open by default; your choices stay while the
+book is open.
+
+When you scroll the outline, the chapter and sections that the top rows fall
+under stay pinned at the top so you can see where you are in the tree. Click
+one to go there. Set `sticky = false` in `[outline]` to turn this off.
+
+## Kinds and icons
+
+Besides chapters and headings, the outline can show block elements from the
+current page — figures, tables, code blocks, callouts, and equations — each
+under the heading it's in:
+
+| Kind | Icon |
+|---|---|
+| Figure | `▣` |
+| Table | `▦` |
+| Code | `❮` |
+| Callout | `ⓘ` |
+| Equation | `∑` |
+| Comment | `✎` |
+| Function | `ƒ` |
+
+The row of chips just below the outline title shows which kinds are on the
+current page. Click a chip to open the toggle picker.
+
+`t` in the outline opens a picker to toggle each kind on or off; `Space u o`
+does the same from anywhere. `T` in the outline filters to one kind: press `T`,
+then pick a kind, to show only those entries. `Esc` clears the filter.
+
+Control which kinds appear with `[outline] show` in your configuration:
+
+```toml
+[outline]
+show = ["headings", "comments"]  # default; add "figures", "tables", "code", "callouts", "equations"
+icons = true
+```
+
+## Appearance
+
+Long titles are cut off with `…`; `Space u w` (or `sidebar_wrap = true`) wraps
+them instead. The `✓` marks can be turned off with `Space u r` (or
+`sidebar_marks = false`).
+
+Guide lines connect entries in the tree with rounded corners (`╰─`). To use
+square corners (`└─`) or none, set `guides` in `[outline]`:
+
+```toml
+[outline]
+guides = "square"   # "rounded" (the default), "square", or "none"
+```
+
+`:set guides none` tries one while you read; `:settings` saves the choice.

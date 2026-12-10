@@ -1,6 +1,6 @@
 ---
 title: "Searching"
-description: "Search the page, or the whole book"
+description: "Search the page, the book, or all your books"
 engine: markdown
 filters:
   - ../_extensions/jeroenjanssens/term/term.lua
@@ -32,38 +32,18 @@ extensions:
 
 ## On the page
 
-`/` searches as you type and highlights every match; `Enter` keeps it,
-`n` and `N` go to the next and previous match, and `*` searches the word
-under the cursor. The search ignores case unless you type a capital.
+`/` searches as you type and highlights every match. `Enter` keeps the
+highlight; `n` and `N` go to the next and previous match. `*` searches the
+word under the cursor. The search ignores case unless you type a capital letter.
 
-## Scopes
+## In the book
 
-`Ctrl-p` opens the search. A row of scopes at the top shows where it looks:
-
-```
-Section · Page · Book · Library
-```
-
-The highlighted scope is the active one. `Ctrl-r` goes to the next scope;
-`Ctrl-e` to the previous. Tab and Shift-Tab switch scope when there is
-nothing to move to in the list. A click on a scope label switches to it.
-
-A prefix picks a scope directly: `s:` section, `p:` page, `b:` book,
-`l:` library. Switching scope keeps the words and searches again.
-
-`Space /` opens the search at the Library scope. The scope you last used
-is kept for the next search.
-
-## In the whole book
-
-`Ctrl-p` searches every chapter and goes to the exact line. Type `>`
-first to find a command instead (see [the command
-palette](configuration.qmd#the-command-palette)).
-The book's pages load in the background as soon as tomes starts, so the
-search covers the whole book after a moment.
+`Ctrl-p` opens a picker that searches the whole book and goes to the exact
+line. Book pages load in the background when tomes starts, so the search covers
+the full book after a moment.
 
 ```{term}
-tomes https://r4ds.hadley.nz/ #! enter: false
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/dsatcl" #! enter: false
 ```
 
 ```{term}
@@ -74,11 +54,11 @@ enter #! literal: false, hold: 4
 ```{term}
 #| fullscreen: true
 ctrl-p #! literal: false
-left join #! enter: false, hold: 2
+pipeline #! enter: false, hold: 2
 ```
 
-Headings, commands, and figure captions come first. `↑` and `↓` choose,
-`Enter` goes there, and the words you searched for stay highlighted, so `n`
+Headings, commands, and figure captions come first. `↑` and `↓` choose;
+`Enter` goes there, and the words you searched stay highlighted so `n`
 continues on the page.
 
 Start with a character to search one kind of thing:
@@ -89,9 +69,39 @@ Start with a character to search one kind of thing:
 | `$` | Commands and code |
 | `!` | Figure captions |
 | `^` | Footnotes |
-| `@` | Command-line tools (in *Data Science at the Command Line*) |
 
 `Space Space` lists the chapters to pick one.
+
+Type `>` first to find a command instead (the command palette; see
+[Keys](keys.qmd)).
+
+## Scopes
+
+A row of scopes at the top of the picker shows where it looks:
+
+```
+Section · Page · Book · Library
+```
+
+`Ctrl-r` goes to the next scope; `Ctrl-e` to the previous. A prefix also picks
+a scope: `s:` section, `p:` page, `b:` book, `l:` library. Switching scope
+keeps the words you typed and searches again.
+
+The scope you last used is kept for the next search.
+
+## In all your books
+
+`Space /` (or `Ctrl-p` in the library) searches every book you have that opens
+without downloading: web books in the cache, books on disk, EPUBs, and the
+book built into tomes. The title shows how far it got; results show the book
+they're in; `Enter` opens the book at that line. The kind prefixes (`#`, `$`,
+…) work here too.
+
+On the command line:
+
+```bash
+tomes search --all 'pipeline'
+```
 
 ## On the command line
 
@@ -99,26 +109,9 @@ Start with a character to search one kind of thing:
 tomes -b https://r4ds.hadley.nz/ search "left join" -n 5
 ```
 
-In a pipe, the matches are tab-separated: page, section, text.
+In a pipe, matches are tab-separated: page, section, text.
 
 ```{term}
 #| include: false
 q #! enter: false
 ```
-
-## In all your books
-
-`Space /` (or `Ctrl-p` in the library) searches every book you have that
-opens without downloading: the books from the web in the cache, the ones
-on your computer, your EPUBs, and the book built into the program. Nothing
-is downloaded for it. The title shows how far it got (`searching 7 of 12
-books`), results show the book they're in, and `Enter` opens the book at
-that line. The prefixes (`#` headings, `$` commands, …) work as in one
-book.
-
-On the command line:
-
-```bash
-tomes search --all 'left join'
-```
-
