@@ -586,7 +586,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="kinds-and-icons" class="level1">
 <h1>Kinds and icons</h1>
-<p>Besides chapters and headings, the outline can show block elements from the current page — figures, tables, code blocks, callouts, and equations — each under the heading it’s in:</p>
+<p>Besides chapters and headings, the outline can show what’s on the current page, each under the heading it’s in: figures, tables, code blocks, callouts, equations, the comments of a discussion, and the functions of an API page. Comments and functions are on by default:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -626,10 +626,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>The row of chips just below the outline title shows which kinds are on the current page. Click a chip to open the toggle picker.</p>
-<p><code>t</code> in the outline opens a picker to toggle each kind on or off; <code>Space u o</code> does the same from anywhere. <code>T</code> in the outline filters to one kind: press <code>T</code>, then pick a kind, to show only those entries. <code>Esc</code> clears the filter.</p>
+<p><code>t</code> in the outline opens a picker to toggle each kind on or off; <code>Space u o</code> does the same from anywhere. <code>T</code> in the outline lists one kind for the whole book: press <code>T</code>, pick a kind, and the outline shows, say, every figure in the book, chapter by chapter. <code>Esc</code> goes back to the normal outline.</p>
 <p>Control which kinds appear with <code>[outline] show</code> in your configuration:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[outline]</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">show</span> <span class="op">=</span> <span class="op">[</span><span class="st">"headings"</span><span class="op">,</span> <span class="st">"comments"</span><span class="op">]</span>  <span class="co"># default; add "figures", "tables", "code", "callouts", "equations"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">show</span> <span class="op">=</span> <span class="op">[</span><span class="st">"headings"</span><span class="op">,</span> <span class="st">"comments"</span><span class="op">,</span> <span class="st">"functions"</span><span class="op">]</span>  <span class="co"># default; add "figures", "tables", "code", "callouts", "equations"</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">icons</span> <span class="op">=</span> <span class="cn">true</span></span></code></pre></div>
 </section>
 <section id="appearance" class="level1">

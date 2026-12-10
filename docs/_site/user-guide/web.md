@@ -60,13 +60,19 @@ max_items = 200         # keep at most this many items (default 1 000)
 
 tomes fetches a feed again when it's more than an hour old; `gr` (or `:refresh`) does it now. `gR` refreshes all your feeds at once. It keeps items it has seen even after they drop out of the feed.
 
-**Marking items**: `gu` marks the current item unread; `gU` marks the whole feed read (or unread again if everything is already read); `ga` marks all feeds read. `gh` toggles hiding read items in the feed.
+### Read and unread
 
-**All unread**: the Feeds section has an "All unread" entry at the top. Opening it shows every unread item from all your feeds, newest first. `feeds:unread` opens it directly; `feeds:unread:TAG` shows only items from feeds tagged TAG.
+`gu` marks the current item unread; `gU` marks the whole feed read (or unread again if everything is already read); `ga` marks all feeds read. `gh` toggles hiding read items in the feed.
 
-**Stars**: `gs` on a feed item stars or unstars it. A "Starred" book appears at the top of the Feeds section. `feeds:starred` opens it directly.
+The Feeds section has an "All unread" entry at the top. Opening it shows every unread item from all your feeds, newest first. `feeds:unread` opens it directly; `feeds:unread:TAG` shows only items from feeds tagged TAG.
 
-**Script feeds**: `url = "exec:~/bin/myfeed"` runs the script and uses its stdout as the feed (RSS, Atom, or JSON Feed). The output is cached like any fetched feed. A script runs only from a `[[feed]]` in your own `library.toml`, never from a link.
+### Starred items
+
+`gs` on a feed item stars or unstars it. A "Starred" book appears at the top of the Feeds section. `feeds:starred` opens it directly.
+
+### Feeds from a script
+
+`url = "exec:~/bin/myfeed"` runs the script and uses its stdout as the feed (RSS, Atom, or JSON Feed). The output is cached like any fetched feed. A script runs only from a `[[feed]]` in your own `library.toml`, never from a link.
 
 ``` toml
 [[feed]]
@@ -74,9 +80,13 @@ title = "My custom feed"
 url = "exec:~/bin/myfeed --format=rss"
 ```
 
-**Filtering**: `ignore = [...]` in a `[[feed]]` entry hides matching items. `[feeds] ignore = [...]` in `config.toml` applies to all feeds. Patterns: `title:word`, `author:name`, `link:domain`, or plain text (matches the title). Ignored items don't appear and don't count as unread.
+### Hiding items
 
-**Enclosures**: if an item has attached files (a podcast episode, a PDF), they appear at the bottom of the item's page as links with their type and size. Enter opens the link, the same way any other link works.
+`ignore = [...]` in a `[[feed]]` entry hides matching items. `[feeds] ignore = [...]` in `config.toml` applies to all feeds. Patterns: `title:word`, `author:name`, `link:domain`, or plain text (matches the title). Ignored items don't appear and don't count as unread.
+
+### Attachments
+
+If an item has attached files (a podcast episode, a PDF), they appear at the bottom of the item's page as links with their type and size. Enter opens the link, the same way any other link works.
 
 ## Hacker News, Slashdot, and Lobsters
 

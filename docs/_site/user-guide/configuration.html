@@ -469,7 +469,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>tomes works without configuration. To change its defaults, write them to <code>~/.config/tomes/config.toml</code>. <code>tomes config --init</code> writes an example with every setting. <code>tomes config --check</code> says what’s wrong with your configuration, if anything, including key conflicts and style errors.</p>
+<p>tomes works without configuration. To change its defaults, write them to <code>~/.config/tomes/config.toml</code>. <code>tomes config --init</code> writes an example with every setting, if you don’t have a configuration yet. <code>tomes config --check</code> says what’s wrong with your configuration, if anything, including key conflicts and style errors.</p>
 <p><code>tomes config</code> (no flags) prints where the configuration, state, and cache are.</p>
 <section id="settings" class="level1">
 <h1>Settings</h1>
@@ -498,7 +498,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td><code>colors</code></td>
 <td><code>"terminal"</code>, <code>"book"</code>, <code>"scheme"</code></td>
-<td>(saved)</td>
+<td><code>"terminal"</code> (then what you chose)</td>
 <td>Where colors come from; see <a href="../user-guide/styling.html">Styling</a></td>
 </tr>
 <tr class="even">
@@ -583,7 +583,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><code>reading_time</code></td>
 <td><code>true</code>, <code>false</code></td>
 <td>(saved)</td>
-<td>Reading time in the status line; <code>Space u u</code></td>
+<td>Reading time in the status line; in the list of toggles (<code>Space u u</code>)</td>
 </tr>
 <tr class="even">
 <td><code>fold_output_after</code></td>
@@ -704,12 +704,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>number</td>
 <td><code>20</code></td>
 <td>Width of book covers in the library grid, in columns</td>
-</tr>
-<tr class="even">
-<td><code>hyperlinks</code></td>
-<td><code>true</code>, <code>false</code></td>
-<td><code>true</code></td>
-<td>Clickable links (OSC 8)</td>
 </tr>
 </tbody>
 </table>

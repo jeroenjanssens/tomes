@@ -437,11 +437,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#help" id="toc-help" class="nav-link" data-scroll-target="#help">Help</a></li>
   </ul></li>
   <li><a href="#the-two-columns" id="toc-the-two-columns" class="nav-link" data-scroll-target="#the-two-columns">The two columns</a></li>
-  <li><a href="#sections" id="toc-sections" class="nav-link" data-scroll-target="#sections">Sections</a>
-  <ul class="collapse">
-  <li><a href="#yours" id="toc-yours" class="nav-link" data-scroll-target="#yours">Yours</a></li>
-  <li><a href="#discover" id="toc-discover" class="nav-link" data-scroll-target="#discover">Discover</a></li>
-  </ul></li>
+  <li><a href="#sections" id="toc-sections" class="nav-link" data-scroll-target="#sections">Sections</a></li>
   <li><a href="#keys-in-the-library" id="toc-keys-in-the-library" class="nav-link" data-scroll-target="#keys-in-the-library">Keys in the library</a></li>
   <li><a href="#your-own-list" id="toc-your-own-list" class="nav-link" data-scroll-target="#your-own-list">Your own list</a></li>
   <li><a href="#the-curated-list" id="toc-the-curated-list" class="nav-link" data-scroll-target="#the-curated-list">The curated list</a></li>
@@ -605,20 +601,50 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="sections" class="level1">
 <h1>Sections</h1>
-<section id="yours" class="level2">
-<h2 class="anchored" data-anchor-id="yours">Yours</h2>
-<p><strong>Continue reading</strong> appears above Books when you’re in the middle of one or more books.</p>
-<p><strong>Books</strong> shows the books you’ve opened, newest first, with how far you are (<code>ch. 5 of 29</code>) and a <code>✓</code> when you’ve reached the last chapter. It also includes books in your own list and books in the cache.</p>
-<p><strong>Feeds</strong> lists your RSS and Atom feeds with how many items you haven’t read, plus “All unread” and “Starred” at the top. See <a href="../user-guide/web.html#feeds">Web reading: feeds</a>.</p>
-<p><strong>Reference</strong> shows man pages, tldr pages, info manuals (see <a href="../user-guide/local.html">Local docs</a>), the API docs you’ve downloaded (see <a href="../user-guide/api-docs.html">api-docs.qmd</a>), and the package documentation sites you’ve opened. Each shows its kind (e.g.&nbsp;<code>pkgdown</code>, <code>Sphinx</code>) as a label.</p>
-<p><strong>Web</strong> shows Wikipedia articles, arXiv papers, GitHub pages you’ve opened, and the three built-in news sites (Hacker News, Lobsters, Slashdot) — always visible here even before you open one.</p>
-</section>
-<section id="discover" class="level2">
-<h2 class="anchored" data-anchor-id="discover">Discover</h2>
-<p><strong>Free books</strong> is the curated list: good books that are free to read online, from R and Python to Rust, statistics, and the command line, plus the GNU manuals. The <a href="../books/index.html">Books</a> page shows them all with their covers. Type a title or author after <code>/</code> and press <code>Enter</code> when nothing in the list matches (or <code>S</code> when something does) to also search Project Gutenberg and Standard Ebooks.</p>
-<p><strong>Ebook catalogs</strong> shows search results from Project Gutenberg and Standard Ebooks. <code>Enter</code> on one downloads its EPUB into the cache and opens it.</p>
-<p><strong>API docs</strong> shows API documentation from DevDocs. See <a href="../user-guide/api-docs.html">api-docs.qmd</a>.</p>
-</section>
+<p>Under <strong>Yours</strong>, what you’ve opened; under <strong>Discover</strong>, what you can find:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Section</th>
+<th>What’s in it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Continue reading</td>
+<td>The books you’re in the middle of (shown only then)</td>
+</tr>
+<tr class="even">
+<td>Books</td>
+<td>The books you’ve opened, newest first, with how far you are (<code>ch. 5 of 29</code>, <code>✓</code> at the last chapter); also the books in your own list and in the cache</td>
+</tr>
+<tr class="odd">
+<td>Feeds</td>
+<td>Your RSS and Atom feeds, with how many items you haven’t read, and “All unread” and “Starred”; see <a href="../user-guide/web.html#feeds">Feeds</a></td>
+</tr>
+<tr class="even">
+<td>Reference</td>
+<td>Man pages, tldr pages, info manuals (<a href="../user-guide/local.html">On your computer</a>), the API docs you’ve downloaded, and package documentation sites you’ve opened, each with its kind (<code>pkgdown</code>, <code>Sphinx</code>)</td>
+</tr>
+<tr class="odd">
+<td>Web</td>
+<td>Wikipedia articles, arXiv papers, and GitHub pages you’ve opened, and Hacker News, Lobsters, and Slashdot</td>
+</tr>
+<tr class="even">
+<td>Free books</td>
+<td>The list of free books that come with tomes (also on the <a href="../books/index.html">Books</a> page)</td>
+</tr>
+<tr class="odd">
+<td>Ebook catalogs</td>
+<td>Search results from Project Gutenberg and Standard Ebooks; <code>Enter</code> downloads the EPUB and opens it</td>
+</tr>
+<tr class="even">
+<td>API docs</td>
+<td>Package documentation sites and DevDocs; see <a href="../user-guide/api-docs.html">API docs</a></td>
+</tr>
+</tbody>
+</table>
+<p>In Free books, type a title or author after <code>/</code> and press <code>Enter</code> when nothing in the list matches (or <code>S</code> when something does) to also search Project Gutenberg and Standard Ebooks.</p>
 </section>
 <section id="keys-in-the-library" class="level1">
 <h1>Keys in the library</h1>

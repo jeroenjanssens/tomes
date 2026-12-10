@@ -130,7 +130,7 @@ bat fb.csv
 | `styles` | List style presets |
 | `schemes` | List color schemes |
 | `sources` | List sources and whether they're on |
-| `cache` | List the cache; `--clear` removes it |
+| `cache` | How much space the cache and the downloads take; `--clear` empties the cache |
 | `config` | Show file locations; `--init` creates a config; `--check` checks it |
 
 ## Options

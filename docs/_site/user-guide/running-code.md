@@ -4,8 +4,8 @@
 
 Where the commands go depends on where you are:
 
-- **In tmux**, the commands go to another pane in the window: the one you used last. When there is none, tomes opens one next to the book. The commands are pasted as a whole, so you can check or change them before you press Enter.
-- **Otherwise**, tomes opens a terminal inside the reader, at the bottom (or on the right in a wide terminal). `Space t` shows and hides it; `Ctrl-w w` moves between the book and the terminal.
+- In tmux, the commands go to another pane in the window: the one you used last. When there is none, tomes opens one next to the book. The commands are pasted as a whole, so you can check or change them before you press Enter.
+- Outside tmux, tomes opens a terminal inside the reader, at the bottom (or on the right in a wide terminal). `Space t` shows and hides it; `Ctrl-w w` moves between the book and the terminal.
 
 tomes
 

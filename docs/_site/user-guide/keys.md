@@ -158,7 +158,7 @@ Every key in the Vim preset, by group. After `[keys]`, run `tomes keys` to see w
 | `Backtab` | Previous link |
 | `K` | Show the footnote or reference at the cursor |
 | `Ctrl-o` `Backspace` `Alt-←` | Back |
-| `Ctrl-i` `Alt-→` | Forward |
+| `Alt-→` (also `Ctrl-i` in terminals that tell it apart from Tab) | Forward |
 | `g Backspace` | Where you have been (history) |
 | `gx` | Open this section in the browser |
 

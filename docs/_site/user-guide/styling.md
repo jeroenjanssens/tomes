@@ -169,7 +169,7 @@ dark_scheme = "nord"        # used when colors = "scheme" and in dark mode
 light_scheme = "github-light"
 ```
 
-`tomes remembers what you pick with`Space C`and`Space S\`; the configuration wins over that when tomes starts.
+tomes remembers what you pick with `Space C` and `Space S`; the configuration wins over that when tomes starts.
 
 `:scheme nord` picks a scheme in the reader (`Tab` completes); `:style minimal` picks a preset; `:reload` reads the style from `config.toml` again after you change it.
 

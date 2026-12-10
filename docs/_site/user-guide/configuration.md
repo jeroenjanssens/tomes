@@ -1,6 +1,6 @@
 # Configuration
 
-tomes works without configuration. To change its defaults, write them to `~/.config/tomes/config.toml`. `tomes config --init` writes an example with every setting. `tomes config --check` says what's wrong with your configuration, if anything, including key conflicts and style errors.
+tomes works without configuration. To change its defaults, write them to `~/.config/tomes/config.toml`. `tomes config --init` writes an example with every setting, if you don't have a configuration yet. `tomes config --check` says what's wrong with your configuration, if anything, including key conflicts and style errors.
 
 `tomes config` (no flags) prints where the configuration, state, and cache are.
 
@@ -10,7 +10,7 @@ tomes works without configuration. To change its defaults, write them to `~/.con
 |----|----|----|----|
 | `start` | `"last"`, `"library"`, `"welcome"` | `"last"` | What opens when you start without a book |
 | `tabs` | `"auto"`, `"always"`, `"never"` | `"auto"` | The tab bar; `"auto"` shows it when the terminal has ≥ 24 lines |
-| `colors` | `"terminal"`, `"book"`, `"scheme"` | (saved) | Where colors come from; see [Styling](styling.md) |
+| `colors` | `"terminal"`, `"book"`, `"scheme"` | `"terminal"` (then what you chose) | Where colors come from; see [Styling](styling.md) |
 | `dark_scheme` | scheme name | `"github-dark"` | The scheme for dark mode (`Space u l`) |
 | `light_scheme` | scheme name | `"github-light"` | The scheme for light mode |
 | `dark` | `true`, `false` | (detected) | Light or dark; default: what your terminal uses |
@@ -24,7 +24,7 @@ tomes works without configuration. To change its defaults, write them to `~/.con
 | `sidebar` | `true`, `false` | (saved) | Show the outline when there's room |
 | `sidebar_wrap` | `true`, `false` | (saved) | Wrap long outline titles or cut them off; `Space u w` |
 | `sidebar_marks` | `true`, `false` | (saved) | ✓ after chapters you've read; `Space u r` |
-| `reading_time` | `true`, `false` | (saved) | Reading time in the status line; `Space u u` |
+| `reading_time` | `true`, `false` | (saved) | Reading time in the status line; in the list of toggles (`Space u u`) |
 | `fold_output_after` | number | `30` | Fold terminal output with more lines than this; `0` never folds |
 | `clipboard` | `"auto"`, `"system"`, `"tmux"`, `"osc52"` | `"auto"` | Clipboard method; `osc52` works over SSH |
 | `send` | `"auto"`, `"tmux"`, `"terminal"`, `"clipboard"` | `"auto"` | Where `s` sends commands |
@@ -45,7 +45,6 @@ tomes works without configuration. To change its defaults, write them to `~/.con
 | `cache_size` | `"500 MB"`, `"1 GB"`, bytes, `"0"` | `"500 MB"` | Maximum cache size; oldest files removed first; `"0"` removes the cap |
 | `library_url` | URL | library URL | Where the list of free books comes from; `""` uses only your own list |
 | `cover_width` | number | `20` | Width of book covers in the library grid, in columns |
-| `hyperlinks` | `true`, `false` | `true` | Clickable links (OSC 8) |
 
 Settings that control colors and style are in [Styling](styling.md).
 

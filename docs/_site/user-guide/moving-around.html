@@ -397,11 +397,14 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#scrolling" id="toc-scrolling" class="nav-link active" data-scroll-target="#scrolling">Scrolling</a></li>
   <li><a href="#folding" id="toc-folding" class="nav-link" data-scroll-target="#folding">Folding</a></li>
   <li><a href="#going-back" id="toc-going-back" class="nav-link" data-scroll-target="#going-back">Going back</a></li>
-  <li><a href="#reading-aloud" id="toc-reading-aloud" class="nav-link" data-scroll-target="#reading-aloud">Reading aloud</a></li>
-  <li><a href="#reading-time" id="toc-reading-time" class="nav-link" data-scroll-target="#reading-time">Reading time</a></li>
+  <li><a href="#the-mouse" id="toc-the-mouse" class="nav-link" data-scroll-target="#the-mouse">The mouse</a></li>
+  <li><a href="#where-you-are" id="toc-where-you-are" class="nav-link" data-scroll-target="#where-you-are">Where you are</a>
+  <ul class="collapse">
   <li><a href="#address-bar" id="toc-address-bar" class="nav-link" data-scroll-target="#address-bar">Address bar</a></li>
   <li><a href="#line-numbers" id="toc-line-numbers" class="nav-link" data-scroll-target="#line-numbers">Line numbers</a></li>
-  <li><a href="#the-mouse" id="toc-the-mouse" class="nav-link" data-scroll-target="#the-mouse">The mouse</a></li>
+  <li><a href="#reading-time" id="toc-reading-time" class="nav-link" data-scroll-target="#reading-time">Reading time</a></li>
+  </ul></li>
+  <li><a href="#reading-aloud" id="toc-reading-aloud" class="nav-link" data-scroll-target="#reading-aloud">Reading aloud</a></li>
   </ul>
 </nav>
     </div>
@@ -492,12 +495,12 @@ ul.task-list li input[type="checkbox"] {
 <td>Previous, next figure or table</td>
 </tr>
 <tr class="odd">
-<td><code>&lt;</code> <code>&gt;</code></td>
+<td><code>&lt;</code> <code>&gt;</code> or <code>[C</code> <code>]C</code></td>
 <td>Previous, next chapter</td>
 </tr>
 <tr class="even">
-<td><code>zh</code> <code>zl</code></td>
-<td>Scroll a wide table or code block left, right</td>
+<td><code>h</code> <code>l</code>, <code>zh</code> <code>zl</code></td>
+<td>Scroll a wide table or code block left, right (not the cursor)</td>
 </tr>
 </tbody>
 </table>
@@ -512,30 +515,34 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="going-back" class="level1">
 <h1>Going back</h1>
-<p>Following a link, searching, and jumping to a section remember where you were. <code>Ctrl-o</code> (or <code>Backspace</code>) goes back; <code>Ctrl-i</code> goes forward again.</p>
+<p>Following a link, searching, and jumping to a section remember where you were. <code>Ctrl-o</code> (or <code>Backspace</code>) goes back; <code>Alt-→</code> goes forward again (<code>Ctrl-i</code> too, in terminals that tell it apart from Tab, such as kitty).</p>
 <p>Marks work as in Vim: <code>ma</code> sets mark <em>a</em>, <code>'a</code> goes back to it, and <code>''</code> to where you were before the last jump. <code>B</code> bookmarks the place (with the section and the line), and <code>Space b</code> lists your bookmarks across all chapters.</p>
-</section>
-<section id="reading-aloud" class="level1">
-<h1>Reading aloud</h1>
-<p><code>Space a</code> reads the page aloud from the cursor, skipping code blocks, using your computer’s speech (<code>say</code> on macOS, <code>espeak-ng</code> or <code>spd-say</code> on Linux). <code>Space a</code> again stops it.</p>
-</section>
-<section id="reading-time" class="level1">
-<h1>Reading time</h1>
-<p>The status line shows how long the rest of the chapter takes to read and how long the rest of the book takes (<code>8 min · 3.4 h left</code>), at 230 words a minute, from where you are. <code>Space u u</code> → “Reading time in the status line” turns it off, or set <code>reading_time = false</code> in your configuration.</p>
-</section>
-<section id="address-bar" class="level1">
-<h1>Address bar</h1>
-<p><code>Space u a</code> shows an address bar at the top: the address of where you are. For a book on the web, that’s the page’s URL with the section you’re in; for others, the address tomes uses to open it (<code>man:ls.1</code>, <code>tldr:tar</code>, a file path). <code>yu</code> copies the address without opening the bar. <code>Ctrl-l</code> or a click on the bar opens <code>:open …</code> on the command line, to change it.</p>
-<p>Set <code>address_bar = true</code> to show it always.</p>
-</section>
-<section id="line-numbers" class="level1">
-<h1>Line numbers</h1>
-<p><code>Space u n</code> cycles line numbers: <code>off</code> → <code>absolute</code> (1, 2, 3, …) → <code>relative</code> (distance from the cursor) → <code>both</code> (the cursor line’s own number and the others’ distance). Set one with <code>line_numbers = "relative"</code> in your configuration, or <code>:set line_numbers relative</code> while you read.</p>
 </section>
 <section id="the-mouse" class="level1">
 <h1>The mouse</h1>
 <p>Scroll with the wheel, click links, sections in the outline, headings to fold, figures, and the <code>⧉ copy</code> and <code>▶ send</code> buttons. Drag to select lines and copy them. The outline’s edge is draggable to resize it. The text and outline have scrollbars.</p>
 <p><code>Space u m</code> turns the mouse off, so your terminal selects text as usual. With the mouse on, hold Shift to select text with the mouse instead.</p>
+</section>
+<section id="where-you-are" class="level1">
+<h1>Where you are</h1>
+<p>Besides the outline, three things can show where you are. The address bar and line numbers are off until you turn them on; reading time is on.</p>
+<section id="address-bar" class="level2">
+<h2 class="anchored" data-anchor-id="address-bar">Address bar</h2>
+<p><code>Space u a</code> shows an address bar at the top: the address of where you are. For a book on the web, that’s the page’s URL with the section you’re in; for others, the address tomes uses to open it (<code>man:ls.1</code>, <code>tldr:tar</code>, a file path). <code>yu</code> copies the address without opening the bar. <code>Ctrl-l</code> or a click on the bar opens <code>:open …</code> on the command line, to change it.</p>
+<p>Set <code>address_bar = true</code> to show it always.</p>
+</section>
+<section id="line-numbers" class="level2">
+<h2 class="anchored" data-anchor-id="line-numbers">Line numbers</h2>
+<p><code>Space u n</code> cycles line numbers: <code>off</code> → <code>absolute</code> (1, 2, 3, …) → <code>relative</code> (distance from the cursor) → <code>both</code> (the cursor line’s own number and the others’ distance). Set one with <code>line_numbers = "relative"</code> in your configuration, or <code>:set line_numbers relative</code> while you read.</p>
+</section>
+<section id="reading-time" class="level2">
+<h2 class="anchored" data-anchor-id="reading-time">Reading time</h2>
+<p>The status line shows how long the rest of the chapter takes to read and how long the rest of the book takes (<code>8 min · 3.4 h left</code>), at 230 words a minute, from where you are. To turn it off, pick “Reading time in the status line” in the list of toggles (<code>Space u u</code>), or set <code>reading_time = false</code> in your configuration.</p>
+</section>
+</section>
+<section id="reading-aloud" class="level1">
+<h1>Reading aloud</h1>
+<p><code>Space a</code> reads the page aloud from the cursor, skipping code blocks, using your computer’s speech (<code>say</code> on macOS, <code>espeak-ng</code> or <code>spd-say</code> on Linux). <code>Space a</code> again stops it.</p>
 
 
 </section>

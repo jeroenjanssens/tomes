@@ -97,7 +97,7 @@ When you scroll the outline, the chapter and sections that the top rows fall und
 
 ## Kinds and icons
 
-Besides chapters and headings, the outline can show block elements from the current page -- figures, tables, code blocks, callouts, and equations -- each under the heading it's in:
+Besides chapters and headings, the outline can show what's on the current page, each under the heading it's in: figures, tables, code blocks, callouts, equations, the comments of a discussion, and the functions of an API page. Comments and functions are on by default:
 
 | Kind     | Icon |
 |----------|------|
@@ -111,13 +111,13 @@ Besides chapters and headings, the outline can show block elements from the curr
 
 The row of chips just below the outline title shows which kinds are on the current page. Click a chip to open the toggle picker.
 
-`t` in the outline opens a picker to toggle each kind on or off; `Space u o` does the same from anywhere. `T` in the outline filters to one kind: press `T`, then pick a kind, to show only those entries. `Esc` clears the filter.
+`t` in the outline opens a picker to toggle each kind on or off; `Space u o` does the same from anywhere. `T` in the outline lists one kind for the whole book: press `T`, pick a kind, and the outline shows, say, every figure in the book, chapter by chapter. `Esc` goes back to the normal outline.
 
 Control which kinds appear with `[outline] show` in your configuration:
 
 ``` toml
 [outline]
-show = ["headings", "comments"]  # default; add "figures", "tables", "code", "callouts", "equations"
+show = ["headings", "comments", "functions"]  # default; add "figures", "tables", "code", "callouts", "equations"
 icons = true
 ```
 

@@ -432,7 +432,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#wikipedia" id="toc-wikipedia" class="nav-link active" data-scroll-target="#wikipedia">Wikipedia</a></li>
   <li><a href="#arxiv" id="toc-arxiv" class="nav-link" data-scroll-target="#arxiv">arXiv</a></li>
   <li><a href="#github-repos" id="toc-github-repos" class="nav-link" data-scroll-target="#github-repos">GitHub repos</a></li>
-  <li><a href="#feeds" id="toc-feeds" class="nav-link" data-scroll-target="#feeds">Feeds</a></li>
+  <li><a href="#feeds" id="toc-feeds" class="nav-link" data-scroll-target="#feeds">Feeds</a>
+  <ul class="collapse">
+  <li><a href="#read-and-unread" id="toc-read-and-unread" class="nav-link" data-scroll-target="#read-and-unread">Read and unread</a></li>
+  <li><a href="#starred-items" id="toc-starred-items" class="nav-link" data-scroll-target="#starred-items">Starred items</a></li>
+  <li><a href="#feeds-from-a-script" id="toc-feeds-from-a-script" class="nav-link" data-scroll-target="#feeds-from-a-script">Feeds from a script</a></li>
+  <li><a href="#hiding-items" id="toc-hiding-items" class="nav-link" data-scroll-target="#hiding-items">Hiding items</a></li>
+  <li><a href="#attachments" id="toc-attachments" class="nav-link" data-scroll-target="#attachments">Attachments</a></li>
+  </ul></li>
   <li><a href="#hacker-news-slashdot-and-lobsters" id="toc-hacker-news-slashdot-and-lobsters" class="nav-link" data-scroll-target="#hacker-news-slashdot-and-lobsters">Hacker News, Slashdot, and Lobsters</a></li>
   <li><a href="#web-articles" id="toc-web-articles" class="nav-link" data-scroll-target="#web-articles">Web articles</a></li>
   </ul>
@@ -504,15 +511,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="dt">tags</span> <span class="op">=</span> <span class="op">[</span><span class="st">"news"</span><span class="op">]</span>         <span class="co"># optional tags for filtering</span></span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="dt">max_items</span> <span class="op">=</span> <span class="dv">200</span>         <span class="co"># keep at most this many items (default 1 000)</span></span></code></pre></div>
 <p>tomes fetches a feed again when it’s more than an hour old; <code>gr</code> (or <code>:refresh</code>) does it now. <code>gR</code> refreshes all your feeds at once. It keeps items it has seen even after they drop out of the feed.</p>
-<p><strong>Marking items</strong>: <code>gu</code> marks the current item unread; <code>gU</code> marks the whole feed read (or unread again if everything is already read); <code>ga</code> marks all feeds read. <code>gh</code> toggles hiding read items in the feed.</p>
-<p><strong>All unread</strong>: the Feeds section has an “All unread” entry at the top. Opening it shows every unread item from all your feeds, newest first. <code>feeds:unread</code> opens it directly; <code>feeds:unread:TAG</code> shows only items from feeds tagged TAG.</p>
-<p><strong>Stars</strong>: <code>gs</code> on a feed item stars or unstars it. A “Starred” book appears at the top of the Feeds section. <code>feeds:starred</code> opens it directly.</p>
-<p><strong>Script feeds</strong>: <code>url = "exec:~/bin/myfeed"</code> runs the script and uses its stdout as the feed (RSS, Atom, or JSON Feed). The output is cached like any fetched feed. A script runs only from a <code>[[feed]]</code> in your own <code>library.toml</code>, never from a link.</p>
+<section id="read-and-unread" class="level2">
+<h2 class="anchored" data-anchor-id="read-and-unread">Read and unread</h2>
+<p><code>gu</code> marks the current item unread; <code>gU</code> marks the whole feed read (or unread again if everything is already read); <code>ga</code> marks all feeds read. <code>gh</code> toggles hiding read items in the feed.</p>
+<p>The Feeds section has an “All unread” entry at the top. Opening it shows every unread item from all your feeds, newest first. <code>feeds:unread</code> opens it directly; <code>feeds:unread:TAG</code> shows only items from feeds tagged TAG.</p>
+</section>
+<section id="starred-items" class="level2">
+<h2 class="anchored" data-anchor-id="starred-items">Starred items</h2>
+<p><code>gs</code> on a feed item stars or unstars it. A “Starred” book appears at the top of the Feeds section. <code>feeds:starred</code> opens it directly.</p>
+</section>
+<section id="feeds-from-a-script" class="level2">
+<h2 class="anchored" data-anchor-id="feeds-from-a-script">Feeds from a script</h2>
+<p><code>url = "exec:~/bin/myfeed"</code> runs the script and uses its stdout as the feed (RSS, Atom, or JSON Feed). The output is cached like any fetched feed. A script runs only from a <code>[[feed]]</code> in your own <code>library.toml</code>, never from a link.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[[feed]]</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">title</span> <span class="op">=</span> <span class="st">"My custom feed"</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">url</span> <span class="op">=</span> <span class="st">"exec:~/bin/myfeed --format=rss"</span></span></code></pre></div>
-<p><strong>Filtering</strong>: <code>ignore = [...]</code> in a <code>[[feed]]</code> entry hides matching items. <code>[feeds] ignore = [...]</code> in <code>config.toml</code> applies to all feeds. Patterns: <code>title:word</code>, <code>author:name</code>, <code>link:domain</code>, or plain text (matches the title). Ignored items don’t appear and don’t count as unread.</p>
-<p><strong>Enclosures</strong>: if an item has attached files (a podcast episode, a PDF), they appear at the bottom of the item’s page as links with their type and size. Enter opens the link, the same way any other link works.</p>
+</section>
+<section id="hiding-items" class="level2">
+<h2 class="anchored" data-anchor-id="hiding-items">Hiding items</h2>
+<p><code>ignore = [...]</code> in a <code>[[feed]]</code> entry hides matching items. <code>[feeds] ignore = [...]</code> in <code>config.toml</code> applies to all feeds. Patterns: <code>title:word</code>, <code>author:name</code>, <code>link:domain</code>, or plain text (matches the title). Ignored items don’t appear and don’t count as unread.</p>
+</section>
+<section id="attachments" class="level2">
+<h2 class="anchored" data-anchor-id="attachments">Attachments</h2>
+<p>If an item has attached files (a podcast episode, a PDF), they appear at the bottom of the item’s page as links with their type and size. Enter opens the link, the same way any other link works.</p>
+</section>
 </section>
 <section id="hacker-news-slashdot-and-lobsters" class="level1">
 <h1>Hacker News, Slashdot, and Lobsters</h1>
