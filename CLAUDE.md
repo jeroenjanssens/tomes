@@ -98,6 +98,7 @@ docs/build.sh                  # the website, into docs/_site (commit it)
   with the release binary, and keeps their cache in `docs/demos/term-cache`
   (commit new entries). `docs/_site` is committed and published as is.
   Great Docs is pinned to a development commit in `docs/build.sh`.
-- **Writing** (docs, help texts, messages): plain, short sentences, concrete
-  examples, the reader's point of view; like the existing user guide. No
-  marketing language.
+- **Writing** (docs, help texts, messages): follow
+  [notes/writing.md](notes/writing.md): plain, short sentences, concrete
+  examples, the reader's point of view, only what's true (checked against
+  the code), no fluff. No marketing language.
