@@ -55,26 +55,38 @@ user_guide:
       - quickstart.qmd
   - section: Reading
     contents:
-      - navigating.qmd
+      - moving-around.qmd
+      - outline.qmd
       - searching.qmd
-      - links-and-footnotes.qmd
-      - colors.qmd
-      - styling.qmd
+      - links.qmd
+      - images-math-tables.qmd
+      - notes.qmd
       - zen.qmd
-      - images.qmd
-      - tables.qmd
+      - right-to-left.qmd
   - section: Code
     contents:
       - copying.qmd
-      - following-along.qmd
-  - section: More
+      - running-code.qmd
+  - section: Your library
     contents:
-      - other-books.qmd
-      - command-line.qmd
-      - configuration.qmd
+      - library.qmd
+      - offline.qmd
+  - section: What tomes reads
+    contents:
       - formats.qmd
-      - related-tools.qmd
+      - local.qmd
+      - web.qmd
+      - api-docs.qmd
+  - section: Make it yours
+    contents:
+      - keys.qmd
+      - styling.qmd
+      - configuration.qmd
+  - section: Reference
+    contents:
+      - command-line.qmd
       - faq.qmd
+      - related-tools.qmd
       - troubleshooting.qmd
 
 # The gallery of free books (made from library.toml by gd_prerender.py)
