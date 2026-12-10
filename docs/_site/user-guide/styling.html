@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Color schemes, styles, and presets: from an overview to every key">
+<meta name="description" content="Colors, schemes, styles, and presets: from an overview to every element">
 
 <title>Styling | tomes</title>
 <meta property="og:type" content="website">
@@ -75,8 +75,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../user-guide/zen.html" rel="next">
-<link href="../user-guide/colors.html" rel="prev">
+<link href="../user-guide/configuration.html" rel="next">
+<link href="../user-guide/keys.html" rel="prev">
 <link href="../favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -141,10 +141,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="Styling | tomes">
-<meta property="og:description" content="Color schemes, styles, and presets: from an overview to every key">
+<meta property="og:description" content="Colors, schemes, styles, and presets: from an overview to every element">
 <meta property="og:site_name" content="tomes">
 <meta name="twitter:title" content="Styling | tomes">
-<meta name="twitter:description" content="Color schemes, styles, and presets: from an overview to every key">
+<meta name="twitter:description" content="Colors, schemes, styles, and presets: from an overview to every element">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -242,8 +242,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/navigating.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Navigating</span></a>
+  <a href="../user-guide/moving-around.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Moving around</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/outline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The outline</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -254,38 +260,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/links-and-footnotes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Links and footnotes</span></a>
+  <a href="../user-guide/links.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Links</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/colors.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Colors</span></a>
+  <a href="../user-guide/images-math-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Images, math, and tables</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Styling</span></a>
+  <a href="../user-guide/notes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Highlights and notes</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/zen.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Zen mode and focus</span></a>
+ <span class="menu-text">Focus and Zen mode</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/images.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Images</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/tables.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Tables</span></a>
+  <a href="../user-guide/right-to-left.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Right-to-left</span></a>
   </div>
 </li>
       </ul>
@@ -304,8 +304,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/following-along.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Following along</span></a>
+  <a href="../user-guide/running-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Running code</span></a>
   </div>
 </li>
       </ul>
@@ -313,19 +313,71 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-4-label">More</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Your library</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/other-books.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Other books</span></a>
+  <a href="../user-guide/library.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The library</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/command-line.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">On the command line</span></a>
+  <a href="../user-guide/offline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Offline reading</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">What tomes reads</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/formats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formats</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/local.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Local docs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/web.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Web reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/api-docs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">API docs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Make it yours</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/keys.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Keys</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Styling</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -334,22 +386,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Configuration</span></a>
   </div>
 </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/formats.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Supported formats</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/related-tools.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Related tools</span></a>
+  <a href="../user-guide/command-line.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">On the command line</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/faq.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Frequently asked questions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/related-tools.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Related tools</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -370,7 +430,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#quick-start" id="toc-quick-start" class="nav-link active" data-scroll-target="#quick-start">Quick start</a></li>
+  <li><a href="#colors" id="toc-colors" class="nav-link active" data-scroll-target="#colors">Colors</a></li>
+  <li><a href="#code-blocks" id="toc-code-blocks" class="nav-link" data-scroll-target="#code-blocks">Code blocks</a></li>
+  <li><a href="#the-width-of-the-text" id="toc-the-width-of-the-text" class="nav-link" data-scroll-target="#the-width-of-the-text">The width of the text</a></li>
   <li><a href="#color-schemes" id="toc-color-schemes" class="nav-link" data-scroll-target="#color-schemes">Color schemes</a>
   <ul class="collapse">
   <li><a href="#dark-schemes-22" id="toc-dark-schemes-22" class="nav-link" data-scroll-target="#dark-schemes-22">Dark schemes (22)</a></li>
@@ -420,7 +482,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    Color schemes, styles, and presets: from an overview to every key
+    Colors, schemes, styles, and presets: from an overview to every element
   </div>
 </div>
 
@@ -437,12 +499,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>How a book looks in tomes comes from three things:</p>
-<ul>
-<li><strong>Where the colors come from</strong>: your terminal’s palette (the default), the book’s own palette, or one of 29 <strong>color schemes</strong>. A scheme says what the colors are: color 4 is <code>#81a1c1</code>.</li>
-<li><strong>A style</strong> says which element gets which color, and how it looks: headings are color 4 and bold, with a line under them; code has a background; tables have square corners. Every part of it can be changed in <code>config.toml</code>.</li>
-<li><strong>Presets</strong> are ready-made styles to start from: <code>minimal</code>, <code>classic</code>, <code>boxed</code>, and more. A preset only says which element gets which palette color, so every preset works with every scheme.</li>
-</ul>
+<p>How a book looks in tomes comes from three things: where the colors come from, what each element looks like (a style), and which style you start from (a preset).</p>
+<p>By default, tomes uses your terminal’s own palette — the book looks like everything else in your terminal. <code>Space u C</code> cycles through terminal colors, the book’s own palette (when it has one), and a color scheme. <code>Space u l</code> switches between light and dark. <code>Space C</code> picks a scheme; <code>Space S</code> picks a style preset.</p>
 <p>The same page with the default style in your terminal’s colors, with the <code>nord</code> scheme, with <code>classic</code> in <code>solarized-light</code>, and with <code>boxed</code> in <code>dracula</code>:</p>
 
 <div class="term-chrome term-chrome-macos">
@@ -588,8 +646,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 
 
-<section id="quick-start" class="level1">
-<h1>Quick start</h1>
+<section id="colors" class="level1">
+<h1>Colors</h1>
+<p>tomes reads the HTML that Quarto made, so code keeps its syntax colors, and the output of terminal sessions made with <a href="https://quarto-term.jeroenjanssens.com">quarto-term</a> keeps the colors it had in the terminal.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -600,7 +659,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td><code>Space u C</code></td>
-<td>Colors: your terminal’s, the book’s (if it has its own), or a scheme</td>
+<td>Cycle: terminal colors → the book’s colors → a scheme</td>
 </tr>
 <tr class="even">
 <td><code>Space u l</code></td>
@@ -608,57 +667,43 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td><code>Space C</code></td>
-<td>Pick a color scheme; each one shows on the page as you move</td>
+<td>Pick a color scheme (shown on the page as you move)</td>
 </tr>
 <tr class="even">
 <td><code>Space S</code></td>
-<td>Pick a style preset, also shown on the page as you move</td>
+<td>Pick a style preset (shown on the page as you move)</td>
 </tr>
 <tr class="odd">
 <td><code>Space u k</code></td>
-<td>Code blocks with only a background, a border, or round corners</td>
+<td>Code blocks: background only, border, or rounded corners</td>
 </tr>
 <tr class="even">
 <td><code>Space u h</code></td>
-<td>Code blocks with or without their language and <code>⧉ copy</code> / <code>▶ send</code></td>
+<td>Code blocks’ language and ⧉ copy / ▶ send buttons</td>
 </tr>
 </tbody>
 </table>
-<p><code>code_blocks = "rounded"</code> makes a code block a block with round corners, in its own background color: no line around it, and no gap between a border and the code. The corners are characters that are new in Unicode (16, from 2024), so not every terminal and font has them yet. kitty draws them itself; if you see boxes or question marks in their place, use <code>"fill"</code> or <code>"border"</code>. To see whether yours can, run:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'\e[38;5;111m\U1FBEE\e[48;5;111m          \e[49m\U1FBED\e[0m\n\e[38;5;111m\U1FBEC\e[48;5;111m          \e[49m\U1FBEF\e[0m\n'</span></span></code></pre></div>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Command</th>
-<th>What</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>:scheme nord</code></td>
-<td>Use a scheme (<code>Tab</code> completes the name)</td>
-</tr>
-<tr class="even">
-<td><code>:style minimal</code></td>
-<td>Use a preset</td>
-</tr>
-<tr class="odd">
-<td><code>:reload</code></td>
-<td>Read the style in <code>config.toml</code> again, after you changed it</td>
-</tr>
-</tbody>
-</table>
-<p>Most people need three lines of configuration, in <code>~/.config/tomes/config.toml</code>:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">colors</span> <span class="op">=</span> <span class="st">"scheme"</span>              <span class="co"># "terminal" (default), "book", or "scheme"</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">dark_scheme</span> <span class="op">=</span> <span class="st">"nord"</span>           <span class="co"># and light_scheme, for Space l</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">[style]</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">preset</span> <span class="op">=</span> <span class="st">"minimal"</span>             <span class="co"># a preset to start from</span></span></code></pre></div>
-<p>On the command line, <code>--scheme NAME</code> and <code>--style NAME</code> work for every command, also <code>cat</code>: <code>tomes -b URL cat 3 --scheme nord --style classic</code>. tomes remembers what you pick with <code>Space C</code> and <code>Space S</code>; the configuration wins over that when tomes starts.</p>
+<p>To set a color mode from the command line: <code>--colors terminal</code>, <code>--colors book</code>, <code>--colors scheme</code>, <code>--light</code>, <code>--dark</code>. These override the saved choice for that run.</p>
+<p>In <code>config.toml</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">colors</span> <span class="op">=</span> <span class="st">"scheme"</span>           <span class="co"># "terminal" (saved choice by default), "book", or "scheme"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">dark_scheme</span> <span class="op">=</span> <span class="st">"nord"</span>        <span class="co"># used when colors = "scheme" and in dark mode</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">light_scheme</span> <span class="op">=</span> <span class="st">"github-light"</span></span></code></pre></div>
+<p><code>tomes remembers what you pick with</code>Space C<code>and</code>Space S`; the configuration wins over that when tomes starts.</p>
+<p><code>:scheme nord</code> picks a scheme in the reader (<code>Tab</code> completes); <code>:style minimal</code> picks a preset; <code>:reload</code> reads the style from <code>config.toml</code> again after you change it.</p>
+</section>
+<section id="code-blocks" class="level1">
+<h1>Code blocks</h1>
+<p><code>code_blocks = "rounded"</code> gives code blocks rounded corners (using Unicode 16 characters). Not every terminal or font has these characters yet — kitty draws them itself, but elsewhere you may see boxes or question marks. To check yours:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'\e[38;5;111m\U1FBEE\e[48;5;111m          \e[49m\U1FBED\e[0m\n\e[38;5;111m\U1FBEC\e[48;5;111m          \e[49m\U1FBEF\e[0m\n'</span></span></code></pre></div>
+<p>If those render wrong, use <code>"fill"</code> or <code>"border"</code> instead.</p>
+</section>
+<section id="the-width-of-the-text" class="level1">
+<h1>The width of the text</h1>
+<p>The text is at most 82 columns wide (set <code>width</code> in the configuration, or <code>Space +</code> / <code>Space -</code> / <code>Space 0</code>). Code and tables wider than the text scroll sideways: <code>zh</code> and <code>zl</code> scroll the one at the cursor, the mouse the one under it.</p>
 </section>
 <section id="color-schemes" class="level1">
 <h1>Color schemes</h1>
-<p>A scheme has 16 colors (8 normal ones and 8 bright ones), a text color, and a background. Whether it’s dark or light comes from its background, and <code>Space u l</code> switches between your <code>dark_scheme</code> (default: <code>github-dark</code>) and your <code>light_scheme</code> (default: <code>github-light</code>). The schemes are the ones of <a href="https://quarto-term.jeroenjanssens.com">quarto-term</a>, so a book made with quarto-term looks the same as on its website in that scheme, terminal output included. <code>tomes schemes</code> lists them, each in its own colors.</p>
+<p>A scheme has 16 colors (8 normal and 8 bright), a text color, and a background. Whether it’s dark or light comes from its background. <code>Space u l</code> switches between your <code>dark_scheme</code> (default: <code>github-dark</code>) and <code>light_scheme</code> (default: <code>github-light</code>). The schemes are the 29 from <a href="https://quarto-term.jeroenjanssens.com">quarto-term</a>, so a book made with quarto-term looks the same as on its website when you use the same scheme. <code>tomes schemes</code> lists them, each in its own colors.</p>
 <section id="dark-schemes-22" class="level2">
 <h2 class="anchored" data-anchor-id="dark-schemes-22">Dark schemes (22)</h2>
 <section id="ayu-dark" class="level3">
@@ -1844,7 +1889,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="presets" class="level1">
 <h1>Presets</h1>
-<p>Each preset lists only what it changes from the default. <code>tomes styles</code> lists them; <code>tomes config --style NAME</code> prints one with everything filled in.</p>
+<p>Each preset changes only what it changes from the default. <code>tomes styles</code> lists them. <code>tomes config --style NAME</code> prints one with everything filled in.</p>
 <section id="default" class="level2">
 <h2 class="anchored" data-anchor-id="default">default</h2>
 <p>What tomes looks like out of the box.</p>
@@ -2594,9 +2639,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="changing-a-style" class="level1">
 <h1>Changing a style</h1>
-<p><code>[style]</code> in <code>config.toml</code> changes any element, on top of the preset (or the default). There are three layers, each only saying what it changes: the default, then the preset (and what it extends), then your <code>[style]</code>.</p>
-<p><strong>Inheritance</strong>: <code>[style.heading]</code> is for every heading, and <code>[style.heading.h1]</code> for chapter titles only; what <code>h1</code> doesn’t set comes from <code>heading</code>. The same for callouts (<code>[style.callout]</code>, <code>[style.callout.warning]</code>), code (<code>[style.syntax]</code>, <code>[style.syntax.comment]</code>), the outline (<code>[style.sidebar]</code>), and discussion comments (<code>[style.comment]</code>, <code>[style.comment.author]</code>, <code>[style.comment.op]</code>, <code>[style.comment.meta]</code>, <code>[style.comment.guide]</code>, <code>[style.comment.fold]</code>).</p>
-<p><strong>Modes</strong>: <code>[style.light.…]</code> and <code>[style.dark.…]</code> apply in light or dark mode only; <code>[style.terminal.…]</code>, <code>[style.book.…]</code>, and <code>[style.scheme.…]</code> with your terminal’s colors, the book’s, or a scheme; and <code>[style.book.light.…]</code> both. The default uses these for links (bright blue in a dark terminal, blue in a light one).</p>
+<p><code>[style]</code> in <code>config.toml</code> changes any element, on top of the preset (or the default). There are three layers, each saying only what it changes: the default, then the preset (and what it extends), then your <code>[style]</code>.</p>
+<p><code>[style.heading]</code> applies to every heading; <code>[style.heading.h1]</code> to chapter titles only. What <code>h1</code> doesn’t set comes from <code>heading</code>. The same pattern holds for callouts (<code>[style.callout]</code>, <code>[style.callout.warning]</code>), code (<code>[style.syntax]</code>, <code>[style.syntax.comment]</code>), the outline (<code>[style.sidebar]</code>), and discussion comments (<code>[style.comment]</code> and its sub-elements).</p>
+<p><code>[style.light.…]</code> and <code>[style.dark.…]</code> apply in light or dark mode only. <code>[style.terminal.…]</code>, <code>[style.book.…]</code>, and <code>[style.scheme.…]</code> apply with your terminal’s colors, the book’s, or a scheme. <code>[style.book.light.…]</code> applies with both. The default uses these for links.</p>
 <p>A few examples, each on the same page.</p>
 <p>A chapter title in a rounded box, centered:</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode toml"><code class="sourceCode toml"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[style.heading.h1]</span></span>
@@ -4885,14 +4930,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="checking-and-troubleshooting" class="level1">
 <h1>Checking and troubleshooting</h1>
-<ul>
-<li><code>tomes config --check</code> lists what’s wrong with your configuration: an element or a property that doesn’t exist, a property that isn’t for that element, or a value of the wrong kind, each with its line. The rest of your style still applies. The first problem is also shown when tomes starts.</li>
-<li>After you change <code>config.toml</code>, <code>:reload</code> in the reader reads the style again.</li>
-<li><strong><code>NO_COLOR</code></strong>: when it’s set, tomes uses the <code>no-color</code> preset, unless you chose one yourself. Bold, italic, and underline still work.</li>
-<li><strong>Underline kinds</strong> (<code>"curly"</code>, <code>"dotted"</code>, …) and <code>underline_color</code> need a terminal that supports them (Kitty, WezTerm, iTerm2, foot, …); elsewhere they’re a plain underline.</li>
-<li><strong>Box-drawing characters</strong> (<code>┌─┐</code>) look wrong in some fonts; the <code>ascii</code> preset uses <code>+</code>, <code>-</code>, and <code>|</code> instead.</li>
-<li><code>tomes config --reference</code> prints every element and property as JSON (<code>--reference markdown</code> as tables): what this page is made from.</li>
-</ul>
+<p><code>tomes config --check</code> lists what’s wrong with your configuration: an element or property that doesn’t exist, a property that isn’t for that element, or a value of the wrong kind, each with its line. The rest of your style still applies. The first problem is also shown when tomes starts. After you change <code>config.toml</code>, <code>:reload</code> reads the style again.</p>
+<p>When <code>NO_COLOR</code> is set, tomes uses the <code>no-color</code> preset unless you chose one yourself. Bold, italic, and underline still work.</p>
+<p>Underline kinds (<code>"curly"</code>, <code>"dotted"</code>, …) and <code>underline_color</code> need a terminal that supports them (Kitty, WezTerm, iTerm2, foot, …); elsewhere they’re a plain underline.</p>
+<p>The <code>ascii</code> preset uses <code>+</code>, <code>-</code>, and <code>|</code> for box-drawing instead of Unicode characters, for fonts that don’t have them.</p>
+<p><code>tomes config --reference</code> prints every element and property as JSON; <code>--reference markdown</code> as tables. That’s what this page is made from.</p>
 
 
 </section>
@@ -5314,13 +5356,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../user-guide/colors.html" class="pagination-link" aria-label="Colors">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Colors</span>
+      <a href="../user-guide/keys.html" class="pagination-link" aria-label="Keys">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Keys</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../user-guide/zen.html" class="pagination-link" aria-label="Zen mode and focus">
-        <span class="nav-page-text">Zen mode and focus</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../user-guide/configuration.html" class="pagination-link" aria-label="Configuration">
+        <span class="nav-page-text">Configuration</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

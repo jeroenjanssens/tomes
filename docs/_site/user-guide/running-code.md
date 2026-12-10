@@ -1,11 +1,11 @@
-# Following along
+# Running code
 
-`s` sends the commands of the block at the cursor to a terminal, so you can follow along without copying and pasting. `S` also runs them. On a line outside a code block, both show labels to pick a block.
+`s` sends the commands of the block at the cursor to a terminal, so you can try them without copying and pasting. `S` does the same and also presses Enter. On a line outside a code block, both show labels to pick a block.
 
-Where they go depends on where you are:
+Where the commands go depends on where you are:
 
-- **In tmux**, the commands go to another pane in the window: the one you used last. When there is none, tomes opens one next to the book. The commands are pasted as a whole, so you can check or change them before you press `Enter`.
-- **Otherwise**, tomes opens a terminal inside the reader, at the bottom (or on the right in a wide terminal). `Space t` shows and hides it, and `Ctrl-w w` moves between the book and the terminal.
+- **In tmux**, the commands go to another pane in the window: the one you used last. When there is none, tomes opens one next to the book. The commands are pasted as a whole, so you can check or change them before you press Enter.
+- **Otherwise**, tomes opens a terminal inside the reader, at the bottom (or on the right in a wide terminal). `Space t` shows and hides it; `Ctrl-w w` moves between the book and the terminal.
 
 tomes
 
@@ -128,6 +128,7 @@ Some books come with a Docker image that has all their tools, like *Data Science
 
 | Key            | What                              |
 |----------------|-----------------------------------|
+| `Space t`      | Show or hide the terminal         |
 | `Ctrl-w w`     | Between the book and the terminal |
 | `Ctrl-w .`     | Send `Ctrl-w` to the terminal     |
 | `Ctrl-w c`     | Close the terminal                |

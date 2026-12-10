@@ -8,9 +8,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Tables that fit, and scroll sideways when they don’t">
+<meta name="description" content="How tomes shows figures, formulas, and data tables">
 
-<title>Tables | tomes</title>
+<title>Images, math, and tables | tomes</title>
 <meta property="og:type" content="website">
 <style>
 /* Default styles provided by pandoc.
@@ -30,6 +30,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -40,8 +75,8 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../user-guide/copying.html" rel="next">
-<link href="../user-guide/images.html" rel="prev">
+<link href="../user-guide/notes.html" rel="next">
+<link href="../user-guide/links.html" rel="prev">
 <link href="../favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -100,16 +135,16 @@ ul.task-list li input[type="checkbox"] {
 <meta name="gd-navbar-style" data-preset="mint">
 <meta name="gd-content-style" data-preset="mint" data-pages="homepage">
 <style>:root{--gd-nav-prefix-api:"API";--gd-nav-prefix-cli:"CLI";--gd-nav-prefix-mcp:"MCP";}</style>
-<link rel="canonical" href="https://tomes.jeroenjanssens.com/user-guide/tables.html">
-<meta property="og:url" content="https://tomes.jeroenjanssens.com/user-guide/tables.html">
-<link rel="alternate" type="text/markdown" href="tables.md">
+<link rel="canonical" href="https://tomes.jeroenjanssens.com/user-guide/images-math-tables.html">
+<meta property="og:url" content="https://tomes.jeroenjanssens.com/user-guide/images-math-tables.html">
+<link rel="alternate" type="text/markdown" href="images-math-tables.md">
 
 
-<meta property="og:title" content="Tables | tomes">
-<meta property="og:description" content="Tables that fit, and scroll sideways when they don’t">
+<meta property="og:title" content="Images, math, and tables | tomes">
+<meta property="og:description" content="How tomes shows figures, formulas, and data tables">
 <meta property="og:site_name" content="tomes">
-<meta name="twitter:title" content="Tables | tomes">
-<meta name="twitter:description" content="Tables that fit, and scroll sideways when they don’t">
+<meta name="twitter:title" content="Images, math, and tables | tomes">
+<meta name="twitter:description" content="How tomes shows figures, formulas, and data tables">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -167,7 +202,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <h1 class="quarto-secondary-nav-title no-breadcrumbs">Tables</h1>
+        <h1 class="quarto-secondary-nav-title no-breadcrumbs">Images, math, and tables</h1>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -207,8 +242,14 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/navigating.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Navigating</span></a>
+  <a href="../user-guide/moving-around.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Moving around</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/outline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The outline</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -219,38 +260,32 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/links-and-footnotes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Links and footnotes</span></a>
+  <a href="../user-guide/links.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Links</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/colors.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Colors</span></a>
+  <a href="../user-guide/images-math-tables.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Images, math, and tables</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Styling</span></a>
+  <a href="../user-guide/notes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Highlights and notes</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/zen.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Zen mode and focus</span></a>
+ <span class="menu-text">Focus and Zen mode</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/images.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Images</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/tables.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Tables</span></a>
+  <a href="../user-guide/right-to-left.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Right-to-left</span></a>
   </div>
 </li>
       </ul>
@@ -269,8 +304,8 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/following-along.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Following along</span></a>
+  <a href="../user-guide/running-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Running code</span></a>
   </div>
 </li>
       </ul>
@@ -278,19 +313,71 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-4-label">More</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Your library</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/other-books.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Other books</span></a>
+  <a href="../user-guide/library.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The library</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/command-line.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">On the command line</span></a>
+  <a href="../user-guide/offline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Offline reading</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">What tomes reads</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/formats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formats</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/local.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Local docs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/web.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Web reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/api-docs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">API docs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Make it yours</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/keys.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Keys</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Styling</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -299,22 +386,30 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Configuration</span></a>
   </div>
 </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/formats.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Supported formats</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/related-tools.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Related tools</span></a>
+  <a href="../user-guide/command-line.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">On the command line</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/faq.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Frequently asked questions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/related-tools.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Related tools</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -330,20 +425,31 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#images" id="toc-images" class="nav-link active" data-scroll-target="#images">Images</a>
+  <ul class="collapse">
+  <li><a href="#inside-tmux" id="toc-inside-tmux" class="nav-link" data-scroll-target="#inside-tmux">Inside tmux</a></li>
+  </ul></li>
+  <li><a href="#math" id="toc-math" class="nav-link" data-scroll-target="#math">Math</a></li>
+  <li><a href="#tables" id="toc-tables" class="nav-link" data-scroll-target="#tables">Tables</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title d-none d-lg-block">Tables</h1>
+<h1 class="title d-none d-lg-block">Images, math, and tables</h1>
 </div>
 
 <div>
   <div class="description">
-    Tables that fit, and scroll sideways when they don’t
+    How tomes shows figures, formulas, and data tables
   </div>
 </div>
 
@@ -360,7 +466,60 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Tables get borders and keep their alignment. When a table is wider than the text, tomes shrinks its widest columns and wraps their cells; when that’s not enough, the table keeps its natural width and scrolls sideways on its own (with a scroll bar at its bottom), with <code>zh</code> and <code>zl</code> (an arrow shows there’s more). <code>Enter</code> on a table shows it full screen, and <code>yt</code> copies it as tab-separated values.</p>
+<section id="images" class="level1">
+<h1>Images</h1>
+<p>tomes shows images with the best protocol your terminal supports:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Protocol</th>
+<th>Terminals</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Kitty graphics</td>
+<td>Kitty, Ghostty, Konsole</td>
+</tr>
+<tr class="even">
+<td>iTerm2 inline images</td>
+<td>iTerm2, WezTerm</td>
+</tr>
+<tr class="odd">
+<td>Sixel</td>
+<td>foot, Windows Terminal, xterm, mlterm</td>
+</tr>
+<tr class="even">
+<td>Half blocks (<code>▀</code>, two pixels per character)</td>
+<td>Every other terminal</td>
+</tr>
+</tbody>
+</table>
+<p>tomes asks the terminal which protocol it supports when it starts. <code>:images</code> shows what it found. <code>--images kitty</code> (or <code>iterm2</code>, <code>sixel</code>, <code>halfblocks</code>, <code>none</code>) forces a choice.</p>
+<p><code>Enter</code> on a figure shows it full screen; there, <code>o</code> opens it in your image viewer. <code>Space u i</code> turns images off and on.</p>
+<section id="inside-tmux" class="level2">
+<h2 class="anchored" data-anchor-id="inside-tmux">Inside tmux</h2>
+<p>tmux passes images to your terminal only with passthrough on:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ~/.tmux.conf</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-g</span> allow-passthrough on</span></code></pre></div>
+<p>Without it, tomes doesn’t ask the terminal and uses half blocks.</p>
+</section>
+</section>
+<section id="math" class="level1">
+<h1>Math</h1>
+<p>In terminals with an image protocol (Kitty, iTerm2, WezTerm, and others), math on its own line is drawn as an image, in the text color and size, using MathJax built into tomes. The first formula of a session takes a moment (MathJax starts on a thread when a page has math); until a formula is drawn, its TeX shows. Formulas are cached after that.</p>
+<ul>
+<li><code>yc</code> on a formula copies its TeX.</li>
+<li><code>Enter</code> shows the formula larger.</li>
+<li>Search finds formulas by their TeX.</li>
+<li>A formula MathJax can’t read stays as TeX; the status line says so once.</li>
+</ul>
+<p>With half blocks or <code>images = "none"</code>, and in <code>tomes cat</code>, math is shown as text: Unicode where possible (∑ᵢ₌₁ⁿ xᵢ, √x, ℝ), and TeX where it isn’t (matrices, for example). Math inside a sentence is always text, since an image can’t wrap with it.</p>
+</section>
+<section id="tables" class="level1">
+<h1>Tables</h1>
+<p>Tables get borders and keep their alignment. When a table is wider than the text, tomes shrinks its widest columns and wraps their cells. When that’s not enough, the table keeps its natural width and scrolls sideways, with a scroll bar at its bottom. <code>h</code> and <code>l</code> (or <code>zh</code> and <code>zl</code>, or the arrow keys) scroll it; an arrow shows there’s more.</p>
+<p><code>Enter</code> on a table shows it full screen. <code>yb</code> copies it as tab-separated values.</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" -c tables</code></pre>
@@ -404,6 +563,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -822,13 +982,13 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../user-guide/images.html" class="pagination-link" aria-label="Images">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Images</span>
+      <a href="../user-guide/links.html" class="pagination-link" aria-label="Links">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Links</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../user-guide/copying.html" class="pagination-link" aria-label="Copying code">
-        <span class="nav-page-text">Copying code</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../user-guide/notes.html" class="pagination-link" aria-label="Highlights and notes">
+        <span class="nav-page-text">Highlights and notes</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

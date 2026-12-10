@@ -30,6 +30,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -40,7 +75,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../user-guide/navigating.html" rel="next">
+<link href="../user-guide/moving-around.html" rel="next">
 <link href="../user-guide/installation.html" rel="prev">
 <link href="../favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
@@ -207,8 +242,14 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/navigating.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Navigating</span></a>
+  <a href="../user-guide/moving-around.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Moving around</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/outline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The outline</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -219,38 +260,32 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/links-and-footnotes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Links and footnotes</span></a>
+  <a href="../user-guide/links.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Links</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/colors.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Colors</span></a>
+  <a href="../user-guide/images-math-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Images, math, and tables</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Styling</span></a>
+  <a href="../user-guide/notes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Highlights and notes</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/zen.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Zen mode and focus</span></a>
+ <span class="menu-text">Focus and Zen mode</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/images.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Images</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/tables.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Tables</span></a>
+  <a href="../user-guide/right-to-left.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Right-to-left</span></a>
   </div>
 </li>
       </ul>
@@ -269,8 +304,8 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/following-along.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Following along</span></a>
+  <a href="../user-guide/running-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Running code</span></a>
   </div>
 </li>
       </ul>
@@ -278,19 +313,71 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-4-label">More</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Your library</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/other-books.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Other books</span></a>
+  <a href="../user-guide/library.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The library</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/command-line.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">On the command line</span></a>
+  <a href="../user-guide/offline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Offline reading</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">What tomes reads</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/formats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formats</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/local.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Local docs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/web.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Web reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/api-docs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">API docs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Make it yours</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/keys.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Keys</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Styling</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -299,22 +386,30 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Configuration</span></a>
   </div>
 </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/formats.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Supported formats</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/related-tools.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Related tools</span></a>
+  <a href="../user-guide/command-line.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">On the command line</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/faq.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Frequently asked questions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/related-tools.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Related tools</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -330,8 +425,22 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#moving-around" id="toc-moving-around" class="nav-link active" data-scroll-target="#moving-around">Moving around</a></li>
+  <li><a href="#the-outline" id="toc-the-outline" class="nav-link" data-scroll-target="#the-outline">The outline</a></li>
+  <li><a href="#searching" id="toc-searching" class="nav-link" data-scroll-target="#searching">Searching</a></li>
+  <li><a href="#links" id="toc-links" class="nav-link" data-scroll-target="#links">Links</a></li>
+  <li><a href="#copying-code" id="toc-copying-code" class="nav-link" data-scroll-target="#copying-code">Copying code</a></li>
+  <li><a href="#the-library" id="toc-the-library" class="nav-link" data-scroll-target="#the-library">The library</a></li>
+  <li><a href="#getting-help" id="toc-getting-help" class="nav-link" data-scroll-target="#getting-help">Getting help</a></li>
+  <li><a href="#quitting" id="toc-quitting" class="nav-link" data-scroll-target="#quitting">Quitting</a></li>
+  <li><a href="#keys-at-a-glance" id="toc-keys-at-a-glance" class="nav-link" data-scroll-target="#keys-at-a-glance">Keys at a glance</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -360,119 +469,90 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Give <code>tomes</code> the address of a book made with Quarto, bookdown, Jupyter Book, or mdBook. Here it’s <em>R for Data Science</em>:</p>
+<p>Give <code>tomes</code> the address of a book. For a book on the web, that’s its URL:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tomes</span> https://r4ds.hadley.nz/</span></code></pre></div>
+<p>For a book on disk, it’s the path to the directory. <code>tomes</code> without arguments re-opens the book you read last.</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
-<pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes https://r4ds.hadley.nz/</code></pre>
+<pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes "$TOMES_DOCS_ROOT/tests/fixtures/dsatcl"</code></pre>
 </div>
 
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
-<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● R for Data Science (2e) </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                        </span>
- <span style="font-weight:bold">R for Data Science (2e)</span>         <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>  <span style="color:var(--term-4)">█</span>
-<span style="color:var(--term-4);font-weight:bold">  Welcome</span>                        <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">R for Data Science (2e)</span>                                                   <span style="color:var(--term-4)">█</span>
-  Preface to the second edition  <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="color:var(--term-4)">█</span>
-  Introduction                   <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="color:var(--term-4)">█</span>
-  Whole game                     <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">Welcome</span>                                                                   <span style="color:var(--term-4)">█</span>
-  1  Data visualization          <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="color:var(--term-4)">█</span>
-  2  Workflow: basics            <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="color:var(--term-4)">█</span>
-  3  Data transformation         <span style="color:var(--term-4);opacity:0.5">█</span>                 <span style="color:#fcfcfc;background:#f9f9f9">▄</span><span style="color:#ffffff;background:#fcfcfc">▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄</span><span style="color:#fdfdfd;background:#f6f6f6">▄</span><span style="color:#f5f5f5;background:#f4f4f4">▄</span><span style="color:#fbfbfb;background:#f7f7f7">▀</span><span style="color:#fefefe;background:#fcfcfc">▄</span><span style="color:#ffffff;background:#fcfcfc">▄▄▄</span><span style="color:#fcfcfc;background:#fbfbfb">▄</span><span style="color:#f8f8f8;background:#f7f7f7">▄</span><span style="color:#fafafa;background:#fafafa"> </span><span style="color:#fdfdfd;background:#fcfcfc">▄</span><span style="color:#ffffff;background:#fcfcfc">▄</span><span style="color:#fcfcfc;background:#f9f9f9">▄</span>                  <span style="color:var(--term-4)">█</span>
-  4  Workflow: code style        <span style="color:var(--term-4);opacity:0.5">█</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#fdf6f6;background:#f8e0df">▀</span><span style="color:#f9e5e5;background:#efbebd">▀</span><span style="color:#f8e2e1;background:#ebacab">▀</span><span style="color:#f8e3e2;background:#eaa5a4">▀</span><span style="color:#f9e5e5;background:#ecaead">▀</span><span style="color:#fbf1f1;background:#f0c1c0">▀</span><span style="color:#fbf0ef;background:#f1c4c3">▀</span><span style="color:#faeceb;background:#f3cbcb">▀</span><span style="color:#fdfbfb;background:#fdfafa">▄</span><span style="color:#ffffff;background:#ffffff">                 </span><span style="color:#ffffff;background:#fdfdfd">▄</span><span style="color:#fdfdfd;background:#f5f5f5">▄</span><span style="color:#f7f7f7;background:#f5f5f5">▀</span><span style="color:#fefefe;background:#f6f6f6">▀</span><span style="color:#ffffff;background:#fefefe">▀</span><span style="color:#ffffff;background:#e4e4e4">▀</span><span style="color:#e1e1e1;background:#dcdcdc">▀</span><span style="color:#d0d0d0;background:#c6c6c6">▀</span><span style="color:#fafafa;background:#dcdcdc">▀</span><span style="color:#fbfbfb;background:#fafafa">▄</span><span style="color:#fdfdfd;background:#fafafa">▀</span><span style="color:#fcfcfc;background:#fafafa">▀</span>                  <span style="color:var(--term-4)">█</span>
-  5  Data tidying                <span style="color:var(--term-4);opacity:0.5">█</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#ffffff;background:#fdf8f8">▄</span><span style="color:#ffffff;background:#faeded">▄</span><span style="color:#ffffff;background:#fbf3f3">▄</span><span style="color:#ffffff;background:#faedec">▄</span><span style="color:#ffffff;background:#faeceb">▄</span><span style="color:#ffffff;background:#f9eae9">▄</span><span style="color:#ffffff;background:#faebea">▄</span><span style="color:#ffffff;background:#fcf7f6">▄</span><span style="color:#ffffff;background:#ffffff">                    </span><span style="color:#ffffff;background:#fdfdfd">▄</span><span style="color:#fefefe;background:#f5f5f5">▄</span><span style="color:#f6f6f6;background:#f5f5f5">▀</span><span style="color:#f4f4f4;background:#e0e0e0">▄</span><span style="color:#dedede;background:#bdbdbd">▄</span><span style="color:#dddddd;background:#c2c1c2">▀</span><span style="color:#eaeaea;background:#cccccc">▄</span><span style="color:#dbdbdb;background:#cdcdcd">▀</span><span style="color:#fafafa;background:#e4e4e4">▀</span><span style="color:#fbfbfb;background:#f7f7f7">▄</span>                  <span style="color:var(--term-4)">█</span>
-  6  Workflow: scripts and proj… <span style="color:var(--term-4);opacity:0.5">█</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#fcfcfc;background:#e8e7e7">▀</span><span style="color:#e8e8e8;background:#6f6e6e">▀</span><span style="color:#e6e5e5;background:#858384">▀</span><span style="color:#f3f3f3;background:#858484">▀</span><span style="color:#ffffff;background:#ebebeb">▀</span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#fcfcfc;background:#d0d0d0">▀</span><span style="color:#e8e8e8;background:#828181">▀</span><span style="color:#f8f8f8;background:#e9e9e9">▀</span><span style="color:#ffffff;background:#f8f8f8">▀</span><span style="color:#ffffff;background:#fafafa">▀</span><span style="color:#ffffff;background:#fefefe">▀</span><span style="color:#ffffff;background:#fbfbfb">▀▀</span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#fafafa;background:#dddcdc">▀</span><span style="color:#e7e7e7;background:#6b6969">▀</span><span style="color:#e6e6e6;background:#848383">▀</span><span style="color:#f3f3f3;background:#828181">▀</span><span style="color:#ffffff;background:#d7d6d6">▀</span><span style="color:#ffffff;background:#fefefe">▀</span><span style="color:#ffffff;background:#f7f7f7">▀</span><span style="color:#ffffff;background:#fafafa">▀</span><span style="color:#ffffff;background:#fbfbfb">▀</span><span style="color:#ffffff;background:#c9c9c9">▀</span><span style="color:#ffffff;background:#e2e1e1">▀</span><span style="color:#ffffff;background:#fefefe">▀</span><span style="color:#ffffff;background:#f8f8f8">▀</span><span style="color:#ffffff;background:#fafafa">▀</span><span style="color:#ffffff;background:#fcfcfc">▀</span><span style="color:#ffffff;background:#fefefe">▄</span><span style="color:#fefefe;background:#f5f5f5">▄</span><span style="color:#f6f6f6;background:#f5f5f5">▄</span><span style="color:#f5f5f5;background:#e1e1e1">▄</span><span style="color:#f7f7f7;background:#d2d2d2">▄</span><span style="color:#fefefe;background:#f6f6f6">▄</span><span style="color:#ffffff;background:#fcfcfc">▄</span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  7  Data import                 <span style="color:var(--term-4);opacity:0.5">█</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#e4e4e4;background:#e4e4e4"> </span><span style="color:#7b7a7a;background:#5e5b5c">▀</span><span style="color:#e4e3e3;background:#747273">▀</span><span style="color:#868484;background:#7b7979">▀</span><span style="color:#f1f1f1;background:#d0cfcf">▄</span><span style="color:#fefefe;background:#f9f9f9">▄</span><span style="color:#b0afaf;background:#878586">▄</span><span style="color:#a5a4a4;background:#6f6d6e">▄</span><span style="color:#b9b8b8;background:#848383">▀</span><span style="color:#d0d0d0;background:#898889">▄</span><span style="color:#b7b6b7;background:#8e8d8d">▄</span><span style="color:#d4d4d4;background:#8c8b8b">▀</span><span style="color:#929192;background:#747273">▀</span><span style="color:#dedede;background:#a9a8a9">▄</span><span style="color:#fefefe;background:#fafafa">▄</span><span style="color:#d7d7d7;background:#d7d6d7">▄</span><span style="color:#878687;background:#858484">▄</span><span style="color:#fcfcfc;background:#f6f6f6">▄</span><span style="color:#e2e2e2;background:#cac9c9">▄</span><span style="color:#8b8a8a;background:#797778">▀</span><span style="color:#bfbebe;background:#797778">▀</span><span style="color:#dad9d9;background:#888787">▄</span><span style="color:#adacad;background:#8b8a8a">▄</span><span style="color:#a2a1a1;background:#949394">▀</span><span style="color:#8f8e8e;background:#656364">▄</span><span style="color:#bcbbbb;background:#888787">▄</span><span style="color:#bdbcbc;background:#818080">▀</span><span style="color:#d4d4d4;background:#888787">▄</span><span style="color:#b6b5b5;background:#8b8a8a">▄</span><span style="color:#b1b0b0;background:#908f90">▀</span><span style="color:#fefefe;background:#fefefe"> </span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#ffffff;background:#fefefe">▄</span><span style="color:#fefefe;background:#f6f6f6">▄</span><span style="color:#f6f6f6;background:#f6f6f6"> </span><span style="color:#fefefe;background:#f6f6f6">▀</span><span style="color:#ffffff;background:#fefefe">▀</span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  8  Workflow: getting help      <span style="color:var(--term-4);opacity:0.5">█</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#f4f4f4;background:#e4e4e4">▄</span><span style="color:#cacaca;background:#7e7c7d">▄</span><span style="color:#fafafa;background:#d2d1d2">▄</span><span style="color:#cdcdcd;background:#838182">▄</span><span style="color:#eeeeee;background:#eaeaea">▀</span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#e1e1e1;background:#b9b8b8">▄</span><span style="color:#e0e0e0;background:#b2b1b2">▄</span><span style="color:#e9e8e9;background:#939292">▄</span><span style="color:#abaaab;background:#abaaab"> </span><span style="color:#b4b3b4;background:#999898">▄</span><span style="color:#ebebeb;background:#9b9b9b">▄</span><span style="color:#cdcccd;background:#868586">▄</span><span style="color:#fbfbfb;background:#f6f6f6">▄</span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#eeeeee;background:#d8d7d7">▄</span><span style="color:#adacad;background:#706e6f">▄</span><span style="color:#b9b9b9;background:#aaa9aa">▀</span><span style="color:#c7c6c6;background:#8b8a8a">▄</span><span style="color:#f8f8f8;background:#a8a7a8">▄</span><span style="color:#e2e1e1;background:#878586">▄</span><span style="color:#b4b3b3;background:#a8a7a7">▀</span><span style="color:#b4b3b3;background:#908e8f">▄</span><span style="color:#d5d4d4;background:#979697">▄</span><span style="color:#e0e0e0;background:#9c9b9c">▄</span><span style="color:#b7b6b6;background:#a8a7a8">▄</span><span style="color:#dcdbdc;background:#888687">▄</span><span style="color:#b0afaf;background:#a9a8a8">▀</span><span style="color:#b3b2b2;background:#979596">▄</span><span style="color:#d0d0d0;background:#8e8d8e">▄</span><span style="color:#ffffff;background:#fefefe">▄</span><span style="color:#ffffff;background:#ffffff">   </span><span style="color:#ffffff;background:#fefefe">▄</span><span style="color:#fefefe;background:#f6f6f6">▄</span><span style="color:#f6f6f6;background:#f6f6f6"> </span><span style="color:#fbfbfb;background:#f2f2f2">▀</span>                  <span style="opacity:0.5">│</span>
-  Visualize                      <span style="color:var(--term-4);opacity:0.5">█</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#fefefe;background:#ededed">▀</span><span style="color:#e5e5e5;background:#7b797a">▀</span><span style="color:#cbcbcb;background:#919090">▀</span><span style="color:#ececec;background:#9a9999">▀</span><span style="color:#ffffff;background:#f8f8f8">▀</span><span style="color:#ffffff;background:#efefef">▀</span><span style="color:#ffffff;background:#eeeeee">▀</span><span style="color:#f4f4f4;background:#e2e2e2">▀</span><span style="color:#e2e2e2;background:#b7b6b6">▀</span><span style="color:#fefefe;background:#fafafa">▀</span><span style="color:#ffffff;background:#ebebeb">▀</span><span style="color:#ffffff;background:#f4f3f4">▀</span><span style="color:#ffffff;background:#fbfbfb">▀</span><span style="color:#ffffff;background:#f1f1f1">▀</span><span style="color:#ffffff;background:#ebeaea">▀</span><span style="color:#ffffff;background:#f9f9f9">▀</span><span style="color:#ffffff;background:#fdfdfd">▀</span><span style="color:#ffffff;background:#ededed">▀</span><span style="color:#ffffff;background:#f1f0f0">▀</span><span style="color:#ffffff;background:#fefefe">▀</span><span style="color:#ffffff;background:#f2f2f2">▀</span><span style="color:#ffffff;background:#ecebec">▀</span><span style="color:#ffffff;background:#fcfcfc">▀</span><span style="color:#ffffff;background:#ffffff">             </span><span style="color:#ffffff;background:#fefefe">▄</span><span style="color:#fcfcfc;background:#f5f4f5">▄</span>                  <span style="opacity:0.5">│</span>
-  9  Layers                      <span style="color:var(--term-4);opacity:0.5">█</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#f9f9f9;background:#ececec">▄</span><span style="color:#d5d5d5;background:#7a7878">▄</span><span style="color:#afaeae;background:#acabab">▀</span><span style="color:#d9d9d9;background:#7c7a7b">▀</span><span style="color:#cccccc;background:#7f7e7e">▀</span><span style="color:#c9c8c8;background:#807f7f">▄</span><span style="color:#ededed;background:#848383">▄</span><span style="color:#cac9c9;background:#b5b5b5">▄</span><span style="color:#a1a0a0;background:#838181">▀</span><span style="color:#aaa9aa;background:#666464">▀</span><span style="color:#908f8f;background:#888687">▄</span><span style="color:#8b8a8a;background:#777576">▀</span><span style="color:#c2c1c1;background:#959495">▀</span><span style="color:#8e8d8d;background:#767475">▄</span><span style="color:#e1e1e1;background:#848283">▄</span><span style="color:#a5a4a4;background:#7e7d7d">▀</span><span style="color:#bbbaba;background:#7f7d7d">▀</span><span style="color:#dcdbdb;background:#7f7e7e">▄</span><span style="color:#eaeaea;background:#888787">▄</span><span style="color:#c4c3c3;background:#9e9d9d">▀</span><span style="color:#878686;background:#706e6f">▀</span><span style="color:#8e8d8e;background:#878686">▄</span><span style="color:#b8b7b8;background:#858484">▀</span><span style="color:#fefefe;background:#f8f8f8">▀</span><span style="color:#ffffff;background:#ffffff">             </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  10  Exploratory data analysis  <span style="color:var(--term-4);opacity:0.5">█</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#fdfdfd;background:#e6e6e6">▄</span><span style="color:#dadada;background:#858384">▄</span><span style="color:#bbbbbb;background:#a1a0a0">▄</span><span style="color:#dcdcdc;background:#777676">▄</span><span style="color:#f6f6f6;background:#9b9a9b">▄</span><span style="color:#cac9c9;background:#8f8d8e">▄</span><span style="color:#c6c6c6;background:#9f9e9e">▄</span><span style="color:#eaeaea;background:#aeadad">▄</span><span style="color:#e1e0e0;background:#8f8d8d">▄</span><span style="color:#ececec;background:#888687">▄</span><span style="color:#c1c0c0;background:#908f8f">▄</span><span style="color:#cfcfcf;background:#949394">▄</span><span style="color:#ededed;background:#bababa">▄</span><span style="color:#e2e2e2;background:#9a9a9a">▄</span><span style="color:#f8f8f8;background:#eaeaea">▄</span><span style="color:#dddddd;background:#888787">▄</span><span style="color:#f0f0f0;background:#969696">▄</span><span style="color:#c4c3c4;background:#989797">▄</span><span style="color:#cccccc;background:#9c9c9c">▄</span><span style="color:#f5f4f5;background:#a8a8a8">▄</span><span style="color:#d2d1d1;background:#797878">▄</span><span style="color:#c0bfc0;background:#969595">▄</span><span style="color:#ebebeb;background:#bababa">▄</span><span style="color:#ffffff;background:#fefefe">▄</span><span style="color:#ffffff;background:#ffffff">             </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  11  Communication              <span style="color:var(--term-4);opacity:0.5">█</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#fafbf8;background:#f6f8f2">▀</span><span style="color:#eff2e7;background:#d9e2c8">▀</span><span style="color:#f1f4e9;background:#d5debf">▀</span><span style="color:#f2f5eb;background:#d4debe">▀</span><span style="color:#f2f5ec;background:#dae2c6">▀</span><span style="color:#f2f5ec;background:#e2e8d5">▀</span><span style="color:#f4f6ee;background:#f2f5ec">▀</span><span style="color:#eaefdf;background:#dee5cc">▀</span><span style="color:#eaefe0;background:#d4ddbd">▀</span><span style="color:#f6f8f2;background:#e1e8d1">▀</span><span style="color:#eff2e5;background:#edf0e2">▀</span><span style="color:#eef2e5;background:#dce3c9">▀</span><span style="color:#f2f5eb;background:#d7dfc2">▀</span><span style="color:#f1f4e9;background:#d8e1c5">▀</span><span style="color:#e8eddd;background:#d6dfc2">▀</span><span style="color:#f2f5eb;background:#d9e1c4">▀</span><span style="color:#f1f4e9;background:#dce4ca">▀</span><span style="color:#f7f9f2;background:#e6ebd9">▀</span><span style="color:#f2f5eb;background:#e9eede">▀</span><span style="color:#edf1e3;background:#dae2c6">▀</span><span style="color:#f4f6ee;background:#d7dfc1">▀</span><span style="color:#f3f5ec;background:#d5debe">▀</span><span style="color:#e9eedf;background:#d1dcba">▀</span><span style="color:#f0f4e9;background:#d4debe">▀</span><span style="color:#f8faf4;background:#e7ecda">▀</span><span style="color:#ffffff;background:#fefefe">▀</span><span style="color:#ffffff;background:#ffffff">           </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  Transform                      <span style="color:var(--term-4);opacity:0.5">█</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#fcfdfb;background:#f7f9f2">▀</span><span style="color:#f2f4eb;background:#d7e0c3">▀</span><span style="color:#ecf0e2;background:#d6e0c4">▀</span><span style="color:#e8eddb;background:#e0e7ce">▀</span><span style="color:#e7ecd9;background:#d4debd">▀</span><span style="color:#ebefe0;background:#d4ddbd">▀</span><span style="color:#eff2e6;background:#d5debe">▀</span><span style="color:#ebefdf;background:#d1dbb8">▀</span><span style="color:#e8eddc;background:#e1e8d2">▀</span><span style="color:#e5ead6;background:#dae3c9">▀</span><span style="color:#eff2e7;background:#d2dbbb">▀</span><span style="color:#f0f3e9;background:#d8e1c4">▀</span><span style="color:#f8faf5;background:#f4f7ef">▀</span><span style="color:#ffffff;background:#fbfcf8">▄▄</span><span style="color:#ffffff;background:#fbfcf9">▄</span><span style="color:#ffffff;background:#fcfcfa">▄</span><span style="color:#fbfcf9;background:#fafaf8">▀</span><span style="color:#fdfdfc;background:#e9eae5">▀</span><span style="color:#fbfcf9;background:#d5d7cb">▀</span><span style="color:#fafbf7;background:#c5c8b7">▀</span><span style="color:#fafbf7;background:#b9bcab">▀</span><span style="color:#fafbf7;background:#b3b6a0">▀</span><span style="color:#f9faf6;background:#a5a98f">▀</span><span style="color:#fafbf7;background:#a6aa8f">▀</span><span style="color:#fefffe;background:#b6baa4">▀</span><span style="color:#ffffff;background:#cbcebe">▀</span><span style="color:#ffffff;background:#e5e6e0">▀</span><span style="color:#ffffff;background:#f8f9f7">▀</span><span style="color:#ffffff;background:#ffffff">        </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  12  Logical vectors            <span style="color:var(--term-4);opacity:0.5">█</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff"> </span><span style="color:#ffffff;background:#fdfefd">▄</span><span style="color:#ffffff;background:#fafbf7">▄▄</span><span style="color:#ffffff;background:#fbfcf8">▄</span><span style="color:#ffffff;background:#fafbf8">▄</span><span style="color:#ffffff;background:#fafbf6">▄</span><span style="color:#ffffff;background:#f9faf6">▄▄</span><span style="color:#ffffff;background:#fbfcf9">▄</span><span style="color:#ffffff;background:#f9faf6">▄▄▄</span><span style="color:#ffffff;background:#fefefd">▄</span><span style="color:#ffffff;background:#f5f6f2">▀</span><span style="color:#fefefe;background:#c1c7b0">▀</span><span style="color:#f0f2eb;background:#7e8a5e">▀</span><span style="color:#c3c8b5;background:#62713a">▀</span><span style="color:#93a079;background:#5b6832">▀</span><span style="color:#6e784d;background:#667334">▀</span><span style="color:#69723c;background:#646d33">▀</span><span style="color:#677037;background:#686f34">▀</span><span style="color:#606631;background:#5b612d">▀</span><span style="color:#535c2c;background:#4f5829">▀</span><span style="color:#58612b;background:#535c2a">▀</span><span style="color:#575f2a;background:#545d2a">▄</span><span style="color:#60622c;background:#58612d">▄</span><span style="color:#606832;background:#67622f">▀</span><span style="color:#727948;background:#716c32">▀</span><span style="color:#929a73;background:#797a35">▀</span><span style="color:#d3d5c6;background:#82894b">▀</span><span style="color:#fcfcfb;background:#d0d3bb">▀</span><span style="color:#ffffff;background:#fdfdfd">▀</span><span style="color:#ffffff;background:#ffffff">     </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  13  Numbers                    <span style="color:var(--term-4);opacity:0.5">█</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff">            </span><span style="color:#ffffff;background:#ecede6">▀</span><span style="color:#eaece6;background:#919a73">▀</span><span style="color:#979e7b;background:#68753a">▀</span><span style="color:#657635;background:#63713b">▄</span><span style="color:#6d7836;background:#687334">▄</span><span style="color:#6c7934;background:#5f6f32">▄</span><span style="color:#697534;background:#637434">▄</span><span style="color:#737e37;background:#677534">▄</span><span style="color:#667133;background:#5b6530">▄</span><span style="color:#697234;background:#636d33">▄</span><span style="color:#727935;background:#686f34">▄</span><span style="color:#737d37;background:#5a632c">▄</span><span style="color:#7c853a;background:#5e692e">▄</span><span style="color:#858540;background:#686f31">▄</span><span style="color:#877e49;background:#696333">▄</span><span style="color:#867c4a;background:#685d34">▄</span><span style="color:#7b7248;background:#675c32">▄</span><span style="color:#716734;background:#665e37">▀</span><span style="color:#7f7e3b;background:#6c6439">▀</span><span style="color:#8d9356;background:#858941">▀</span><span style="color:#e3e5d8;background:#babd97">▀</span><span style="color:#ffffff;background:#fefefd">▀</span><span style="color:#ffffff;background:#ffffff">    </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  14  Strings                    <span style="opacity:0.5">│</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff">          </span><span style="color:#ffffff;background:#f4f5f2">▀</span><span style="color:#eff0eb;background:#a3a985">▀</span><span style="color:#8f9c74;background:#707c3d">▀</span><span style="color:#6c7b38;background:#667438">▄</span><span style="color:#74833c;background:#697938">▄</span><span style="color:#7d8b3b;background:#707c37">▄</span><span style="color:#738438;background:#6b7b36">▄</span><span style="color:#788739;background:#718336">▀</span><span style="color:#778437;background:#6d7a35">▄</span><span style="color:#7a8636;background:#768337">▄</span><span style="color:#7b8939;background:#778438">▄</span><span style="color:#758338;background:#768037">▄</span><span style="color:#828d3a;background:#7f853d">▄</span><span style="color:#8e953a;background:#7a8539">▄</span><span style="color:#98973b;background:#777f36">▄</span><span style="color:#948e40;background:#898543">▄</span><span style="color:#a0995d;background:#9e975c">▄</span><span style="color:#988d58;background:#928854">▄</span><span style="color:#897f53;background:#7b7350">▄</span><span style="color:#72694c;background:#57513f">▄</span><span style="color:#5b5541;background:#575240">▄</span><span style="color:#928e5b;background:#8f8e48">▄</span><span style="color:#b3b289;background:#aaad76">▄</span><span style="color:#fbfbf8;background:#fafaf7">▄</span><span style="color:#ffffff;background:#ffffff">    </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  15  Regular expressions        <span style="opacity:0.5">│</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff">         </span><span style="color:#fbfcfa;background:#d7d9c7">▀</span><span style="color:#b2b89c;background:#778245">▀</span><span style="color:#6a7836;background:#677139">▄</span><span style="color:#707e36;background:#6b7636">▄</span><span style="color:#768739;background:#77843b">▄</span><span style="color:#768739;background:#738539">▄</span><span style="color:#7c863a;background:#728538">▄</span><span style="color:#7c893a;background:#75893a">▄</span><span style="color:#7f8d3a;background:#758537">▄</span><span style="color:#818f39;background:#7f8c37">▀</span><span style="color:#7e8836;background:#7b8635">▀</span><span style="color:#858f37;background:#7e8836">▄</span><span style="color:#899138;background:#7a8437">▄</span><span style="color:#91933a;background:#868b3b">▄</span><span style="color:#92953c;background:#91933a">▄</span><span style="color:#98973c;background:#96953c">▄</span><span style="color:#9f9a41;background:#9a963d">▄</span><span style="color:#a09c54;background:#999241">▀</span><span style="color:#afa969;background:#9a9454">▀</span><span style="color:#b3b07f;background:#aaa26d">▄</span><span style="color:#b3ae81;background:#aba373">▄</span><span style="color:#9d9a6d;background:#827c5a">▄</span><span style="color:#aead8f;background:#84815f">▄</span><span style="color:#eaeae8;background:#cac9c1">▄</span><span style="color:#fefefe;background:#fefefe"> </span><span style="color:#ffffff;background:#ffffff">    </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  16  Factors                    <span style="opacity:0.5">│</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff">       </span><span style="color:#ffffff;background:#fafaf8">▀</span><span style="color:#eeefea;background:#abb190">▀</span><span style="color:#99a26c;background:#858846">▀</span><span style="color:#858244;background:#79863b">▄</span><span style="color:#908c4b;background:#829140">▄</span><span style="color:#889442;background:#948d4f">▀</span><span style="color:#8d9243;background:#8e8248">▀</span><span style="color:#868541;background:#857942">▀</span><span style="color:#8a8146;background:#817644">▀</span><span style="color:#918843;background:#776e37">▀</span><span style="color:#838839;background:#868235">▀</span><span style="color:#9e9b3c;background:#88923a">▄</span><span style="color:#a6a240;background:#90943b">▄</span><span style="color:#a19d3f;background:#9a9a3c">▄</span><span style="color:#a3a046;background:#9b9d40">▄</span><span style="color:#9d9d44;background:#999842">▀</span><span style="color:#8f9340;background:#8f9140">▀</span><span style="color:#93963c;background:#90943d">▀</span><span style="color:#99953e;background:#92943c">▀</span><span style="color:#b0b076;background:#9a9443">▄</span><span style="color:#efefe7;background:#b5b283">▄</span><span style="color:#ffffff;background:#e9e8e0">▄</span><span style="color:#ffffff;background:#e4e3dc">▄</span><span style="color:#ffffff;background:#d9d7c9">▄</span><span style="color:#ffffff;background:#ecece9">▄</span><span style="color:#ffffff;background:#fdfdfd">▄</span><span style="color:#ffffff;background:#ffffff">     </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  17  Dates and times            <span style="opacity:0.5">│</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff">      </span><span style="color:#fefefe;background:#f0efe9">▀</span><span style="color:#d7d5c4;background:#9b9169">▀</span><span style="color:#8f8951;background:#897d46">▀</span><span style="color:#8a7f46;background:#7d7241">▀</span><span style="color:#897e47;background:#7a713d">▀</span><span style="color:#918548;background:#746c39">▀</span><span style="color:#897d46;background:#696635">▀</span><span style="color:#837643;background:#5e6030">▀</span><span style="color:#756c3d;background:#666a30">▀</span><span style="color:#7c8538;background:#706f38">▄</span><span style="color:#9a9a40;background:#8b8939">▄</span><span style="color:#9b993c;background:#99993d">▀</span><span style="color:#aba745;background:#a49e3e">▄</span><span style="color:#aca644;background:#a6a13c">▄</span><span style="color:#a5a041;background:#99963f">▄</span><span style="color:#a19d44;background:#9a953e">▄</span><span style="color:#a29e41;background:#9e9b42">▄</span><span style="color:#a3a047;background:#9a9a3e">▄</span><span style="color:#bebc87;background:#92933c">▄</span><span style="color:#eeeee3;background:#acad6e">▄</span><span style="color:#ffffff;background:#eeeee4">▄</span><span style="color:#ffffff;background:#ffffff">           </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  18  Missing values             <span style="opacity:0.5">│</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff">     </span><span style="color:#ffffff;background:#fefefe">▄</span><span style="color:#f2f1ef;background:#c9c5b6">▄</span><span style="color:#e6e6e0;background:#978d6a">▄</span><span style="color:#908d66;background:#7e7754">▄</span><span style="color:#6e6a39;background:#59532e">▄</span><span style="color:#5e5c32;background:#4f4b28">▄</span><span style="color:#657235;background:#4d572a">▄</span><span style="color:#727f39;background:#606c30">▄</span><span style="color:#768037;background:#697533">▄</span><span style="color:#748137;background:#757d35">▄</span><span style="color:#868d3f;background:#838d3e">▀</span><span style="color:#979944;background:#8e9440">▀</span><span style="color:#9d9d42;background:#9a9d42">▀</span><span style="color:#b0ab47;background:#aaa743">▄</span><span style="color:#a39f3d;background:#9c9b3e">▀</span><span style="color:#b6b45f;background:#aaa540">▄</span><span style="color:#c4c594;background:#9b9b40">▄</span><span style="color:#e3e4d5;background:#a2a153">▄</span><span style="color:#fcfcfb;background:#d2d2a9">▄</span><span style="color:#ffffff;background:#f9f9f5">▄</span><span style="color:#ffffff;background:#ffffff">  </span><span style="color:#ffffff;background:#fdfdfd">▀</span><span style="color:#ffffff;background:#f4f4f4">▀</span><span style="color:#ffffff;background:#f9f9f8">▀</span><span style="color:#ffffff;background:#ffffff">        </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  19  Joins                      <span style="opacity:0.5">│</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff">      </span><span style="color:#fefefe;background:#f2f2ee">▀</span><span style="color:#c9c9b4;background:#96956b">▀</span><span style="color:#807e46;background:#76753d">▀</span><span style="color:#6f6c3b;background:#68653a">▀</span><span style="color:#878560;background:#626037">▄</span><span style="color:#e7e7e0;background:#9e9f75">▄</span><span style="color:#ffffff;background:#ced0ba">▄</span><span style="color:#fefefe;background:#c2c5a5">▄</span><span style="color:#c8c7b8;background:#919b5c">▄</span><span style="color:#858262;background:#79853c">▄</span><span style="color:#dbdcce;background:#919a4e">▄</span><span style="color:#d5d4c8;background:#9a9a4e">▄</span><span style="color:#868640;background:#807c68">▀</span><span style="color:#c6c2b9;background:#bebc98">▄</span><span style="color:#fcfcfc;background:#f0f0e5">▄</span><span style="color:#ffffff;background:#fdfdfc">▄</span><span style="color:#ffffff;background:#ffffff">    </span><span style="color:#ffffff;background:#fefefe">▀</span><span style="color:#ebebea;background:#bbbbb8">▀</span><span style="color:#97948e;background:#79746b">▀</span><span style="color:#cdcac6;background:#b6b2af">▄</span><span style="color:#ffffff;background:#fefdfd">▄</span><span style="color:#ffffff;background:#ffffff">       </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  Import                         <span style="opacity:0.5">│</span>                 <span style="color:#fcfcfc;background:#fcfcfc"> </span><span style="color:#ffffff;background:#ffffff">     </span><span style="color:#ffffff;background:#f8f8f6">▀</span><span style="color:#d2d2bd;background:#a1a079">▀</span><span style="color:#7e7c44;background:#78753e">▀</span><span style="color:#706e3b;background:#69653c">▀</span><span style="color:#b6b5a5;background:#6b6946">▄</span><span style="color:#fbfbfb;background:#cfcec3">▄</span><span style="color:#fefefe;background:#f4f4f3">▀</span><span style="color:#fdfdfd;background:#c2c0b6">▀</span><span style="color:#f9f8f8;background:#979287">▀</span><span style="color:#c7c2b7;background:#898271">▀</span><span style="color:#98927f;background:#7a725e">▀</span><span style="color:#e5e4e2;background:#827c6e">▀</span><span style="color:#e5e5e2;background:#7d7769">▀</span><span style="color:#afa89c;background:#615b4d">▀</span><span style="color:#9b9076;background:#4a433a">▀</span><span style="color:#bfbaaf;background:#544d44">▀</span><span style="color:#d3d1cc;background:#5c564b">▀</span><span style="color:#cdcac3;background:#5c5548">▀</span><span style="color:#ceccc8;background:#5b564f">▀</span><span style="color:#f0f0ef;background:#78756e">▀</span><span style="color:#eae9e9;background:#736d66">▀</span><span style="color:#c6c5c3;background:#645c53">▀</span><span style="color:#76726b;background:#5d534a">▀</span><span style="color:#736d65;background:#463e39">▀</span><span style="color:#d1cfcd;background:#94918e">▀</span><span style="color:#fefefe;background:#fcfcfc">▀</span><span style="color:#ffffff;background:#ffffff">       </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-  20  Spreadsheets               <span style="opacity:0.5">│</span>                 <span style="color:#fcfcfc;background:#fbfbfb">▀</span><span style="color:#ffffff;background:#efefef">▀</span><span style="color:#ffffff;background:#c8c7c6">▀</span><span style="color:#fefefe;background:#9e9c9a">▀</span><span style="color:#f4f4f4;background:#787673">▀</span><span style="color:#dfdfdf;background:#585552">▀</span><span style="color:#c1c1b6;background:#53503b">▀</span><span style="color:#787748;background:#5b5833">▀</span><span style="color:#696539;background:#534f38">▀</span><span style="color:#9c9a83;background:#827f7a">▀</span><span style="color:#eae9e7;background:#757270">▀</span><span style="color:#bfbebd;background:#47423f">▀</span><span style="color:#777472;background:#433d39">▀</span><span style="color:#4f4a45;background:#49423e">▀</span><span style="color:#4f4743;background:#443f3c">▄</span><span style="color:#4c443e;background:#413b37">▄</span><span style="color:#453d38;background:#3c3632">▄</span><span style="color:#463f38;background:#3b3632">▄</span><span style="color:#473f37;background:#3d3834">▄</span><span style="color:#4a433b;background:#473f36">▀</span><span style="color:#514a42;background:#4c433b">▀</span><span style="color:#4f473f;background:#4e4741">▄</span><span style="color:#524a43;background:#4b443c">▀</span><span style="color:#5c534b;background:#4b423a">▀</span><span style="color:#5d544b;background:#483f37">▀</span><span style="color:#564d45;background:#443c35">▀</span><span style="color:#544a41;background:#3e3831">▀</span><span style="color:#51473f;background:#4c4843">▀</span><span style="color:#7d7b78;background:#463f38">▄</span><span style="color:#dbdbda;background:#605d59">▄</span><span style="color:#fefefe;background:#dcdbdb">▄</span><span style="color:#ffffff;background:#ffffff">        </span><span style="color:#fcfcfc;background:#fcfcfc"> </span>                  <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> Welcome                                                       </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  2 min · 10 h left  1/38  Top </span></code></pre>
+<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● Data Science at the Com… </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                       </span>
+ <span style="font-weight:bold">Data Science at the Command Li…</span> <span style="opacity:0.5">│</span> <span style="background:#303030">                                                                        </span>  <span style="color:var(--term-4)">█</span>
+<span style="color:var(--term-4);font-weight:bold">▾ Welcome</span>                        <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">Data Science at the Command Line, 2e</span>                                      <span style="color:var(--term-4)">█</span>
+<span style="opacity:0.5">├─</span>  Description                  <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="color:var(--term-4)">█</span>
+<span style="opacity:0.5">├─</span>  Praise                       <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+<span style="opacity:0.5">├─</span>  Dedication                   <span style="opacity:0.5">│</span> <span style="font-style:italic">Obtain, Scrub, Explore, and Model Data with Unix Power Tools</span>              <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span>  About the Author             <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">╰─</span>  Colophon                     <span style="opacity:0.5">│</span> <span style="opacity:0.5">Author: </span>Jeroen Janssens                                                   <span style="opacity:0.5">│</span>
+  Foreword                       <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+  Preface                        <span style="opacity:0.5">│</span> <span style="opacity:0.5">Published: </span>October 2021                                                   <span style="opacity:0.5">│</span>
+  1  Introduction                <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+  2  Getting Started             <span style="opacity:0.5">│</span> <span style="color:var(--term-4);font-weight:bold">Welcome</span>                                                                   <span style="opacity:0.5">│</span>
+  3  Obtaining Data              <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>  <span style="opacity:0.5">│</span>
+  4  Creating Command-line Tools <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+  5  Scrubbing Data              <span style="opacity:0.5">│</span> <span style="opacity:0.5">▣ Image: cover-small.png  (Enter to view)</span>                                 <span style="opacity:0.5">│</span>
+  6  Project Management with Ma… <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+  7  Exploring Data              <span style="opacity:0.5">│</span> Welcome to the website of the second edition of <span style="font-style:italic">Data Science at the</span>       <span style="opacity:0.5">│</span>
+  8  Parallel Pipelines          <span style="opacity:0.5">│</span> <span style="font-style:italic">Command Line</span> by <span style="color:var(--term-12);text-decoration:underline">Jeroen Janssens</span>, published by O’Reilly Media in October   <span style="opacity:0.5">│</span>
+  9  Modeling Data               <span style="opacity:0.5">│</span> 2021. This website is free to use. The contents is licensed under the     <span style="opacity:0.5">│</span>
+  10  Polyglot Data Science      <span style="opacity:0.5">│</span> <span style="color:var(--term-12);text-decoration:underline">Creative Commons Attribution-NonCommercial-NoDerivatives 4.0</span>              <span style="opacity:0.5">│</span>
+  11  Conclusion                 <span style="opacity:0.5">│</span> <span style="color:var(--term-12);text-decoration:underline">International License</span>. You can order a physical copy at <span style="color:var(--term-12);text-decoration:underline">Amazon</span>.           <span style="opacity:0.5">│</span>
+  List of Command-Line Tools     <span style="opacity:0.5">│</span>                                                                           <span style="opacity:0.5">│</span>
+  References                     <span style="opacity:0.5">│</span> This website is edition 2.5 and was last updated on November 30, 2026.    <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> The text is that of the second edition, with small updates where tools    <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> or websites have changed since 2021. All the code has been run again      <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> with the current version of the Docker image, so the output you see here  <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> is the output you get when you follow along today. The website is now     <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> made with <span style="color:var(--term-12);text-decoration:underline">Quarto</span> and <span style="color:var(--term-12);text-decoration:underline">quarto-term</span> instead of bookdown. The printed book    <span style="opacity:0.5">│</span>
+                                 <span style="opacity:0.5">│</span> shows the output of the original Docker image, which is still available   <span style="opacity:0.5">│</span>
+<span style="background:#3a3a3a"> Welcome                                                      </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  7 min · 4.7 h left  1/16  Top </span></code></pre>
 </div>
 
-<p>On the left is the outline: the chapters, and the sections of the chapter you’re in. The status line shows where you are, where commands go (<code>▶</code>), the colors, and how far you are in the chapter.</p>
-<p>Scroll with <code>j</code> and <code>k</code> (or the arrow keys, or the mouse), and with <code>Ctrl-d</code> and <code>Ctrl-u</code> half a screen at a time. <code>&gt;</code> goes to the next chapter:</p>
-<div class="term-chrome term-chrome-macos">
-<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
-<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● R for Data Science (2e) </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                        </span>
- <span style="font-weight:bold">R for Data Science (2e)</span>         <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">• </span>The first part of the book has been renamed to “Whole game”. The goal   <span style="opacity:0.5">│</span>
-  Welcome ✓                      <span style="color:var(--term-4);opacity:0.5">█</span>   of this section is to give you the rough details of the “whole game”    <span style="opacity:0.5">│</span>
-<span style="color:var(--term-4);font-weight:bold">  Preface to the second edition</span>  <span style="color:var(--term-4);opacity:0.5">█</span>   of data science before we dive into the details.                        <span style="opacity:0.5">│</span>
-  Introduction                   <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>The second part of the book is “Visualize”. This part gives data        <span style="opacity:0.5">│</span>
-  Whole game                     <span style="color:var(--term-4);opacity:0.5">█</span>   visualization tools and best practices a more thorough coverage         <span style="opacity:0.5">│</span>
-  1  Data visualization          <span style="color:var(--term-4);opacity:0.5">█</span>   compared to the first edition. The best place to get all the details    <span style="opacity:0.5">│</span>
-  2  Workflow: basics            <span style="color:var(--term-4);opacity:0.5">█</span>   is still the <span style="color:var(--term-12);text-decoration:underline">ggplot2 book</span>, but now R4DS covers more of the most         <span style="opacity:0.5">│</span>
-  3  Data transformation         <span style="color:var(--term-4);opacity:0.5">█</span>   important techniques.                                                   <span style="opacity:0.5">│</span>
-  4  Workflow: code style        <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>The third part of the book is now called “Transform” and gains new      <span style="opacity:0.5">│</span>
-  5  Data tidying                <span style="color:var(--term-4);opacity:0.5">█</span>   chapters on numbers, logical vectors, and missing values. These were    <span style="color:var(--term-4)">█</span>
-  6  Workflow: scripts and proj… <span style="color:var(--term-4);opacity:0.5">█</span>   previously parts of the data transformation chapter, but needed much    <span style="color:var(--term-4)">█</span>
-  7  Data import                 <span style="color:var(--term-4);opacity:0.5">█</span>   more room to cover all the details.                                     <span style="color:var(--term-4)">█</span>
-  8  Workflow: getting help      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>The fourth part of the book is called “Import”. It’s a new set of       <span style="color:var(--term-4)">█</span>
-  Visualize                      <span style="color:var(--term-4);opacity:0.5">█</span>   chapters that goes beyond reading flat text files to working with       <span style="color:var(--term-4)">█</span>
-  9  Layers                      <span style="color:var(--term-4);opacity:0.5">█</span>   spreadsheets, getting data out of databases, working with big data,     <span style="color:var(--term-4)">█</span>
-  10  Exploratory data analysis  <span style="color:var(--term-4);opacity:0.5">█</span>   rectangling hierarchical data, and scraping data from web sites.        <span style="color:var(--term-4)">█</span>
-  11  Communication              <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>The “Program” part remains, but has been rewritten from top-to-bottom   <span style="color:var(--term-4)">█</span>
-  Transform                      <span style="color:var(--term-4);opacity:0.5">█</span>   to focus on the most important parts of function writing and            <span style="color:var(--term-4)">█</span>
-  12  Logical vectors            <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#303030">  iteration. Function writing now includes details on how to wrap       </span>  <span style="color:var(--term-4)">█</span>
-  13  Numbers                    <span style="color:var(--term-4);opacity:0.5">█</span>   tidyverse functions (dealing with the challenges of tidy evaluation),   <span style="color:var(--term-4)">█</span>
-  14  Strings                    <span style="opacity:0.5">│</span>   since this has become much easier and more important over the last few  <span style="color:var(--term-4)">█</span>
-  15  Regular expressions        <span style="opacity:0.5">│</span>   years. We’ve added a new chapter on important base R functions that     <span style="color:var(--term-4)">█</span>
-  16  Factors                    <span style="opacity:0.5">│</span>   you’re likely to see in wild-caught R code.                             <span style="color:var(--term-4)">█</span>
-  17  Dates and times            <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">• </span>The modeling part has been removed. We never had enough room to fully   <span style="color:var(--term-4)">█</span>
-  18  Missing values             <span style="opacity:0.5">│</span>   do modelling justice, and there are now much better resources           <span style="color:var(--term-4)">█</span>
-  19  Joins                      <span style="opacity:0.5">│</span>   available. We generally recommend using the <span style="color:var(--term-12);text-decoration:underline">tidymodels</span> packages and     <span style="color:var(--term-4)">█</span>
-  Import                         <span style="opacity:0.5">│</span>   reading <span style="color:var(--term-12);text-decoration:underline">Tidy Modeling with R</span> by Max Kuhn and Julia Silge.               <span style="opacity:0.5">│</span>
-  20  Spreadsheets               <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">• </span>The “Communicate” part remains, but has been thoroughly updated to      <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> Preface to the second edition                                 </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  2 min · 10 h left  2/38  93% </span></code></pre>
-</div>
+<p>On the left is the outline: the chapters, and the sections of the chapter you’re in. The status line shows where you are, the colors, and how far you are in the chapter. Press <code>?</code> to see every command with its keys; <code>F1</code> shows all keys on one page.</p>
+<section id="moving-around" class="level1">
+<h1>Moving around</h1>
+<p>Scroll with <code>j</code> and <code>k</code> (or the arrow keys, or the mouse), and <code>Ctrl-d</code> and <code>Ctrl-u</code> half a screen at a time. <code>&gt;</code> goes to the next chapter, <code>&lt;</code> to the previous.</p>
+<p>See <a href="../user-guide/moving-around.html">Moving around</a> for the full key table.</p>
+</section>
+<section id="the-outline" class="level1">
+<h1>The outline</h1>
+<p><code>Space e</code> shows or hides the outline. <code>Space E</code> moves into it; <code>Enter</code> goes to the selected chapter and returns focus to the text.</p>
+<p>See <a href="../user-guide/outline.html">The outline</a>.</p>
+</section>
+<section id="searching" class="level1">
+<h1>Searching</h1>
+<p><code>/</code> searches the page as you type. <code>Ctrl-p</code> opens a picker that searches the whole book; <code>Space /</code> searches all your books.</p>
+<p>See <a href="../user-guide/searching.html">Searching</a>.</p>
+</section>
+<section id="links" class="level1">
+<h1>Links</h1>
+<p><code>Enter</code> follows the link on the cursor line. When there are several links on a line, <code>f</code> labels them so you can pick one. <code>Ctrl-o</code> goes back.</p>
+<p>See <a href="../user-guide/links.html">Links</a>.</p>
+</section>
+<section id="copying-code" class="level1">
+<h1>Copying code</h1>
+<p><code>yc</code> copies the commands of the code block at the cursor. <code>s</code> sends them to a terminal or tmux pane.</p>
+<p>See <a href="../user-guide/copying.html">Copying code</a> and <a href="../user-guide/running-code.html">Running code</a>.</p>
+</section>
+<section id="the-library" class="level1">
+<h1>The library</h1>
+<p><code>Space o</code> opens the library: your books, feeds, and free books to browse.</p>
+<p>See <a href="../user-guide/library.html">The library</a>.</p>
+</section>
+<section id="getting-help" class="level1">
+<h1>Getting help</h1>
+<p><code>?</code> opens the command palette: every command, by name. Type a few words to filter; <code>Enter</code> runs the one you’re on. <code>F1</code> lists all keys on one page.</p>
+</section>
+<section id="quitting" class="level1">
+<h1>Quitting</h1>
+<p><code>q</code> quits. <code>Esc</code> closes a panel; it does not quit.</p>
 
-<p>Press <code>?</code> for every command, with its keys; type a few words to find one, and <code>Enter</code> runs it (<code>F1</code> shows all keys on one page):</p>
-<div class="term-chrome term-chrome-macos">
-<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
-<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● R for Data Science (2e) </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                        </span>
- <span style="font-weight:bold">R</span><span style="color:var(--term-4)">╭</span><span style="color:var(--term-4);font-weight:bold"> Commands </span><span style="color:var(--term-4)">──────────────────────────────────────────────────────────────────────────────────────────────╮</span> <span style="opacity:0.5">│</span>
-  <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">Section · Page · </span><span style="color:var(--term-4);font-weight:bold">Book</span><span style="opacity:0.5"> · Library · Wikipedia · arXiv · DevDocs · HN · Ebooks · Functions</span>                <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
-<span style="color:var(--term-4);font-weight:bold">  </span><span style="color:var(--term-4)">│</span> <span style="color:var(--term-4);font-weight:bold">› </span>&gt;<span style="color:var(--term-4)">▏</span>                                                                                      <span style="opacity:0.5">179 commands </span><span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
-  <span style="color:var(--term-4)">│</span><span style="opacity:0.5">────────────────────────────────────────────────────────────────────────────────────────────────────────</span><span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
-  <span style="color:var(--term-4)">│</span><span style="background:#444444;font-weight:bold"> </span><span style="color:var(--term-4);background:#444444;font-weight:bold">›</span><span style="background:#444444;font-weight:bold"> Down a line                                                                                          </span><span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
-  <span style="color:var(--term-4)">│</span><span style="background:#444444;font-weight:bold">   </span><span style="background:#444444;opacity:0.5">Moving · down · j  ↓</span><span style="background:#444444;font-weight:bold">                                                                                 </span><span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
-  <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">›</span> Up a line                                                                                            <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
-  <span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Moving · up · k  ↑</span>                                                                                   <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
-  <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">›</span> Down half a screen                                                                                   <span style="color:var(--term-4)">│</span> <span style="opacity:0.5">│</span>
-  <span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Moving · half-down · Ctrl-d</span>                                                                          <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">›</span> Up half a screen                                                                                     <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Moving · half-up · Ctrl-u</span>                                                                            <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">›</span> Down a screen                                                                                        <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Moving · page-down · Ctrl-f  PageDown</span>                                                                <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">›</span> Up a screen                                                                                          <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Moving · page-up · Ctrl-b  PageUp</span>                                                                    <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">›</span> Scroll the text down a line                                                                          <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Moving · scroll-down · Ctrl-e</span>                                                                        <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">›</span> Scroll the text up a line                                                                            <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Moving · scroll-up · Ctrl-y</span>                                                                          <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">›</span> Go to the top (with a count: line N)                                                                 <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Moving · top · gg  Home</span>                                                                              <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">›</span> Go to the bottom                                                                                     <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span>   <span style="opacity:0.5">Moving · bottom · G  End</span>                                                                             <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">│</span>                                                                                                        <span style="color:var(--term-4)">│</span> <span style="color:var(--term-4)">█</span>
-  <span style="color:var(--term-4)">╰─────────────────────────────────────────────</span><span style="opacity:0.5"> ↑↓ choose · Enter run · without &gt; it searches · Esc close </span><span style="color:var(--term-4)">╯</span> <span style="color:var(--term-4)">█</span>
-  Import                         <span style="opacity:0.5">│</span>   reading <span style="color:var(--term-12);text-decoration:underline">Tidy Modeling with R</span> by Max Kuhn and Julia Silge.               <span style="opacity:0.5">│</span>
-  20  Spreadsheets               <span style="opacity:0.5">│</span> <span style="color:var(--term-4)">• </span>The “Communicate” part remains, but has been thoroughly updated to      <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> Preface to the second edition                                 </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  2 min · 10 h left  2/38  93% </span></code></pre>
-</div>
-
-<p><code>Esc</code> closes it, <code>q</code> quits. Next time, <code>tomes</code> without arguments opens the book where you left off. Without any book, it shows a list of free books to pick from (see <a href="../user-guide/other-books.html">Other books</a>).</p>
-<p>The essential keys:</p>
+</section>
+<section id="keys-at-a-glance" class="level1">
+<h1>Keys at a glance</h1>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -487,7 +567,7 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td><code>&gt;</code> <code>&lt;</code></td>
-<td>Next and previous chapter (or entry of the outline)</td>
+<td>Next and previous chapter</td>
 </tr>
 <tr class="odd">
 <td><code>Space e</code></td>
@@ -495,57 +575,45 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td><code>/</code> <code>Ctrl-p</code> <code>Space /</code></td>
-<td>Search the page, the whole book, all your books</td>
+<td>Search the page, the book, all your books</td>
 </tr>
 <tr class="odd">
-<td><code>Ctrl-p</code> then <code>&gt;</code>, or <code>?</code></td>
-<td>Every command, by name</td>
-</tr>
-<tr class="even">
 <td><code>Enter</code> <code>f</code> <code>Ctrl-o</code></td>
-<td>Follow a link, label the links to follow one, go back</td>
-</tr>
-<tr class="odd">
-<td><code>F</code> <code>y f</code></td>
-<td>Label the links to open one in the browser, to copy its address</td>
+<td>Follow a link, label links to pick one, go back</td>
 </tr>
 <tr class="even">
+<td><code>F</code> <code>yf</code></td>
+<td>Open a link in the browser, copy its address</td>
+</tr>
+<tr class="odd">
 <td><code>yc</code> <code>s</code></td>
-<td>Copy the commands of a code block, send them to a terminal</td>
+<td>Copy the commands of a code block, send them</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>Space o</code></td>
-<td>The library: your books and free books</td>
-</tr>
-<tr class="even">
-<td><code>Space u C</code> <code>Space C</code> <code>Space S</code></td>
-<td>Colors, a color scheme, a style preset</td>
+<td>The library</td>
 </tr>
 <tr class="odd">
+<td><code>Space C</code> <code>Space S</code></td>
+<td>Pick a color scheme, pick a style preset</td>
+</tr>
+<tr class="even">
 <td><code>gm</code> <code>Space M</code></td>
-<td>The man page of a command on the line, every man page</td>
-</tr>
-<tr class="even">
-<td><code>ge</code></td>
-<td>The tldr page of a command on the line: its common uses</td>
+<td>The man page of a command on the line, all man pages</td>
 </tr>
 <tr class="odd">
-<td><code>gK</code></td>
-<td>Look up a word on the line in the API docs</td>
+<td><code>ge</code></td>
+<td>The tldr page of a command on the line</td>
 </tr>
 <tr class="even">
-<td><code>gf</code> <code>gr</code></td>
-<td>A feed item’s full article; fetch the feed again</td>
+<td><code>gK</code></td>
+<td>Look up a word in the API docs</td>
 </tr>
 <tr class="odd">
 <td><code>v</code> then <code>h</code> or <code>n</code> <code>Space h</code></td>
 <td>Highlight lines or add a note, list them</td>
 </tr>
 <tr class="even">
-<td><code>Space u</code></td>
-<td>Toggles: mouse, images, colors, light/dark, and more</td>
-</tr>
-<tr class="odd">
 <td><code>?</code> <code>F1</code> <code>q</code></td>
 <td>Every command, all keys, quit</td>
 </tr>
@@ -553,7 +621,7 @@ ul.task-list li input[type="checkbox"] {
 </table>
 
 
-
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -977,8 +1045,8 @@ ul.task-list li input[type="checkbox"] {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../user-guide/navigating.html" class="pagination-link" aria-label="Navigating">
-        <span class="nav-page-text">Navigating</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../user-guide/moving-around.html" class="pagination-link" aria-label="Moving around">
+        <span class="nav-page-text">Moving around</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

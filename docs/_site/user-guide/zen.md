@@ -1,43 +1,10 @@
-# Zen mode and focus
+# Focus and Zen mode
 
 ## Zen mode
 
 Zen mode hides the tab bar, status line, outline, and scrollbar. The text stays at its configured width and is centered in the terminal.
 
-Press `Space z` to enter. Press `Space z` again to leave. `Esc` does not exit Zen mode.
-
-``` toml
-[zen]
-enabled = true       # start in Zen mode on every launch
-```
-
-While in Zen, the status line reappears when you search, type a command, or get a toast message.
-
-The `:zen` command toggles Zen from the command line.
-
-### What Zen shows and hides
-
-Each element has its own flag in `[zen]`. Set one to `true` to keep it visible in Zen mode:
-
-``` toml
-[zen]
-tabs      = false    # tab bar
-status    = false    # status line
-outline   = false    # sidebar / outline
-scrollbar = false    # scrollbar
-```
-
-### Cursor and focus in Zen
-
-Inside Zen, the cursor and focus can differ from outside:
-
-``` toml
-[zen]
-cursor = "none"      # default: hides the cursor, j/k scroll
-focus  = "paragraph" # default: dims everything outside the paragraph
-```
-
-These only take effect while Zen is on. When you leave with `Space z`, the cursor and focus return to what they were before.
+`Space z` enters and leaves Zen mode. `Esc` does not exit it.
 
 tomes
 
@@ -115,15 +82,32 @@ tomes
  Zen mode · Space z exits                                                          ▶ terminal  term  3/3  91% 
 ```
 
-------------------------------------------------------------------------
+While in Zen, the status line reappears when you search, type a command, or get a toast message. The `:zen` command toggles Zen from the command line.
+
+To start in Zen mode on every launch:
+
+``` toml
+[zen]
+enabled = true
+```
+
+Each element has its own flag in `[zen]`. Set one to `true` to keep it visible in Zen:
+
+``` toml
+[zen]
+tabs      = false    # tab bar
+status    = false    # status line
+outline   = false    # outline
+scrollbar = false    # scrollbar
+```
 
 ## Focus
 
-Focus dims the lines outside the block you're reading so the current paragraph, sentence, or line stands out.
+Focus dims the lines outside the block you're reading so the current paragraph, sentence, or line stands out. `Space u f` cycles the values:
 
 | Value         | Dims                                                   |
 |---------------|--------------------------------------------------------|
-| `"none"`      | Nothing (no dimming)                                   |
+| `"none"`      | Nothing                                                |
 | `"paragraph"` | Everything outside the cursor's paragraph or list item |
 | `"sentence"`  | Everything outside the cursor's sentence               |
 | `"line"`      | Everything except the cursor line                      |
@@ -134,34 +118,24 @@ Set at the top level for use outside Zen:
 focus = "paragraph"
 ```
 
-Cycle through the values with `Space u f`. The status line shows a toast confirming the new setting.
+Inside Zen, the default is `focus = "paragraph"`.
 
-### Focus with `cursor = "none"`
+When the cursor is off (`cursor = "none"`), focus anchors to the middle of the visible text -- the reading line. As you scroll, the focused block follows.
 
-When the cursor is off (`cursor = "none"`), there is no cursor to anchor the focus. The anchor becomes the **reading line**: the middle of the visible text. As you scroll, the focus moves with the reading line.
-
-This is the default inside Zen mode -- you scroll through the book and the focused paragraph follows you.
-
-### Appearance
-
-The `[style.unfocused]` key controls how dimmed lines look. The default is a color mixed 40% toward the background:
+The `[style.unfocused]` key controls how dimmed lines look:
 
 ``` toml
 [style.unfocused]
-color = "mix:40"
+color = "mix:40"   # 40% toward the background (default)
 ```
 
-A lower number is lighter dimming; a higher number is heavier. See [Styling](styling.md) for the full list of style keys.
+A lower number is lighter; a higher number is heavier.
 
-### Images
-
-Images cannot be dimmed. They are left as-is even when focus is on.
-
-------------------------------------------------------------------------
+Images cannot be dimmed and are left as-is when focus is on.
 
 ## The cursor's look
 
-Six cursor looks control how the reader shows where you are. Set `cursor` in your config, or cycle with `Space u c`:
+Six cursor looks control how tomes shows where you are. `Space u c` cycles them; set `cursor` in your configuration:
 
 | Value        | What you see                                       |
 |--------------|----------------------------------------------------|
@@ -170,179 +144,94 @@ Six cursor looks control how the reader shows where you are. Set `cursor` in you
 | `"sentence"` | Only the words of the cursor's sentence shaded     |
 | `"text"`     | The paragraph's text made bold; no background      |
 | `"margin"`   | A `▎` mark in the left margin beside the paragraph |
-| `"none"`     | No cursor; `j`/`k` scroll the page like a web page |
+| `"none"`     | No cursor; `j`/`k` scroll the page                 |
 
-``` toml
-cursor = "line"      # default
+tomes
+
+``` term-output
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" -c code.html
+```
+
+tomes
+
+``` term-screen
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+  Preface ✓                      │ 2  Code                                                                   █
+▾ Part One                       │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+├─  1  Tables                    │                                                                           █
+╰─  2  Code                      │  python                                                         ⧉ copy    █
+                                 │  def hello(name: str) -> str:                                             █
+                                 │      # Say hello                                                          █
+                                 │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+ Fixture Book · Space o opens the library                              ▶ terminal  term  1 min left  3/3  Top 
+```
+
+tomes
+
+``` term-screen
+  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
+ Fixture Book                    │                                                                           █
+  Preface ✓                      │ 2  Code                                                                   █
+▾ Part One                       │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+├─  1  Tables                    │                                                                           █
+╰─  2  Code                      │  python                                                         ⧉ copy    █
+                                 │  def hello(name: str) -> str:                                             █
+                                 │      # Say hello                                                          █
+                                 │      return f"Hello, {name}!"  # trailing                                 █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ R                                                                       █
+                                 │                                                                           █
+                                 │  r                                                              ⧉ copy    █
+                                 │  x <- c(1, 2, 3)                                                          █
+                                 │                                                                           █
+                                 │                                                                           █
+                                 │ ▍ Python                                                                  █
+                                 │                                                                           │
+                                 │  python                                                         ⧉ copy    │
+                                 │  x = [1, 2, 3]                                                            │
+                                 │                                                                           │
+                                 │                                                                           │
+                                 │ ▌ ▸ Collapsed warning                                                     │
+                                 │                                                                           │
+                                 │ ▌ A tip                                                                   │
+                                 │ ▌                                                                         │
+                                 │ ▌ Shown body.                                                             │
+                                 │                                                                           │
+ 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
 ```
 
 `:set cursor block` tries one; `:settings` saves the choice.
 
-With `cursor = "none"`, the reader scrolls the view rather than moving a cursor line. Links, `f` hints, and copy commands use the top of the screen as the cursor position.
-
-tomes
-
-``` term-output
-tomes "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" -c code.html
-```
-
-tomes
-
-``` term-screen
-  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
- Fixture Book                    │                                                                           █
-  Preface ✓                      │ 2  Code                                                                   █
-▾ Part One                       │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
-├─  1  Tables                    │                                                                           █
-╰─  2  Code                      │  python                                                         ⧉ copy    █
-                                 │  def hello(name: str) -> str:                                             █
-                                 │      # Say hello                                                          █
-                                 │      return f"Hello, {name}!"  # trailing                                 █
-                                 │                                                                           █
-                                 │                                                                           █
-                                 │ ▍ R                                                                       █
-                                 │                                                                           █
-                                 │  r                                                              ⧉ copy    █
-                                 │  x <- c(1, 2, 3)                                                          █
-                                 │                                                                           █
-                                 │                                                                           █
-                                 │ ▍ Python                                                                  █
-                                 │                                                                           │
-                                 │  python                                                         ⧉ copy    │
-                                 │  x = [1, 2, 3]                                                            │
-                                 │                                                                           │
-                                 │                                                                           │
-                                 │ ▌ ▸ Collapsed warning                                                     │
-                                 │                                                                           │
-                                 │ ▌ A tip                                                                   │
-                                 │ ▌                                                                         │
-                                 │ ▌ Shown body.                                                             │
-                                 │                                                                           │
- Fixture Book · Space o opens the library                              ▶ terminal  term  1 min left  3/3  Top 
-```
-
-tomes
-
-``` term-screen
-  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
- Fixture Book                    │                                                                           █
-  Preface ✓                      │ 2  Code                                                                   █
-▾ Part One                       │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
-├─  1  Tables                    │                                                                           █
-╰─  2  Code                      │  python                                                         ⧉ copy    █
-                                 │  def hello(name: str) -> str:                                             █
-                                 │      # Say hello                                                          █
-                                 │      return f"Hello, {name}!"  # trailing                                 █
-                                 │                                                                           █
-                                 │                                                                           █
-                                 │ ▍ R                                                                       █
-                                 │                                                                           █
-                                 │  r                                                              ⧉ copy    █
-                                 │  x <- c(1, 2, 3)                                                          █
-                                 │                                                                           █
-                                 │                                                                           █
-                                 │ ▍ Python                                                                  █
-                                 │                                                                           │
-                                 │  python                                                         ⧉ copy    │
-                                 │  x = [1, 2, 3]                                                            │
-                                 │                                                                           │
-                                 │                                                                           │
-                                 │ ▌ ▸ Collapsed warning                                                     │
-                                 │                                                                           │
-                                 │ ▌ A tip                                                                   │
-                                 │ ▌                                                                         │
-                                 │ ▌ Shown body.                                                             │
-                                 │                                                                           │
- 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
-```
-
-tomes
-
-``` term-output
-tomes "$TOMES_DOCS_ROOT/tests/fixtures/quarto-book/_book" -c code.html
-```
-
-tomes
-
-``` term-screen
-  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
- Fixture Book                    │                                                                           █
-  Preface ✓                      │ 2  Code                                                                   █
-▾ Part One                       │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
-├─  1  Tables                    │                                                                           █
-╰─  2  Code                      │  python                                                         ⧉ copy    █
-                                 │  def hello(name: str) -> str:                                             █
-                                 │      # Say hello                                                          █
-                                 │      return f"Hello, {name}!"  # trailing                                 █
-                                 │                                                                           █
-                                 │                                                                           █
-                                 │ ▍ R                                                                       █
-                                 │                                                                           █
-                                 │  r                                                              ⧉ copy    █
-                                 │  x <- c(1, 2, 3)                                                          █
-                                 │                                                                           █
-                                 │                                                                           █
-                                 │ ▍ Python                                                                  █
-                                 │                                                                           │
-                                 │  python                                                         ⧉ copy    │
-                                 │  x = [1, 2, 3]                                                            │
-                                 │                                                                           │
-                                 │                                                                           │
-                                 │ ▌ ▸ Collapsed warning                                                     │
-                                 │                                                                           │
-                                 │ ▌ A tip                                                                   │
-                                 │ ▌                                                                         │
-                                 │ ▌ Shown body.                                                             │
-                                 │                                                                           │
- Fixture Book · Space o opens the library                              ▶ terminal  term  1 min left  3/3  Top 
-```
-
-tomes
-
-``` term-screen
-  ⌂ Start   ▤ Library   ● Fixture Book   ✦ Explore   ? Help                                                   
- Fixture Book                    │▎                                                                          █
-  Preface ✓                      │ 2  Code                                                                   █
-▾ Part One                       │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
-├─  1  Tables                    │                                                                           █
-╰─  2  Code                      │  python                                                         ⧉ copy    █
-                                 │  def hello(name: str) -> str:                                             █
-                                 │      # Say hello                                                          █
-                                 │      return f"Hello, {name}!"  # trailing                                 █
-                                 │                                                                           █
-                                 │                                                                           █
-                                 │ ▍ R                                                                       █
-                                 │                                                                           █
-                                 │  r                                                              ⧉ copy    █
-                                 │  x <- c(1, 2, 3)                                                          █
-                                 │                                                                           █
-                                 │                                                                           █
-                                 │ ▍ Python                                                                  █
-                                 │                                                                           │
-                                 │  python                                                         ⧉ copy    │
-                                 │  x = [1, 2, 3]                                                            │
-                                 │                                                                           │
-                                 │                                                                           │
-                                 │ ▌ ▸ Collapsed warning                                                     │
-                                 │                                                                           │
-                                 │ ▌ A tip                                                                   │
-                                 │ ▌                                                                         │
-                                 │ ▌ Shown body.                                                             │
-                                 │                                                                           │
- 2  Code                                                               ▶ terminal  term  1 min left  3/3  Top 
-```
-
-------------------------------------------------------------------------
+With `cursor = "none"`, links, `f` hints, and copy commands use the top of the screen as the cursor position.
 
 ## Sentences
 
 tomes splits paragraphs into sentences (English rules: ends at `.`, `!`, or `?` followed by a space and an uppercase letter, skipping abbreviations, initials, numbers, and inline code).
 
-| Key   | What                             |
-|-------|----------------------------------|
-| `(`   | Go to the previous sentence      |
-| `)`   | Go to the next sentence          |
-| `y p` | Copy the paragraph at the cursor |
-| `y s` | Copy the sentence at the cursor  |
-
-`(` and `)` work like in Vim: they cross paragraph boundaries.
+| Key     | What                             |
+|---------|----------------------------------|
+| `(` `)` | Previous, next sentence          |
+| `yp`    | Copy the paragraph at the cursor |
+| `ys`    | Copy the sentence at the cursor  |

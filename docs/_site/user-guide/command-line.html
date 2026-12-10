@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Print chapters, outlines, search results, and commands">
+<meta name="description" content="Print chapters, outlines, search results, and commands without opening the reader">
 
 <title>On the command line | tomes</title>
 <meta property="og:type" content="website">
@@ -40,8 +40,8 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../user-guide/configuration.html" rel="next">
-<link href="../user-guide/other-books.html" rel="prev">
+<link href="../user-guide/faq.html" rel="next">
+<link href="../user-guide/configuration.html" rel="prev">
 <link href="../favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -106,10 +106,10 @@ ul.task-list li input[type="checkbox"] {
 
 
 <meta property="og:title" content="On the command line | tomes">
-<meta property="og:description" content="Print chapters, outlines, search results, and commands">
+<meta property="og:description" content="Print chapters, outlines, search results, and commands without opening the reader">
 <meta property="og:site_name" content="tomes">
 <meta name="twitter:title" content="On the command line | tomes">
-<meta name="twitter:description" content="Print chapters, outlines, search results, and commands">
+<meta name="twitter:description" content="Print chapters, outlines, search results, and commands without opening the reader">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -207,8 +207,14 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/navigating.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Navigating</span></a>
+  <a href="../user-guide/moving-around.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Moving around</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/outline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The outline</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -219,38 +225,32 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/links-and-footnotes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Links and footnotes</span></a>
+  <a href="../user-guide/links.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Links</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/colors.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Colors</span></a>
+  <a href="../user-guide/images-math-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Images, math, and tables</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Styling</span></a>
+  <a href="../user-guide/notes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Highlights and notes</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/zen.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Zen mode and focus</span></a>
+ <span class="menu-text">Focus and Zen mode</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/images.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Images</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/tables.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Tables</span></a>
+  <a href="../user-guide/right-to-left.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Right-to-left</span></a>
   </div>
 </li>
       </ul>
@@ -269,8 +269,8 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/following-along.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Following along</span></a>
+  <a href="../user-guide/running-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Running code</span></a>
   </div>
 </li>
       </ul>
@@ -278,19 +278,71 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-4-label">More</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Your library</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/other-books.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Other books</span></a>
+  <a href="../user-guide/library.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The library</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/command-line.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">On the command line</span></a>
+  <a href="../user-guide/offline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Offline reading</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">What tomes reads</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/formats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formats</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/local.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Local docs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/web.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Web reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/api-docs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">API docs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Make it yours</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/keys.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Keys</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Styling</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -299,22 +351,30 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Configuration</span></a>
   </div>
 </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/formats.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Supported formats</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/related-tools.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Related tools</span></a>
+  <a href="../user-guide/command-line.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">On the command line</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/faq.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Frequently asked questions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/related-tools.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Related tools</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -335,10 +395,9 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#the-outline" id="toc-the-outline" class="nav-link active" data-scroll-target="#the-outline">The outline</a></li>
-  <li><a href="#a-chapter" id="toc-a-chapter" class="nav-link" data-scroll-target="#a-chapter">A chapter</a></li>
-  <li><a href="#searching" id="toc-searching" class="nav-link" data-scroll-target="#searching">Searching</a></li>
-  <li><a href="#every-command-of-a-chapter" id="toc-every-command-of-a-chapter" class="nav-link" data-scroll-target="#every-command-of-a-chapter">Every command of a chapter</a></li>
+  <li><a href="#common-uses" id="toc-common-uses" class="nav-link active" data-scroll-target="#common-uses">Common uses</a></li>
+  <li><a href="#subcommands" id="toc-subcommands" class="nav-link" data-scroll-target="#subcommands">Subcommands</a></li>
+  <li><a href="#options" id="toc-options" class="nav-link" data-scroll-target="#options">Options</a></li>
   </ul>
 </nav>
     </div>
@@ -352,7 +411,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Print chapters, outlines, search results, and commands
+    Print chapters, outlines, search results, and commands without opening the reader
   </div>
 </div>
 
@@ -370,8 +429,9 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>Besides the reader, tomes has commands that print. <code>-b</code> (<code>--book</code>) says which book; without it, tomes uses the book you read last.</p>
-<section id="the-outline" class="level1">
-<h1>The outline</h1>
+<section id="common-uses" class="level1">
+<h1>Common uses</h1>
+<p>Print the outline:</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes -b https://r4ds.hadley.nz/ toc | head -20
@@ -397,10 +457,7 @@ ul.task-list li input[type="checkbox"] {
 <span class="term-output">       1.8 Summary</span></code></pre>
 </div>
 
-</section>
-<section id="a-chapter" class="level1">
-<h1>A chapter</h1>
-<p><code>cat</code> prints a chapter with colors when the output is a terminal (or with <code>--color always</code>), so <code>less -R</code> shows it as in the reader:</p>
+<p>Print a chapter with colors (<code>less -R</code> shows it as in the reader):</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes -b https://r4ds.hadley.nz/ cat "data transformation" --color never --width 80 | head -24
@@ -430,10 +487,8 @@ ul.task-list li input[type="checkbox"] {
 <span class="term-output">strings, dates).</span></code></pre>
 </div>
 
-<p>Chapters are found by number, by file name, or by part of their title.</p>
-</section>
-<section id="searching" class="level1">
-<h1>Searching</h1>
+<p>Chapters are found by number, file name, or part of their title.</p>
+<p>Search a book:</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes -b https://r4ds.hadley.nz/ search "left join" -n 3
@@ -445,10 +500,7 @@ ul.task-list li input[type="checkbox"] {
 <span class="term-output">  ! …the previous diagram showing an left join, the x table now gains a virtual row so that every row i…</span></code></pre>
 </div>
 
-</section>
-<section id="every-command-of-a-chapter" class="level1">
-<h1>Every command of a chapter</h1>
-<p><code>commands</code> prints the code of a chapter, grouped by section, as a script you can read along with:</p>
+<p>Print the commands of a chapter as a script:</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes -b https://dsatcl.jeroenjanssens.com/ commands 5 | head -15
@@ -469,7 +521,184 @@ ul.task-list li input[type="checkbox"] {
 <span class="term-output">bat fb.csv</span></code></pre>
 </div>
 
-<p>See the <a href="../reference/cli/index.html">reference</a> for every option.</p>
+</section>
+<section id="subcommands" class="level1">
+<h1>Subcommands</h1>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Subcommand</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>toc</code></td>
+<td>Print the outline</td>
+</tr>
+<tr class="even">
+<td><code>cat [CHAPTER]</code></td>
+<td>Print a chapter</td>
+</tr>
+<tr class="odd">
+<td><code>search [QUERY]</code></td>
+<td>Search the book and print matches</td>
+</tr>
+<tr class="even">
+<td><code>commands [CHAPTER]</code></td>
+<td>Print every command of a chapter as a script</td>
+</tr>
+<tr class="odd">
+<td><code>open LOCATION</code></td>
+<td>Open another book or website in the reader</td>
+</tr>
+<tr class="even">
+<td><code>man [NAME]</code></td>
+<td>Read man pages in the reader</td>
+</tr>
+<tr class="odd">
+<td><code>info [NAME]</code></td>
+<td>Read info manuals in the reader</td>
+</tr>
+<tr class="even">
+<td><code>tldr [NAME]</code></td>
+<td>Read tldr pages in the reader</td>
+</tr>
+<tr class="odd">
+<td><code>hn</code></td>
+<td>Hacker News in the reader</td>
+</tr>
+<tr class="even">
+<td><code>lobsters</code></td>
+<td>Lobsters in the reader</td>
+</tr>
+<tr class="odd">
+<td><code>slashdot</code></td>
+<td>Slashdot in the reader</td>
+</tr>
+<tr class="even">
+<td><code>arxiv PAPER</code></td>
+<td>An arXiv paper in the reader</td>
+</tr>
+<tr class="odd">
+<td><code>wikipedia TOPIC</code></td>
+<td>A Wikipedia article in the reader</td>
+</tr>
+<tr class="even">
+<td><code>docs [TOPIC]</code></td>
+<td>API docs from DevDocs</td>
+</tr>
+<tr class="odd">
+<td><code>help CMD</code></td>
+<td>A command’s <code>--help</code> as a page in the reader</td>
+</tr>
+<tr class="even">
+<td><code>library</code></td>
+<td>Open the library</td>
+</tr>
+<tr class="odd">
+<td><code>notes [BOOK]</code></td>
+<td>Print highlights and notes as Markdown</td>
+</tr>
+<tr class="even">
+<td><code>review [N]</code></td>
+<td>A few highlights to look at again</td>
+</tr>
+<tr class="odd">
+<td><code>feeds</code></td>
+<td>List feeds and their unread counts</td>
+</tr>
+<tr class="even">
+<td><code>keys</code></td>
+<td>List every action with its current keys</td>
+</tr>
+<tr class="odd">
+<td><code>styles</code></td>
+<td>List style presets</td>
+</tr>
+<tr class="even">
+<td><code>schemes</code></td>
+<td>List color schemes</td>
+</tr>
+<tr class="odd">
+<td><code>sources</code></td>
+<td>List sources and whether they’re on</td>
+</tr>
+<tr class="even">
+<td><code>cache</code></td>
+<td>List the cache; <code>--clear</code> removes it</td>
+</tr>
+<tr class="odd">
+<td><code>config</code></td>
+<td>Show file locations; <code>--init</code> creates a config; <code>--check</code> checks it</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="options" class="level1">
+<h1>Options</h1>
+<p>These options work with every command:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>-b LOCATION</code>, <code>--book LOCATION</code></td>
+<td>The book to use</td>
+</tr>
+<tr class="even">
+<td><code>-c CHAPTER</code>, <code>--chapter CHAPTER</code></td>
+<td>Open this chapter (number, file name, or title part)</td>
+</tr>
+<tr class="odd">
+<td><code>--colors terminal\|book\|scheme</code></td>
+<td>Color source</td>
+</tr>
+<tr class="even">
+<td><code>--scheme NAME</code></td>
+<td>Use a color scheme</td>
+</tr>
+<tr class="odd">
+<td><code>--style NAME</code></td>
+<td>Use a style preset</td>
+</tr>
+<tr class="even">
+<td><code>--light</code> / <code>--dark</code></td>
+<td>Light or dark</td>
+</tr>
+<tr class="odd">
+<td><code>--images auto\|kitty\|iterm2\|sixel\|halfblocks\|none</code></td>
+<td>Image protocol</td>
+</tr>
+<tr class="even">
+<td><code>--no-images</code></td>
+<td>No images</td>
+</tr>
+<tr class="odd">
+<td><code>--no-mouse</code></td>
+<td>Mouse off</td>
+</tr>
+<tr class="even">
+<td><code>--width N</code></td>
+<td>Maximum text width</td>
+</tr>
+<tr class="odd">
+<td><code>--refresh</code></td>
+<td>Download the book again instead of reading from the cache</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>cat</code> command also takes <code>--color auto\|always\|never</code> (default: <code>auto</code>, colored when the output is a terminal).</p>
+<p><code>search</code> also takes <code>-n N</code> (limit, default 20) and <code>--all</code> (search all your books that open offline).</p>
+<p><code>notes</code> takes <code>--format markdown\|obsidian\|readwise</code> and <code>--out DIR</code> (directory for files, with <code>obsidian</code>).</p>
+<p><code>review</code> takes <code>N</code> (how many highlights, default 5).</p>
+<p><code>feeds</code> takes <code>--import FILE</code>, <code>--export FILE</code>, and <code>--refresh</code>.</p>
+<p><code>config</code> takes <code>--init</code>, <code>--check</code>, and <code>--reference [json\|markdown]</code>.</p>
+<p>For the full option reference, see the <a href="../reference/cli/index.html">CLI reference</a>.</p>
 
 
 </section>
@@ -891,13 +1120,13 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../user-guide/other-books.html" class="pagination-link" aria-label="Other books">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Other books</span>
+      <a href="../user-guide/configuration.html" class="pagination-link" aria-label="Configuration">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Configuration</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../user-guide/configuration.html" class="pagination-link" aria-label="Configuration">
-        <span class="nav-page-text">Configuration</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../user-guide/faq.html" class="pagination-link" aria-label="Frequently asked questions">
+        <span class="nav-page-text">Frequently asked questions</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

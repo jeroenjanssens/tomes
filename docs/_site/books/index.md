@@ -655,4 +655,4 @@ tomes https://r4ds.hadley.nz/             # and a look in the reader
 
 A weekly check opens every book in the list and opens an issue when one moved or broke. More in [CONTRIBUTING.md](https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md#adding-a-book).
 
-Books that aren't for everyone go in your own `library.toml`, next to your `config.toml`; see [Other books](../user-guide/other-books.md#your-own-list).
+Books that aren't for everyone go in your own `library.toml`, next to your `config.toml`; see [Your own list](../user-guide/library.md#your-own-list).

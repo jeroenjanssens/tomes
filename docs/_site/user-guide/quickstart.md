@@ -1,144 +1,115 @@
 # Quick start
 
-Give `tomes` the address of a book made with Quarto, bookdown, Jupyter Book, or mdBook. Here it's *R for Data Science*:
+Give `tomes` the address of a book. For a book on the web, that's its URL:
+
+``` bash
+tomes https://r4ds.hadley.nz/
+```
+
+For a book on disk, it's the path to the directory. `tomes` without arguments re-opens the book you read last.
 
 tomes
 
 ``` term-output
-tomes https://r4ds.hadley.nz/
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/dsatcl"
 ```
 
 tomes
 
 ``` term-screen
-  ⌂ Start   ▤ Library   ● R for Data Science (2e)   ✦ Explore   ? Help                                        
- R for Data Science (2e)         │                                                                           █
-  Welcome                        █ R for Data Science (2e)                                                   █
-  Preface to the second edition  █ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
-  Introduction                   █                                                                           █
-  Whole game                     █ Welcome                                                                   █
-  1  Data visualization          █ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
-  2  Workflow: basics            █                                                                           █
-  3  Data transformation         █                 ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▄▄▄▄▄▄ ▄▄▄                  █
-  4  Workflow: code style        █                   ▀▀▀▀▀▀▀▀▄                 ▄▄▀▀▀▀▀▀▀▄▀▀                  █
-  5  Data tidying                █                   ▄▄▄▄▄▄▄▄                    ▄▄▀▄▄▀▄▀▀▄                  █
-  6  Workflow: scripts and proj… █                   ▀▀▀▀▀ ▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▄▄▄▄                   │
-  7  Data import                 █                    ▀▀▀▄▄▄▄▀▄▄▀▀▄▄▄▄▄▄▀▀▄▄▀▄▄▀▄▄▀  ▄▄ ▀▀                   │
-  8  Workflow: getting help      █                   ▄▄▄▄▀ ▄▄▄ ▄▄▄▄ ▄▄▀▄▄▄▀▄▄▄▄▄▀▄▄▄   ▄▄ ▀                  │
-  Visualize                      █                   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀             ▄▄                  │
-  9  Layers                      █                   ▄▄▀▀▀▄▄▄▀▀▄▀▀▄▄▀▀▄▄▀▀▄▀▀                                │
-  10  Exploratory data analysis  █                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                │
-  11  Communication              █                   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                              │
-  Transform                      █                   ▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▀                           │
-  12  Logical vectors            █                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀▀▀▀▀▀▄▄▀▀▀▀▀▀                        │
-  13  Numbers                    █                              ▀▀▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▀▀▀                       │
-  14  Strings                    │                            ▀▀▀▄▄▄▄▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                       │
-  15  Regular expressions        │                           ▀▀▄▄▄▄▄▄▄▀▀▄▄▄▄▄▄▀▀▄▄▄▄▄                        │
-  16  Factors                    │                         ▀▀▀▄▄▀▀▀▀▀▀▄▄▄▄▀▀▀▀▄▄▄▄▄▄▄                        │
-  17  Dates and times            │                        ▀▀▀▀▀▀▀▀▀▄▄▀▄▄▄▄▄▄▄▄▄                              │
-  18  Missing values             │                       ▄▄▄▄▄▄▄▄▄▄▀▀▀▄▀▄▄▄▄▄  ▀▀▀                           │
-  19  Joins                      │                        ▀▀▀▀▄▄▄▄▄▄▄▄▀▄▄▄    ▀▀▀▄▄                          │
-  Import                         │                       ▀▀▀▀▄▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                          │
-  20  Spreadsheets               │                 ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▄▄▀▀▄▀▀▀▀▀▀▄▄▄                           │
- Welcome                                                       ▶ terminal  term  2 min · 10 h left  1/38  Top 
+  ⌂ Start   ▤ Library   ● Data Science at the Com…   ✦ Explore   ? Help                                       
+ Data Science at the Command Li… │                                                                           █
+▾ Welcome                        │ Data Science at the Command Line, 2e                                      █
+├─  Description                  │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  █
+├─  Praise                       │                                                                           █
+├─  Dedication                   │ Obtain, Scrub, Explore, and Model Data with Unix Power Tools              │
+├─  About the Author             │                                                                           │
+╰─  Colophon                     │ Author: Jeroen Janssens                                                   │
+  Foreword                       │                                                                           │
+  Preface                        │ Published: October 2021                                                   │
+  1  Introduction                │                                                                           │
+  2  Getting Started             │ Welcome                                                                   │
+  3  Obtaining Data              │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  │
+  4  Creating Command-line Tools │                                                                           │
+  5  Scrubbing Data              │ ▣ Image: cover-small.png  (Enter to view)                                 │
+  6  Project Management with Ma… │                                                                           │
+  7  Exploring Data              │ Welcome to the website of the second edition of Data Science at the       │
+  8  Parallel Pipelines          │ Command Line by Jeroen Janssens, published by O'Reilly Media in October   │
+  9  Modeling Data               │ 2021. This website is free to use. The contents is licensed under the     │
+  10  Polyglot Data Science      │ Creative Commons Attribution-NonCommercial-NoDerivatives 4.0              │
+  11  Conclusion                 │ International License. You can order a physical copy at Amazon.           │
+  List of Command-Line Tools     │                                                                           │
+  References                     │ This website is edition 2.5 and was last updated on November 30, 2026.    │
+                                 │ The text is that of the second edition, with small updates where tools    │
+                                 │ or websites have changed since 2021. All the code has been run again      │
+                                 │ with the current version of the Docker image, so the output you see here  │
+                                 │ is the output you get when you follow along today. The website is now     │
+                                 │ made with Quarto and quarto-term instead of bookdown. The printed book    │
+                                 │ shows the output of the original Docker image, which is still available   │
+ Welcome                                                      ▶ terminal  term  7 min · 4.7 h left  1/16  Top 
 ```
 
-On the left is the outline: the chapters, and the sections of the chapter you're in. The status line shows where you are, where commands go (`▶`), the colors, and how far you are in the chapter.
+On the left is the outline: the chapters, and the sections of the chapter you're in. The status line shows where you are, the colors, and how far you are in the chapter. Press `?` to see every command with its keys; `F1` shows all keys on one page.
 
-Scroll with `j` and `k` (or the arrow keys, or the mouse), and with `Ctrl-d` and `Ctrl-u` half a screen at a time. `>` goes to the next chapter:
+## Moving around
 
-tomes
+Scroll with `j` and `k` (or the arrow keys, or the mouse), and `Ctrl-d` and `Ctrl-u` half a screen at a time. `>` goes to the next chapter, `<` to the previous.
 
-``` term-screen
-  ⌂ Start   ▤ Library   ● R for Data Science (2e)   ✦ Explore   ? Help                                        
- R for Data Science (2e)         │ • The first part of the book has been renamed to "Whole game". The goal   │
-  Welcome ✓                      █   of this section is to give you the rough details of the "whole game"    │
-  Preface to the second edition  █   of data science before we dive into the details.                        │
-  Introduction                   █ • The second part of the book is "Visualize". This part gives data        │
-  Whole game                     █   visualization tools and best practices a more thorough coverage         │
-  1  Data visualization          █   compared to the first edition. The best place to get all the details    │
-  2  Workflow: basics            █   is still the ggplot2 book, but now R4DS covers more of the most         │
-  3  Data transformation         █   important techniques.                                                   │
-  4  Workflow: code style        █ • The third part of the book is now called "Transform" and gains new      │
-  5  Data tidying                █   chapters on numbers, logical vectors, and missing values. These were    █
-  6  Workflow: scripts and proj… █   previously parts of the data transformation chapter, but needed much    █
-  7  Data import                 █   more room to cover all the details.                                     █
-  8  Workflow: getting help      █ • The fourth part of the book is called "Import". It's a new set of       █
-  Visualize                      █   chapters that goes beyond reading flat text files to working with       █
-  9  Layers                      █   spreadsheets, getting data out of databases, working with big data,     █
-  10  Exploratory data analysis  █   rectangling hierarchical data, and scraping data from web sites.        █
-  11  Communication              █ • The "Program" part remains, but has been rewritten from top-to-bottom   █
-  Transform                      █   to focus on the most important parts of function writing and            █
-  12  Logical vectors            █   iteration. Function writing now includes details on how to wrap         █
-  13  Numbers                    █   tidyverse functions (dealing with the challenges of tidy evaluation),   █
-  14  Strings                    │   since this has become much easier and more important over the last few  █
-  15  Regular expressions        │   years. We've added a new chapter on important base R functions that     █
-  16  Factors                    │   you're likely to see in wild-caught R code.                             █
-  17  Dates and times            │ • The modeling part has been removed. We never had enough room to fully   █
-  18  Missing values             │   do modelling justice, and there are now much better resources           █
-  19  Joins                      │   available. We generally recommend using the tidymodels packages and     █
-  Import                         │   reading Tidy Modeling with R by Max Kuhn and Julia Silge.               │
-  20  Spreadsheets               │ • The "Communicate" part remains, but has been thoroughly updated to      │
- Preface to the second edition                                 ▶ terminal  term  2 min · 10 h left  2/38  93% 
-```
+See [Moving around](moving-around.md) for the full key table.
 
-Press `?` for every command, with its keys; type a few words to find one, and `Enter` runs it (`F1` shows all keys on one page):
+## The outline
 
-tomes
+`Space e` shows or hides the outline. `Space E` moves into it; `Enter` goes to the selected chapter and returns focus to the text.
 
-``` term-screen
-  ⌂ Start   ▤ Library   ● R for Data Science (2e)   ✦ Explore   ? Help                                        
- R╭ Commands ──────────────────────────────────────────────────────────────────────────────────────────────╮ │
-  │ Section · Page · Book · Library · Wikipedia · arXiv · DevDocs · HN · Ebooks · Functions                │ │
-  │ › >▏                                                                                      179 commands │ │
-  │────────────────────────────────────────────────────────────────────────────────────────────────────────│ │
-  │ › Down a line                                                                                          │ │
-  │   Moving · down · j  ↓                                                                                 │ │
-  │ › Up a line                                                                                            │ │
-  │   Moving · up · k  ↑                                                                                   │ │
-  │ › Down half a screen                                                                                   │ │
-  │   Moving · half-down · Ctrl-d                                                                          │ █
-  │ › Up half a screen                                                                                     │ █
-  │   Moving · half-up · Ctrl-u                                                                            │ █
-  │ › Down a screen                                                                                        │ █
-  │   Moving · page-down · Ctrl-f  PageDown                                                                │ █
-  │ › Up a screen                                                                                          │ █
-  │   Moving · page-up · Ctrl-b  PageUp                                                                    │ █
-  │ › Scroll the text down a line                                                                          │ █
-  │   Moving · scroll-down · Ctrl-e                                                                        │ █
-  │ › Scroll the text up a line                                                                            │ █
-  │   Moving · scroll-up · Ctrl-y                                                                          │ █
-  │ › Go to the top (with a count: line N)                                                                 │ █
-  │   Moving · top · gg  Home                                                                              │ █
-  │ › Go to the bottom                                                                                     │ █
-  │   Moving · bottom · G  End                                                                             │ █
-  │                                                                                                        │ █
-  ╰───────────────────────────────────────────── ↑↓ choose · Enter run · without > it searches · Esc close ╯ █
-  Import                         │   reading Tidy Modeling with R by Max Kuhn and Julia Silge.               │
-  20  Spreadsheets               │ • The "Communicate" part remains, but has been thoroughly updated to      │
- Preface to the second edition                                 ▶ terminal  term  2 min · 10 h left  2/38  93% 
-```
+See [The outline](outline.md).
 
-`Esc` closes it, `q` quits. Next time, `tomes` without arguments opens the book where you left off. Without any book, it shows a list of free books to pick from (see [Other books](other-books.md)).
+## Searching
 
-The essential keys:
+`/` searches the page as you type. `Ctrl-p` opens a picker that searches the whole book; `Space /` searches all your books.
+
+See [Searching](searching.md).
+
+## Links
+
+`Enter` follows the link on the cursor line. When there are several links on a line, `f` labels them so you can pick one. `Ctrl-o` goes back.
+
+See [Links](links.md).
+
+## Copying code
+
+`yc` copies the commands of the code block at the cursor. `s` sends them to a terminal or tmux pane.
+
+See [Copying code](copying.md) and [Running code](running-code.md).
+
+## The library
+
+`Space o` opens the library: your books, feeds, and free books to browse.
+
+See [The library](library.md).
+
+## Getting help
+
+`?` opens the command palette: every command, by name. Type a few words to filter; `Enter` runs the one you're on. `F1` lists all keys on one page.
+
+## Quitting
+
+`q` quits. `Esc` closes a panel; it does not quit.
+
+## Keys at a glance
 
 | Key | What |
 |----|----|
 | `j` `k` `Ctrl-d` `Ctrl-u` `gg` `G` | Scroll |
-| `>` `<` | Next and previous chapter (or entry of the outline) |
+| `>` `<` | Next and previous chapter |
 | `Space e` | Show or hide the outline |
-| `/` `Ctrl-p` `Space /` | Search the page, the whole book, all your books |
-| `Ctrl-p` then `>`, or `?` | Every command, by name |
-| `Enter` `f` `Ctrl-o` | Follow a link, label the links to follow one, go back |
-| `F` `y f` | Label the links to open one in the browser, to copy its address |
-| `yc` `s` | Copy the commands of a code block, send them to a terminal |
-| `Space o` | The library: your books and free books |
-| `Space u C` `Space C` `Space S` | Colors, a color scheme, a style preset |
-| `gm` `Space M` | The man page of a command on the line, every man page |
-| `ge` | The tldr page of a command on the line: its common uses |
-| `gK` | Look up a word on the line in the API docs |
-| `gf` `gr` | A feed item's full article; fetch the feed again |
+| `/` `Ctrl-p` `Space /` | Search the page, the book, all your books |
+| `Enter` `f` `Ctrl-o` | Follow a link, label links to pick one, go back |
+| `F` `yf` | Open a link in the browser, copy its address |
+| `yc` `s` | Copy the commands of a code block, send them |
+| `Space o` | The library |
+| `Space C` `Space S` | Pick a color scheme, pick a style preset |
+| `gm` `Space M` | The man page of a command on the line, all man pages |
+| `ge` | The tldr page of a command on the line |
+| `gK` | Look up a word in the API docs |
 | `v` then `h` or `n` `Space h` | Highlight lines or add a note, list them |
-| `Space u` | Toggles: mouse, images, colors, light/dark, and more |
 | `?` `F1` `q` | Every command, all keys, quit |

@@ -1,19 +1,20 @@
 # Copying code
 
-The cursor line shows which block you're in; `]c` and `[c` jump to the next and previous code block.
+`]c` and `[c` jump to the next and previous code block; the cursor line shows which block you're in.
 
 | Key | Copies |
 |----|----|
 | `yc` | The commands of the block at the cursor |
 | `yo` | Its output |
 | `yb` | The block as it looks, with prompts |
-| `yt` | A table, as tab-separated values |
 | `yy` | The cursor line |
+| `yp` | The paragraph (block) at the cursor |
+| `ys` | The sentence at the cursor |
 | `Y` | Labels for every code block on the screen: type one to copy it |
 | `V`, then `y` | The lines you select (or drag with the mouse) |
 | `⧉ copy` | With the mouse: the block's commands |
 
-For the output of terminal sessions made with quarto-term, "the commands" means what you'd type: no prompts (`$`, `>`), no callout markers (`➊`), and commands that continue on the next line stay together. Here `]c` went to the first code block of a chapter, and `yc` copied its two commands:
+For terminal sessions made with quarto-term, `yc` copies what you'd type: no prompts (`$`, `>`), no callout markers (`➊`), and commands that continue on the next line stay together. Here `]c` went to the first code block of a chapter, and `yc` copied its two commands:
 
 tomes
 

@@ -14,11 +14,11 @@ If you live in Neovim, you can still have both. Run tomes in a terminal inside N
 
 ## Which books can it read?
 
-Books made with Quarto, bookdown, Jupyter Book, and mdBook, on the web or on your computer; documentation made with Sphinx, MkDocs, pkgdown, Quarto, and Great Docs; EPUBs; man pages, tldr pages, and info manuals; Wikipedia, arXiv, feeds, and Hacker News. Any other web page is read as an article. See [Supported formats](formats.md).
+Books made with Quarto, bookdown, Jupyter Book 1, and mdBook, on the web or on your computer; documentation made with Sphinx, MkDocs, pkgdown, Quarto, and Great Docs; EPUBs; man pages, tldr pages, and info manuals; Wikipedia, arXiv, feeds, and Hacker News. Any other web page is read as an article. See [Supported formats](formats.md).
 
 ## Can I read without a connection?
 
-Yes. A book from the web is kept in the cache once you've read it, so it opens again without a connection. The cache can be emptied, though (by you, or by your system when the disk is full). To keep a whole book, with its images, press `O` in the library or type `:download` while you read; a download stays until you remove it (`D` in the library). See [Downloads](configuration.md#downloads).
+Yes. A book from the web is kept in the cache once you've read it, so it opens again without a connection. The cache can be emptied, though (by you, or by your system when the disk is full). To keep a whole book, with its images, press `O` in the reader or type `:download` while you read; a download stays until you remove it (`D` in the library). See [Downloads](offline.md).
 
 ## Does tomes send anything about me?
 
@@ -31,13 +31,13 @@ No. It fetches what you open, and a few things in the background: the list of f
 | Your settings | `~/.config/tomes/config.toml` |
 | Where you are in each book, your bookmarks, notes, and choices | `~/.local/state/tomes/state.json` |
 | The cache (books you've read, images) | `~/Library/Caches/tomes` on macOS, `~/.cache/tomes` on Linux |
-| Downloads (books you keep, API docs, EPUBs) | `~/Library/Application Support/tomes` on macOS, `~/.local/share/tomes` on Linux |
+| Downloads (books you keep, API docs) | `~/Library/Application Support/tomes` on macOS, `~/.local/share/tomes` on Linux |
 
-Set `TOMES_HOME` to keep them all in one directory instead. `tomes cache` says how much space the cache and the downloads take.
+Set `TOMES_HOME` to keep them all in one directory. `tomes config` says where the files are. `tomes cache` shows how much space the cache and downloads take.
 
 ## I don't use Vim. Can I still use tomes?
 
-Yes. The arrow keys, Page Up and Page Down, Home and End, Backspace, and the mouse work as you'd expect, and `?` lists every command. `keys_preset = "less"` gives you the keys of `less` (Space for the next page, `b` back). Any key can be changed in `[keys]`. See [Configuration](configuration.md).
+Yes. The arrow keys, Page Up and Page Down, Home and End, Backspace, and the mouse work as you'd expect, and `?` lists every command. `keys_preset = "less"` gives you the keys of `less` (Space for the next page, `b` back). Any key can be changed in `[keys]`. See [Keys](keys.md).
 
 ## Can I change the leader key?
 

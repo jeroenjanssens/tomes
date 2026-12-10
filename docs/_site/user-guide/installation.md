@@ -38,7 +38,7 @@ tomes works in any terminal. A few things depend on it:
 
 | Feature | Needs |
 |----|----|
-| Images with real pixels | Kitty, Ghostty, WezTerm, iTerm2, foot, or another terminal with the Kitty, iTerm2, or Sixel protocol (see [Images](images.md)) |
+| Images with real pixels | Kitty, Ghostty, WezTerm, iTerm2, foot, or another terminal with the Kitty, iTerm2, or Sixel protocol (see [Images, math, and tables](images-math-tables.md)) |
 | The book's colors | 24-bit color; otherwise tomes picks the nearest of 256 colors |
 | Clickable links | OSC 8 hyperlinks (most modern terminals) |
 | Copying over SSH | OSC 52 (most modern terminals; tmux with `set-clipboard on`) |

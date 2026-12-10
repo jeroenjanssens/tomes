@@ -8,9 +8,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Your terminal’s palette, the book’s, or a color scheme, light or dark">
+<meta name="description" content="Send commands to tmux or to a terminal in the reader">
 
-<title>Colors | tomes</title>
+<title>Running code | tomes</title>
 <meta property="og:type" content="website">
 <style>
 /* Default styles provided by pandoc.
@@ -40,8 +40,8 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../user-guide/styling.html" rel="next">
-<link href="../user-guide/links-and-footnotes.html" rel="prev">
+<link href="../user-guide/library.html" rel="next">
+<link href="../user-guide/copying.html" rel="prev">
 <link href="../favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -100,16 +100,16 @@ ul.task-list li input[type="checkbox"] {
 <meta name="gd-navbar-style" data-preset="mint">
 <meta name="gd-content-style" data-preset="mint" data-pages="homepage">
 <style>:root{--gd-nav-prefix-api:"API";--gd-nav-prefix-cli:"CLI";--gd-nav-prefix-mcp:"MCP";}</style>
-<link rel="canonical" href="https://tomes.jeroenjanssens.com/user-guide/colors.html">
-<meta property="og:url" content="https://tomes.jeroenjanssens.com/user-guide/colors.html">
-<link rel="alternate" type="text/markdown" href="colors.md">
+<link rel="canonical" href="https://tomes.jeroenjanssens.com/user-guide/running-code.html">
+<meta property="og:url" content="https://tomes.jeroenjanssens.com/user-guide/running-code.html">
+<link rel="alternate" type="text/markdown" href="running-code.md">
 
 
-<meta property="og:title" content="Colors | tomes">
-<meta property="og:description" content="Your terminal’s palette, the book’s, or a color scheme, light or dark">
+<meta property="og:title" content="Running code | tomes">
+<meta property="og:description" content="Send commands to tmux or to a terminal in the reader">
 <meta property="og:site_name" content="tomes">
-<meta name="twitter:title" content="Colors | tomes">
-<meta name="twitter:description" content="Your terminal’s palette, the book’s, or a color scheme, light or dark">
+<meta name="twitter:title" content="Running code | tomes">
+<meta name="twitter:description" content="Send commands to tmux or to a terminal in the reader">
 <meta name="twitter:card" content="summary">
 </head>
 
@@ -167,7 +167,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <h1 class="quarto-secondary-nav-title no-breadcrumbs">Colors</h1>
+        <h1 class="quarto-secondary-nav-title no-breadcrumbs">Running code</h1>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -207,8 +207,14 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/navigating.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Navigating</span></a>
+  <a href="../user-guide/moving-around.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Moving around</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/outline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The outline</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -219,38 +225,32 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/links-and-footnotes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Links and footnotes</span></a>
+  <a href="../user-guide/links.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Links</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/colors.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Colors</span></a>
+  <a href="../user-guide/images-math-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Images, math, and tables</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Styling</span></a>
+  <a href="../user-guide/notes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Highlights and notes</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/zen.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Zen mode and focus</span></a>
+ <span class="menu-text">Focus and Zen mode</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/images.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Images</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/tables.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Tables</span></a>
+  <a href="../user-guide/right-to-left.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Right-to-left</span></a>
   </div>
 </li>
       </ul>
@@ -269,8 +269,8 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/following-along.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Following along</span></a>
+  <a href="../user-guide/running-code.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Running code</span></a>
   </div>
 </li>
       </ul>
@@ -278,19 +278,71 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-4-label">More</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Your library</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/other-books.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Other books</span></a>
+  <a href="../user-guide/library.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The library</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/command-line.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">On the command line</span></a>
+  <a href="../user-guide/offline.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Offline reading</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">What tomes reads</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/formats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formats</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/local.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Local docs</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/web.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Web reading</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/api-docs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">API docs</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Make it yours</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/keys.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Keys</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/styling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Styling</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -299,22 +351,30 @@ ul.task-list li input[type="checkbox"] {
  <span class="menu-text">Configuration</span></a>
   </div>
 </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Reference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../user-guide/formats.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Supported formats</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../user-guide/related-tools.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Related tools</span></a>
+  <a href="../user-guide/command-line.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">On the command line</span></a>
   </div>
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../user-guide/faq.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Frequently asked questions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../user-guide/related-tools.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Related tools</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -335,10 +395,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-  <li><a href="#your-terminals-colors-or-the-books" id="toc-your-terminals-colors-or-the-books" class="nav-link active" data-scroll-target="#your-terminals-colors-or-the-books">Your terminal’s colors or the book’s</a></li>
-  <li><a href="#color-schemes-and-styles" id="toc-color-schemes-and-styles" class="nav-link" data-scroll-target="#color-schemes-and-styles">Color schemes and styles</a></li>
-  <li><a href="#code-blocks" id="toc-code-blocks" class="nav-link" data-scroll-target="#code-blocks">Code blocks</a></li>
-  <li><a href="#the-width-of-the-text" id="toc-the-width-of-the-text" class="nav-link" data-scroll-target="#the-width-of-the-text">The width of the text</a></li>
+  <li><a href="#in-the-books-own-environment" id="toc-in-the-books-own-environment" class="nav-link active" data-scroll-target="#in-the-books-own-environment">In the book’s own environment</a></li>
+  <li><a href="#the-terminal-in-the-reader" id="toc-the-terminal-in-the-reader" class="nav-link" data-scroll-target="#the-terminal-in-the-reader">The terminal in the reader</a></li>
   </ul>
 </nav>
     </div>
@@ -347,12 +405,12 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title d-none d-lg-block">Colors</h1>
+<h1 class="title d-none d-lg-block">Running code</h1>
 </div>
 
 <div>
   <div class="description">
-    Your terminal’s palette, the book’s, or a color scheme, light or dark
+    Send commands to tmux or to a terminal in the reader
   </div>
 </div>
 
@@ -369,10 +427,12 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>tomes reads the HTML that Quarto made, so code keeps its syntax colors, and the output of terminal sessions made with <a href="https://quarto-term.jeroenjanssens.com">quarto-term</a> keeps the colors it had in the terminal.</p>
-<section id="your-terminals-colors-or-the-books" class="level1">
-<h1>Your terminal’s colors or the book’s</h1>
-<p>By default, tomes uses your terminal’s own palette and background: the book looks like everything else in your terminal. <code>Space u C</code> switches to the book’s palette (when it has one, like books made with quarto-term), then to a color scheme, and back. The book’s palette and a scheme also paint the background. <code>Space u l</code> switches between light and dark:</p>
+<p><code>s</code> sends the commands of the block at the cursor to a terminal, so you can try them without copying and pasting. <code>S</code> does the same and also presses Enter. On a line outside a code block, both show labels to pick a block.</p>
+<p>Where the commands go depends on where you are:</p>
+<ul>
+<li><strong>In tmux</strong>, the commands go to another pane in the window: the one you used last. When there is none, tomes opens one next to the book. The commands are pasted as a whole, so you can check or change them before you press Enter.</li>
+<li><strong>Otherwise</strong>, tomes opens a terminal inside the reader, at the bottom (or on the right in a wide terminal). <code>Space t</code> shows and hides it; <code>Ctrl-w w</code> moves between the book and the terminal.</li>
+</ul>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-output" style="font-size:0.6em"><code><span class="term-prompt" data-prompt="$ "></span>tomes https://dsatcl.jeroenjanssens.com/ -c 5</code></pre>
@@ -415,120 +475,108 @@ ul.task-list li input[type="checkbox"] {
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● Data Science at the Com… </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                       </span>
- <span style="font-weight:bold">Data Science at the Command Li…</span> <span style="opacity:0.5">│</span> operations or multiple tools to perform the same operation. This chapter  <span style="color:var(--term-4)">█</span>
-  Welcome ✓                      <span style="color:var(--term-4);opacity:0.5">█</span> is more structured like a cookbook, where the focus is on the problems    <span style="opacity:0.5">│</span>
-  Foreword                       <span style="color:var(--term-4);opacity:0.5">█</span> or recipes, rather than diving deeply into the command-line tools         <span style="opacity:0.5">│</span>
-  Preface                        <span style="color:var(--term-4);opacity:0.5">█</span> themselves.                                                               <span style="opacity:0.5">│</span>
-  1  Introduction                <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
-  2  Getting Started             <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">5.1 Overview</span>                                                              <span style="opacity:0.5">│</span>
-  3  Obtaining Data              <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">────────────</span>                                                              <span style="opacity:0.5">│</span>
-  4  Creating Command-line Tools <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="color:var(--term-4);font-weight:bold">▾ 5  Scrubbing Data</span>              <span style="color:var(--term-4);opacity:0.5">█</span> In this chapter, you’ll learn how to:                                     <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span><span style="color:var(--term-4)">  5.1 Overview</span>                 <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>  5.2 Transformations, Transf… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Convert data from one format to another                                 <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>▾ 5.3 Plain Text               <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Apply SQL queries directly to CSV                                       <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.3.1 Filtering Lines      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Filter lines                                                            <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.3.2 Extracting Values    <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Extract and replace values                                              <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ╰─</span>  5.3.3 Replacing and Delet… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Split, merge, and extract columns                                       <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>▾ 5.4 CSV                      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Combine multiple files                                                  <span style="opacity:0.5">│</span>
+ <span style="font-weight:bold">Data Science at the Command Li…</span> <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+  Welcome ✓                      <span style="color:var(--term-4);opacity:0.5">█</span> This chapter starts with the following files:                             <span style="opacity:0.5">│</span>
+  Foreword                       <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+  Preface                        <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626">                                                       </span><span style="background:#262626;opacity:0.5"> ⧉ copy  ▶ send </span><span style="background:#262626"> </span>  <span style="opacity:0.5">│</span>
+  1  Introduction                <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#444444"> </span><span style="background:#444444;opacity:0.5">$ </span><span style="color:var(--term-2);background:#444444">cd</span><span style="background:#444444"> </span><span style="background:#444444;text-decoration:underline">/data/ch05</span><span style="background:#444444">                                                        </span>  <span style="opacity:0.5">│</span>
+  2  Getting Started             <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626">                                                                        </span>  <span style="opacity:0.5">│</span>
+  3  Obtaining Data              <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> </span><span style="background:#262626;opacity:0.5">$ </span><span style="color:var(--term-2);background:#262626">l</span><span style="background:#262626">                                                                    </span>  <span style="opacity:0.5">│</span>
+  4  Creating Command-line Tools <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> total 200K                                                             </span>  <span style="opacity:0.5">│</span>
+<span style="color:var(--term-4);font-weight:bold">▾ 5  Scrubbing Data</span>              <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 164K Dec  2 15:41 alice.txt                       </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span><span style="color:var(--term-4)">  5.1 Overview</span>                 <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 4.5K Dec  2 15:41 iris.csv                        </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span>  5.2 Transformations, Transf… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                    </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span>▾ 5.3 Plain Text               <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                 </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─</span>  5.3.1 Filtering Lines      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst  129 Dec  2 15:41 names.csv                       </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─</span>  5.3.2 Extracting Values    <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 7.8K Dec  2 15:41 tips.csv                        </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ╰─</span>  5.3.3 Replacing and Delet… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 5.1K Dec  2 15:41 users.json                      </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span>▾ 5.4 CSV                      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626">                                                                        </span>  <span style="opacity:0.5">│</span>
 <span style="opacity:0.5">│ ├─</span>  5.4.1 Bodies and Headers … <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.4.2 Performing SQL Quer… <span style="color:var(--term-4);opacity:0.5">█</span> This chapter starts with the following files:                             <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.4.3 Extracting and Reor… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#303030">                                                                        </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.4.4 Filtering Rows       <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626">                                                       </span><span style="background:#262626;opacity:0.5"> ⧉ copy  ▶ send </span><span style="background:#262626"> </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.4.5 Merging Columns      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> </span><span style="background:#262626;opacity:0.5">$ </span><span style="color:var(--term-2);background:#262626">cd</span><span style="background:#262626"> </span><span style="background:#262626;text-decoration:underline">/data/ch05</span><span style="background:#262626">                                                        </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ╰─</span>  5.4.6 Combining Multiple … <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626">                                                                        </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>  5.5 Working with XML/HTML a… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> </span><span style="background:#262626;opacity:0.5">$ </span><span style="color:var(--term-2);background:#262626">l</span><span style="background:#262626">                                                                    </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>  5.6 Summary                  <span style="opacity:0.5">│</span> <span style="background:#262626"> total 200K                                                             </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">╰─</span>  5.7 For Further Exploration  <span style="opacity:0.5">│</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 164K Dec  2 15:41 alice.txt                       </span>  <span style="opacity:0.5">│</span>
-  6  Project Management with Ma… <span style="opacity:0.5">│</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 4.5K Dec  2 15:41 iris.csv                        </span>  <span style="opacity:0.5">│</span>
-  7  Exploring Data              <span style="opacity:0.5">│</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                    </span>  <span style="opacity:0.5">│</span>
-  8  Parallel Pipelines          <span style="opacity:0.5">│</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                 </span>  <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> 5  Scrubbing Data › 5.1 Overview                             </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  37 min · 3.1 h left  8/17  3% </span></code></pre>
+<span style="opacity:0.5">│ ├─</span>  5.4.2 Performing SQL Quer… <span style="color:var(--term-4);opacity:0.5">█</span><span style="opacity:0.5">╭ /opt/homebrew/bin/bash · Ctrl-w w: type here ────────────────────────────╮</span>
+<span style="opacity:0.5">│ ├─</span>  5.4.3 Extracting and Reor… <span style="color:var(--term-4);opacity:0.5">█</span><span style="opacity:0.5">│</span>$                                                                         <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─</span>  5.4.4 Filtering Rows       <span style="color:var(--term-4);opacity:0.5">█</span><span style="opacity:0.5">│</span>                                                                          <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─</span>  5.4.5 Merging Columns      <span style="color:var(--term-4);opacity:0.5">█</span><span style="opacity:0.5">│</span>                                                                          <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ╰─</span>  5.4.6 Combining Multiple … <span style="color:var(--term-4);opacity:0.5">█</span><span style="opacity:0.5">│</span>                                                                          <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span>  5.5 Working with XML/HTML a… <span style="color:var(--term-4);opacity:0.5">█</span><span style="opacity:0.5">│</span>                                                                          <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span>  5.6 Summary                  <span style="opacity:0.5">││</span>                                                                          <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">╰─</span>  5.7 For Further Exploration  <span style="opacity:0.5">││</span>                                                                          <span style="opacity:0.5">│</span>
+  6  Project Management with Ma… <span style="opacity:0.5">││</span>                                                                          <span style="opacity:0.5">│</span>
+  7  Exploring Data              <span style="opacity:0.5">││</span>                                                                          <span style="opacity:0.5">│</span>
+  8  Parallel Pipelines          <span style="opacity:0.5">│╰──────────────────────────────────────────────────────────────────────────╯</span>
+<span style="background:#3a3a3a"> Terminal opened (Ctrl-w w switches to it)                    </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  37 min · 3.1 h left  8/17  3% </span></code></pre>
 </div>
 
-<p>With the book’s light colors:</p>
 <div class="term-chrome term-chrome-macos">
 <div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
 <pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● Data Science at the Com… </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                       </span>
- <span style="font-weight:bold">Data Science at the Command Li…</span> <span style="opacity:0.5">│</span> operations or multiple tools to perform the same operation. This chapter  <span style="color:var(--term-4)">█</span>
-  Welcome ✓                      <span style="color:var(--term-4);opacity:0.5">█</span> is more structured like a cookbook, where the focus is on the problems    <span style="opacity:0.5">│</span>
-  Foreword                       <span style="color:var(--term-4);opacity:0.5">█</span> or recipes, rather than diving deeply into the command-line tools         <span style="opacity:0.5">│</span>
-  Preface                        <span style="color:var(--term-4);opacity:0.5">█</span> themselves.                                                               <span style="opacity:0.5">│</span>
-  1  Introduction                <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
-  2  Getting Started             <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">5.1 Overview</span>                                                              <span style="opacity:0.5">│</span>
-  3  Obtaining Data              <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">────────────</span>                                                              <span style="opacity:0.5">│</span>
-  4  Creating Command-line Tools <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="color:var(--term-4);font-weight:bold">▾ 5  Scrubbing Data</span>              <span style="color:var(--term-4);opacity:0.5">█</span> In this chapter, you’ll learn how to:                                     <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span><span style="color:var(--term-4)">  5.1 Overview</span>                 <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>  5.2 Transformations, Transf… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Convert data from one format to another                                 <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>▾ 5.3 Plain Text               <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Apply SQL queries directly to CSV                                       <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.3.1 Filtering Lines      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Filter lines                                                            <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.3.2 Extracting Values    <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Extract and replace values                                              <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ╰─</span>  5.3.3 Replacing and Delet… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Split, merge, and extract columns                                       <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>▾ 5.4 CSV                      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Combine multiple files                                                  <span style="opacity:0.5">│</span>
+ <span style="font-weight:bold">Data Science at the Command Li…</span> <span style="opacity:0.5">│</span>                                                                           <span style="color:var(--term-4)">█</span>
+  Welcome ✓                      <span style="color:var(--term-4);opacity:0.5">█</span> This chapter starts with the following files:                             <span style="opacity:0.5">│</span>
+  Foreword                       <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
+  Preface                        <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626">                                                       </span><span style="background:#262626;opacity:0.5"> ⧉ copy  ▶ send </span><span style="background:#262626"> </span>  <span style="opacity:0.5">│</span>
+  1  Introduction                <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#444444"> </span><span style="background:#444444;opacity:0.5">$ </span><span style="color:var(--term-2);background:#444444">cd</span><span style="background:#444444"> </span><span style="background:#444444;text-decoration:underline">/data/ch05</span><span style="background:#444444">                                                        </span>  <span style="opacity:0.5">│</span>
+  2  Getting Started             <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626">                                                                        </span>  <span style="opacity:0.5">│</span>
+  3  Obtaining Data              <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> </span><span style="background:#262626;opacity:0.5">$ </span><span style="color:var(--term-2);background:#262626">l</span><span style="background:#262626">                                                                    </span>  <span style="opacity:0.5">│</span>
+  4  Creating Command-line Tools <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> total 200K                                                             </span>  <span style="opacity:0.5">│</span>
+<span style="color:var(--term-4);font-weight:bold">▾ 5  Scrubbing Data</span>              <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 164K Dec  2 15:41 alice.txt                       </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span><span style="color:var(--term-4)">  5.1 Overview</span>                 <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 4.5K Dec  2 15:41 iris.csv                        </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span>  5.2 Transformations, Transf… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                    </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span>▾ 5.3 Plain Text               <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                 </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─</span>  5.3.1 Filtering Lines      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst  129 Dec  2 15:41 names.csv                       </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─</span>  5.3.2 Extracting Values    <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 7.8K Dec  2 15:41 tips.csv                        </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ╰─</span>  5.3.3 Replacing and Delet… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 5.1K Dec  2 15:41 users.json                      </span>  <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span>▾ 5.4 CSV                      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626">                                                                        </span>  <span style="opacity:0.5">│</span>
 <span style="opacity:0.5">│ ├─</span>  5.4.1 Bodies and Headers … <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.4.2 Performing SQL Quer… <span style="color:var(--term-4);opacity:0.5">█</span> This chapter starts with the following files:                             <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.4.3 Extracting and Reor… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#303030">                                                                        </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.4.4 Filtering Rows       <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626">                                                       </span><span style="background:#262626;opacity:0.5"> ⧉ copy  ▶ send </span><span style="background:#262626"> </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.4.5 Merging Columns      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> </span><span style="background:#262626;opacity:0.5">$ </span><span style="color:var(--term-2);background:#262626">cd</span><span style="background:#262626"> </span><span style="background:#262626;text-decoration:underline">/data/ch05</span><span style="background:#262626">                                                        </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ╰─</span>  5.4.6 Combining Multiple … <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626">                                                                        </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>  5.5 Working with XML/HTML a… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> </span><span style="background:#262626;opacity:0.5">$ </span><span style="color:var(--term-2);background:#262626">l</span><span style="background:#262626">                                                                    </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>  5.6 Summary                  <span style="opacity:0.5">│</span> <span style="background:#262626"> total 200K                                                             </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">╰─</span>  5.7 For Further Exploration  <span style="opacity:0.5">│</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 164K Dec  2 15:41 alice.txt                       </span>  <span style="opacity:0.5">│</span>
-  6  Project Management with Ma… <span style="opacity:0.5">│</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 4.5K Dec  2 15:41 iris.csv                        </span>  <span style="opacity:0.5">│</span>
-  7  Exploring Data              <span style="opacity:0.5">│</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                    </span>  <span style="opacity:0.5">│</span>
-  8  Parallel Pipelines          <span style="opacity:0.5">│</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                 </span>  <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> Only code and tables wider than the text scroll sideways     </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  37 min · 3.1 h left  8/17  3% </span></code></pre>
+<span style="opacity:0.5">│ ├─</span>  5.4.2 Performing SQL Quer… <span style="color:var(--term-4);opacity:0.5">█</span><span style="opacity:0.5">╭ /opt/homebrew/bin/bash · Ctrl-w w: type here ────────────────────────────╮</span>
+<span style="opacity:0.5">│ ├─</span>  5.4.3 Extracting and Reor… <span style="color:var(--term-4);opacity:0.5">█</span><span style="opacity:0.5">│</span>$ <span style="color:var(--term-bg, #000);background:var(--term-fg, #fff)">cd /data/ch05</span>                                                           <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─</span>  5.4.4 Filtering Rows       <span style="color:var(--term-4);opacity:0.5">█</span><span style="opacity:0.5">│</span><span style="color:var(--term-bg, #000);background:var(--term-fg, #fff)">l</span>                                                                         <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ├─</span>  5.4.5 Merging Columns      <span style="color:var(--term-4);opacity:0.5">█</span><span style="opacity:0.5">│</span>                                                                          <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">│ ╰─</span>  5.4.6 Combining Multiple … <span style="color:var(--term-4);opacity:0.5">█</span><span style="opacity:0.5">│</span>                                                                          <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span>  5.5 Working with XML/HTML a… <span style="color:var(--term-4);opacity:0.5">█</span><span style="opacity:0.5">│</span>                                                                          <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">├─</span>  5.6 Summary                  <span style="opacity:0.5">││</span>                                                                          <span style="opacity:0.5">│</span>
+<span style="opacity:0.5">╰─</span>  5.7 For Further Exploration  <span style="opacity:0.5">││</span>                                                                          <span style="opacity:0.5">│</span>
+  6  Project Management with Ma… <span style="opacity:0.5">││</span>                                                                          <span style="opacity:0.5">│</span>
+  7  Exploring Data              <span style="opacity:0.5">││</span>                                                                          <span style="opacity:0.5">│</span>
+  8  Parallel Pipelines          <span style="opacity:0.5">│╰──────────────────────────────────────────────────────────────────────────╯</span>
+<span style="background:#3a3a3a"> Typed it in the terminal (press Enter there to run it)       </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  37 min · 3.1 h left  8/17  3% </span></code></pre>
 </div>
 
-<p>tomes remembers your choice. You can also start with <code>--colors book</code>, <code>--colors terminal</code>, <code>--colors scheme</code>, <code>--light</code>, or <code>--dark</code>, or set <code>colors</code> and <code>dark</code> in the <a href="../user-guide/configuration.html">configuration</a>.</p>
+<p><code>Space s</code> chooses where commands go: the last tmux pane, a particular one, the terminal in the reader, or the clipboard. <code>:target tmux</code> (or <code>terminal</code>, <code>clipboard</code>) does the same from the command line.</p>
+<section id="in-the-books-own-environment" class="level1">
+<h1>In the book’s own environment</h1>
+<p>Some books come with a Docker image that has all their tools, like <em>Data Science at the Command Line</em>. When you read such a book with <a href="https://pypi.org/project/dsatcl/">dsatcl</a> and Docker is installed, the terminal in the reader can run in that image; tomes asks once. Inside the image itself, commands run right there.</p>
 </section>
-<section id="color-schemes-and-styles" class="level1">
-<h1>Color schemes and styles</h1>
-<p>tomes comes with the 29 color schemes of quarto-term (<code>Space C</code> picks one, shown on the page as you move), and every element’s look can be changed: colors, rules, boxes, alignment, numbers. Presets like <code>minimal</code>, <code>classic</code>, and <code>boxed</code> are ready-made starting points (<code>Space S</code>). All of that is on <a href="../user-guide/styling.html">Styling</a>.</p>
-</section>
-<section id="code-blocks" class="level1">
-<h1>Code blocks</h1>
-<p>Code blocks have a background. <code>Space u k</code> adds a rounded border around them, just outside the text, so 80 columns of code still fit:</p>
-<div class="term-chrome term-chrome-macos">
-<div class="term-chrome-bar"><span class="term-chrome-dot term-chrome-close"></span><span class="term-chrome-dot term-chrome-minimize"></span><span class="term-chrome-dot term-chrome-maximize"></span><span class="term-chrome-title">tomes</span></div>
-<pre class="term-screen" style="font-size:0.6em"><code><span style="background:#3a3a3a">  ⌂ Start   ▤ Library  </span><span style="background:#4e4e4e;font-weight:bold"> ● Data Science at the Com… </span><span style="background:#3a3a3a">  ✦ Explore   ? Help                                       </span>
- <span style="font-weight:bold">Data Science at the Command Li…</span> <span style="opacity:0.5">│</span> operations or multiple tools to perform the same operation. This chapter  <span style="color:var(--term-4)">█</span>
-  Welcome ✓                      <span style="color:var(--term-4);opacity:0.5">█</span> is more structured like a cookbook, where the focus is on the problems    <span style="opacity:0.5">│</span>
-  Foreword                       <span style="color:var(--term-4);opacity:0.5">█</span> or recipes, rather than diving deeply into the command-line tools         <span style="opacity:0.5">│</span>
-  Preface                        <span style="color:var(--term-4);opacity:0.5">█</span> themselves.                                                               <span style="opacity:0.5">│</span>
-  1  Introduction                <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
-  2  Getting Started             <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4);font-weight:bold">5.1 Overview</span>                                                              <span style="opacity:0.5">│</span>
-  3  Obtaining Data              <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">────────────</span>                                                              <span style="opacity:0.5">│</span>
-  4  Creating Command-line Tools <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="color:var(--term-4);font-weight:bold">▾ 5  Scrubbing Data</span>              <span style="color:var(--term-4);opacity:0.5">█</span> In this chapter, you’ll learn how to:                                     <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span><span style="color:var(--term-4)">  5.1 Overview</span>                 <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>  5.2 Transformations, Transf… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Convert data from one format to another                                 <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>▾ 5.3 Plain Text               <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Apply SQL queries directly to CSV                                       <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.3.1 Filtering Lines      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Filter lines                                                            <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.3.2 Extracting Values    <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Extract and replace values                                              <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ╰─</span>  5.3.3 Replacing and Delet… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Split, merge, and extract columns                                       <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>▾ 5.4 CSV                      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="color:var(--term-4)">• </span>Combine multiple files                                                  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.4.1 Bodies and Headers … <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.4.2 Performing SQL Quer… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#303030">This chapter starts with the following files:                           </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.4.3 Extracting and Reor… <span style="color:var(--term-4);opacity:0.5">█</span>                                                                           <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.4.4 Filtering Rows       <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626">                                                       </span><span style="background:#262626;opacity:0.5"> ⧉ copy  ▶ send </span><span style="background:#262626"> </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ├─</span>  5.4.5 Merging Columns      <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> </span><span style="background:#262626;opacity:0.5">$ </span><span style="color:var(--term-2);background:#262626">cd</span><span style="background:#262626"> </span><span style="background:#262626;text-decoration:underline">/data/ch05</span><span style="background:#262626">                                                        </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">│ ╰─</span>  5.4.6 Combining Multiple … <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626">                                                                        </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>  5.5 Working with XML/HTML a… <span style="color:var(--term-4);opacity:0.5">█</span> <span style="background:#262626"> </span><span style="background:#262626;opacity:0.5">$ </span><span style="color:var(--term-2);background:#262626">l</span><span style="background:#262626">                                                                    </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">├─</span>  5.6 Summary                  <span style="opacity:0.5">│</span> <span style="background:#262626"> total 200K                                                             </span>  <span style="opacity:0.5">│</span>
-<span style="opacity:0.5">╰─</span>  5.7 For Further Exploration  <span style="opacity:0.5">│</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 164K Dec  2 15:41 alice.txt                       </span>  <span style="opacity:0.5">│</span>
-  6  Project Management with Ma… <span style="opacity:0.5">│</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst 4.5K Dec  2 15:41 iris.csv                        </span>  <span style="opacity:0.5">│</span>
-  7  Exploring Data              <span style="opacity:0.5">│</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst  179 Dec  2 15:41 irismeta.csv                    </span>  <span style="opacity:0.5">│</span>
-  8  Parallel Pipelines          <span style="opacity:0.5">│</span> <span style="background:#262626"> -rw-r--r-- 1 dst dst  160 Dec  2 15:41 names-comma.csv                 </span>  <span style="opacity:0.5">│</span>
-<span style="background:#3a3a3a"> Only code and tables wider than the text scroll sideways     </span><span style="background:#3a3a3a;opacity:0.5">▶ terminal  term  37 min · 3.1 h left  8/17  3% </span></code></pre>
-</div>
-
-</section>
-<section id="the-width-of-the-text" class="level1">
-<h1>The width of the text</h1>
-<p>The text is at most 82 columns wide, so the 80 columns of a terminal session plus the padding of its block fit. <code>Space +</code> and <code>Space -</code> change it, <code>Space 0</code> sets it back, or set <code>width</code> in the configuration.</p>
-<p>Code and tables that are wider than the text scroll sideways, each on its own: <code>zh</code> and <code>zl</code> (or <code>←</code> and <code>→</code>) scroll the one at the cursor, and the mouse (scrolling sideways, or <code>Shift</code> and the wheel) the one under it. A scroll bar at its bottom shows how far; the line with its language and buttons stays where it is.</p>
+<section id="the-terminal-in-the-reader" class="level1">
+<h1>The terminal in the reader</h1>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Space t</code></td>
+<td>Show or hide the terminal</td>
+</tr>
+<tr class="even">
+<td><code>Ctrl-w w</code></td>
+<td>Between the book and the terminal</td>
+</tr>
+<tr class="odd">
+<td><code>Ctrl-w .</code></td>
+<td>Send <code>Ctrl-w</code> to the terminal</td>
+</tr>
+<tr class="even">
+<td><code>Ctrl-w c</code></td>
+<td>Close the terminal</td>
+</tr>
+<tr class="odd">
+<td><code>Shift-PageUp</code></td>
+<td>Scroll back</td>
+</tr>
+</tbody>
+</table>
 
 
 
@@ -951,13 +999,13 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
-      <a href="../user-guide/links-and-footnotes.html" class="pagination-link" aria-label="Links and footnotes">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Links and footnotes</span>
+      <a href="../user-guide/copying.html" class="pagination-link" aria-label="Copying code">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Copying code</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../user-guide/styling.html" class="pagination-link" aria-label="Styling">
-        <span class="nav-page-text">Styling</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../user-guide/library.html" class="pagination-link" aria-label="The library">
+        <span class="nav-page-text">The library</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

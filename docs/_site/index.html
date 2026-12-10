@@ -8,7 +8,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="tomes is a terminal reader for books, articles, and docs: books made with Quarto, bookdown, Jupyter Book, and mdBook, documentation sites, EPUBs, man…">
+<meta name="description" content="A terminal reader for books, articles, and docs: books made with Quarto, bookdown, Jupyter Book, and mdBook, documentation sites, EPUBs, man pages,…">
 
 <title>tomes</title>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "tomes", "description": "A terminal reader for books, articles, and docs: Quarto, bookdown, Jupyter Book, mdBook, Sphinx, MkDocs, pkgdown, EPUB, man pages, Wikipedia, arXiv, and feeds", "codeRepository": "https://github.com/jeroenjanssens/tomes", "license": "https://opensource.org/licenses/MIT", "url": "https://tomes.jeroenjanssens.com", "documentation": "https://tomes.jeroenjanssens.com", "programmingLanguage": {"@type": "ComputerLanguage", "name": "Python"}}</script>
@@ -139,14 +139,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="tomes">
-<meta property="og:description" content="tomes is a terminal reader for books, articles, and docs: books made with Quarto, bookdown, Jupyter Book, and mdBook, documentation sites, EPUBs, man…">
+<meta property="og:description" content="A terminal reader for books, articles, and docs: books made with Quarto, bookdown, Jupyter Book, and mdBook, documentation sites, EPUBs, man pages,…">
 <meta property="og:image" content="https://tomes.jeroenjanssens.com/assets/logo.png">
 <meta property="og:site_name" content="tomes">
 <meta property="og:image:alt" content="Logo">
 <meta property="og:image:height" content="400">
 <meta property="og:image:width" content="345">
 <meta name="twitter:title" content="tomes">
-<meta name="twitter:description" content="tomes is a terminal reader for books, articles, and docs: books made with Quarto, bookdown, Jupyter Book, and mdBook, documentation sites, EPUBs, man…">
+<meta name="twitter:description" content="A terminal reader for books, articles, and docs: books made with Quarto, bookdown, Jupyter Book, and mdBook, documentation sites, EPUBs, man pages,…">
 <meta name="twitter:image" content="https://tomes.jeroenjanssens.com/assets/logo.png">
 <meta name="twitter:image:alt" content="Logo">
 <meta name="twitter:card" content="summary_large_image">
@@ -262,7 +262,7 @@ section.level2:first-of-type > h2:first-child,
 <h3 class="anchored" data-anchor-id="meta">Meta</h3>
 <p><strong>Requires:</strong> Python <code>&gt;=3.8</code><br> <a href="package-info.html">Package Info</a></p>
 </section>
-</div></div><p><strong>tomes is a terminal reader for books, articles, and docs:</strong> books made with <a href="https://quarto.org">Quarto</a>, <a href="https://bookdown.org">bookdown</a>, <a href="https://jupyterbook.org">Jupyter Book</a>, and <a href="https://rust-lang.github.io/mdBook/">mdBook</a>, documentation sites, EPUBs, man pages, Wikipedia, arXiv, and feeds. Code keeps its colors, and you can copy it or run it in a terminal next to the book.</p>
+</div></div><p>A terminal reader for books, articles, and docs: books made with <a href="https://quarto.org">Quarto</a>, <a href="https://bookdown.org">bookdown</a>, <a href="https://jupyterbook.org">Jupyter Book</a>, and <a href="https://rust-lang.github.io/mdBook/">mdBook</a>, documentation sites, EPUBs, man pages, Wikipedia, arXiv, and feeds. Code keeps its colors, and you can copy or run it in a terminal next to the book.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uvx</span> tomes https://r4ds.hadley.nz/</span></code></pre></div>
 <div id="tomes-demo" style="margin: 1rem 0;"></div>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.min.css">
@@ -275,47 +275,40 @@ section.level2:first-of-type > h2:first-child,
 <p><a href="demos/hero.cast">Download the recording</a> (asciicast) and play it with <code>asciinema play hero.cast</code>.</p>
 <section id="why-read-a-book-in-the-terminal" class="level2">
 <h2 class="anchored" data-anchor-id="why-read-a-book-in-the-terminal">Why read a book in the terminal?</h2>
-<p>When a book is about code, the terminal is where you run that code. With tomes, the book is next to it: copy a command with <code>yc</code>, or send it to a tmux pane with <code>s</code>. tomes starts at once, works offline once it has read a book, and works over SSH.</p>
+<p>When a book is about code, the terminal is where you run that code. With tomes, the book is next to it: copy a command with <code>yc</code>, send it to a tmux pane with <code>s</code>. tomes starts at once, works offline once it has read a book, and runs over SSH.</p>
 </section>
 <section id="what-it-reads" class="level2">
 <h2 class="anchored" data-anchor-id="what-it-reads">What it reads</h2>
 <ul>
-<li><strong>Books on the web or on your computer</strong> made with Quarto, bookdown, Jupyter Book, or mdBook. tomes recognizes the format and uses the book’s own chapters and sections.</li>
-<li><strong>Documentation</strong>: Sphinx, MkDocs, pkgdown, Quarto websites, and Great Docs sites (an R or Python package’s docs, for example), and a GitHub repository’s README and docs. API docs from <a href="https://devdocs.io">DevDocs</a>.</li>
-<li><strong>On your computer</strong>: man pages, tldr pages, info manuals, a command’s <code>--help</code>, EPUBs, and Markdown files.</li>
-<li><strong>The web</strong>: Wikipedia, arXiv papers with their math, feeds, and Hacker News, Lobsters, and Slashdot with their comments. Any other web page is read as an article.</li>
+<li>Books on the web or on your computer made with Quarto, bookdown, Jupyter Book, and mdBook; documentation sites made with Sphinx, MkDocs, pkgdown, and Great Docs; a GitHub repository’s README and docs.</li>
+<li>Man pages, tldr pages, info manuals, a command’s <code>--help</code>, EPUBs, and Markdown files.</li>
+<li>Wikipedia, arXiv papers, feeds, and Hacker News, Lobsters, and Slashdot with their comments. Any other web page is read as an article.</li>
+<li>API docs from <a href="https://devdocs.io">DevDocs</a>.</li>
 </ul>
-<p>A link to something tomes reads opens in tomes; other links open in your browser. Arabic, Hebrew, and other right-to-left books read right to left. See <a href="https://tomes.jeroenjanssens.com/user-guide/formats.html">Supported formats</a>.</p>
+<p>A link to something tomes reads opens in tomes; other links open in your browser. See <a href="https://tomes.jeroenjanssens.com/user-guide/formats.html">Supported formats</a>.</p>
 </section>
 <section id="reading" class="level2">
 <h2 class="anchored" data-anchor-id="reading">Reading</h2>
-<ul>
-<li><strong>Colors.</strong> Code keeps its syntax colors, and terminal output made with <a href="https://quarto-term.jeroenjanssens.com">quarto-term</a> keeps its own. Use your terminal’s colors, the book’s, or one of 29 color schemes, light or dark.</li>
-<li><strong>Images, math, and tables.</strong> Images and math are drawn as images in terminals that can (kitty, iTerm2, Sixel), and otherwise as colored blocks and Unicode. Wide tables and code scroll sideways.</li>
-<li><strong>The outline</strong> (<code>Space e</code>) shows the chapters and the sections you’re in, and can also list figures, tables, code blocks, callouts, and equations.</li>
-<li><strong>Search</strong> the page (<code>/</code>), the book (<code>Ctrl-p</code>), or all your books (<code>Space /</code>).</li>
-<li><strong>Links, cross-references, and footnotes</strong> work: <code>Enter</code> follows a link, <code>f</code> labels every link on screen, and <code>K</code> shows a footnote in a popup.</li>
-<li><strong>Fold</strong> sections, callouts, and long output with <code>za</code>. Go back with <code>Backspace</code> or <code>Ctrl-o</code>, set marks and bookmarks, and see how long the chapter takes to read.</li>
-<li><strong>Zen mode</strong> (<code>Space z</code>) shows only the text and dims all but the paragraph you’re reading.</li>
-</ul>
+<p>Code keeps its syntax colors. Terminal output made with <a href="https://quarto-term.jeroenjanssens.com">quarto-term</a> keeps its own colors too. Images and math are drawn as images in Kitty, iTerm2, and Sixel terminals, and otherwise as Unicode or colored blocks. Wide tables and code scroll sideways.</p>
+<p>The outline (<code>Space e</code>) shows the chapters and sections you’re in, and can also list figures, tables, code blocks, callouts, and equations. <code>Ctrl-p</code> searches the book; <code>Space /</code> searches all your books. Links, cross-references, and footnotes work: <code>Enter</code> follows a link, <code>f</code> labels every link on screen, <code>K</code> shows a footnote in a popup.</p>
+<p>Zen mode (<code>Space z</code>) shows only the text, with the paragraph you’re reading in focus.</p>
+<p>See <a href="https://tomes.jeroenjanssens.com/user-guide/moving-around.html">Moving around</a>, <a href="https://tomes.jeroenjanssens.com/user-guide/searching.html">Searching</a>, and <a href="https://tomes.jeroenjanssens.com/user-guide/outline.html">The outline</a>.</p>
 </section>
 <section id="following-along-with-code" class="level2">
 <h2 class="anchored" data-anchor-id="following-along-with-code">Following along with code</h2>
-<p><code>yc</code> copies the commands of the code block at the cursor, without prompts. <code>s</code> sends them to another tmux pane or to a terminal inside tomes (<code>Space t</code>), and <code>S</code> also runs them. <code>⧉ copy</code> and <code>▶ send</code> do the same with the mouse. See <a href="https://tomes.jeroenjanssens.com/user-guide/following-along.html">Following along</a>.</p>
+<p><code>yc</code> copies the commands of the code block at the cursor, without prompts. <code>s</code> sends them to a tmux pane or to a terminal inside tomes (<code>Space t</code>), and <code>S</code> runs them too. <code>⧉ copy</code> and <code>▶ send</code> do the same with the mouse. See <a href="https://tomes.jeroenjanssens.com/user-guide/copying.html">Copying code</a>.</p>
 </section>
 <section id="your-library" class="level2">
 <h2 class="anchored" data-anchor-id="your-library">Your library</h2>
-<p><code>Space o</code> opens the library: the books you’re reading, with how far you are; your feeds, reference (man pages, API docs, package docs), and web pages; and <a href="https://tomes.jeroenjanssens.com/books/">free books</a>, ebook catalogs (Project Gutenberg, Standard Ebooks), and API docs to discover. <code>●</code> marks what you can read offline, and <code>O</code> downloads a book to keep. Every book remembers where you were.</p>
-<p>The tabs at the top go to the welcome page, the library, the book you’re reading, Explore (books to try, today’s stories, new items in your feeds), and Help (every key). Press <code>g 1</code> to <code>g 5</code>, or click them.</p>
+<p><code>Space o</code> opens the library: the books you’re reading, with how far you are; your feeds, reference (man pages, API docs), and web pages; and free books and ebook catalogs to discover. <code>●</code> marks what you can read offline; <code>O</code> downloads a book to keep. Every book remembers where you were.</p>
 </section>
 <section id="notes-and-highlights" class="level2">
 <h2 class="anchored" data-anchor-id="notes-and-highlights">Notes and highlights</h2>
-<p><code>v</code> selects lines, <code>h</code> highlights them, and <code>n</code> adds a note. <code>tomes notes</code> writes them as Markdown (also for Obsidian or Readwise), and <code>tomes review</code> brings a few back to read again.</p>
+<p><code>v</code> selects lines, <code>h</code> highlights them, <code>n</code> adds a note. <code>tomes notes</code> writes them as Markdown (also for Obsidian or Readwise). <code>tomes review</code> brings a few back to read again.</p>
 </section>
 <section id="make-it-yours" class="level2">
 <h2 class="anchored" data-anchor-id="make-it-yours">Make it yours</h2>
-<p>The keys are Vim’s; <code>?</code> lists every command and key, and any key can be changed. The mouse works too (<code>Space u m</code> turns it off). Change what any element looks like, or start from a preset (<code>Space S</code>). Choose how the cursor looks: a line, the paragraph, the sentence, a mark in the margin, or none.</p>
-<p><code>tomes config --init</code> writes an example to <code>~/.config/tomes/config.toml</code>, and <code>tomes config --check</code> checks it. See <a href="https://tomes.jeroenjanssens.com/user-guide/configuration.html">Configuration</a> and <a href="https://tomes.jeroenjanssens.com/user-guide/styling.html">Styling</a>.</p>
+<p>The keys are Vim’s; <code>?</code> lists every command. Any key can be changed in <code>[keys]</code>. Change what any element looks like, or start from a preset (<code>Space S</code>). <code>tomes config --init</code> writes an example to <code>~/.config/tomes/config.toml</code>, and <code>tomes config --check</code> checks it. See <a href="https://tomes.jeroenjanssens.com/user-guide/configuration.html">Configuration</a> and <a href="https://tomes.jeroenjanssens.com/user-guide/styling.html">Styling</a>.</p>
 </section>
 <section id="install" class="level2">
 <h2 class="anchored" data-anchor-id="install">Install</h2>

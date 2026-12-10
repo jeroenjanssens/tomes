@@ -1,220 +1,164 @@
 # Configuration
 
-tomes works without configuration. To change its defaults, write them to `~/.config/tomes/config.toml`; `tomes config --init` writes an example with every setting, and `tomes config --check` says what's wrong with your configuration, if anything. How the text looks (`[style]`) is on [Styling](styling.md).
+tomes works without configuration. To change its defaults, write them to `~/.config/tomes/config.toml`. `tomes config --init` writes an example with every setting. `tomes config --check` says what's wrong with your configuration, if anything, including key conflicts and style errors.
 
-``` toml
-start = "last"              # without a book: "last", "library", or "welcome"
-tabs = "auto"               # tab bar: "auto" (≥ 24 lines), "always", or "never"
-colors = "book"             # "terminal": yours; "scheme": a color scheme
-dark_scheme = "nord"        # the schemes for dark and light (tomes schemes)
-light_scheme = "github-light"
-dark = true                 # light or dark (default: what your terminal uses)
-width = 82                  # maximum width of the text
-code_blocks = "border"      # or "fill", or "rounded"
-code_header = true          # a code block's language and ⧉ copy / ▶ send (Space u h)
-images = "auto"             # kitty, iterm2, sixel, halfblocks, or none
-max_image_rows = 30
-mouse = true
-hyperlinks = true           # clickable links (OSC 8)
-sidebar = true
-sidebar_wrap = false        # wrap long titles in the outline (true) or cut them off
-sidebar_marks = true        # a ✓ after chapters you've read
-fold_output_after = 30      # fold long output (0: never)
-clipboard = "auto"          # system, tmux, or osc52
-send = "auto"               # where s sends commands: tmux, terminal, clipboard
-terminal_position = "auto"  # bottom or right
-shell = "/bin/zsh"          # for the terminal in the reader
-scrolloff = 4
-cursor = "line"             # "line", "block", "sentence", "text", "margin", or "none" (Space u c cycles)
-line_numbers = "off"        # "off", "absolute", "relative", or "both" (Space u n cycles)
-address_bar = false         # where you are, at the top (Space u a)
-focus = "none"              # dim everything outside the cursor's block: "none", "paragraph", "sentence", or "line"
-smooth_scroll = false
-keys_preset = "vim"         # or "less"
-cache_size = "500 MB"       # maximum cache size; oldest files go first ("0": no cap)
-library_url = "https://tomes.jeroenjanssens.com/library.toml"  # the list of books ("": don't fetch it)
-cover_width = 20            # covers in the library's grid, in columns
+`tomes config` (no flags) prints where the configuration, state, and cache are.
 
-[zen]
-# enabled = true            # start in Zen mode on every launch
-cursor = "none"             # cursor look in Zen (default: "none")
-focus  = "paragraph"        # focus in Zen (default: "paragraph")
-# tabs = false              # keep these visible in Zen (all off by default)
-# status = false
-# outline = false
-# scrollbar = false
+## Settings
 
-[outline]
-show = ["headings", "comments", "functions"]  # add "figures", "tables", "code", "callouts", "equations"
-icons = true
-guides = "rounded"   # or "square", "none"
-sticky = true
+| Setting | Values | Default | What it does |
+|----|----|----|----|
+| `start` | `"last"`, `"library"`, `"welcome"` | `"last"` | What opens when you start without a book |
+| `tabs` | `"auto"`, `"always"`, `"never"` | `"auto"` | The tab bar; `"auto"` shows it when the terminal has ≥ 24 lines |
+| `colors` | `"terminal"`, `"book"`, `"scheme"` | (saved) | Where colors come from; see [Styling](styling.md) |
+| `dark_scheme` | scheme name | `"github-dark"` | The scheme for dark mode (`Space u l`) |
+| `light_scheme` | scheme name | `"github-light"` | The scheme for light mode |
+| `dark` | `true`, `false` | (detected) | Light or dark; default: what your terminal uses |
+| `width` | number | `82` | Maximum width of the text |
+| `code_blocks` | `"fill"`, `"border"`, `"rounded"` | `"fill"` | Code block appearance; `Space u k` cycles |
+| `code_header` | `true`, `false` | `true` | Language label and ⧉ copy / ▶ send on code blocks; `Space u h` |
+| `images` | `"auto"`, `"kitty"`, `"iterm2"`, `"sixel"`, `"halfblocks"`, `"none"` | `"auto"` | Image protocol; see [Images](images-math-tables.md) |
+| `max_image_rows` | number | `30` | Tallest an image may be, in rows |
+| `mouse` | `true`, `false` | `true` | Mouse support; `Space u m` |
+| `hyperlinks` | `true`, `false` | `true` | Clickable links (OSC 8) |
+| `sidebar` | `true`, `false` | (saved) | Show the outline when there's room |
+| `sidebar_wrap` | `true`, `false` | (saved) | Wrap long outline titles or cut them off; `Space u w` |
+| `sidebar_marks` | `true`, `false` | (saved) | ✓ after chapters you've read; `Space u r` |
+| `reading_time` | `true`, `false` | (saved) | Reading time in the status line; `Space u u` |
+| `fold_output_after` | number | `30` | Fold terminal output with more lines than this; `0` never folds |
+| `clipboard` | `"auto"`, `"system"`, `"tmux"`, `"osc52"` | `"auto"` | Clipboard method; `osc52` works over SSH |
+| `send` | `"auto"`, `"tmux"`, `"terminal"`, `"clipboard"` | `"auto"` | Where `s` sends commands |
+| `terminal_position` | `"auto"`, `"bottom"`, `"right"` | `"auto"` | Where the in-reader terminal opens |
+| `shell` | path | `$SHELL` | The shell for the in-reader terminal |
+| `scrolloff` | number | `4` | Lines to keep above and below the cursor |
+| `smooth_scroll` | `true`, `false` | `false` | Animate half-page and page scrolling |
+| `cursor` | `"line"`, `"block"`, `"sentence"`, `"text"`, `"margin"`, `"none"` | `"line"` | Cursor look; `Space u c` cycles; see [Zen mode](zen.md) |
+| `line_numbers` | `"off"`, `"absolute"`, `"relative"`, `"both"` | `"off"` | Line numbers; `Space u n` cycles |
+| `address_bar` | `true`, `false` | `false` | Address bar at the top; `Space u a` |
+| `focus` | `"none"`, `"paragraph"`, `"sentence"`, `"line"` | `"none"` | Dim everything outside the cursor's block; `Space u f` |
+| `keys_preset` | `"vim"`, `"less"` | `"vim"` | Key layout; see [Keys](keys.md) |
+| `which_key` | `true`, `false` | `true` | Which-key hints after a prefix |
+| `which_key_delay` | number | `300` | Milliseconds before the which-key panel opens |
+| `search_scope` | `"book"`, `"section"`, `"page"`, `"library"`, `"last"` | `"book"` | Where `Ctrl-p` starts |
+| `bidi` | `"tomes"`, `"terminal"`, `"off"` | `"tomes"` | Right-to-left text handling; see [Right-to-left](right-to-left.md) |
+| `cache_days` | number | `7` | Days a web book comes from the cache; `0` always checks the web |
+| `cache_size` | `"500 MB"`, `"1 GB"`, bytes, `"0"` | `"500 MB"` | Maximum cache size; oldest files removed first; `"0"` removes the cap |
+| `library_url` | URL | library URL | Where the list of free books comes from; `""` uses only your own list |
+| `cover_width` | number | `20` | Width of book covers in the library grid, in columns |
+| `hyperlinks` | `true`, `false` | `true` | Clickable links (OSC 8) |
 
-[keys]
-next-chapter = ["ctrl-n", "] C"]
-prev-chapter = ["ctrl-b", "[ C"]
-```
+Settings that control colors and style are in [Styling](styling.md).
 
-## Keys
+## Where the files are
 
-`[keys]` gives actions their keys: an action's name, then one key or a list of them. These replace the action's own keys, so list the ones you want to keep too; `[]` leaves an action without a key. The names are in the command palette (`Ctrl-p`, then `>`), like `next-chapter`, `find`, `send`, `toggle-colors`.
+| What | macOS | Linux |
+|----|----|----|
+| Configuration | `~/.config/tomes/config.toml` | `~/.config/tomes/config.toml` |
+| State (position, bookmarks, notes) | `~/.local/state/tomes/state.json` | `~/.local/state/tomes/state.json` |
+| Cache (books from the web) | `~/Library/Caches/tomes` | `~/.cache/tomes` |
+| Downloads (kept books, API docs) | `~/Library/Application Support/tomes` | `~/.local/share/tomes` |
 
-``` toml
-[keys]
-next-chapter = ["ctrl-n", "] C", ">"]
-refresh = "g R"
-toggle-outline-wrap = "<leader> u w"
-half-down = []                       # d and Ctrl-d do nothing
-```
+`TOMES_HOME` overrides all of them and puts everything in one directory.
 
-A key is a character (`j`, `G`, `?`) or a name (`enter`, `tab`, `space`, `up`, `pagedown`, `f1`), with `ctrl-` or `alt-` in front; a sequence has spaces between its keys (`"g g"`, `"z a"`). `<leader>` is `Space` by default (`,` with the `less` preset, or set it in `[keys]` with `leader = ","` or any other single key token). A key you give an action does nothing else anymore.
+`XDG_CONFIG_HOME`, `XDG_STATE_HOME`, and `XDG_CACHE_HOME` are respected on Linux.
 
-`tomes keys` lists every action with its keys, as they are after your `[keys]`. `tomes config --check` also says when a key of yours keeps others from working (`g` alone would make `gg` impossible), and when an action lost all its keys to other actions.
+## Environment variables
 
-`[keys]` written the way 0.2.0 had it, a key and its action (`"ctrl-n" = "next-chapter"`), still works and adds that key; `tomes config --check` shows how to write it the new way.
-
-## Which-key hints
-
-After pressing a prefix key (`Space`, `g`, `z`, …), tomes waits a moment and then shows a panel listing the keys that can follow. Two settings control this:
-
-``` toml
-which_key = true        # set to false to turn off the panel
-which_key_delay = 300   # milliseconds to wait before the panel opens
-```
-
-## Search scope
-
-`Ctrl-p` opens the search at the Book scope by default. `search_scope` in `config.toml` changes where it starts:
-
-| Value       | Starts at                                 |
-|-------------|-------------------------------------------|
-| `"book"`    | Book (default)                            |
-| `"section"` | Section (the heading you are in)          |
-| `"page"`    | Page (the current chapter)                |
-| `"library"` | Library (all your books)                  |
-| `"last"`    | The scope you used last, kept across runs |
-
-``` toml
-search_scope = "last"
-```
-
-## The command palette
-
-`Ctrl-p` searches the book; type `>` first and it lists every command instead (or press `?`). Each one shows its name, its keys, and, for a setting, whether it's on. Type a few words to narrow it down (`>outline`, `>dark`, `>man`), and `Enter` runs the one you picked. The commands you used last come first. A command that needs something more (`:man NAME`, `:width N`) opens the command line with the start typed for you.
-
-The settings that are only in `config.toml` are in it too, with what they are now: `:set hyperlinks=off`, `:set terminal=right` (or `bottom`, `auto`), `:set clipboard=osc52`, `:set keys=less`, `:set scrolloff=4`, `:set fold=30`, `:set smooth=on`.
-
-## Saving settings
-
-What you switch in the reader (the mouse, the outline, light or dark, code blocks) is kept for next time, unless `config.toml` says otherwise: the file wins when tomes starts. `:settings` (also in the palette) writes the settings you changed into `config.toml`, so the file agrees: it changes only those lines and leaves the rest of the file as it is.
-
-## The command line inside the reader
-
-`:` opens a command line. `Tab` completes.
-
-| Command | What |
+| Variable | What |
 |----|----|
-| `:5`, `:chapter scrubbing` | Open a chapter |
-| `:open URL`, `:open path` | Open another book |
-| `:find text` | Search the whole book |
-| `:colors book`, `:scheme nord`, `:light`, `:dark`, `:code border` | Colors |
-| `:style minimal`, `:reload` | A style preset; read the style in `config.toml` again |
-| `:man jq`, `:refresh` | A man page; download the book again |
-| `:width 100`, `:set fold=20`, `:set mouse=off` | Settings for now |
-| `:target tmux` | Where commands go |
-| `:images` | Which image protocol tomes found |
-| `:info` | The book: its title, format, address, and how many pages are loaded |
-| `:save`, `:save FILE`, `:w` | Save the current page as Markdown |
-| `:subscribe`, `:subscribe URL` | Add the feed on this page (or any URL) to your feeds |
-| `:settings` | Write the style settings you changed to `config.toml` |
-| `:fold`, `:unfold`, `:bookmarks`, `:web`, `:q` | And more |
+| `TOMES_HOME` | Puts the configuration, state, cache, and downloads in one directory |
+| `TOMES_NO_QUERY=1` | Don't ask the terminal anything at startup; use when the terminal doesn't answer |
+| `TOMES_TIMING=1` | Print how long the first frame took and when the book was open |
+| `NO_COLOR` | `cat` prints without colors |
 
-## Zen mode
+## `[keys]`
 
-`Space z` toggles Zen mode. The `[zen]` section controls what stays visible and the cursor and focus to use inside Zen. See [Zen mode](zen.md).
+`[keys]` gives actions their keys. The action's name, then one key or a list; the keys you give replace that action's defaults entirely.
 
 ``` toml
-[zen]
-enabled = true       # start in Zen mode on every launch (default: false)
-cursor = "none"      # cursor look in Zen (default: "none")
-focus  = "paragraph" # focus in Zen (default: "paragraph")
-tabs      = false    # keep the tab bar visible in Zen (default: false)
-status    = false    # keep the status line visible (default: false)
-outline   = false    # keep the outline visible (default: false)
-scrollbar = false    # keep the scrollbar visible (default: false)
+[keys]
+leader = ","               # the leader key (default: "space"; "," with the less preset)
+next-chapter = ["ctrl-n", "] C"]
+half-down = []             # no key; d and Ctrl-d do nothing
 ```
 
-## The outline's kinds
+Action names are in `?` or `Ctrl-p >`. `tomes keys` lists every action with its current keys. See [Keys](keys.md) for more.
 
-`[outline] show` lists which kinds of entries appear in the outline. See [Kinds and icons](navigating.md#kinds-and-icons).
+## `[sources]`
 
-``` toml
-[outline]
-show = ["headings", "comments", "functions"]  # default
-# add "figures", "tables", "code", "callouts", "equations"
-icons = true    # show icons before block entries (default: true)
-guides = "rounded"  # the tree's lines: "rounded", "square", or "none"
-sticky = true       # keep the chapter and sections you're in at the top
-```
-
-## What tomes remembers
-
-`~/.local/state/tomes/state.json` keeps, for every book, where you were, your marks and bookmarks, the chapters you've read, and how far you are; and your choices (colors, light or dark, the color schemes, the style preset, the mouse, the outline, and the library as a list or a grid). Your settings in `config.toml` win over these when tomes starts. `tomes config` shows where both files are. `TOMES_HOME` puts them, and the cache, in another directory.
-
-## Which sources to use
-
-By default every source is on. Add a `[sources]` section to turn some off.
+By default every source is on. Add a `[sources]` section to control which ones are active.
 
 ``` toml
 [sources]
-# Only these (sources added in a later version stay off until you add them):
+# Only these (new sources added in a later version stay off until you add them):
 include = ["books", "wikipedia", "man", "tldr", "devdocs", "github"]
 
 # Or everything but these (new sources come on automatically):
 # exclude = ["hacker-news", "slashdot", "lobsters"]
 ```
 
-Both forms may appear together: a source must be in `include` and not in `exclude` to be on.
+Both forms may appear together.
 
-The names (run `tomes sources` to see the full list with descriptions):
+| Name              | What                                |
+|-------------------|-------------------------------------|
+| `books`           | Curated list of free books          |
+| `gutenberg`       | Project Gutenberg catalog           |
+| `standard-ebooks` | Standard Ebooks catalog             |
+| `feeds`           | Your feeds                          |
+| `hacker-news`     | Hacker News stories and discussions |
+| `lobsters`        | Lobsters stories and discussions    |
+| `slashdot`        | Slashdot news and discussions       |
+| `wikipedia`       | Wikipedia articles                  |
+| `arxiv`           | arXiv papers                        |
+| `github`          | GitHub repositories                 |
+| `devdocs`         | API docs from DevDocs               |
+| `man`             | Man pages on this computer          |
+| `info`            | Info manuals on this computer       |
+| `tldr`            | tldr pages                          |
+| `help`            | A command's `--help` as a page      |
 
-| Name | What |
-|----|----|
-| `books` | Curated list of free books (Discover) |
-| `gutenberg`, `standard-ebooks` | Ebook catalogs searched from Discover |
-| `feeds` | Your feeds (the Feeds tab) |
-| `hacker-news`, `lobsters`, `slashdot` | News sites with discussions |
-| `wikipedia` | Wikipedia |
-| `arxiv` | arXiv papers |
-| `github` | GitHub repositories |
-| `devdocs` | API docs (the Docs tab, `gK`, `:doc`) |
-| `man`, `info`, `tldr` | Collections on this computer |
-| `help` | A command's `--help` as a page (`:help rg`) |
+A source that's off: its tab, entries, commands, and keys go. Its addresses open as plain web pages. Books you read from an off source stay in your state and come back when you turn it on. `tomes sources` lists them all.
 
-A wrong name is an error that `tomes config --check` reports.
+## `[style]`
 
-What off means: a source that's off isn't offered anywhere and tomes doesn't contact it. Its library tab, entries, commands, and keys go. Its addresses (links you follow or type) open as plain web pages instead of the source's book. Books you read from an off source stay in your state and come back when you turn it on again.
+`[style]` changes what any element looks like. See [Styling](styling.md).
 
-## The cache
+## `[zen]`
 
-A book from the web is downloaded once and kept in your cache folder (`~/Library/Caches/tomes` on macOS, `~/.cache/tomes` on Linux). For a week after that, tomes reads it from there: it opens at once, and also without the internet. After a week, tomes checks the web again, and uses the cache when it can't reach it.
+Controls what's visible in Zen mode and the cursor and focus to use inside it. `Space z` toggles Zen mode.
 
-- `cache_days = 30` in the configuration changes the week; `cache_days = 0` always checks the web.
-- `cache_size = "500 MB"` sets the maximum size of the cache; when the cache is over it, the oldest files go first at start-up. Use `"1 GB"`, `"200 MB"`, or a number of bytes; `"0"` removes the cap.
-- `:refresh` in the reader, or `--refresh` on the command line, downloads the book again now.
-- `tomes cache` shows the cache size, the downloads size, and the biggest entries in each; `tomes cache --clear` removes the cache.
+``` toml
+[zen]
+enabled = false      # start in Zen mode on every launch
+cursor = "none"      # cursor look in Zen (default: "none")
+focus = "paragraph"  # focus in Zen (default: "paragraph")
+tabs = false         # keep the tab bar visible in Zen
+status = false       # keep the status line visible
+outline = false      # keep the outline visible
+scrollbar = false    # keep the scrollbar visible
+```
 
-## Downloads
+See [Zen mode](zen.md).
 
-API docs (from DevDocs), EPUBs from catalogs, and feed archives are downloads you chose to keep. They go in your data folder (`~/Library/Application Support/tomes` on macOS, `~/.local/share/tomes` on Linux), not the cache. The OS won't clear them when the disk is full. `tomes cache --clear` leaves them alone.
+## `[outline]`
 
-**Saving a web book for offline use**: type `:download` in the reader to fetch every page of the current web book and its images into the data directory. The status line shows progress: "Downloading R for Data Science · 12 of 38 pages". When it finishes, the book opens from the data directory; no network connection is needed. If pages were missed on a previous run, `:download` fetches only those. When you open a book whose download is older than `cache_days`, tomes refreshes it in the background.
+``` toml
+[outline]
+show = ["headings", "comments", "functions"]  # default; add "figures", "tables", "code", "callouts", "equations"
+icons = true      # icons before block entries (▣ ▦ ❮ ⓘ ∑ ✎)
+guides = "rounded"  # tree lines: "rounded" (╰─), "square" (└─), or "none"
+sticky = true     # keep the section you're in at the top while you scroll
+```
 
-## Environment variables
+## `[feeds]`
 
-| Variable | What |
-|----|----|
-| `TOMES_HOME` | Directory for the configuration, state, cache, and downloads |
-| `TOMES_NO_QUERY=1` | Ask the terminal nothing at startup (for terminals that don't answer) |
-| `TOMES_TIMING=1` | Print how long the first frame took, and when the book was open |
-| `NO_COLOR` | `cat` prints without colors |
+``` toml
+[feeds]
+ignore = ["title:word", "author:name", "link:domain"]
+```
+
+Items matching any pattern are hidden in every feed.
+
+## Saving settings from the reader
+
+What you switch in the reader (the mouse, the outline, light or dark, the cursor look) is remembered across runs. Your `config.toml` wins over the saved choice when tomes starts. `:settings` writes the settings you changed into `config.toml` so the file agrees with what you have set, changing only those lines.

@@ -1,26 +1,28 @@
-# Links and footnotes
+# Links
 
-Links are underlined. Cross-references to chapters, sections, figures, and tables open in tomes, and so do links to what tomes reads itself: other books (a link from *Tidy Modeling with R* to *R for Data Science* opens it here), Wikipedia, arXiv, Hacker News and the other news sites, and API docs. Other web pages open in your browser: tomes looks at the page first, so that takes a moment. On tomes' own pages (Start, Explore, Help), every link opens in tomes. Web and email addresses are links too, also where the page has them as plain text (a man page's SEE ALSO and AUTHORS); following an email address opens your mail app.
+Links are underlined. Cross-references to chapters, sections, figures, and tables open in tomes, and so do links to what tomes reads itself: other books, Wikipedia, arXiv, Hacker News and the other news sites, and API docs. Other web pages open in your browser. Web and email addresses are links even where the page has them as plain text (a man page's SEE ALSO and AUTHORS).
 
 | Key | What |
 |----|----|
 | `Enter` | Follow the link on the cursor line (labels when there are several) |
-| `f` | Labels for every link on the screen: type one to follow it |
-| `F` | The same, to open the link in your browser |
-| `y f` | The same, to copy the link's address |
-| `Tab` `Shift-Tab` | Select the next, previous link (`Enter` follows it) |
+| `f` | Label every link on the screen: type one to follow it |
+| `F` | The same, to open in your browser |
+| `yf` | The same, to copy the link's address |
+| `Tab` `Shift-Tab` | Select the next, previous link |
 | `K` | Show the footnote or cross-reference in a popup |
 | `Ctrl-o` | Back to where you were |
 | `gx` | Open this section of the book in the browser |
 
-In terminals that support it (most do), links are also clickable with Cmd-click or Ctrl-click.
+In terminals that support OSC 8 (most do), links are clickable with Cmd-click or Ctrl-click.
 
-Footnotes are listed at the end of each chapter, as on the website, and `K` shows one right where you're reading. Here in *Data Science at the Command Line*, which has its references in footnotes:
+## Footnotes
+
+Footnotes are listed at the end of each chapter, as on the website. `K` shows one right where you're reading without leaving the page:
 
 tomes
 
 ``` term-output
-tomes https://dsatcl.jeroenjanssens.com/ -c 5
+tomes "$TOMES_DOCS_ROOT/tests/fixtures/dsatcl" -c chapter-5-scrubbing-data.html
 ```
 
 tomes
@@ -55,7 +57,7 @@ tomes
   6  Project Management with Ma… │ tools such as jq³ and pup⁴.                                               │
   7  Exploring Data              │                                                                           │
   8  Parallel Pipelines          │ Sometimes you can use the same command-line tool to perform several       │
- 5  Scrubbing Data                                           ▶ terminal  term  38 min · 3.1 h left  8/17  Top 
+ 5  Scrubbing Data                                           ▶ terminal  term  38 min · 2.9 h left  8/16  Top 
 ```
 
 tomes
@@ -90,7 +92,7 @@ tomes
   6  Project Management with Ma… │ │ Jim Meyering, grep - Print Lines That Match Patterns, version 3.12, │   │
   7  Exploring Data              │ │ 2025, https://www.gnu.org/software/grep.                            │   │
   8  Parallel Pipelines          │ ╰───────────────────────────── Enter: go there · y: copy · Esc: close ╯r  │
- 1/2                                      /classic tools (2)  ▶ terminal  term  38 min · 3.1 h left  8/17  1% 
+ 1/2                                      /classic tools (2)  ▶ terminal  term  38 min · 2.9 h left  8/16  1% 
 ```
 
-`Enter` in the popup goes to the footnote, `Esc` closes it.
+`Enter` in the popup goes to the footnote; `Esc` closes it.

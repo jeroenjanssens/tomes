@@ -1,10 +1,8 @@
 # Styling
 
-How a book looks in tomes comes from three things:
+How a book looks in tomes comes from three things: where the colors come from, what each element looks like (a style), and which style you start from (a preset).
 
-- **Where the colors come from**: your terminal's palette (the default), the book's own palette, or one of 29 **color schemes**. A scheme says what the colors are: color 4 is `#81a1c1`.
-- **A style** says which element gets which color, and how it looks: headings are color 4 and bold, with a line under them; code has a background; tables have square corners. Every part of it can be changed in `config.toml`.
-- **Presets** are ready-made styles to start from: `minimal`, `classic`, `boxed`, and more. A preset only says which element gets which palette color, so every preset works with every scheme.
+By default, tomes uses your terminal's own palette -- the book looks like everything else in your terminal. `Space u C` cycles through terminal colors, the book's own palette (when it has one), and a color scheme. `Space u l` switches between light and dark. `Space C` picks a scheme; `Space S` picks a style preset.
 
 The same page with the default style in your terminal's colors, with the `nord` scheme, with `classic` in `solarized-light`, and with `boxed` in `dracula`:
 
@@ -148,44 +146,50 @@ tomes
  Fixture Book · Space o opens the library                           ▶ terminal  dracula  1 min left  3/3  Top 
 ```
 
-## Quick start
+## Colors
 
-| Key | What |
-|----|----|
-| `Space u C` | Colors: your terminal's, the book's (if it has its own), or a scheme |
-| `Space u l` | Light or dark |
-| `Space C` | Pick a color scheme; each one shows on the page as you move |
-| `Space S` | Pick a style preset, also shown on the page as you move |
-| `Space u k` | Code blocks with only a background, a border, or round corners |
-| `Space u h` | Code blocks with or without their language and `⧉ copy` / `▶ send` |
+tomes reads the HTML that Quarto made, so code keeps its syntax colors, and the output of terminal sessions made with [quarto-term](https://quarto-term.jeroenjanssens.com) keeps the colors it had in the terminal.
 
-`code_blocks = "rounded"` makes a code block a block with round corners, in its own background color: no line around it, and no gap between a border and the code. The corners are characters that are new in Unicode (16, from 2024), so not every terminal and font has them yet. kitty draws them itself; if you see boxes or question marks in their place, use `"fill"` or `"border"`. To see whether yours can, run:
+| Key         | What                                                     |
+|-------------|----------------------------------------------------------|
+| `Space u C` | Cycle: terminal colors → the book's colors → a scheme    |
+| `Space u l` | Light or dark                                            |
+| `Space C`   | Pick a color scheme (shown on the page as you move)      |
+| `Space S`   | Pick a style preset (shown on the page as you move)      |
+| `Space u k` | Code blocks: background only, border, or rounded corners |
+| `Space u h` | Code blocks' language and ⧉ copy / ▶ send buttons        |
+
+To set a color mode from the command line: `--colors terminal`, `--colors book`, `--colors scheme`, `--light`, `--dark`. These override the saved choice for that run.
+
+In `config.toml`:
+
+``` toml
+colors = "scheme"           # "terminal" (saved choice by default), "book", or "scheme"
+dark_scheme = "nord"        # used when colors = "scheme" and in dark mode
+light_scheme = "github-light"
+```
+
+`tomes remembers what you pick with`Space C`and`Space S\`; the configuration wins over that when tomes starts.
+
+`:scheme nord` picks a scheme in the reader (`Tab` completes); `:style minimal` picks a preset; `:reload` reads the style from `config.toml` again after you change it.
+
+## Code blocks
+
+`code_blocks = "rounded"` gives code blocks rounded corners (using Unicode 16 characters). Not every terminal or font has these characters yet -- kitty draws them itself, but elsewhere you may see boxes or question marks. To check yours:
 
 ``` bash
 printf '\e[38;5;111m\U1FBEE\e[48;5;111m          \e[49m\U1FBED\e[0m\n\e[38;5;111m\U1FBEC\e[48;5;111m          \e[49m\U1FBEF\e[0m\n'
 ```
 
-| Command | What |
-|----|----|
-| `:scheme nord` | Use a scheme (`Tab` completes the name) |
-| `:style minimal` | Use a preset |
-| `:reload` | Read the style in `config.toml` again, after you changed it |
+If those render wrong, use `"fill"` or `"border"` instead.
 
-Most people need three lines of configuration, in `~/.config/tomes/config.toml`:
+## The width of the text
 
-``` toml
-colors = "scheme"              # "terminal" (default), "book", or "scheme"
-dark_scheme = "nord"           # and light_scheme, for Space l
-
-[style]
-preset = "minimal"             # a preset to start from
-```
-
-On the command line, `--scheme NAME` and `--style NAME` work for every command, also `cat`: `tomes -b URL cat 3 --scheme nord --style classic`. tomes remembers what you pick with `Space C` and `Space S`; the configuration wins over that when tomes starts.
+The text is at most 82 columns wide (set `width` in the configuration, or `Space +` / `Space -` / `Space 0`). Code and tables wider than the text scroll sideways: `zh` and `zl` scroll the one at the cursor, the mouse the one under it.
 
 ## Color schemes
 
-A scheme has 16 colors (8 normal ones and 8 bright ones), a text color, and a background. Whether it's dark or light comes from its background, and `Space u l` switches between your `dark_scheme` (default: `github-dark`) and your `light_scheme` (default: `github-light`). The schemes are the ones of [quarto-term](https://quarto-term.jeroenjanssens.com), so a book made with quarto-term looks the same as on its website in that scheme, terminal output included. `tomes schemes` lists them, each in its own colors.
+A scheme has 16 colors (8 normal and 8 bright), a text color, and a background. Whether it's dark or light comes from its background. `Space u l` switches between your `dark_scheme` (default: `github-dark`) and `light_scheme` (default: `github-light`). The schemes are the 29 from [quarto-term](https://quarto-term.jeroenjanssens.com), so a book made with quarto-term looks the same as on its website when you use the same scheme. `tomes schemes` lists them, each in its own colors.
 
 ### Dark schemes (22)
 
@@ -1347,7 +1351,7 @@ Or as CSS, like quarto-term's (`mine.css`):
 
 ## Presets
 
-Each preset lists only what it changes from the default. `tomes styles` lists them; `tomes config --style NAME` prints one with everything filled in.
+Each preset changes only what it changes from the default. `tomes styles` lists them. `tomes config --style NAME` prints one with everything filled in.
 
 ### default
 
@@ -2117,11 +2121,11 @@ Use it with `preset = "mine"`, `:style mine`, or `--style mine`. To share a styl
 
 ## Changing a style
 
-`[style]` in `config.toml` changes any element, on top of the preset (or the default). There are three layers, each only saying what it changes: the default, then the preset (and what it extends), then your `[style]`.
+`[style]` in `config.toml` changes any element, on top of the preset (or the default). There are three layers, each saying only what it changes: the default, then the preset (and what it extends), then your `[style]`.
 
-**Inheritance**: `[style.heading]` is for every heading, and `[style.heading.h1]` for chapter titles only; what `h1` doesn't set comes from `heading`. The same for callouts (`[style.callout]`, `[style.callout.warning]`), code (`[style.syntax]`, `[style.syntax.comment]`), the outline (`[style.sidebar]`), and discussion comments (`[style.comment]`, `[style.comment.author]`, `[style.comment.op]`, `[style.comment.meta]`, `[style.comment.guide]`, `[style.comment.fold]`).
+`[style.heading]` applies to every heading; `[style.heading.h1]` to chapter titles only. What `h1` doesn't set comes from `heading`. The same pattern holds for callouts (`[style.callout]`, `[style.callout.warning]`), code (`[style.syntax]`, `[style.syntax.comment]`), the outline (`[style.sidebar]`), and discussion comments (`[style.comment]` and its sub-elements).
 
-**Modes**: `[style.light.…]` and `[style.dark.…]` apply in light or dark mode only; `[style.terminal.…]`, `[style.book.…]`, and `[style.scheme.…]` with your terminal's colors, the book's, or a scheme; and `[style.book.light.…]` both. The default uses these for links (bright blue in a dark terminal, blue in a light one).
+`[style.light.…]` and `[style.dark.…]` apply in light or dark mode only. `[style.terminal.…]`, `[style.book.…]`, and `[style.scheme.…]` apply with your terminal's colors, the book's, or a scheme. `[style.book.light.…]` applies with both. The default uses these for links.
 
 A few examples, each on the same page.
 
@@ -3042,9 +3046,12 @@ color = "background"
 
 ## Checking and troubleshooting
 
-- `tomes config --check` lists what's wrong with your configuration: an element or a property that doesn't exist, a property that isn't for that element, or a value of the wrong kind, each with its line. The rest of your style still applies. The first problem is also shown when tomes starts.
-- After you change `config.toml`, `:reload` in the reader reads the style again.
-- **`NO_COLOR`**: when it's set, tomes uses the `no-color` preset, unless you chose one yourself. Bold, italic, and underline still work.
-- **Underline kinds** (`"curly"`, `"dotted"`, …) and `underline_color` need a terminal that supports them (Kitty, WezTerm, iTerm2, foot, …); elsewhere they're a plain underline.
-- **Box-drawing characters** (`┌─┐`) look wrong in some fonts; the `ascii` preset uses `+`, `-`, and `|` instead.
-- `tomes config --reference` prints every element and property as JSON (`--reference markdown` as tables): what this page is made from.
+`tomes config --check` lists what's wrong with your configuration: an element or property that doesn't exist, a property that isn't for that element, or a value of the wrong kind, each with its line. The rest of your style still applies. The first problem is also shown when tomes starts. After you change `config.toml`, `:reload` reads the style again.
+
+When `NO_COLOR` is set, tomes uses the `no-color` preset unless you chose one yourself. Bold, italic, and underline still work.
+
+Underline kinds (`"curly"`, `"dotted"`, …) and `underline_color` need a terminal that supports them (Kitty, WezTerm, iTerm2, foot, …); elsewhere they're a plain underline.
+
+The `ascii` preset uses `+`, `-`, and `|` for box-drawing instead of Unicode characters, for fonts that don't have them.
+
+`tomes config --reference` prints every element and property as JSON; `--reference markdown` as tables. That's what this page is made from.
