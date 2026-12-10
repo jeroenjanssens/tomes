@@ -5,12 +5,12 @@ pagetitle: tomes
 <!-- This page is also the README: docs/build.sh renders it to README.md.
      Links into the site are full URLs, so they work on GitHub and PyPI. -->
 
-**tomes is a terminal reader for books, articles, and docs:** books made with
+A terminal reader for books, articles, and docs: books made with
 [Quarto](https://quarto.org), [bookdown](https://bookdown.org),
 [Jupyter Book](https://jupyterbook.org), and
 [mdBook](https://rust-lang.github.io/mdBook/), documentation sites, EPUBs, man
-pages, Wikipedia, arXiv, and feeds. Code keeps its colors, and you can copy
-it or run it in a terminal next to the book.
+pages, Wikipedia, arXiv, and feeds. Code keeps its colors, and you can copy or
+run it in a terminal next to the book.
 
 ```bash
 uvx tomes https://r4ds.hadley.nz/
@@ -41,85 +41,71 @@ The [website](https://tomes.jeroenjanssens.com) shows it at work.
 
 ## Why read a book in the terminal?
 
-When a book is about code, the terminal is where you run that code. With
-tomes, the book is next to it: copy a command with `yc`, or send it to a tmux
-pane with `s`. tomes starts at once, works offline once it has read a book,
-and works over SSH.
+When a book is about code, the terminal is where you run that code. With tomes,
+the book is next to it: copy a command with `yc`, send it to a tmux pane with
+`s`. tomes starts at once, works offline once it has read a book, and runs over
+SSH.
 
 ## What it reads
 
-- **Books on the web or on your computer** made with Quarto, bookdown, Jupyter
-  Book, or mdBook. tomes recognizes the format and uses the book's own chapters
-  and sections.
-- **Documentation**: Sphinx, MkDocs, pkgdown, Quarto websites, and Great Docs
-  sites (an R or Python package's docs, for example), and a GitHub repository's
-  README and docs. API docs from [DevDocs](https://devdocs.io).
-- **On your computer**: man pages, tldr pages, info manuals, a command's
-  `--help`, EPUBs, and Markdown files.
-- **The web**: Wikipedia, arXiv papers with their math, feeds, and Hacker
-  News, Lobsters, and Slashdot with their comments. Any other web page is read
-  as an article.
+- Books on the web or on your computer made with Quarto, bookdown, Jupyter Book,
+  and mdBook; documentation sites made with Sphinx, MkDocs, pkgdown, and Great
+  Docs; a GitHub repository's README and docs.
+- Man pages, tldr pages, info manuals, a command's `--help`, EPUBs, and Markdown
+  files.
+- Wikipedia, arXiv papers, feeds, and Hacker News, Lobsters, and Slashdot with
+  their comments. Any other web page is read as an article.
+- API docs from [DevDocs](https://devdocs.io).
 
 A link to something tomes reads opens in tomes; other links open in your
-browser. Arabic, Hebrew, and other right-to-left books read right to left. See
-[Supported formats](https://tomes.jeroenjanssens.com/user-guide/formats.html).
+browser. See [Supported formats](https://tomes.jeroenjanssens.com/user-guide/formats.html).
 
 ## Reading
 
-- **Colors.** Code keeps its syntax colors, and terminal output made with
-  [quarto-term](https://quarto-term.jeroenjanssens.com) keeps its own. Use
-  your terminal's colors, the book's, or one of 29 color schemes, light or
-  dark.
-- **Images, math, and tables.** Images and math are drawn as images in
-  terminals that can (kitty, iTerm2, Sixel), and otherwise as colored blocks
-  and Unicode. Wide tables and code scroll sideways.
-- **The outline** (`Space e`) shows the chapters and the sections you're in,
-  and can also list figures, tables, code blocks, callouts, and equations.
-- **Search** the page (`/`), the book (`Ctrl-p`), or all your books
-  (`Space /`).
-- **Links, cross-references, and footnotes** work: `Enter` follows a link, `f`
-  labels every link on screen, and `K` shows a footnote in a popup.
-- **Fold** sections, callouts, and long output with `za`. Go back with
-  `Backspace` or `Ctrl-o`, set marks and bookmarks, and see how long the
-  chapter takes to read.
-- **Zen mode** (`Space z`) shows only the text and dims all but the
-  paragraph you're reading.
+Code keeps its syntax colors. Terminal output made with
+[quarto-term](https://quarto-term.jeroenjanssens.com) keeps its own colors too.
+Images and math are drawn as images in Kitty, iTerm2, and Sixel terminals, and
+otherwise as Unicode or colored blocks. Wide tables and code scroll sideways.
+
+The outline (`Space e`) shows the chapters and sections you're in, and can also
+list figures, tables, code blocks, callouts, and equations. `Ctrl-p` searches
+the book; `Space /` searches all your books. Links, cross-references, and
+footnotes work: `Enter` follows a link, `f` labels every link on screen, `K`
+shows a footnote in a popup.
+
+Zen mode (`Space z`) shows only the text, with the paragraph you're reading in
+focus.
+
+See [Moving around](https://tomes.jeroenjanssens.com/user-guide/moving-around.html),
+[Searching](https://tomes.jeroenjanssens.com/user-guide/searching.html), and
+[The outline](https://tomes.jeroenjanssens.com/user-guide/outline.html).
 
 ## Following along with code
 
-`yc` copies the commands of the code block at the cursor, without prompts.
-`s` sends them to another tmux pane or to a terminal inside tomes
-(`Space t`), and `S` also runs them. `⧉ copy` and `▶ send` do the same with
-the mouse. See [Following along](https://tomes.jeroenjanssens.com/user-guide/following-along.html).
+`yc` copies the commands of the code block at the cursor, without prompts. `s`
+sends them to a tmux pane or to a terminal inside tomes (`Space t`), and `S`
+runs them too. `⧉ copy` and `▶ send` do the same with the mouse. See [Copying
+code](https://tomes.jeroenjanssens.com/user-guide/copying.html).
 
 ## Your library
 
 `Space o` opens the library: the books you're reading, with how far you are;
-your feeds, reference (man pages, API docs, package docs), and web pages; and
-[free books](https://tomes.jeroenjanssens.com/books/), ebook catalogs (Project
-Gutenberg, Standard Ebooks), and API docs to discover. `●` marks what you can
-read offline, and `O` downloads a book to keep. Every book remembers where you
-were.
-
-The tabs at the top go to the welcome page, the library, the book you're
-reading, Explore (books to try, today's stories, new items in your feeds), and
-Help (every key). Press `g 1` to `g 5`, or click them.
+your feeds, reference (man pages, API docs), and web pages; and free books and
+ebook catalogs to discover. `●` marks what you can read offline; `O` downloads
+a book to keep. Every book remembers where you were.
 
 ## Notes and highlights
 
-`v` selects lines, `h` highlights them, and `n` adds a note. `tomes notes`
-writes them as Markdown (also for Obsidian or Readwise), and `tomes review`
-brings a few back to read again.
+`v` selects lines, `h` highlights them, `n` adds a note. `tomes notes` writes
+them as Markdown (also for Obsidian or Readwise). `tomes review` brings a few
+back to read again.
 
 ## Make it yours
 
-The keys are Vim's; `?` lists every command and key, and any key can be
-changed. The mouse works too (`Space u m` turns it off). Change what any
-element looks like, or start from a preset (`Space S`). Choose how the cursor
-looks: a line, the paragraph, the sentence, a mark in the margin, or none.
-
-`tomes config --init` writes an example to `~/.config/tomes/config.toml`, and
-`tomes config --check` checks it. See
+The keys are Vim's; `?` lists every command. Any key can be changed in
+`[keys]`. Change what any element looks like, or start from a preset (`Space
+S`). `tomes config --init` writes an example to `~/.config/tomes/config.toml`,
+and `tomes config --check` checks it. See
 [Configuration](https://tomes.jeroenjanssens.com/user-guide/configuration.html)
 and [Styling](https://tomes.jeroenjanssens.com/user-guide/styling.html).
 
@@ -151,7 +137,7 @@ tomes search --all 'left join'   # search all your books
 
 See [the command line](https://tomes.jeroenjanssens.com/user-guide/command-line.html).
 
-## One book, built in
+## One book, built in {#one-book-built-in}
 
 tomes is also a Rust library: build a book into a program of its own, which
 opens it at once, also offline. [dsatcl](https://pypi.org/project/dsatcl/)
@@ -170,7 +156,7 @@ for a complete example.
 ## Contributing
 
 Bug reports, ideas, books for the library, and pull requests are welcome on
-[GitHub](https://github.com/jeroenjanssens/tomes). How to build and test
-tomes, and how to add a book, is in
+[GitHub](https://github.com/jeroenjanssens/tomes). How to build and test tomes,
+and how to add a book, is in
 [CONTRIBUTING.md](https://github.com/jeroenjanssens/tomes/blob/main/CONTRIBUTING.md).
 The code is MIT licensed.
