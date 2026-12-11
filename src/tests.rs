@@ -3112,6 +3112,36 @@ fn a_wikipedia_article() {
     }
 }
 
+/// A reference mark (`[1]`) is a link to its reference in the list at the
+/// end, shown as a footnote mark
+#[test]
+fn wikipedia_reference_marks_are_links() {
+    let raw = std::fs::read_to_string(root().join("tests/fixtures/wikipedia/Rust.html")).unwrap();
+    let html = crate::wikipedia::tidy(&raw, "en", "Rust_(programming_language)");
+    let fmt = crate::formats::detect(&scraper::Html::parse_document(&html));
+    let page = crate::formats::parse_page("Rust_(programming_language).html", &html, fmt);
+    let i = page
+        .links
+        .iter()
+        .position(|l| l.href == "Rust_(programming_language).html#cite_note-1")
+        .expect("a link to the reference");
+    let mark = page
+        .blocks
+        .iter()
+        .find_map(|b| match b {
+            Block::Para(runs) => runs.iter().find(|r| r.link == Some(i)),
+            _ => None,
+        })
+        .expect("the mark in the text");
+    assert_eq!(mark.text, "¹");
+    assert!(mark.style.note);
+    let l = lay(&page, 80);
+    assert!(l.anchors.contains_key("cite_note-1"), "the reference has an anchor");
+    let text = l.lines.iter().map(|l| l.text()).collect::<Vec<_>>().join("\n");
+    assert!(text.contains("OCaml.¹"), "{text}");
+    assert!(text.contains("Hoare, Graydon (2010)"), "{text}");
+}
+
 /// A comment with replies that aren't yet loaded in the sidebar shows ▸ and
 /// its reply count.  Pressing l opens (loads) the replies; h closes them.
 #[test]

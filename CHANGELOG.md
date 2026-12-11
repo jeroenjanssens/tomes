@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Wikipedia's reference marks are links**: a `[1]` in an article (shown
+  as `¹`) goes to its reference in the list at the end (`Ctrl-o` comes
+  back), and `K` shows the reference in a popup. Before, the mark was only
+  text.
+
 - **Code blocks without their header**: `code_header = false` (or
   `Space u h`) hides a code block's language and its `⧉ copy` and `▶ send`
   buttons; `yc` and `s` still copy and send.

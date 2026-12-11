@@ -1,14 +1,15 @@
 //! Wikipedia's articles (`wikipedia.rs` makes their pages): the article,
 //! without the boxes that link to other articles, the "edit" links, and
-//! the notices about the article itself.
+//! the notices about the article itself. Its reference marks (`[1]`) are
+//! links to the references.
 
 use ego_tree::NodeRef;
 use scraper::node::Element;
 use scraper::{Html, Node};
 
-use super::html::{has_class, sel, squash, text_of};
+use super::html::{has_class, sel, squash, superscript, text_of, Conv};
 use super::{BookInfo, Format};
-use crate::model::Chapter;
+use crate::model::{Chapter, Run, Style};
 use crate::source::Source;
 
 pub struct Wikipedia;
@@ -76,6 +77,30 @@ impl Format for Wikipedia {
         matches!(el.name(), "style" | "link" | "script")
             || SKIP.iter().any(|c| has_class(el, c))
             || el.attr("role") == Some("navigation")
+    }
+
+    fn inline(
+        &self,
+        conv: &mut Conv,
+        node: NodeRef<Node>,
+        el: &Element,
+        style: Style,
+        _link: Option<usize>,
+        _pre: bool,
+        out: &mut Vec<Run>,
+    ) -> bool {
+        // A reference mark: `<sup class="mw-ref"><a href="Rust.html#cite_note-1">[1]</a></sup>`,
+        // a link to the reference in the list at the end
+        if el.name() != "sup" || !has_class(el, "mw-ref") {
+            return false;
+        }
+        let a = node.descendants().find_map(|d| d.value().as_element().filter(|e| e.name() == "a"));
+        let Some(href) = a.and_then(|a| a.attr("href")) else { return false };
+        let idx = conv.link(href);
+        let label = squash(&text_of(node));
+        let label = label.trim_start_matches('[').trim_end_matches(']');
+        out.push(Run { text: superscript(label), style: Style { note: true, ..style }, link: Some(idx) });
+        true
     }
 
     fn table_collapsed(&self, el: &Element, rows: usize) -> bool {
