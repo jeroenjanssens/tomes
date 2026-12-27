@@ -134,3 +134,8 @@ skill:
       use: "tomes, then Space o (or tomes library)"
     - need: "Change how it looks"
       use: "Space C (color schemes), Space S (style presets), [style] in config.toml"
+
+# Cloudflare Web Analytics
+include_in_header:
+  - text: |
+      <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "dd1db00dcad3481a9186ee5748cbbcb4"}'></script>
