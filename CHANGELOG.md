@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-29)
 
 - **Wikipedia's reference marks are links**: a `[1]` in an article (shown
   as `¹`) goes to its reference in the list at the end (`Ctrl-o` comes

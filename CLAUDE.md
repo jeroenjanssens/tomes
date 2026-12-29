@@ -89,7 +89,7 @@ docs/build.sh                  # the website, into docs/_site (commit it)
   that says what and why.
 - **Pushing**: pushing `main` after a step is fine. Tags and releases (a
   `vX.Y.Z` tag runs `.github/workflows/release.yml`: PyPI, crates.io, GitHub)
-  only when Jeroen asks. 0.3.0 is the latest release; put new changes in
+  only when Jeroen asks. 0.4.0 is the latest release; put new changes in
   an `## Unreleased` section at the top of CHANGELOG.md.
 - **The README is made from the homepage**: `docs/build.sh` renders
   `docs/index.qmd` to `README.md` (as quarto-term does). Edit the homepage,
