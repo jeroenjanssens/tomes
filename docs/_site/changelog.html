@@ -79,6 +79,7 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script defer="" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon="{&quot;token&quot;: &quot;dd1db00dcad3481a9186ee5748cbbcb4&quot;}"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="./gd-lightbox.css">
 <script defer="" src="./gd-lightbox.js"></script>
@@ -108,7 +109,6 @@ ul.task-list li input[type="checkbox"] {
 <meta name="twitter:title" content="Changelog | tomes">
 <meta name="twitter:description" content="This changelog is generated automatically from GitHub Releases.">
 <meta name="twitter:card" content="summary">
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "dd1db00dcad3481a9186ee5748cbbcb4"}'></script>
 </head>
 
 <body class="nav-fixed gd-changelog-page quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -123,7 +123,7 @@ ul.task-list li input[type="checkbox"] {
     <img src="./logo.png" alt="tomes" class="navbar-logo dark-content">
     </a>
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">tomes <span class="version-badge" title="Released 2026-12-04">v0.3.0</span></span>
+    <span class="navbar-title">tomes <span class="version-badge" title="Released 2026-12-29">v0.4.0</span></span>
     </a>
   </div>
           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
@@ -170,7 +170,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Releases</h2>
    
   <ul>
-  <li><a href="#v0.3.0" id="toc-v0.3.0" class="nav-link active" data-scroll-target="#v0.3.0">v0.3.0</a></li>
+  <li><a href="#v0.4.0" id="toc-v0.4.0" class="nav-link active" data-scroll-target="#v0.4.0">v0.4.0</a></li>
+  <li><a href="#v0.3.0" id="toc-v0.3.0" class="nav-link" data-scroll-target="#v0.3.0">v0.3.0</a></li>
   <li><a href="#v0.2.0" id="toc-v0.2.0" class="nav-link" data-scroll-target="#v0.2.0">v0.2.0</a></li>
   <li><a href="#v0.1.0" id="toc-v0.1.0" class="nav-link" data-scroll-target="#v0.1.0">v0.1.0</a></li>
   </ul>
@@ -199,6 +200,183 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>This changelog is generated automatically from <a href="https://github.com/jeroenjanssens/tomes/releases">GitHub Releases</a>.</p>
+<section id="v0.4.0" class="level1 changelog-version">
+<h1 class="changelog-version">v0.4.0</h1>
+<p><em>2026-12-29</em> · <a href="https://github.com/jeroenjanssens/tomes/releases/tag/v0.4.0">GitHub</a></p>
+<ul>
+<li><p><strong>Wikipedia’s reference marks are links</strong>: a <code>[1]</code> in an article (shown as <code>¹</code>) goes to its reference in the list at the end (<code>Ctrl-o</code> comes back), and <code>K</code> shows the reference in a popup. Before, the mark was only text.</p></li>
+<li><p><strong>Code blocks without their header</strong>: <code>code_header = false</code> (or <code>Space u h</code>) hides a code block’s language and its <code>⧉ copy</code> and <code>▶ send</code> buttons; <code>yc</code> and <code>s</code> still copy and send.</p></li>
+<li><p><strong>Code blocks with round corners</strong>: <code>code_blocks = "rounded"</code> draws a code block as a block with round corners in its own background color, with no gap between a border and the code. The corners are new in Unicode (16), so not every terminal and font has them yet; kitty does. <code>Space u k</code> cycles through background, border, and round corners, and <code>:code rounded</code> sets it.</p></li>
+<li><p><strong>No <code>cb2</code>, <code>cb25</code>, … in the outline</strong>: Quarto gives every code block an id, and a Python code block with one was taken for a function of an API page. Only a dotted Python name (<code>pandas.DataFrame.merge</code>) is one now.</p></li>
+<li><p><strong>An address bar</strong>: <code>Space u a</code> (or <code>address_bar = true</code>) shows where you are at the top: a web page’s address with the section you’re in, or the address tomes opens again (<code>man:ls.1</code>, a file’s path). <code>y u</code> copies it, also without the bar, and <code>Ctrl-l</code> or a click on the bar opens it on the command line to change it. Style <code>address_bar</code>.</p></li>
+<li><p><strong>Line numbers</strong>: <code>line_numbers = "absolute"</code>, <code>"relative"</code>, or <code>"both"</code> (Vim’s <code>number</code> and <code>relativenumber</code> together) shows them beside the text; <code>Space u n</code> cycles through them, <code>:set line_numbers relative</code> sets one. Styles <code>line_number</code> and <code>line_number.current</code>.</p></li>
+<li><p><strong><code>:set</code> takes a space too</strong>: <code>:set cursor block</code>, as the user guide said, works now, as <code>:set cursor=block</code> did.</p></li>
+<li><p><strong>Web and email addresses are links</strong>, also where a page has them as plain text (a man page’s SEE ALSO and AUTHORS, a README’s contact line): colored as links and followed like them; an email address opens your mail app. The punctuation after an address isn’t part of it. Not in code or terminal output.</p></li>
+<li><p><strong>Keys overhauled</strong> (breaking changes; existing <code>[keys]</code> config still works with a warning for removed actions):</p>
+<p><strong>Leader</strong>: <code>[keys] leader = "space"</code> (default; use <code>","</code> for less-like bindings, or any single key token).</p>
+<p><strong>Tabs</strong>: <code>g t</code> / <code>g T</code> now go to the next/previous tab (wrapping); a count (<code>3 g t</code>) goes to that tab (like Vim’s <code>3gt</code>). <code>g 1</code>–<code>g 5</code> and <code>Alt-1</code>–<code>Alt-5</code> are unchanged.</p>
+<p><strong>Chapters</strong>: <code>&gt;</code> / <code>&lt;</code> and <code>] C</code> / <code>[ C</code> for next/previous chapter. <code>g t</code> / <code>g T</code> no longer go to chapters.</p>
+<p><strong>History forward</strong>: <code>Shift-Backspace</code> removed. <code>Ctrl-i</code> kept (works when the terminal supports the kitty keyboard protocol). <code>Alt-→</code> unchanged.</p>
+<p><strong>Toggles moved to <code>Space u</code></strong> (the “UI” group):</p>
+<ul>
+<li><code>Space u m</code> mouse (was <code>Space m</code>)</li>
+<li><code>Space u i</code> images (was <code>Space i</code>)</li>
+<li><code>Space u k</code> code-block style (was <code>Space k</code>)</li>
+<li><code>Space u C</code> colors: book or terminal (was <code>Space c</code>)</li>
+<li><code>Space u l</code> light/dark (was <code>Space l</code>)</li>
+<li><code>Space u w</code> wrap long titles in the outline (was in <code>Space T</code> picker)</li>
+<li><code>Space u r</code> reading marks ✓ in the outline (was in <code>Space T</code> picker)</li>
+<li><code>Space u c</code> cycle cursor look (unchanged)</li>
+<li><code>Space u o</code> outline kinds (unchanged)</li>
+<li><code>Space u O</code> book-kind outline (was <code>Space u b</code>)</li>
+<li><code>Space u f</code> cycle focus (unchanged)</li>
+<li><code>Space u u</code> all toggles picker (was <code>Space T</code>)</li>
+<li><code>Space T</code> removed (use <code>Space u u</code>).</li>
+</ul>
+<p><strong>Links</strong>: <code>F</code> now opens a link in the browser (was copy-URL hints). <code>y f</code> copies a link’s URL (was <code>F</code>). <code>f</code> unchanged (follow link in tomes).</p>
+<p><strong><code>h</code> / <code>l</code></strong> scroll wide code and tables sideways (like arrow keys and <code>z h</code> / <code>z l</code>), when focus is in the text.</p>
+<p><strong>Library</strong>: <code>g x</code> opens the selected book in the browser (was <code>x</code>). <code>g h</code> hides/shows read feed items (was <code>H</code>). <code>O</code> to download a book works in the reader too.</p>
+<p><strong>Removed duplicates</strong>: <code>y t</code> (same as <code>y b</code>), <code>Space p</code> (same as <code>?</code>), <code>Space =</code> (same as <code>Space +</code>).</p></li>
+<li><p><strong>Images in READMEs and pkgdown pages show</strong>: an image on its own (on a line of its own, or as the only thing in a link) is drawn as an image, not its alt text; badges in a line stay text. pkgdown’s examples show their plots, between the code that makes them, and keep the code’s indent.</p></li>
+<li><p><strong>Right-to-left books work</strong>: tomes reads Arabic, Hebrew, Persian, and other RTL books correctly. The direction comes from the page’s <code>&lt;html dir="rtl"&gt;</code> or <code>lang</code> attribute (ar, he, fa, ur, …). Arabic letters are converted to their contextual joining forms (ba, jim, lam, … in isolated/initial/medial/ final shape, plus lam-alef ligatures), and each line is reordered to visual order using the Unicode Bidirectional Algorithm. Paragraphs are right-aligned; code blocks, math, and terminal output stay left-to-right. A new <code>bidi = "tomes"</code> setting (the default) lets you switch to <code>"terminal"</code> for bidi-capable terminals (GNOME Terminal / VTE, Konsole, mlterm, iTerm2 with its bidi option) or <code>"off"</code> to leave text in logical order.</p></li>
+<li><p><strong>Links open in tomes when tomes reads what they point to</strong>: on Start, Explore, and Help every link does (books, stories, Wikipedia, <code>man ls</code>, API docs); in a book, a link to another book (a Quarto, bookdown, or mdBook book, package docs, …: tomes looks at the page first), Wikipedia, arXiv, a news site, or <code>devdocs:</code> does too, and only other web pages go to the browser. Backspace comes back to Start, Explore, or Help.</p></li>
+<li><p><strong>Nothing in the outline is dimmed</strong> anymore: sections, parts, chapters you’ve read, and the icons look like the chapters. Only the tree’s lines stay dim.</p></li>
+<li><p><strong>The outline’s lines have rounded corners</strong> (<code>╰─</code>). <code>[outline] guides = "square"</code> gives the old ones (<code>└─</code>), and <code>"none"</code> only the indent; <code>:set guides …</code> tries one while you read.</p></li>
+<li><p><strong>The outline keeps the sections you’re in at its top</strong>: scroll down and the chapter and sections the top rows belong to stay there, on a background of their own (<code>style.sidebar.pinned</code>); a click goes to one. <code>[outline] sticky = false</code> turns it off.</p></li>
+<li><p><strong>A title that wraps in the outline keeps its lines</strong>: its second line carries the line down to its children (for an open group), and an entry’s icon keeps its column there, so the text lines up.</p></li>
+</ul>
+<p>Tabs:</p>
+<ul>
+<li><strong>Explore tab</strong> (<code>g 4</code>, <code>:explore</code>): a page of things to read that you haven’t opened yet. Shows up to five free books from the curated list, today’s top stories from Hacker News and Lobsters (fetched in the background; shown as “Loading…” until they arrive), Wikipedia’s random and featured article links, and your feeds with unread items. Only sections for sources that are on appear. Opens at once with no network; stories fill in when they’re ready.</li>
+<li><strong>Help tab</strong> (<code>g 5</code>, <code>:help</code>, <code>?</code> still opens the quick popup): a full reference page of every key binding, by group. The outline lists the groups (Moving, Searching, Links and references, …) so you can jump straight to one; search works on it. At the bottom, a link to the user guide at tomes.jeroenjanssens.com. Keys you remap in your config show your bindings.</li>
+<li>Both pages have an outline that lists their sections.</li>
+</ul>
+<p>Formats:</p>
+<ul>
+<li><strong>Quarto websites</strong>: Documentation sites built with Quarto’s website (not book) project type now read as books. The outline comes from the sidebar, grouped by section header. Try <code>tomes https://quarto.org/docs/guide/</code>.</li>
+<li><strong>Great Docs sites</strong>: tomes’ own documentation site and other sites built with Great Docs (Quarto + <code>gd-</code> assets) are detected ahead of plain Quarto websites. The outline assembles Home, User Guide (from the sidebar), any additional navbar sections, Reference (quartodoc API docs when present), and Changelog. Try <code>tomes https://tomes.jeroenjanssens.com</code>.</li>
+<li><strong>quartodoc API reference</strong>: Python package documentation built with quartodoc (on top of Quarto) now shows the reference index as grouped entries under a Reference section. Function pages show Usage as a code block.</li>
+<li><strong>Sphinx and MkDocs improvements</strong>:
+<ul>
+<li>Autodoc API pages (<code>dl.py.function</code>, <code>dl.py.class</code>, <code>dl.py.method</code>) render each signature as a Python code block, preceded by an anchor for the definition id. The docstring and parameter descriptions follow as plain text.</li>
+<li><code>¶</code>, <code>#</code>, and <code>¤</code> permalink glyphs no longer appear in headings or text.</li>
+<li><code>[source]</code> viewcode links are hidden, as are other Sphinx UI elements.</li>
+<li><strong>Deep links re-root to the site</strong>: opening a URL that points to a page deep inside a Sphinx site (e.g.&nbsp;a pandas or NumPy API page) now redirects to the site’s root so the full table of contents is loaded. Sphinx uses <code>_static/documentation_options.js</code> as the anchor; Material for MkDocs uses the <code>a.md-logo</code> href.</li>
+<li><strong>pydata-sphinx-theme</strong> (pandas, NumPy): the root page’s toctree is often empty; tomes now falls back to the top nav bar (<code>ul.bd-navbar-elements</code>) to build the outline.</li>
+</ul></li>
+<li><strong>pkgdown sites</strong>: R package documentation built with pkgdown now reads as a book. The outline has Home, Get started (the vignette named after the package), Reference (each function page under its group heading), Articles, and News. Reference pages show Usage as a code block, Arguments as a definition list, and Examples with their R output. Try <code>tomes https://dplyr.tidyverse.org</code>.</li>
+</ul>
+<p>Outline kinds and icons:</p>
+<ul>
+<li><strong>Functions and classes in the outline</strong> (<code>OutlineKind::Function</code>, icon <code>ƒ</code>): Sphinx autodoc pages (pandas, NumPy, FastAPI, …) now show each function, class, and method as a named outline entry under the heading it’s in. The entry is labelled with the short name: <code>run</code>, <code>Fixture</code>, <code>Fixture.execute</code>. Clicking or pressing Enter jumps to the definition.
+<ul>
+<li>Enabled by default (<code>"functions"</code> in <code>[outline] show</code>). Only appears on pages that actually have autodoc entries, so other books are unaffected.</li>
+<li>Styled via <code>[style.sidebar.icon_function]</code> (default: <code>ƒ</code>, dimmed).</li>
+<li>pkgdown R reference pages are skipped: each function there is its own page, not an autodoc block, so there is nothing to extract.</li>
+</ul></li>
+<li><strong>Search scope <code>ƒ:</code> (Functions)</strong>: search function names across all parsed pages of the current book. Type <code>ƒ:merge</code> to find <code>DataFrame.merge</code> and similar. Cycled through last in the scope ring (after the web scopes).</li>
+<li><strong>Figures, tables, code blocks, callouts, and equations in the outline</strong>: the outline can now show entries for block elements on the current page, each under the heading it’s in. Labels come from captions, the first line of code, callout titles, or equation tags.</li>
+<li><strong><code>[outline] show</code></strong>: controls which kinds appear. Default is now <code>["headings", "comments", "functions"]</code>. Add <code>"figures"</code>, <code>"tables"</code>, <code>"code"</code>, <code>"callouts"</code>, or <code>"equations"</code> to include those.</li>
+<li><strong>Icons</strong> (<code>▣ ▦ ❮ ⓘ ∑ ✎ ƒ</code>) before block entries, styled via <code>[style.sidebar.icon_figure]</code> etc. Set <code>icons = false</code> under <code>[outline]</code> to turn them off.</li>
+<li><strong>Chips row</strong> at the top of the outline (below the title) shows which block entry kinds are on the page; click to open the toggle picker.</li>
+<li><strong><code>t</code> in the outline</strong> opens a picker to toggle each kind on or off.</li>
+<li><strong><code>Space u o</code></strong> does the same from anywhere.</li>
+<li><strong><code>Space u</code></strong> is now the outline group in the leader menu.</li>
+<li>Entering or clicking a block entry jumps to it; the scrollspy updates too.</li>
+</ul>
+<p>Directories:</p>
+<ul>
+<li><strong>Downloads go to the data directory</strong>: API docs (DevDocs), EPUBs from catalogs, and feed archives are things you chose to keep. They now live in <code>~/Library/Application Support/tomes</code> on macOS and <code>~/.local/share/tomes</code> on Linux (or <code>TOMES_HOME/data</code>), not in the cache. The cache is for pages tomes fetches automatically; the OS may empty it when the disk is full. Your downloads won’t be cleared.</li>
+<li><strong><code>tomes cache --clear</code> leaves downloads alone</strong>: it empties the web cache as before, and prints where your downloads are.</li>
+<li><strong>Existing downloads move over by themselves</strong>: the first time the new version starts, the <code>devdocs/</code>, <code>epubs/</code>, and <code>feeds/</code> in the cache move to the data directory.</li>
+<li><strong>The cache has a cap</strong>: <code>cache_size = "500 MB"</code> (default) keeps the cache from growing without bound. At start-up, the oldest files go first until the cache is under the cap. Set <code>"0"</code> to remove the cap. The downloads folder is never touched.</li>
+<li><strong><code>tomes cache</code> shows sizes</strong>: it now prints the cache size and the downloads size, the cap, and the five biggest entries in each.</li>
+</ul>
+<p>Downloading books:</p>
+<ul>
+<li><strong><code>:download</code> saves a book for offline use</strong>: in the reader, <code>:download</code> fetches every page of the current web book and its images into the data directory (<code>downloads/&lt;book&gt;/</code>). Progress shows in the status line (“Downloading R for Data Science · 12 of 38 pages”); the final toast says “Downloaded R for Data Science”.</li>
+<li><strong>Downloaded pages are read first</strong>: once a page is in the download directory, tomes serves it from there — no network needed. The download directory takes priority over the cache and the web.</li>
+<li><strong>Incomplete downloads are topped up, not restarted</strong>: if a page failed to fetch the first time, <code>:download</code> picks up only the missing pages on the next run.</li>
+<li><strong>Downloads stay up to date</strong>: when you open a book whose download is older than <code>cache_days</code>, tomes refreshes it page by page in the background.</li>
+<li><strong><code>:download</code> on other source types</strong>: API docs and EPUBs show “already downloaded”; feeds show “Feeds keep their items already”; local books show “Can’t download this kind of book”.</li>
+<li><strong><code>O</code> in the library starts a download</strong>: press <code>O</code> on a web book in the library list to download it in the background without leaving the library. The row shows live progress (“12/29”) while the download runs. <code>O</code> on a non-web book shows the same message as <code>:download</code>.</li>
+<li><strong><code>D</code> in the library removes a download</strong>: press <code>D</code> on a fully downloaded book to remove its download. A confirmation prompt shows the size (“Remove the download of R for Data Science (26 MB)?”). The book stays in the library; only the offline copy is removed.</li>
+<li><strong>Offline marks reflect downloads</strong>: a web book with a complete download shows ● (fully offline); a partial download shows ◐. Feeds with an archive show ◐; built-in news sites show ○. The <code>o</code> filter in the library keeps only books showing ●.</li>
+</ul>
+<p>The reader:</p>
+<ul>
+<li><p><strong>Tab bar</strong>: a one-line bar at the top shows five tabs — <code>⌂ Start</code>, <code>▤ Library</code>, <code>● &lt;book title&gt;</code>, <code>✦ Explore</code>, <code>? Help</code>. The active tab is highlighted. Click a tab to switch, or press <code>g 1</code>–<code>g 5</code> or <code>Alt-1</code>–<code>Alt-5</code>. Each tab remembers where you were: Library remembers its section and selection; the reading tab remembers your page and position; the Start tab remembers your scroll position on the welcome page. <code>tabs = "auto"</code> (default) shows the bar when the terminal has at least 24 lines; <code>"always"</code> and <code>"never"</code> override this. The <code>[style.tabs]</code> and <code>[style.tabs.current]</code> keys control the appearance.</p></li>
+<li><p><strong>Six cursor looks</strong> (<code>cursor = "line"</code> default): <code>line</code> highlights only the cursor line; <code>block</code> shades the whole paragraph or list item; <code>sentence</code> shades the sentence the cursor is on (only behind its words); <code>text</code> makes the paragraph bold, with no background; <code>margin</code> puts a <code>▎</code> in the left margin beside the paragraph; <code>none</code> turns the cursor off and makes <code>j</code>/<code>k</code> scroll the view. Cycle with <code>Space u c</code>; set permanently with <code>:set cursor &lt;kind&gt;</code> and <code>:settings</code>.</p></li>
+<li><p><strong><code>(</code> and <code>)</code> move by sentence</strong>: like Vim, <code>(</code> goes to the previous sentence and <code>)</code> to the next, crossing paragraph boundaries.</p></li>
+<li><p><strong><code>y p</code> copies the paragraph</strong> and <strong><code>y s</code> copies the sentence</strong> at the cursor (English-aware sentence splitting: abbreviations, initials, numbers, inline code, and closing quotes are not sentence boundaries).</p></li>
+<li><p><strong>Zen mode</strong> (<code>Space z</code>): hides the tab bar, status line, outline, and scrollbar, and centers the text at its configured width. Press <code>Space z</code> again to leave. Set <code>[zen] enabled = true</code> to start in Zen. The <code>[zen]</code> section controls which elements remain visible (<code>tabs</code>, <code>status</code>, <code>outline</code>, <code>scrollbar</code>), and the default cursor and focus inside Zen (<code>cursor = "none"</code>, <code>focus = "paragraph"</code>). <code>:zen</code> toggles from the command line. While in Zen, the status line reappears for search, command input, and toasts.</p></li>
+<li><p><strong>Focus</strong> (<code>focus = "paragraph"</code> default in Zen): dims everything outside the focused block so the text you’re reading stands out. Options: <code>"none"</code>, <code>"paragraph"</code>, <code>"sentence"</code>, <code>"line"</code>. With <code>cursor = "none"</code>, the focus anchor is the reading line (middle of the screen). Cycle with <code>Space u f</code>. The <code>[style.unfocused]</code> key controls the dimming color (default <code>color = "mix:40"</code>).</p></li>
+<li><p><strong>Welcome page</strong>: the first time you start tomes (and any time with <code>start = "welcome"</code> in your config), a welcome page opens with the keys to know, links to try, and the path to your config file. <code>:welcome</code> or <code>g w</code> opens it any time. <code>start = "last"</code> (default), <code>"library"</code>, and <code>"welcome"</code> control what shows on startup without a book argument.</p></li>
+<li><p><strong>Thicker scrollbars</strong>: the text’s scrollbar thumb and the outline’s are now <code>█</code> (full block) instead of <code>┃</code>, making them easier to see and to grab. A click one column to the left of the text’s scrollbar also counts.</p></li>
+<li><p><strong>Shift-drag resizes the outline from anywhere on its edge</strong>: a drag on the outline’s edge normally scrolls the outline when on the thumb and resizes it elsewhere. With Shift held, a drag anywhere on the edge (including the thumb) resizes. Note: some terminals intercept Shift-drag for text selection; in those, tomes won’t see it.</p></li>
+<li><p><strong>Library two-column layout</strong>: the library page now shows a sidebar on the left (sections with counts) and a list on the right, replacing the old five tabs. The sections are: Continue reading, Books, Feeds, Reference, Web (group Yours); Free books, Ebook catalogs, API docs (group Discover). <code>←</code>/<code>→</code> and <code>h</code>/<code>l</code> move focus between sidebar and list; <code>↑</code>/<code>↓</code> and <code>j</code>/<code>k</code> move within the focused column; Tab/Shift-Tab go to the next/previous section; Enter in the sidebar moves to the list. <code>o</code> toggles an “offline only” filter (shows books with ● cached); <code>s</code> cycles the sort order (recent/title/progress). The offline availability of each book is shown as ●/◐/○ before the icon. Below 80 columns the sidebar is hidden; <code>h</code>/<code>←</code> or mouse click on the sidebar area shows it as an overlay.</p></li>
+<li><p><strong>Hacker News, Lobsters, and Slashdot are under Web, not Feeds</strong>: the three built-in news sites appear in the Web section of the library, alongside Wikipedia, arXiv, and GitHub. Web is now always visible in the sidebar when at least one news site is enabled — you don’t need to open one first. Feeds keeps only your RSS/Atom subscriptions, “All unread”, and “Starred”. The story/unread counts still appear on each news-site row.</p></li>
+<li><p><strong>Package docs land in Reference, not Books</strong>: when you open a pkgdown site, a Great Docs site, a Quarto website, a Sphinx site, or a MkDocs site, it appears under Yours → Reference in the library instead of Yours → Books. The format name (e.g.&nbsp;<code>pkgdown</code>, <code>Sphinx</code>) shows as a kind label on the right, the same as <code>Quarto</code> or <code>Epub</code> on a book row.</p></li>
+<li><p><strong>Curated package docs in Discover → API docs</strong>: tomes ships a built-in list of R and Python package documentation sites. They appear alongside DevDocs under Discover → API docs, each with its kind label. The list includes dplyr, ggplot2, tidyr, purrr, readr, stringr, usethis, devtools, and gt (R); and great_tables, FastAPI, Typer, requests, Polars, pandas, NumPy, and Shiny (Python). <code>O</code> downloads a site for offline use; <code>D</code> removes the download. ●/◐/○ marks show availability, as with web books.</p></li>
+<li><p><strong>Outline as a tree</strong>: the outline sidebar now shows the chapter and section hierarchy as a file-explorer-style tree with guide lines (<code>├─</code>, <code>└─</code>, <code>│</code>). Groups (parts and chapters with sub-chapters or sections) show <code>▸</code> when closed and <code>▾</code> when open, with a child count when closed. <code>l</code>/<code>→</code> opens a closed group or moves into the first child of an open one; <code>h</code>/<code>←</code> closes an open group or jumps to its parent; <code>zM</code>/<code>zR</code> close and open everything. Only the branch to the current page is open by default; your open/close choices stay while the book is open. The guide lines use the new <code>sidebar.guide</code> style (dim by default). With a filter (<code>/</code>), matching items and all their ancestors are shown regardless of fold state.</p></li>
+<li><p><strong>Which-key follows focus</strong>: the which-key panel now shows context- correct entries when <code>Ctrl-w</code> is pending in the outline (<code>l</code>/<code>→</code> go to text, <code>w</code>/<code>j</code>/<code>↓</code> go to the terminal or text) or in the terminal (<code>.</code> sends <code>Ctrl-w</code>, <code>c</code>/<code>q</code> close, <code>h</code>/<code>←</code> go left).</p></li>
+<li><p><strong>Clearer key and command labels</strong>: <code>s</code> and <code>S</code> (“send to target” and “send and run”) have precise which-key labels. <code>:subscribe</code> and <code>:refresh</code> are now in the command palette (<code>Ctrl-p</code>, then <code>&gt;</code>).</p></li>
+<li><p><strong>Clickable scopes</strong>: clicking a scope label in the search picker’s scope row switches to that scope. Clicking a tab in the library switches to that section.</p></li>
+<li><p><strong>Wikipedia article sections in the outline</strong>: following a link to another Wikipedia article now shows its sections in the outline, the same as the starting article.</p></li>
+<li><p><strong>arXiv math with paper-specific macros</strong>: LaTeXML expands custom macros (<code>\colim</code>, <code>\Real</code>, <code>\FinReal</code>, …) in the MathML even when the LaTeX alttext still uses the original macro names. tomes now detects these unknown macros and builds TeX from the MathML instead, so formulas like <code>\colim</code> render as <code>\operatorname{colim}</code> and sans-serif names like <code>\FinReal</code> render as <code>\mathsf{FinReal}</code>. Formulas whose alttext uses only standard commands are unchanged.</p></li>
+</ul>
+<p>Breaking changes:</p>
+<ul>
+<li><strong><code>library.toml</code> instead of <code>books.toml</code></strong>: your list next to <code>config.toml</code>, the one built in, and the website’s are <code>library.toml</code> (version 2), with <code>[[book]]</code> for books and <code>[[feed]]</code> for feeds (<code>title</code>, <code>url</code>, <code>tags</code>, <code>full_text</code>, <code>max_items</code>, <code>ignore</code>). To keep your list, rename it, and make its feeds <code>[[feed]]</code> without <code>format = "feed"</code>.</li>
+<li><code>:save</code> and <code>:w</code> save the page as Markdown now; <code>:settings</code> saves your settings to <code>config.toml</code> (that was <code>:save</code>).</li>
+<li><code>Ctrl-p</code> and <code>Space /</code> are one search (with scopes, below).</li>
+</ul>
+<p>The reader:</p>
+<ul>
+<li><strong>Tables fold</strong>: <code>za</code> on a table folds it to one line showing the caption or first header cells and the row and column count. <code>zM</code> and <code>zR</code> include tables. Click the fold line to open it.</li>
+<li><strong>Wikipedia: infoboxes and large tables start folded</strong>: infoboxes, sidebars, and tables with more than 8 rows are folded when the article opens. <code>za</code> on the fold line opens them; <code>zR</code> opens everything.</li>
+<li><strong>Which-key</strong>: press <code>Space</code> (or <code>g</code>, <code>z</code>, <code>[</code>, <code>]</code>, <code>Ctrl-w</code>) and wait, and a panel lists the keys that can follow, with what they do (<code>+name</code> for a group of keys). <code>Backspace</code> goes up a level, <code>Esc</code> closes it; typing fast never shows it. <code>which_key = false</code> turns it off, <code>which_key_delay</code> (300 ms) is the wait.</li>
+<li><strong>It starts at once</strong>, however long the book takes: a popup with a spinner says what’s loading (“Loading Hacker News …”), and <code>Esc</code> stops it (the download too). Opening a book from the library or with <code>:open</code> works the same way, and the reader keeps responding meanwhile. The library opens at once too. Every page loads the same way: following a link to an uncached web page, another Wikipedia article, a Hacker News discussion, a full feed article, or a paper on arXiv shows the popup instead of hanging the reader. Other keys work while it loads; a newer navigation cancels the older one.</li>
+<li><code>start = "library"</code> in the configuration: <code>tomes</code> without a book shows the library, instead of the book you read last.</li>
+<li><strong>Going back</strong>: <code>Backspace</code> goes back to whatever you looked at before, in this book, another one, or the library (also from the library); <code>Shift-Backspace</code>, <code>Ctrl-i</code>, or <code>Alt-→</code> goes forward. <code>g Backspace</code> (or <code>:history</code>) lists where you’ve been.</li>
+<li><strong>The outline</strong>: <code>Space E</code> goes to it and back (<code>Space e</code> still shows and hides it); a click on an item goes there; <code>/</code> there filters it, and <code>zM</code>/<code>zR</code> fold and open everything. It has a scrollbar on its edge when it’s longer than the screen (drag it; drag the edge elsewhere to make it wider), and stays where you scrolled it.</li>
+<li><code>state.json</code> is version 2, smaller, and written every few seconds and on quit instead of after every page; a file from a newer tomes isn’t overwritten.</li>
+<li>Code blocks are labeled with their language, or not at all (not Jekyll’s <code>highlighter-rouge</code>).</li>
+<li><code>:save</code> (or <code>:save FILE</code>) writes the page as Markdown.</li>
+</ul>
+<p>Discussions:</p>
+<ul>
+<li><strong>Blank line before each reply</strong>: each reply’s author line is preceded by a blank line that continues the guide lines from its parent, separating it from the comment or body text above.</li>
+<li><strong>Threads</strong>: Hacker News, Lobsters, and Slashdot discussions look like they do on the site: every comment the same (not replies in quotes), with an author line (the story’s submitter stands out, the time, the score, how many replies) and its replies indented under it, a guide line per level in a color per level. <code>za</code> (or a click on the author line or on <code>[–]</code>) folds a comment with its replies (<code>[+N]</code>). <code>[p</code> goes to the parent comment, <code>]n</code> and <code>[n</code> to the next and previous one at its level, <code>]r</code> to the start of the thread. The outline has the comments, and opens along the branch you’re on (<code>l</code> and <code>h</code> there). Styles: <code>comment.author</code>, <code>comment.op</code>, <code>comment.meta</code>, <code>comment.guide</code>, <code>comment.fold</code>.</li>
+</ul>
+<p>Search:</p>
+<ul>
+<li><strong>One search, with scopes</strong>: <code>Ctrl-p</code> searches the section you’re in, the page, the book (where it starts), your library, Wikipedia, arXiv, DevDocs, Hacker News, or the ebook catalogs. <code>Ctrl-r</code> goes to the next scope and <code>Ctrl-e</code> back (as atuin does), keeping the words; <code>w:</code>, <code>a:</code>, <code>d:</code>, <code>h:</code>, <code>e:</code>, <code>s:</code>, <code>p:</code>, <code>b:</code>, <code>l:</code> pick one. <code>Space /</code> starts at your library, <code>Space w</code> at Wikipedia, and in a Wikipedia, DevDocs, or Hacker News book <code>Ctrl-p</code> asks that site too. What the web’s scopes find is kept a day. <code>search_scope</code> in the configuration says where <code>Ctrl-p</code> starts (<code>"last"</code>: where you were last).</li>
+<li><code>tomes search --in SCOPE WORDS</code>: the same on the command line (<code>--in wikipedia</code>, <code>--in arxiv</code>, …).</li>
+</ul>
+<p>Feeds:</p>
+<ul>
+<li><strong>Read and unread</strong>: <code>gu</code> marks an item unread, <code>gU</code> a whole feed read (or unread again), <code>ga</code> all your feeds; <code>gh</code> hides what you’ve read (<code>H</code> in the Feeds tab).</li>
+<li><strong>All unread</strong>: one book with the unread items of all your feeds, newest first, at the top of the Feeds tab (and one per tag: <code>feeds:unread:TAG</code>). <strong>Starred</strong>: <code>g s</code> stars an item; they’re together in “Starred”.</li>
+<li><strong>Fetched in the background</strong>: the Feeds tab fetches your feeds again when it opens (four at a time), and its counts follow; <code>gR</code> or <code>tomes feeds --refresh</code> does it now.</li>
+<li><strong>Subscribing</strong>: a web page with a feed says so, and <code>:subscribe</code> adds it to your <code>library.toml</code> (<code>:subscribe URL</code> any feed); <code>d</code> in the Feeds tab removes one.</li>
+<li><strong>Filters</strong>: <code>ignore = ["title:Sponsored", "author:bot"]</code> in a <code>[[feed]]</code> (or <code>[feeds] ignore</code> in the configuration for all) leaves items out. <code>max_items</code> keeps a feed’s archive to that many (1,000 by default).</li>
+<li><strong>Scripts as feeds</strong>: <code>url = "exec:~/bin/myfeed"</code>: what the script prints is the feed (only from your own <code>library.toml</code>).</li>
+<li>Attachments (podcast episodes, videos) are links on an item’s page, with their type and size.</li>
+<li><code>tomes feeds --export</code> writes your feeds as OPML, with their tags as folders; <code>--import</code> makes an OPML file’s folders tags.</li>
+<li>Your feeds’ items are in the library search.</li>
+</ul>
+<p>The library:</p>
+<ul>
+<li><p>An address after <code>/</code> (<code>feeds:unread</code>, <code>man:ls</code>, a URL, a path) opens it, instead of searching for it.</p></li>
+<li><p><strong>Which sources you want</strong>: <code>[sources]</code> in the configuration, with <code>include = [...]</code> (only these; new ones stay off) or <code>exclude = [...]</code> (all but these; new ones come on). One that’s off isn’t offered anywhere and isn’t contacted: its tabs, entries, commands, and keys go, and its addresses open as plain web pages. <code>tomes sources</code> lists them.</p></li>
+<li><p><strong>DevDocs’ versions as one book</strong>: the Docs tab has a row per doc (Python, not 27 Pythons), with its versions under it (<code>l</code>). Enter opens your version (the one you read last); <code>g v</code> (or <code>:doc version</code>) switches versions at the same page. <code>tomes docs python@3.12</code> opens a version; <code>D</code> removes a download, or all of a doc’s.</p></li>
+<li><p><strong>API docs</strong> from DevDocs (853 of them: Python, Rust, Git, pandas, …): <code>tomes docs python</code> downloads a doc once and reads it like a book; <code>tomes docs python open</code>, <code>:doc open</code>, and <code>gK</code> on a word look things up. The library has a Docs tab. <code>tomes docs --all</code> lists them.</p></li>
+<li><p>Terms in definition lists with an <code>id</code> (Sphinx’s, DevDocs’) are anchors, so links and look-ups land on them.</p></li>
+<li><p>Requests to Wikipedia and arXiv give up when there’s no connection.</p></li>
+<li><p>Reddit is gone again: it can only be read with an API key of your own, which is more trouble than it’s worth. <code>[reddit]</code> in <code>config.toml</code> is now an error (<code>tomes config --check</code> says so).</p></li>
+</ul>
+</section>
 <section id="v0.3.0" class="level1 changelog-version">
 <h1 class="changelog-version">v0.3.0</h1>
 <p><em>2026-12-04</em> · <a href="https://github.com/jeroenjanssens/tomes/releases/tag/v0.3.0">GitHub</a></p>

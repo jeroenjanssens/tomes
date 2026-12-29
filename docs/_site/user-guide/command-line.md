@@ -77,7 +77,7 @@ tomes -b https://r4ds.hadley.nz/ search "left join" -n 3
 19  Joins › 19.4 How do joins work?
   ! Figure 19.5: A visual representation of the left join where every row in x appears in the output.
 19  Joins › 19.4 How do joins work?
-  ! …the previous diagram showing an left join, the x table now gains a virtual row so that every row i…
+  ! … the previous diagram showing a left join, the x table now gains a virtual row so that every row i…
 ```
 
 Print the commands of a chapter as a script:

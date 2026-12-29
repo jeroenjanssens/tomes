@@ -1,300 +1,300 @@
 {
-  "build_time": "2026-12-10T10:13:58Z",
-  "total_seconds": 64.465,
+  "build_time": "2026-12-29T15:04:06Z",
+  "total_seconds": 234.026,
   "pages": [
     {
-      "page": "user-guide/zen.qmd",
-      "seconds": 42.237,
-      "frozen": false
-    },
-    {
-      "page": "books/index.qmd",
-      "seconds": 1.712,
-      "frozen": false
-    },
-    {
       "page": "user-guide/styling.qmd",
-      "seconds": 1.571,
+      "seconds": 110.158,
       "frozen": false
     },
     {
-      "page": "user-guide/keys.qmd",
-      "seconds": 0.514,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/formats.qmd",
-      "seconds": 0.508,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/library.qmd",
-      "seconds": 0.507,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/command-line.qmd",
-      "seconds": 0.453,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/quickstart.qmd",
-      "seconds": 0.44,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/images-math-tables.qmd",
-      "seconds": 0.439,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/outline.qmd",
-      "seconds": 0.43,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/configuration.qmd",
-      "seconds": 0.421,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/links.qmd",
-      "seconds": 0.421,
-      "frozen": false
-    },
-    {
-      "page": "changelog.qmd",
-      "seconds": 0.414,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/searching.qmd",
-      "seconds": 0.414,
+      "page": "user-guide/zen.qmd",
+      "seconds": 41.748,
       "frozen": false
     },
     {
       "page": "user-guide/running-code.qmd",
-      "seconds": 0.411,
+      "seconds": 9.838,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/command-line.qmd",
+      "seconds": 8.851,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/searching.qmd",
+      "seconds": 7.349,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/links.qmd",
+      "seconds": 7.001,
       "frozen": false
     },
     {
       "page": "user-guide/copying.qmd",
-      "seconds": 0.408,
+      "seconds": 6.697,
       "frozen": false
     },
     {
-      "page": "user-guide/web.qmd",
-      "seconds": 0.384,
+      "page": "user-guide/library.qmd",
+      "seconds": 6.391,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/outline.qmd",
+      "seconds": 5.723,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/formats.qmd",
+      "seconds": 5.373,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/images-math-tables.qmd",
+      "seconds": 4.983,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/quickstart.qmd",
+      "seconds": 4.963,
+      "frozen": false
+    },
+    {
+      "page": "books/index.qmd",
+      "seconds": 2.377,
+      "frozen": false
+    },
+    {
+      "page": "changelog.qmd",
+      "seconds": 0.663,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/keys.qmd",
+      "seconds": 0.419,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/configuration.qmd",
+      "seconds": 0.392,
       "frozen": false
     },
     {
       "page": "contributing.qmd",
-      "seconds": 0.345,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/moving-around.qmd",
-      "seconds": 0.343,
-      "frozen": false
-    },
-    {
-      "page": "index.qmd",
-      "seconds": 0.338,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/tomes.qmd",
-      "seconds": 0.335,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/faq.qmd",
-      "seconds": 0.334,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/installation.qmd",
-      "seconds": 0.331,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/troubleshooting.qmd",
-      "seconds": 0.329,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/local.qmd",
-      "seconds": 0.326,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/related-tools.qmd",
-      "seconds": 0.324,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/offline.qmd",
-      "seconds": 0.317,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/notes.qmd",
-      "seconds": 0.316,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/arxiv.qmd",
-      "seconds": 0.315,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/right-to-left.qmd",
-      "seconds": 0.312,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/index.qmd",
-      "seconds": 0.307,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/sources.qmd",
-      "seconds": 0.307,
-      "frozen": false
-    },
-    {
-      "page": "user-guide/api-docs.qmd",
-      "seconds": 0.306,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/schemes.qmd",
       "seconds": 0.303,
       "frozen": false
     },
     {
-      "page": "reference/cli/tldr.qmd",
-      "seconds": 0.302,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/search.qmd",
-      "seconds": 0.301,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/slashdot.qmd",
-      "seconds": 0.301,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/cat.qmd",
-      "seconds": 0.3,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/keys.qmd",
-      "seconds": 0.3,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/cache.qmd",
-      "seconds": 0.299,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/library.qmd",
-      "seconds": 0.297,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/review.qmd",
-      "seconds": 0.297,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/toc.qmd",
-      "seconds": 0.297,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/notes.qmd",
+      "page": "user-guide/web.qmd",
       "seconds": 0.296,
       "frozen": false
     },
     {
-      "page": "reference/cli/styles.qmd",
-      "seconds": 0.296,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/man.qmd",
-      "seconds": 0.295,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/feeds.qmd",
+      "page": "index.qmd",
       "seconds": 0.294,
       "frozen": false
     },
     {
-      "page": "reference/cli/wikipedia.qmd",
+      "page": "user-guide/faq.qmd",
       "seconds": 0.294,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/tomes.qmd",
+      "seconds": 0.292,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/moving-around.qmd",
+      "seconds": 0.276,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/local.qmd",
+      "seconds": 0.274,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/installation.qmd",
+      "seconds": 0.272,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/troubleshooting.qmd",
+      "seconds": 0.272,
       "frozen": false
     },
     {
       "page": "reference/cli/docs.qmd",
-      "seconds": 0.291,
+      "seconds": 0.271,
       "frozen": false
     },
     {
-      "page": "reference/cli/hn.qmd",
-      "seconds": 0.291,
-      "frozen": false
-    },
-    {
-      "page": "skills.qmd",
-      "seconds": 0.291,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/commands.qmd",
-      "seconds": 0.29,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/info.qmd",
-      "seconds": 0.287,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/gd-sidebar-cli-reference.qmd",
-      "seconds": 0.283,
-      "frozen": false
-    },
-    {
-      "page": "reference/cli/open.qmd",
-      "seconds": 0.283,
+      "page": "user-guide/related-tools.qmd",
+      "seconds": 0.264,
       "frozen": false
     },
     {
       "page": "reference/cli/lobsters.qmd",
-      "seconds": 0.28,
+      "seconds": 0.262,
       "frozen": false
     },
     {
-      "page": "package-info.qmd",
-      "seconds": 0.279,
+      "page": "user-guide/offline.qmd",
+      "seconds": 0.26,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/cache.qmd",
+      "seconds": 0.259,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/search.qmd",
+      "seconds": 0.259,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/sources.qmd",
+      "seconds": 0.259,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/cat.qmd",
+      "seconds": 0.258,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/index.qmd",
+      "seconds": 0.257,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/man.qmd",
+      "seconds": 0.256,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/api-docs.qmd",
+      "seconds": 0.254,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/notes.qmd",
+      "seconds": 0.254,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/arxiv.qmd",
+      "seconds": 0.253,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/commands.qmd",
+      "seconds": 0.253,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/wikipedia.qmd",
+      "seconds": 0.253,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/feeds.qmd",
+      "seconds": 0.252,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/hn.qmd",
+      "seconds": 0.252,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/open.qmd",
+      "seconds": 0.251,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/slashdot.qmd",
+      "seconds": 0.25,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/keys.qmd",
+      "seconds": 0.248,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/tldr.qmd",
+      "seconds": 0.248,
+      "frozen": false
+    },
+    {
+      "page": "user-guide/right-to-left.qmd",
+      "seconds": 0.248,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/info.qmd",
+      "seconds": 0.247,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/review.qmd",
+      "seconds": 0.247,
       "frozen": false
     },
     {
       "page": "reference/cli/config.qmd",
-      "seconds": 0.278,
+      "seconds": 0.246,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/notes.qmd",
+      "seconds": 0.246,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/schemes.qmd",
+      "seconds": 0.245,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/toc.qmd",
+      "seconds": 0.245,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/library.qmd",
+      "seconds": 0.243,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/styles.qmd",
+      "seconds": 0.243,
+      "frozen": false
+    },
+    {
+      "page": "reference/cli/gd-sidebar-cli-reference.qmd",
+      "seconds": 0.242,
+      "frozen": false
+    },
+    {
+      "page": "skills.qmd",
+      "seconds": 0.239,
       "frozen": false
     },
     {
       "page": "license.qmd",
-      "seconds": 0.271,
+      "seconds": 0.236,
+      "frozen": false
+    },
+    {
+      "page": "package-info.qmd",
+      "seconds": 0.227,
       "frozen": false
     }
   ]
