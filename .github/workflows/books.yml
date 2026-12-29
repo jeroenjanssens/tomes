@@ -1,6 +1,6 @@
 name: Books
 
-# Every week (and when books.toml changes), open every book in books.toml:
+# Every week (and when library.toml changes), open every book in library.toml:
 # does it open, with an outline, in the listed format, with its cover? When
 # something's wrong, open an issue, or update the one that's already open;
 # close it when everything works again.
@@ -10,7 +10,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "books.toml"
+      - "library.toml"
       - ".github/workflows/books.yml"
   workflow_dispatch:
 
@@ -26,7 +26,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      TITLE: "Books in books.toml that don't work"
+      TITLE: "Books in library.toml that don't work"
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
@@ -39,7 +39,7 @@ jobs:
         run: |
           export TOMES_HOME="$(mktemp -d)"
           set +e
-          target/release/tomes check-books books.toml --markdown > report.md
+          target/release/tomes check-books library.toml --markdown > report.md
           echo "status=$?" >> "$GITHUB_OUTPUT"
           cat report.md
       - name: Open, update, or close the issue
